@@ -46,13 +46,16 @@ data class DayTasks(
     val levels: List<TaskLevel>,
     val rest: Boolean = false,
     val updatedAt: Long = 0,
-    /** Vacío si la app de tareas aún no envía etiquetas. */
+    /** Vacío si no se comparte ninguna etiqueta. */
     val tags: List<TaskTag> = emptyList(),
 )
 
-/** Lo hecho en un día con una etiqueta. [minutes] solo viene si la app de tareas sabe cuánto duró. */
+/**
+ * Lo hecho en un día con una etiqueta. [minutes] solo viene si la app de tareas sabe cuánto duró. [kept]: ya no se comparte y
+ * se conserva lo último que se supo.
+ */
 @Serializable
-data class TaskTag(val id: String, val name: String, val due: Int, val done: Int, val minutes: Double? = null)
+data class TaskTag(val id: String, val name: String, val due: Int, val done: Int, val minutes: Double? = null, val kept: Boolean = false)
 
 /** A qué oficio va una etiqueta, o null si a ninguno. [amount] es cuántos minutos o páginas vale cada vez, si no se sabe. */
 @Serializable

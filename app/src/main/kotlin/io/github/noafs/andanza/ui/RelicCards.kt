@@ -106,10 +106,11 @@ fun CraftsCard(model: GameViewModel, s: GameState) {
 /** A qué oficio va cada etiqueta de la app de tareas. */
 @Composable
 fun TagRules(model: GameViewModel, s: GameState, day: DayTasks) {
-    if (day.tags.isEmpty()) return
+    val shared = day.tags.filter { !it.kept }
+    if (shared.isEmpty()) return
     Text("Etiquetas", style = MaterialTheme.typography.titleMedium)
-    Muted("Cada etiqueta puede alimentar un oficio del héroe.")
-    day.tags.forEach { TagRow(model, s, it) }
+    Muted("Cada etiqueta puede alimentar un oficio del héroe. Si dos van al mismo, cuenta la que más tenga.")
+    shared.forEach { TagRow(model, s, it) }
 }
 
 @Composable

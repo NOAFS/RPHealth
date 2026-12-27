@@ -106,4 +106,35 @@ class RelicsTest {
         assertEquals(mapOf("dibujo" to 4.0), moved.crafts)
         assertEquals(emptyMap<String, Double>(), engine.changeTagRule(moved, "g", TagRule(null), start).crafts)
     }
+
+    @Test
+    fun `una etiqueta que deja de compartirse conserva lo que tenía`() {
+        val before = engine.creditTasks(connected(), tasks(TaskTag("g", "Guitarra", 3, 3), TaskTag("a", "Meditar", 1, 1)), start)
+        val gone = engine.creditTasks(before, tasks(TaskTag("a", "Meditar", 2, 2)), start)
+        assertEquals("falta no es cero", 3.0, gone.crafts["musica"])
+        assertEquals("la otra sí se sustituye", 2.0, gone.crafts["meditacion"])
+        assertEquals(listOf("a"), engine.lastTasks(gone)!!.tags.filter { !it.kept }.map { it.id })
+        assertEquals("repetir no cambia nada", gone, engine.creditTasks(gone, tasks(TaskTag("a", "Meditar", 2, 2)), start))
+
+        val none = engine.creditTasks(gone, tasks(), start)
+        assertEquals("sin ninguna compartida, tampoco", gone.crafts, none.crafts)
+
+        val back = engine.creditTasks(none, tasks(TaskTag("g", "Guitarra", 5, 5)), start)
+        assertEquals("al volver sigue con el mismo id y sustituye", 5.0, back.crafts["musica"])
+        assertEquals(listOf("g"), engine.lastTasks(back)!!.tags.filter { !it.kept }.map { it.id })
+    }
+
+    @Test
+    fun `cambiar de nombre una etiqueta no la cambia de oficio`() {
+        val s = engine.creditTasks(connected(), tasks(TaskTag("g", "Guitarra", 3, 3)), start)
+        val renamed = engine.creditTasks(s, tasks(TaskTag("g", "Meditar", 3, 3)), start)
+        assertEquals(s.crafts, renamed.crafts)
+        assertEquals("Meditar", engine.lastTasks(renamed)!!.tags.single().name)
+    }
+
+    @Test
+    fun `dos etiquetas en el mismo oficio no se suman`() {
+        val s = engine.creditTasks(connected(), tasks(TaskTag("g", "Guitarra", 3, 3), TaskTag("p", "Piano", 2, 2)), start)
+        assertEquals(3.0, s.crafts["musica"])
+    }
 }

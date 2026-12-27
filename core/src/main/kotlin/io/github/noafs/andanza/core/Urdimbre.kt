@@ -7,9 +7,6 @@ import kotlinx.serialization.json.Json
 
 /**
  * Los dos mensajes del contrato con Urdimbre (docs/game.md en NOAFS/gtd-app). Aquí solo se leen y se escriben.
- *
- * Las etiquetas (tags y tagCounts) están propuestas, pero aún no figuran en el contrato. Si cambian de nombre, basta con tocar
- * este archivo.
  */
 object Urdimbre {
     const val ESSENTIAL = "essential"
