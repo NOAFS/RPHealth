@@ -162,4 +162,6 @@ fun statName(stat: Stat): String = when (stat) {
     Stat.DAILY_ENERGY -> "energía diaria"
     Stat.FAMILIAR -> "ayuda del familiar"
     Stat.CURSE -> "ritmo del altar"
+    Stat.PROVISIONS -> "provisiones"
+    Stat.PERCEPTION -> "percepción"
 }

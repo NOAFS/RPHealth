@@ -34,6 +34,7 @@ import io.github.noafs.andanza.data.emptySampleDay
 import io.github.noafs.andanza.link.LinkProblem
 import io.github.noafs.andanza.link.LinkState
 import io.github.noafs.andanza.link.UrdimbreLink
+import kotlin.math.ceil
 
 @Composable
 fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier) {
@@ -80,6 +81,7 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
 
 private fun effect(b: Building, level: Int): String {
     val total = b.perLevel * level
+    if (b.stat == Stat.PROVISIONS) return "una provisión cada ${if (total >= 1) "día o menos" else "${ceil(1 / total).toInt()} días"}"
     return if (b.stat == Stat.DAILY_ENERGY) "+${number(total)} al día" else "${statName(b.stat)} ${percent(total)}"
 }
 

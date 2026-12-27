@@ -89,6 +89,10 @@ class AppTest {
         rule.onNodeWithText("Armas").performScrollTo()
         shot("5c-maldito")
 
+        rule.onNodeWithContentDescription("Llevar a Bruno, el caminero").performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.allyChoice == "bruno" }
+        shot("5d-aliados")
+
         fakeHardcover.read = 100
         rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
         shot("6a-lectura")

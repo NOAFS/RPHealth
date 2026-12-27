@@ -26,6 +26,8 @@ data class Fighter(
     val specials: Map<SpecialType, Double> = emptyMap(),
     /** Por la ventaja o desventaja de estilo. */
     val edge: Double = 1.0,
+    /** Golpe extra del aliado cada turno, en veces el ataque del héroe. */
+    val ally: Double = 0.0,
     /** Se lanzan por turno, uno cada [spellEvery] rondas. */
     val spells: List<Spell> = emptyList(),
     val spellEvery: Int = 4,
@@ -52,6 +54,7 @@ object Combat {
             if (round == 1) specials[SpecialType.FIRST_BLOW]?.let { blow *= it }
             specials[SpecialType.RAGE]?.let { blow *= 1 + it * (1 - (hp / hero.maxHp).coerceIn(0.0, 1.0)) }
             specials[SpecialType.MINION]?.let { blow += hero.attack * hero.edge * it * 100 / (100 + monster.defense) }
+            blow += hero.attack * hero.ally * 100 / (100 + monster.defense)
             if (round % BOLT_EVERY == 0) specials[SpecialType.BOLT]?.let { blow += hero.attack * hero.edge * it }
             var shield = 1.0
             if (hero.spells.isNotEmpty() && round % hero.spellEvery == FIRST_SPELL) {

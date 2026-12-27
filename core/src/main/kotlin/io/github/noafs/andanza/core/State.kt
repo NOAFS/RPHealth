@@ -20,7 +20,7 @@ data class Item(
 data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
@@ -91,7 +91,7 @@ data class Village(
 )
 
 @Serializable
-data class Totals(val victories: Int = 0, val defeats: Int = 0, val goldEarned: Long = 0, val missions: Int = 0)
+data class Totals(val victories: Int = 0, val defeats: Int = 0, val goldEarned: Long = 0, val missions: Int = 0, val secrets: Int = 0, val traps: Int = 0)
 
 @Serializable
 enum class HeroStatus { FIGHTING, RESTING, CAMPING }
@@ -143,6 +143,11 @@ data class GameState(
     /** Sin identificar, por orden de llegada. */
     val unknown: List<Item> = emptyList(),
     val appraisal: Appraisal = Appraisal(),
+    val provisions: Double = 0.0,
+    /** Combates ganados junto a cada aliado reclutado. */
+    val allies: Map<String, Double> = emptyMap(),
+    /** null: va el que tenga más nivel. */
+    val allyChoice: String? = null,
     val days: Map<String, DayLedger> = emptyMap(),
     val totals: Totals = Totals(),
     val chronicle: List<Event> = emptyList(),
