@@ -16,11 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,8 +80,8 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
     val content = engine.content
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         val side = minOf(maxWidth, 400.dp)
-        val tileWidth = 92.dp
-        val tileHeight = 78.dp
+        val tileWidth = 94.dp
+        val tileHeight = 80.dp
         val radius = (side - tileWidth) / 2
         fun center(i: Int): Pair<Dp, Dp> {
             val angle = 2 * PI * i / content.regions.size - PI / 2
@@ -99,19 +95,19 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
                         val (bx, by) = center(b)
                         val known = content.regions[a].id in s.regions && content.regions[b].id in s.regions
                         val neighbours = b - a == 1 || b - a == content.regions.size - 1
-                        if (known || neighbours) drawLine(if (known) Palette.moss else Palette.cardHigh, Offset(ax.toPx(), ay.toPx()), Offset(bx.toPx(), by.toPx()), 2.dp.toPx())
+                        if (known || neighbours) pixelLine(if (known) Palette.moss else Palette.line, Offset(ax.toPx(), ay.toPx()), Offset(bx.toPx(), by.toPx()), 3.dp.toPx())
                     }
                 }
             }
             content.regions.forEachIndexed { i, r ->
                 val (x, y) = center(i)
                 val level = engine.talents.level(s, r.id)
-                val border = when (r.id) { shown -> Palette.parchment; s.region -> Palette.ochre; else -> Palette.cardHigh }
+                val border = when (r.id) { shown -> Palette.parchment; s.region -> Palette.ochre; else -> Palette.line }
                 Surface(
                     Modifier.offset(x - tileWidth / 2, y - tileHeight / 2).size(tileWidth, tileHeight)
-                        .border(2.dp, border, RoundedCornerShape(10.dp))
+                        .border(2.dp, border, pixelCorners)
                         .selectable(r.id == shown, role = Role.Tab) { onPick(r.id) },
-                    shape = RoundedCornerShape(10.dp), color = Palette.card,
+                    shape = pixelCorners, color = Palette.card,
                 ) {
                     Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         SpriteImage(heroSprites.getValue(iconOf(content, r)), heroTints.getValue(iconOf(content, r)), Modifier.size(32.dp))
@@ -147,7 +143,7 @@ private fun RegionCard(model: GameViewModel, s: GameState, r: Region, picked: St
         if (r.id == s.region) {
             Text("Entrenando aquí", color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
         } else {
-            Button(onClick = { val now = model.now(); model.manage { trainIn(it, r.id, now) } }) { Text("Entrenar aquí") }
+            MainButton("Entrenar aquí") { val now = model.now(); model.manage { trainIn(it, r.id, now) } }
             if (progress == null) Muted("Empieza de cero en esta zona y conserva todo lo demás.")
         }
     }
@@ -164,26 +160,26 @@ private fun TalentTree(engine: Engine, s: GameState, r: Region, picked: String?,
     val rows = r.talents.groupBy { depth(r, it) }.toSortedMap().values.toList()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val nodeWidth = minOf(104.dp, (maxWidth - 16.dp) / 3)
-        val nodeHeight = 48.dp
-        val rowHeight = 68.dp
+        val nodeHeight = 50.dp
+        val rowHeight = 70.dp
         val centers = rows.flatMapIndexed { y, row -> row.mapIndexed { x, t -> t.id to (maxWidth * ((x + 0.5f) / row.size) to rowHeight * y.toFloat() + nodeHeight / 2) } }.toMap()
         Canvas(Modifier.fillMaxWidth().height(rowHeight * (rows.size - 1).toFloat() + nodeHeight)) {
             for (t in r.talents) for (from in t.requires) {
                 val (ax, ay) = centers.getValue(from)
                 val (bx, by) = centers.getValue(t.id)
-                drawLine(if (from in known && t.id in known) Palette.moss else Palette.cardHigh, Offset(ax.toPx(), ay.toPx()), Offset(bx.toPx(), by.toPx()), 3.dp.toPx())
+                pixelLine(if (from in known && t.id in known) Palette.moss else Palette.line, Offset(ax.toPx(), ay.toPx()), Offset(bx.toPx(), by.toPx()), 3.dp.toPx())
             }
         }
         for (t in r.talents) {
             val (x, y) = centers.getValue(t.id)
             val state = when (t.id) { in active -> "activo"; in known -> "aprendido"; s.goal -> "meta"; else -> "sin aprender" }
-            val border = when { t.id == picked -> Palette.parchment; t.id == s.goal -> Palette.ochre; t.id in known -> Palette.moss; else -> Palette.cardHigh }
+            val border = when { t.id == picked -> Palette.parchment; t.id == s.goal -> Palette.ochre; t.id in known -> Palette.moss; else -> Palette.line }
             Surface(
                 Modifier.offset(x - nodeWidth / 2, y - nodeHeight / 2).width(nodeWidth).height(nodeHeight)
-                    .border(2.dp, border, RoundedCornerShape(8.dp))
+                    .border(2.dp, border, pixelCorners)
                     .selectable(t.id == picked, role = Role.Button) { onPick(t.id) }
                     .semantics { contentDescription = "${t.name}, $state" },
-                shape = RoundedCornerShape(8.dp),
+                shape = pixelCorners,
                 color = if (t.id in active) Palette.moss else Palette.card,
                 contentColor = if (t.id in active) Palette.ink else if (t.id in known) Palette.parchment else Palette.muted,
             ) {
@@ -208,12 +204,12 @@ private fun TalentDetail(model: GameViewModel, s: GameState, r: Region, t: Talen
             val steps = engine.talents.pathTo(t.id, s.regions[r.id]?.learned.orEmpty().toSet()).size
             Text(if (steps == 1) "Es la meta. Lo aprende en el próximo nivel." else "Es la meta. Faltan $steps niveles.", color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
         }
-        !isKnown -> OutlinedButton(onClick = { val now = model.now(); model.manage { aimFor(it, t.id, now) } }) { Text("Marcar como meta") }
+        !isKnown -> SideButton("Marcar como meta") { val now = model.now(); model.manage { aimFor(it, t.id, now) } }
         build == null -> Muted(if (t in engine.loadout(s).talents) "Lo lleva puesto." else "Lo sabe, pero ahora prefiere otros.")
-        t.id in build.talents -> OutlinedButton(onClick = { model.manage { toggleTalent(it, t.id) } }) { Text("Quitar de ${build.name}") }
+        t.id in build.talents -> SideButton("Quitar de ${build.name}") { model.manage { toggleTalent(it, t.id) } }
         else -> {
             val isFull = build.talents.size >= engine.talents.slots(engine.heroLevel(s))
-            OutlinedButton(onClick = { model.manage { toggleTalent(it, t.id) } }, enabled = !isFull) { Text("Fijar en ${build.name}") }
+            SideButton("Fijar en ${build.name}", enabled = !isFull) { model.manage { toggleTalent(it, t.id) } }
             if (isFull) Muted("La mezcla está llena. Quita otro antes.")
         }
     }
@@ -233,9 +229,9 @@ private fun BuildCard(model: GameViewModel, s: GameState) {
     Card("Lo que lleva al combate") {
         Muted("Sabe ${engine.talents.learned(s).size} talentos y puede llevar $slots a la vez. El límite crece con su nivel. Cambiar es gratis.")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = s.activeBuild == null, onClick = { model.manage { useBuild(it, null) } }, label = { Text("Elige el héroe") })
+            Choice("Elige el héroe", s.activeBuild == null, { model.manage { useBuild(it, null) } })
             repeat(BUILDS) { i ->
-                FilterChip(selected = s.activeBuild == i, onClick = { model.manage { useBuild(it, i) } }, label = { Text(s.builds.getOrNull(i)?.name ?: "Mezcla ${i + 1}") })
+                Choice(s.builds.getOrNull(i)?.name ?: "Mezcla ${i + 1}", s.activeBuild == i, { model.manage { useBuild(it, i) } })
             }
         }
         if (s.activeBuild != null) Muted("Toca un talento aprendido del mapa para fijarlo aquí. Los huecos libres los llena el héroe.")

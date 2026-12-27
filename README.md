@@ -59,4 +59,5 @@ La versión de pruebas se instala aparte (`.pruebas`) y trae en Ajustes herramie
 
 La app no tiene permiso de internet. Ver [PRIVACY.md](PRIVACY.md).
 
-GPL-3.0 o posterior. Ver [LICENSE](LICENSE).
+GPL-3.0 o posterior. Ver [LICENSE](LICENSE). Las letras son [Press Start 2P](licencias/PressStart2P-OFL.txt) y
+[VT323](licencias/VT323-OFL.txt), con licencia SIL OFL 1.1. Los dibujos son propios y están en `ui/Sprites.kt`.
