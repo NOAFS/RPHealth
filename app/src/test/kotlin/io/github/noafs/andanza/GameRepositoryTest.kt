@@ -6,6 +6,7 @@ import io.github.noafs.andanza.core.Metric
 import io.github.noafs.andanza.data.GameRepository
 import io.github.noafs.andanza.data.HealthConnectSource
 import io.github.noafs.andanza.data.HealthSource
+import io.github.noafs.andanza.link.Reading
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
@@ -33,7 +34,7 @@ class GameRepositoryTest {
         }
     }
     private val file by lazy { File(folder.root, "partida.json") }
-    private fun repository() = GameRepository(file, health) { time }
+    private fun repository() = GameRepository(file, health, clock = { time })
 
     @Test
     fun `la partida sobrevive a cerrar la app`() = runBlocking {
@@ -56,6 +57,22 @@ class GameRepositoryTest {
         assertTrue(r.healthError.value)
         failing = false
         assertEquals(10, r.sync()!!.hours)
+    }
+
+    @Test
+    fun `sin noticias de las tareas el poblado vuelve a crecer con la actividad`() = runBlocking {
+        var reading: Reading = Reading.Days(emptyList())
+        val r = GameRepository(file, health, tasks = { reading }, clock = { time })
+        r.start("roble")
+        r.sync()
+        assertEquals(0.0, r.save.value!!.game!!.village.growth, 0.0)
+        reading = Reading.Later
+        r.sync()
+        assertTrue(r.save.value!!.game!!.tasksEnabled)
+        reading = Reading.Gone
+        r.sync()
+        assertEquals(5.0, r.save.value!!.game!!.village.growth, 0.0)
+        assertTrue(r.stateForUrdimbre()!!.contains("Guardarroble"))
     }
 
     @Test

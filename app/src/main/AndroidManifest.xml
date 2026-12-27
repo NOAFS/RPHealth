@@ -9,6 +9,7 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <package android:name="io.github.noafs.urdimbre" />
     </queries>
 
     <application
@@ -28,7 +29,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Sin este filtro, Android oculta el juego a Urdimbre. -->
+            <intent-filter>
+                <action android:name="io.github.noafs.urdimbre.action.GAME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
+
+        <!-- Sin permiso a propósito: las dos apps pueden tener firmas distintas, y StateProvider comprueba quién llama. -->
+        <provider
+            android:name=".link.StateProvider"
+            android:authorities="${applicationId}.urdimbre"
+            android:exported="true" />
 
         <!-- Health Connect abre esta pantalla cuando se pregunta para qué se usan los datos (Android 13 o anterior). -->
         <activity

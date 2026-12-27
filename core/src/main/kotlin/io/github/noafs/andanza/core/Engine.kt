@@ -44,6 +44,17 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     fun heroLevel(s: GameState): Int = 1 + Attribute.entries.sumOf { attributeLevel(s, it) } / 2
 
+    /** Cuánto falta para el siguiente nivel del héroe, de 0 a 1. Hacen falta dos subidas de atributo. */
+    fun heroProgress(s: GameState): Double {
+        val levels = Attribute.entries.sumOf { attributeLevel(s, it) }
+        val closest = Attribute.entries.maxOf { a ->
+            val points = s.attributePoints[a] ?: 0.0
+            val level = attributeLevel(points)
+            (points - pointsForLevel(level)) / (pointsForLevel(level + 1) - pointsForLevel(level))
+        }
+        return ((levels % 2 + closest) / 2).coerceIn(0.0, 1.0)
+    }
+
     fun place(stage: Int): Place {
         val zones = content.zones
         val index = stage / rules.stagesPerZone
@@ -242,7 +253,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
                 val ratio = if (full > 0) (upkeepEnergy(metrics)[ACTIVITY_GROUP] ?: 0.0) / full else 0.0
                 val growth = max(ledger.villageGrowth, rules.villageFromActivity * ratio)
                 s = s.grow(growth - ledger.villageGrowth, now)
-                ledger = ledger.copy(villageGrowth = growth)
+                ledger = ledger.copy(villageGrowth = growth, activityGrowth = growth)
             }
         }
         s = s.copy(days = s.days + (day.date to ledger))
@@ -268,21 +279,27 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return growth
     }
 
-    /** Abona tareas. Aquí sí puede bajar: si se desmarca algo, ese crecimiento se descuenta del que esté por gastar. */
-    fun creditTasks(state: GameState, days: List<DayTasks>, now: Long): GameState {
+    /**
+     * Abona tareas. Cada día sustituye a lo que se sabía de él, así que aquí sí puede bajar: si se desmarca algo,
+     * ese crecimiento se descuenta del que esté por gastar, sin derribar nada.
+     */
+    fun creditTasks(state: GameState, days: List<DayTasks>, now: Long): GameState = creditTasks(state, days, now, again = false)
+
+    private fun creditTasks(state: GameState, days: List<DayTasks>, now: Long, again: Boolean): GameState {
         if (!state.tasksEnabled) return state
         val today = dateOf(now)
-        val from = LocalDate.parse(state.startDate)
+        val from = LocalDate.parse(maxOf(state.startDate, state.tasksSince ?: state.startDate))
         var s = state
         for (day in days.sortedBy { it.date }) {
             val date = LocalDate.parse(day.date)
             if (date.isBefore(from) || date.isAfter(today)) continue
             val old = s.days[day.date] ?: DayLedger()
-            if (old.tasks != null && old.tasks.updatedAt > day.updatedAt) continue
+            // Un día que no ha cambiado se queda con el valor que se le dio entonces.
+            if (old.tasks == day && !again) continue
             // Un nivel que el juego no conoce entra con un valor modesto hasta que la persona lo ajuste.
             val unknown = day.levels.filter { it.id !in s.levelRules }.associate { it.id to LevelRule(1, false) }
             s = s.copy(levelRules = s.levelRules + unknown)
-            val growth = taskGrowth(s, day)
+            val growth = max(old.activityGrowth, taskGrowth(s, day))
             s = s.grow(growth - old.villageGrowth, now)
             s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth)))
         }
@@ -494,14 +511,25 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     fun chooseHero(s: GameState, id: String) = s.copy(heroId = content.hero(id).id)
     fun chooseBuilding(s: GameState, id: String?, now: Long) = s.copy(village = s.village.copy(nextChoice = id)).grow(0.0, now)
-    fun connectTasks(s: GameState, rules: Map<String, LevelRule>) = s.copy(tasksEnabled = true, levelRules = rules + s.levelRules)
-    fun disconnectTasks(s: GameState) = s.copy(tasksEnabled = false)
+
+    /** Desde hoy el poblado crece con tareas. Si solo se había pausado, sigue contando desde el día en que se conectó. */
+    fun connectTasks(s: GameState, rules: Map<String, LevelRule>, now: Long): GameState =
+        if (s.tasksEnabled && s.tasksSince != null) s
+        else s.copy(tasksEnabled = true, tasksSince = s.tasksSince ?: dateOf(now).toString(), levelRules = rules + s.levelRules)
+
+    /** No llegan tareas: el poblado vuelve a crecer con la actividad hasta que lleguen. */
+    fun pauseTasks(s: GameState) = s.copy(tasksEnabled = false)
+    fun disconnectTasks(s: GameState) = s.copy(tasksEnabled = false, tasksSince = null)
 
     fun changeLevelRule(s: GameState, id: String, rule: LevelRule, now: Long): GameState {
         val next = s.copy(levelRules = s.levelRules + (id to rule))
-        val today = next.days[dateOf(now).toString()]?.tasks ?: return next
-        return creditTasks(next, listOf(today), now)
+        // Los días ya cerrados se quedan con el valor que tenían.
+        val last = lastTasks(next) ?: return next
+        return creditTasks(next, listOf(last), now, again = true)
     }
+
+    /** El último día con tareas. No siempre es hoy: la app de tareas puede cambiar de día más tarde que el reloj. */
+    fun lastTasks(s: GameState): DayTasks? = s.days.values.mapNotNull { it.tasks }.maxByOrNull { it.date }
 
     private fun heroName(s: GameState) = content.hero(s.heroId).name
 

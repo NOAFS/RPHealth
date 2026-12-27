@@ -33,7 +33,12 @@ Héroes, zonas, monstruos, conversiones, edificios y números están en
 | `core` | Motor del juego en Kotlin puro. Recibe una partida y devuelve otra; no guarda nada ni lee el reloj |
 | `app` | Pantallas, guardado y lectura de Health Connect |
 
-`TaskSource` es el punto donde se conectará una app de tareas. Por ahora solo hay tareas de prueba que se marcan a mano.
+## Conexión con Urdimbre
+
+El poblado puede crecer con las tareas de [Urdimbre](https://github.com/NOAFS/gtd-app), en el mismo teléfono y sin internet.
+El contrato es `docs/game.md` de ese repositorio. Aquí, `core/Urdimbre.kt` lee y escribe los mensajes, y el paquete `link` se
+ocupa de emparejar, cifrar y comprobar quién llama. Cada día leído sustituye al anterior; no se suma encima.
+La versión de pruebas es otra app para Android, así que se empareja aparte.
 
 ## Compilar
 

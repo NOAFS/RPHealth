@@ -43,6 +43,8 @@ data class DayLedger(
     val attributePoints: Map<Attribute, Double> = emptyMap(),
     val upkeepEnergy: Double = 0.0,
     val villageGrowth: Double = 0.0,
+    /** La parte ganada moviéndose. Las tareas no la quitan: ese día cuenta lo que más haya aportado. */
+    val activityGrowth: Double = 0.0,
     val tasks: DayTasks? = null,
     val missionsDone: Set<String> = emptySet(),
     val dungeonDone: Boolean = false,
@@ -90,6 +92,8 @@ data class GameState(
     val dungeonBest: Int = 0,
     val village: Village = Village(),
     val tasksEnabled: Boolean = false,
+    /** Primer día que cuenta con tareas. Lo de antes de conectar ya se abonó con la actividad. */
+    val tasksSince: String? = null,
     val levelRules: Map<String, LevelRule> = emptyMap(),
     val days: Map<String, DayLedger> = emptyMap(),
     val totals: Totals = Totals(),

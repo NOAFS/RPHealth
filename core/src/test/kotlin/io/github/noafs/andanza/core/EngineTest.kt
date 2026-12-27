@@ -125,7 +125,7 @@ class EngineTest {
 
     @Test
     fun `las tareas hacen crecer el poblado y un dia con esenciales pendientes no`() {
-        val s = engine.connectTasks(game(), levels)
+        val s = engine.connectTasks(game(), levels, start)
         assertEquals(6.0, engine.taskGrowth(s, tasks(0, 2).single()), 0.0)
         assertEquals(7.5, engine.taskGrowth(s, tasks(0, 2, 1).single()), 0.0)
         assertEquals(0.0, engine.taskGrowth(s, tasks(0, 1, 2).single()), 0.0)
@@ -137,32 +137,68 @@ class EngineTest {
 
     @Test
     fun `desmarcar una tarea descuenta crecimiento pero no derriba edificios`() {
-        val grown = engine.creditTasks(engine.connectTasks(game(), levels), tasks(0, 2, 2), start)
+        val grown = engine.creditTasks(engine.connectTasks(game(), levels, start), tasks(0, 2, 2), start)
         val undone = engine.creditTasks(grown, tasks(0, 1, 2, updated = 2), start)
         assertEquals(grown.village.levels, undone.village.levels)
         assertEquals(-8.0, undone.village.growth, 1e-9)
-        assertEquals("lo antiguo no pisa lo nuevo", undone, engine.creditTasks(undone, tasks(0, 2, 2, updated = 1), start))
+        assertEquals(grown.village, engine.creditTasks(undone, tasks(0, 2, 2, updated = 3), start).village)
     }
 
     @Test
     fun `sin app de tareas el poblado crece con la actividad`() {
         val s = engine.creditHealth(game(), health(0, *fullDay), start)
         assertEquals(5.0, s.village.growth, 1e-9)
-        val connected = engine.creditHealth(engine.connectTasks(game(), levels), health(0, *fullDay), start)
+        val connected = engine.creditHealth(engine.connectTasks(game(), levels, start), health(0, *fullDay), start)
         assertEquals(0.0, connected.village.growth, 0.0)
+    }
+
+    @Test
+    fun `conectar tareas no quita lo ganado moviendose ni cuenta dias anteriores`() {
+        val later = start + 48 * hour
+        var s = engine.catchUp(game(), health(0, *fullDay) + health(2, *fullDay), emptyList(), later)
+        val before = s.village
+        s = engine.connectTasks(s, levels, later)
+        s = engine.creditTasks(s, tasks(0, 2, 2) + tasks(1, 2, 2) + tasks(2, 0), later)
+        assertEquals(before, s.village)
+        s = engine.creditTasks(s, tasks(2, 2, 2, updated = 2), later)
+        assertEquals(9.0, s.days.getValue(date(2)).villageGrowth, 1e-9)
+        assertEquals(5.0, s.days.getValue(date(0)).villageGrowth, 1e-9)
+    }
+
+    @Test
+    fun `cambiar lo que aporta un nivel vale para el ultimo dia y no para los ya cerrados`() {
+        val later = start + 24 * hour
+        val days = tasks(0, 2) + tasks(1, 2)
+        var s = engine.catchUp(engine.connectTasks(game(), levels, start), emptyList(), days, later)
+        s = engine.changeLevelRule(s, "esencial", LevelRule(10, true), later)
+        s = engine.catchUp(s, emptyList(), days, later)
+        assertEquals(6.0, s.days.getValue(date(0)).villageGrowth, 1e-9)
+        assertEquals(10.0, s.days.getValue(date(1)).villageGrowth, 1e-9)
+    }
+
+    @Test
+    fun `si dejan de llegar tareas crece con la actividad y al volver se recupera lo pendiente`() {
+        var s = engine.connectTasks(game(), levels, start)
+        s = engine.pauseTasks(s)
+        s = engine.creditHealth(s, health(0, *fullDay), start)
+        assertEquals(5.0, s.days.getValue(date(0)).villageGrowth, 1e-9)
+        s = engine.connectTasks(s, levels, start + 24 * hour)
+        assertEquals(date(0), s.tasksSince)
+        s = engine.creditTasks(s, tasks(0, 2, 2), start + 24 * hour)
+        assertEquals(9.0, s.days.getValue(date(0)).villageGrowth, 1e-9)
     }
 
     @Test
     fun `un nivel de tareas desconocido no rompe nada`() {
         val day = DayTasks(date(0), listOf(TaskLevel("nuevo", "Nuevo", 1, 1)))
-        val s = engine.creditTasks(engine.connectTasks(game(), levels), listOf(day), start)
+        val s = engine.creditTasks(engine.connectTasks(game(), levels, start), listOf(day), start)
         assertEquals(1.0, s.village.growth, 0.0)
         assertTrue("nuevo" in s.levelRules)
     }
 
     @Test
     fun `el edificio elegido se construye primero`() {
-        var s = engine.connectTasks(engine.chooseBuilding(game(), "atalaya", start), levels)
+        var s = engine.connectTasks(engine.chooseBuilding(game(), "atalaya", start), levels, start)
         s = engine.creditTasks(s, tasks(0, 2, 2), start)
         assertEquals(mapOf("atalaya" to 1), s.village.levels)
         assertEquals(null, s.village.nextChoice)
@@ -187,6 +223,17 @@ class EngineTest {
         val fighters = Content.default.heroes.map { engine.heroFighter(game(it.id)) }
         assertEquals(fighters.size, fighters.map { Triple(it.maxHp, it.attack, it.crit) to it.passive }.toSet().size)
         assertNotEquals(engine.energyPerFight(game("roble")), engine.energyPerFight(game("trocha")), 0.0)
+    }
+
+    @Test
+    fun `el progreso del heroe va de cero a uno y sube hasta el nivel siguiente`() {
+        var last = 1 to 0.0
+        for (points in 0..4000 step 5) {
+            val s = game().copy(attributePoints = Attribute.entries.associateWith { points / 4.0 + it.ordinal * 7 })
+            val now = engine.heroLevel(s) to engine.heroProgress(s)
+            assertTrue("$last $now", now.second in 0.0..1.0 && now.first >= last.first)
+            last = now
+        }
     }
 
     @Test

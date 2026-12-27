@@ -1,0 +1,43 @@
+package io.github.noafs.andanza.link
+
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.database.Cursor
+import android.net.Uri
+import android.os.Binder
+import android.os.Bundle
+import android.util.Log
+import io.github.noafs.andanza.AndanzaApp
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * La puerta por la que Urdimbre lee cómo van el héroe y el poblado. Está abierta sin permiso porque las dos apps
+ * pueden tener firmas distintas: [UrdimbreLink.answer] comprueba quién llama. Solo existe [call]; lo demás no hace nada.
+ */
+class StateProvider : ContentProvider() {
+    override fun onCreate() = true
+
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle = try {
+        val app = context!!.applicationContext as AndanzaApp
+        // El nombre lo verifica Android. Además tiene que ser la única app de su uid.
+        val caller = callingPackage?.takeIf { app.packageManager.getPackagesForUid(Binder.getCallingUid())?.singleOrNull() == it }
+        app.link.answer(caller, method, extras?.getByteArray("request")) {
+            // Se cuenta lo último guardado, sin ponerse a jugar el tiempo pasado.
+            runBlocking { withTimeoutOrNull(WAIT_MILLIS) { app.repository.stateForUrdimbre() } }
+        }
+    } catch (e: Exception) {
+        Log.w("Andanza", "No se ha podido contestar: ${e.javaClass.simpleName}")
+        UrdimbreLink.error("failed")
+    }
+
+    override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? = null
+    override fun getType(uri: Uri): String? = null
+    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?) = 0
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?) = 0
+
+    private companion object {
+        const val WAIT_MILLIS = 3_000L
+    }
+}

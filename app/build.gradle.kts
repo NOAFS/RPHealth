@@ -15,8 +15,11 @@ android {
         applicationId = "io.github.noafs.andanza"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+        // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
+        testApplicationId = "io.github.noafs.urdimbre"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Clave pública de pruebas, para poder actualizar el APK de prueba sin perder la partida. No sirve para publicar.
@@ -54,7 +57,18 @@ android {
         includeInBundle = false
     }
 
-    testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        managedDevices.localDevices {
+            create("api30") { device = "Pixel 2"; apiLevel = 30; systemImageSource = "aosp-atd" }
+            create("api34") { device = "Pixel 2"; apiLevel = 34; systemImageSource = "aosp-atd" }
+        }
+    }
+
+    sourceSets {
+        getByName("test").java.directories += "src/sharedTest/java"
+        getByName("androidTest").java.directories += "src/sharedTest/java"
+    }
 }
 
 dependencies {
@@ -72,4 +86,6 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.compose.test.junit4)
     debugImplementation(libs.compose.test.manifest)
+    androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.test.junit)
 }

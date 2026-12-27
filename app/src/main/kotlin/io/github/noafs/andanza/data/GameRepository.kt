@@ -5,6 +5,8 @@ import android.util.Log
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
+import io.github.noafs.andanza.core.Urdimbre
+import io.github.noafs.andanza.link.Reading
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.LocalDate
@@ -22,8 +24,9 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class Save(
     val game: GameState? = null,
+    /** Lo siguiente es solo para compilaciones de prueba: tareas a mano, datos de salud inventados y reloj adelantado. */
+    val sampleMode: Boolean = false,
     val sampleTasks: List<DayTasks> = emptyList(),
-    /** Solo en compilaciones de prueba: datos de salud inventados y reloj adelantado. */
     val madeUpHealth: Boolean = false,
     val clockOffset: Long = 0,
 )
@@ -34,6 +37,7 @@ data class Absence(val hours: Int, val victories: Int, val defeats: Int, val sta
 class GameRepository(
     private val file: File,
     private val realHealth: HealthSource,
+    private val tasks: TaskSource = TaskSource { Reading.Gone },
     val engine: Engine = Engine(),
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -72,11 +76,18 @@ class GameRepository(
             healthError.value = true
             return null
         }
+        val reading = tasks.read()
         var absence: Absence? = null
         change { save ->
             val before = save.game ?: return@change save
-            val tasks = SampleTasks { save.sampleTasks }.read(from, today)
-            val after = engine.catchUp(before, health, tasks, now())
+            val (ready, days) = when {
+                reading is Reading.Days -> engine.connectTasks(before, Urdimbre.defaultRules, now()) to reading.days
+                reading is Reading.Later -> before to emptyList()
+                save.sampleMode -> before to save.sampleTasks
+                // Sin tareas a la vista, el poblado no se queda parado: vuelve a crecer con la actividad.
+                else -> engine.pauseTasks(before) to emptyList()
+            }
+            val after = engine.catchUp(ready, health, days, now())
             val hours = ((after.lastTick - before.lastTick) / 3_600_000).toInt()
             if (hours >= ABSENCE_HOURS) {
                 absence = Absence(
@@ -93,6 +104,17 @@ class GameRepository(
     }
 
     suspend fun manage(action: Engine.(GameState) -> GameState) = change { s -> s.copy(game = s.game?.let { engine.action(it) }) }
+
+    suspend fun setSampleMode(on: Boolean) = change { save ->
+        val game = save.game?.let { if (on) engine.connectTasks(it, Urdimbre.defaultRules, now()) else engine.disconnectTasks(it) }
+        save.copy(sampleMode = on, game = game)
+    }
+
+    /** Lo que Urdimbre puede leer, o null si aún no hay partida. */
+    suspend fun stateForUrdimbre(): String? {
+        ensureLoaded()
+        return mutableSave.value?.game?.let { Urdimbre.writeState(engine, it) }
+    }
 
     suspend fun setSampleTasks(day: DayTasks) = change { save ->
         val stamped = day.copy(updatedAt = now())
