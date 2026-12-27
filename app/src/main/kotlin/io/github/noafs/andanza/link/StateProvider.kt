@@ -2,6 +2,7 @@ package io.github.noafs.andanza.link
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Binder
@@ -20,15 +21,21 @@ class StateProvider : ContentProvider() {
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle = try {
         val app = context!!.applicationContext as AndanzaApp
-        // El nombre lo verifica Android. Además tiene que ser la única app de su uid.
-        val caller = callingPackage?.takeIf { app.packageManager.getPackagesForUid(Binder.getCallingUid())?.singleOrNull() == it }
-        app.link.answer(caller, method, extras?.getByteArray("request")) {
+        app.link.answer(caller(app.packageManager), method, extras?.getByteArray("request")) {
             // Se cuenta lo último guardado, sin ponerse a jugar el tiempo pasado.
             runBlocking { withTimeoutOrNull(WAIT_MILLIS) { app.repository.stateForUrdimbre() } }
         }
     } catch (e: Exception) {
         Log.w("Andanza", "No se ha podido contestar: ${e.javaClass.simpleName}")
         UrdimbreLink.error("failed")
+    }
+
+    /** El nombre lo verifica Android. Además tiene que ser la única app de su uid. null si no está claro quién llama. */
+    private fun caller(packages: PackageManager): String? = try {
+        callingPackage?.takeIf { packages.getPackagesForUid(Binder.getCallingUid())?.singleOrNull() == it }
+    } catch (_: SecurityException) {
+        // Android 11 y anteriores lanzan esto cuando el nombre no corresponde a quien llama.
+        null
     }
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? = null
