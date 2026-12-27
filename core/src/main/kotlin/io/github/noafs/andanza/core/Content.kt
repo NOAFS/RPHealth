@@ -171,6 +171,14 @@ data class Rules(
     val hybridBonus: Double,
     val weaponLevelBase: Int,
     val weaponLevelPerRegion: Int,
+    val spellEvery: Int,
+    val spellSlots: Int,
+    val pagesPerSpellSlot: Int,
+    val maxSpellSlots: Int,
+    val pagesPerDayCap: Double,
+    /** Fuerza del hechizo de un libro largo. Uno muy corto da la mitad. */
+    val bookSpells: Map<SpellEffect, Double>,
+    val bookSpellFullPages: Double,
 )
 
 @Serializable
@@ -187,6 +195,7 @@ data class Content(
     val missions: List<Mission>,
     val rarities: List<Rarity>,
     val gearNames: Map<Slot, List<String>>,
+    val spells: List<Spell>,
 ) {
     fun hero(id: String) = heroes.firstOrNull { it.id == id } ?: heroes.first()
 

@@ -1,5 +1,7 @@
 package io.github.noafs.andanza.core
 
+import kotlin.math.min
+
 /** SplitMix64. Su estado se guarda en la partida, así el mismo guardado da siempre el mismo resultado. */
 class Rng(var state: Long) {
     fun nextLong(): Long {
@@ -24,6 +26,9 @@ data class Fighter(
     val specials: Map<SpecialType, Double> = emptyMap(),
     /** Por la ventaja o desventaja de estilo. */
     val edge: Double = 1.0,
+    /** Se lanzan por turno, uno cada [spellEvery] rondas. */
+    val spells: List<Spell> = emptyList(),
+    val spellEvery: Int = 4,
 )
 
 data class FightResult(val won: Boolean, val hpLeft: Double, val rounds: Int)
@@ -32,12 +37,15 @@ object Combat {
     const val MAX_ROUNDS = 40
     private const val CRIT_MULTIPLIER = 1.75
     private const val BOLT_EVERY = 3
+    private const val FIRST_SPELL = 2
 
     /** Combate por turnos sin intervención. El héroe pega primero; agotar los turnos cuenta como derrota. */
     fun fight(hero: Fighter, heroHp: Double, monster: Fighter, rng: Rng): FightResult {
         var hp = heroHp
         var enemy = monster.maxHp
         var windUsed = false
+        var casts = 0
+        var weakened = 1.0
         val specials = hero.specials
         for (round in 1..MAX_ROUNDS) {
             var blow = hit(hero, monster, rng)
@@ -45,10 +53,20 @@ object Combat {
             specials[SpecialType.RAGE]?.let { blow *= 1 + it * (1 - (hp / hero.maxHp).coerceIn(0.0, 1.0)) }
             specials[SpecialType.MINION]?.let { blow += hero.attack * hero.edge * it * 100 / (100 + monster.defense) }
             if (round % BOLT_EVERY == 0) specials[SpecialType.BOLT]?.let { blow += hero.attack * hero.edge * it }
+            var shield = 1.0
+            if (hero.spells.isNotEmpty() && round % hero.spellEvery == FIRST_SPELL) {
+                val spell = hero.spells[casts++ % hero.spells.size]
+                when (spell.effect) {
+                    SpellEffect.BOLT -> blow += hero.attack * hero.edge * spell.value
+                    SpellEffect.HEAL -> hp = min(hero.maxHp, hp + hero.maxHp * spell.value)
+                    SpellEffect.SHIELD -> shield = 1 - spell.value
+                    SpellEffect.WEAKEN -> weakened *= 1 - spell.value
+                }
+            }
             enemy -= blow
             if (enemy <= 0) return FightResult(true, hp, round)
 
-            var taken = hit(monster, hero, rng)
+            var taken = hit(monster, hero, rng) * shield * weakened
             specials[SpecialType.THICK_SKIN]?.let { if (hp < hero.maxHp / 2) taken *= 1 - it }
             hp -= taken
             if (!windUsed && hp > 0 && hp < hero.maxHp / 4) specials[SpecialType.SECOND_WIND]?.let {
