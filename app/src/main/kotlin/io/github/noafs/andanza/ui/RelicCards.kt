@@ -35,7 +35,7 @@ import io.github.noafs.andanza.core.Stat
 import io.github.noafs.andanza.core.TaskTag
 import kotlin.math.ceil
 
-val rarityColors = listOf(Palette.parchment, Palette.moss, Palette.sky, Color(0xFFD898F8), Palette.ochre)
+val rarityColors get() = listOf(Palette.parchment, Palette.moss, Palette.sky, Palette.violet, Palette.ochre)
 private val strangeTint = Tint(Color(0xFF8890B8), Color(0xFF505880), Color(0xFFC0C8E8))
 
 @Composable

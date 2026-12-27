@@ -1,6 +1,7 @@
 package io.github.noafs.andanza
 
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -9,6 +10,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -38,6 +40,8 @@ class TestApp : AndanzaApp() {
     override fun vault() = MemoryVault()
     override fun readingVault() = MemoryVault()
     override fun web() = fakeHardcover
+    override fun cloudVault() = cloudSecret
+    override fun dav() = fakeCloud
 }
 
 /** Recorre la app real de principio a fin. Las capturas quedan en app/build/capturas. */
@@ -181,10 +185,55 @@ class AppTest {
         shot("9-cronica")
         rule.onNodeWithText("Ajustes").performClick()
         shot("10-ajustes")
+        for ((label, name) in listOf("Claro" to "claro", "AMOLED" to "amoled", "Tinta electrónica" to "tinta")) {
+            rule.onNodeWithText("Ajustes").performScrollTo()
+            rule.onNodeWithText(label).performScrollTo().performClick()
+            rule.waitForIdle()
+            shot("tema-$name-ajustes")
+            for (tab in listOf("Camino", "Héroe", "Talentos", "Poblado")) { rule.onNode(hasText(tab) and isSelectable()).performClick(); rule.waitForIdle(); shot("tema-$name-${tab.replace('é', 'e')}") }
+            rule.onNodeWithText("Ajustes").performClick()
+        }
+        assertEquals("la tinta electrónica empieza quieta", Look(Theme.EINK, animations = false), chosenLook.value)
+        rule.onNodeWithText("Oscuro").performScrollTo().performClick()
+        assertEquals(Look(), chosenLook.value)
+
+        fakeCloud.reset("https://casa.example/remote.php/webdav/")
+        rule.onNodeWithText("Dirección").performScrollTo().performTextInput("casa.example")
+        rule.onNodeWithText("Usuario").performScrollTo().performTextInput("maite")
+        rule.onNodeWithText("Contraseña de aplicación").performScrollTo().performTextInput("secreta")
+        rule.onNodeWithText("Conectar la nube").performScrollTo().performClick()
+        waitText("Última copia")
+        rule.onNodeWithText("Guardar ahora").performScrollTo()
+        shot("10a-nube")
+
         rule.onNodeWithText("Empezar de nuevo").performScrollTo().performClick()
         rule.onNodeWithText("Cancelar").performClick()
         assertEquals("Maite", model.save.value!!.game!!.heroName)
         assertEquals(0, rule.onAllNodesWithText("¿Empezar de nuevo?").fetchSemanticsNodes().size)
+
+        // Se borra todo y vuelve desde la nube.
+        rule.onNodeWithText("Empezar de nuevo").performScrollTo().performClick()
+        rule.onNodeWithText("Borrar y empezar").performClick()
+        waitText("¿Quién se pone en camino?")
+        rule.onNodeWithText("Ya tengo una partida guardada").performScrollTo().performClick()
+        model.saveToCloud()
+        waitText("En tu nube hay otra partida")
+        shot("10b-recuperar")
+        rule.onNodeWithText("Traer la de la nube").performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game?.heroName == "Maite" }
+
+        // Lo mismo con un archivo, y vuelta atrás.
+        val file = File(rule.activity.cacheDir, "copia.json")
+        model.saveTo(Uri.fromFile(file))
+        rule.waitUntil(5_000) { model.file.value == FileNews.Saved }
+        model.manage { nameHero(it, "Otra") }
+        rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Otra" }
+        model.openFrom(Uri.fromFile(file))
+        rule.waitUntil(5_000) { model.file.value is FileNews.Found }
+        model.restoreFile((model.file.value as FileNews.Found).backup)
+        rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Maite" && model.canGoBack.value }
+        model.goBack()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Otra" }
     }
 
     /** Lo que se lee o dice el lector de pantalla y sigue en español. */
@@ -197,12 +246,17 @@ class AppTest {
 
     @Test
     fun enIngles() {
+        cloudSecret.clear()
         waitText("Language")
         rule.onNodeWithText("English").performClick()
         // Las dos pruebas comparten carpeta y puede quedar la partida de la otra.
         model.restart()
         waitText("Who is setting out?")
         assertEquals(emptyList<String>(), spanishLeft())
+        rule.onNodeWithText("I already have a saved game").performScrollTo().performClick()
+        waitText("Restore a game")
+        assertEquals(emptyList<String>(), spanishLeft())
+        rule.onNodeWithText("Start a new one").performScrollTo().performClick()
         rule.onNodeWithText("Name").performTextInput("Ana")
         shot("en-1-elegir")
         rule.onNodeWithText("Start").performClick()

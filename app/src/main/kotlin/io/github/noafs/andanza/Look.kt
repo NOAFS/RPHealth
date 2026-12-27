@@ -1,0 +1,17 @@
+package io.github.noafs.andanza
+
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** Los códigos se guardan en los ajustes: no se pueden cambiar. */
+enum class Theme(val code: String, private val es: String, private val en: String) {
+    LIGHT("claro", "Claro", "Light"), DARK("oscuro", "Oscuro", "Dark"), SYSTEM("sistema", "Seguir al sistema", "Follow system"),
+    AMOLED("amoled", "AMOLED", "AMOLED"), EINK("tinta", "Tinta electrónica", "E-ink");
+
+    val label get() = tr(es, en)
+}
+
+/** Cómo se ve el juego en este teléfono. No va con la partida. */
+data class Look(val theme: Theme = Theme.DARK, val animations: Boolean = true)
+
+/** Se cambia con [AndanzaApp.show]. */
+val chosenLook = MutableStateFlow(Look())

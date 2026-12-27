@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Solo para leer el progreso de Hardcover, y solo si la persona lo conecta. Lo usa reading/Hardcover.kt y nada más. -->
+    <!-- Solo para leer el progreso de Hardcover y guardar la copia en la nube de la persona, y solo si los conecta. Lo usan reading/Hardcover.kt y backup/Cloud.kt. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-permission android:name="android.permission.health.READ_STEPS" />

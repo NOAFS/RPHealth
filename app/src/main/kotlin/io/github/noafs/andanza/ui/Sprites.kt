@@ -65,7 +65,7 @@ fun DrawScope.sprite(s: Sprite, tint: Tint, topLeft: Offset, pixel: Float, flip:
 
 @Composable
 fun SpriteImage(s: Sprite, tint: Tint, modifier: Modifier = Modifier) {
-    Canvas(modifier.clearAndSetSemantics {}) {
+    Canvas(modifier.clearAndSetSemantics {}.inked()) {
         val pixel = floor(minOf(size.width / s.width, size.height / s.height)).coerceAtLeast(1f)
         sprite(s, tint, Offset((size.width - s.width * pixel) / 2, size.height - s.height * pixel), pixel)
     }

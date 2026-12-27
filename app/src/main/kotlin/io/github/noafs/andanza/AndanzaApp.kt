@@ -1,6 +1,10 @@
 package io.github.noafs.andanza
 
 import android.app.Application
+import io.github.noafs.andanza.backup.Backup
+import io.github.noafs.andanza.backup.Cloud
+import io.github.noafs.andanza.backup.Dav
+import io.github.noafs.andanza.backup.RealDav
 import io.github.noafs.andanza.core.Content
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.Language
@@ -22,9 +26,17 @@ open class AndanzaApp : Application() {
     val hardcover by lazy { Hardcover(readingVault(), web()) }
     val repository by lazy { GameRepository(File(filesDir, "partida.json"), health, tasks = { link.readDays() }, books = { hardcover.read() }, firstEngine = Engine(Content.of(language))) }
 
+    val cloud by lazy { Cloud(cloudVault(), dav(), current = { repository.ensureLoaded(); repository.save.value }, read = { Backup.read(it, repository.engine) }) }
+
     override fun onCreate() {
         super.onCreate()
         chosenLanguage.value = Language.of(settings.getString(LANGUAGE, null))
+        chosenLook.value = Look(Theme.entries.firstOrNull { it.code == settings.getString(THEME, null) } ?: Theme.DARK, settings.getBoolean(ANIMATIONS, true))
+    }
+
+    fun show(look: Look) {
+        settings.edit().putString(THEME, look.theme.code).putBoolean(ANIMATIONS, look.animations).apply()
+        chosenLook.value = look
     }
 
     fun speak(l: Language) {
@@ -36,9 +48,13 @@ open class AndanzaApp : Application() {
 
     protected open fun vault(): Vault = KeystoreVault(File(noBackupFilesDir, "urdimbre"))
     protected open fun readingVault(): Vault = KeystoreVault(File(noBackupFilesDir, "hardcover"), "hardcover")
+    protected open fun cloudVault(): Vault = KeystoreVault(File(noBackupFilesDir, "nube"), "nube")
+    protected open fun dav(): Dav = RealDav
     protected open fun web(): Web = RealWeb
 
     private companion object {
         const val LANGUAGE = "idioma"
+        const val THEME = "tema"
+        const val ANIMATIONS = "animaciones"
     }
 }

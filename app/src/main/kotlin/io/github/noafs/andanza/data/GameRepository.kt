@@ -56,6 +56,11 @@ class GameRepository(
     /** null mientras se lee el archivo por primera vez. */
     val save = mutableSave.asStateFlow()
 
+    /** Lo que había antes de recuperar una copia. */
+    private val previous = File(file.parentFile, "partida-anterior.json")
+    private val mutableCanGoBack = MutableStateFlow(false)
+    val canGoBack = mutableCanGoBack.asStateFlow()
+
     val healthError = MutableStateFlow(false)
 
     fun now(): Long = clock() + (mutableSave.value?.clockOffset ?: 0)
@@ -63,7 +68,23 @@ class GameRepository(
 
     suspend fun start(heroId: String, name: String? = null) = change { it.copy(game = engine.newGame(heroId, now(), name = name)) }
 
-    suspend fun restart() = change { Save() }
+    suspend fun restart() {
+        change { Save() }
+        withContext(Dispatchers.IO) { previous.delete() }
+        mutableCanGoBack.value = false
+    }
+
+    /** Pone una partida guardada fuera. La que había se aparta, y con [goBack] se vuelve a ella. */
+    suspend fun restore(save: Save) = change { old ->
+        if (old.game != null) withContext(Dispatchers.IO) { write(previous, json.encodeToString(Save.serializer(), old)) }
+        mutableCanGoBack.value = old.game != null
+        save
+    }
+
+    suspend fun goBack() {
+        val save = withContext(Dispatchers.IO) { runCatching { read(previous) }.getOrNull() } ?: return
+        restore(save)
+    }
 
     /** Lee salud y tareas, y juega el tiempo pasado. Devuelve un resumen si ha sido una ausencia larga. */
     suspend fun sync(): Absence? {
@@ -147,7 +168,7 @@ class GameRepository(
         if (loaded) return
         mutableSave.value = withContext(Dispatchers.IO) {
             try {
-                json.decodeFromString(Save.serializer(), AtomicFile(file).readFully().decodeToString()).let { it.copy(game = it.game?.let(engine::migrate)) }
+                read(file)
             } catch (_: FileNotFoundException) {
                 Save()
             } catch (e: IllegalArgumentException) {
@@ -157,6 +178,7 @@ class GameRepository(
                 Save()
             }
         }
+        mutableCanGoBack.value = withContext(Dispatchers.IO) { previous.exists() }
         loaded = true
     }
 
@@ -165,13 +187,15 @@ class GameRepository(
         val old = mutableSave.value!!
         val next = withContext(Dispatchers.Default) { block(old) }
         if (next != old) {
-            withContext(Dispatchers.IO) { write(json.encodeToString(Save.serializer(), next)) }
+            withContext(Dispatchers.IO) { write(file, json.encodeToString(Save.serializer(), next)) }
             mutableSave.value = next
         }
     }
 
-    private fun write(text: String) {
-        val atomic = AtomicFile(file)
+    private fun read(from: File): Save = json.decodeFromString(Save.serializer(), AtomicFile(from).readFully().decodeToString()).let { it.copy(game = it.game?.let(engine::migrate)) }
+
+    private fun write(to: File, text: String) {
+        val atomic = AtomicFile(to)
         val out = atomic.startWrite()
         try {
             out.write(text.encodeToByteArray())

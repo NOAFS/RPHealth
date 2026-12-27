@@ -75,7 +75,7 @@ fun GameApp(model: GameViewModel) {
             when {
                 current == null -> Box(Modifier.fillMaxSize())
                 chosen == null -> ChooseLanguage(model::speak)
-                current.game == null -> ChooseHero(model.engine.content) { id, name -> tab = Tab.CAMINO; settings = false; model.start(id, name) }
+                current.game == null -> ChooseHero(model) { id, name -> tab = Tab.CAMINO; settings = false; model.start(id, name) }
                 current.game.heroName == null -> NameHero(current.game) { name -> model.manage { nameHero(it, name) } }
                 else -> Game(model, current, current.game, tab, settings) { t, open -> tab = t; settings = open }
             }
@@ -133,7 +133,21 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tab: Tab, s
 }
 
 @Composable
-private fun ChooseHero(content: Content, start: (String, String) -> Unit) {
+private fun ChooseHero(model: GameViewModel, start: (String, String) -> Unit) {
+    val content = model.engine.content
+    var restoring by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = restoring) { restoring = false }
+    if (restoring) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp).widthIn(max = 640.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(tr("Recuperar una partida", "Restore a game"), style = MaterialTheme.typography.headlineSmall)
+            SaveCards(model, hasGame = false)
+            LinkButton(tr("Empezar una nueva", "Start a new one")) { restoring = false }
+        }
+        return
+    }
     var chosen by rememberSaveable { mutableStateOf(content.heroes.first().id) }
     var name by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -143,6 +157,7 @@ private fun ChooseHero(content: Content, start: (String, String) -> Unit) {
         ) {
             Text(tr("¿Quién se pone en camino?", "Who is setting out?"), style = MaterialTheme.typography.headlineSmall)
             Body(tr("Tu héroe avanza solo. Lo que caminas, entrenas y duermes lo hace más fuerte y le da energía para seguir.", "Your hero travels alone. Walking, training and sleeping make them stronger and give them the energy to go on."))
+            LinkButton(tr("Ya tengo una partida guardada", "I already have a saved game")) { restoring = true }
             content.heroes.forEach { hero -> HeroOption(content, hero, hero.id == chosen) { chosen = hero.id } }
             Muted(tr("Esto solo decide el aspecto y por dónde empieza. Después podrá aprender de todas las zonas.", "This only decides the look and the starting region. Later they can learn from every region."))
         }

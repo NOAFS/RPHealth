@@ -14,13 +14,16 @@ Nunca sus nombres. Si en Urdimbre eliges compartir alguna
 etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos
 de salud. Está apagado hasta que lo conectas, va cifrado y no sale del teléfono.
 
-Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Es lo único para lo que usa internet: pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.
+Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.
 
-- Tus datos de salud no salen del teléfono.
+Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada por el camino (https), y la contraseña se guarda cifrada en el teléfono. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.
+
+- Solo usa internet para Hardcover y para tu nube, si los conectas.
+- Fuera de la copia que tú guardes, tus datos de salud no salen del teléfono.
 - No hay cuentas propias, anuncios ni estadísticas de uso.
 - No escribe nada en Health Connect.
-- Los totales diarios se guardan con la partida unos 35 días. No se incluyen en la copia de seguridad en la nube; sí se copian al pasar tus datos de un teléfono a otro.
-- Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado y Hardcover en Héroe cuando quieras.
+- Los totales diarios se guardan con la partida unos 35 días. No se incluyen en la copia de seguridad de Android; sí se copian al pasar tus datos de un teléfono a otro.
+- Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube en Ajustes, Urdimbre en Poblado y Hardcover en Héroe cuando quieras.
 
 ---
 
@@ -37,10 +40,13 @@ Andanza reads four kinds of data from Health Connect and uses them only for the 
 
 If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is off until you connect it, it is encrypted and it never leaves the phone.
 
-If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. That is the only thing it uses the internet for: it asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it.
+If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. It asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it.
 
-- Your health data never leaves the phone.
+If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted on the way (https), and the password is kept encrypted on the phone. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it.
+
+- It only uses the internet for Hardcover and for your cloud, if you connect them.
+- Apart from the copy you save, your health data never leaves the phone.
 - There are no accounts of our own, ads or usage statistics.
 - Nothing is written to Health Connect.
-- Daily totals are kept with your game for about 35 days. They are not included in cloud backups; they are copied when you move your data from one phone to another.
-- You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect Urdimbre in Village and Hardcover in Hero whenever you want.
+- Daily totals are kept with your game for about 35 days. They are not included in Android's cloud backups; they are copied when you move your data from one phone to another.
+- You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud in Settings, Urdimbre in Village and Hardcover in Hero whenever you want.

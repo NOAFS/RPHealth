@@ -86,7 +86,7 @@ fun ReadingCard(model: GameViewModel) {
             var key by remember { mutableStateOf("") }
             now.problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
             Body(tr("Cada página enseña hechizos, y terminar un libro da uno especial con su nombre. El progreso se lee de tu cuenta de Hardcover.", "Every page teaches spells, and finishing a book gives a special one named after it. Progress is read from your Hardcover account."))
-            Muted(tr("Solo entonces el juego usa internet. Tus datos de salud no salen del teléfono.", "Only then does the game use the internet. Your health data never leaves the phone."))
+            Muted(tr("El juego se lo pregunta a Hardcover por internet y no le envía nada de tu salud ni de tu partida.", "The game asks Hardcover over the internet and sends it nothing about your health or your game."))
             if (model.canSignInToHardcover) MainButton(tr("Conectar con Hardcover", "Connect to Hardcover"), onClick = model::connectHardcover)
             if (typing) {
                 OutlinedTextField(
