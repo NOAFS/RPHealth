@@ -1,5 +1,7 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.language
+import io.github.noafs.andanza.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -33,19 +35,19 @@ import io.github.noafs.andanza.core.Stance
 import kotlin.math.roundToInt
 
 private fun metricName(m: Metric) = when (m) {
-    Metric.STEPS -> "pasos"
-    Metric.FLOORS -> "pisos"
+    Metric.STEPS -> tr("pasos", "steps")
+    Metric.FLOORS -> tr("pisos", "floors")
     Metric.CARDIO_MIN -> "cardio"
-    Metric.STRENGTH_MIN -> "fuerza"
-    Metric.CALM_MIN -> "yoga y estiramientos"
-    Metric.SLEEP_MIN -> "sueño"
-    Metric.READING_PAGES -> "lectura"
-    Metric.VARIETY -> "variedad"
-    Metric.STREAK -> "constancia"
+    Metric.STRENGTH_MIN -> tr("fuerza", "strength")
+    Metric.CALM_MIN -> tr("yoga y estiramientos", "yoga and stretching")
+    Metric.SLEEP_MIN -> tr("sueño", "sleep")
+    Metric.READING_PAGES -> tr("lectura", "reading")
+    Metric.VARIETY -> tr("variedad", "variety")
+    Metric.STREAK -> tr("constancia", "consistency")
 }
 
 private fun sources(c: Content, a: Attribute) =
-    "Sube con " + c.conversions.filter { it.attribute == a }.map { metricName(it.metric) }.let { if (it.size < 2) it.joinToString() else it.dropLast(1).joinToString() + " y " + it.last() } + "."
+    tr("Sube con ", "Rises with ") + c.conversions.filter { it.attribute == a }.map { metricName(it.metric) }.let { if (it.size < 2) it.joinToString() else it.dropLast(1).joinToString() + tr(" y ", " and ") + it.last() } + "."
 
 @Composable
 fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
@@ -53,42 +55,46 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
     val content = engine.content
     val hero = content.hero(s.heroId)
     var choosing by rememberSaveable { mutableStateOf(false) }
+    // De quién se está cambiando el nombre. Vacío es el héroe.
+    var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Portrait(hero.id, Modifier.size(88.dp, 104.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("${hero.name}, nivel ${engine.heroLevel(s)}", style = MaterialTheme.typography.titleMedium)
-                    Body("Entrena en la zona de ${engine.talents.region(s.region).name}.")
+                    Text(tr("${engine.heroName(s)}, nivel ${engine.heroLevel(s)}", "${engine.heroName(s)}, level ${engine.heroLevel(s)}"), style = MaterialTheme.typography.titleMedium)
+                    Body(tr("Entrena en la zona de ${engine.talents.region(s.region).name}.", "Training in the ${engine.talents.region(s.region).name} region."))
                 }
             }
-            LinkButton(if (choosing) "Dejarlo como está" else "Cambiar de aspecto") { choosing = !choosing }
+            if (renaming == "") RenameBox(engine.heroName(s), canBeEmpty = false, onSave = { name -> model.manage { nameHero(it, name) } }) { renaming = null }
+            else LinkButton(tr("Cambiar nombre", "Rename")) { renaming = "" }
+            LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de aspecto", "Change appearance")) { choosing = !choosing }
             if (choosing) content.heroes.forEach { h ->
                 HeroOption(content, h, h.id == s.heroId) { model.manage { chooseHero(it, h.id) }; choosing = false }
             }
         }
-        Card("Atributos") {
-            Muted("Son permanentes: nunca bajan.")
+        Card(tr("Atributos", "Attributes")) {
+            Muted(tr("Son permanentes: nunca bajan.", "They are permanent: they never go down."))
             Attribute.entries.forEach { a ->
                 val points = s.attributePoints[a] ?: 0.0
                 val level = engine.attributeLevel(points)
                 val from = engine.pointsForLevel(level)
                 val to = engine.pointsForLevel(level + 1)
-                Bar(a.label, "Nivel $level", (points - from) / (to - from), Palette.moss, sources(content, a))
+                Bar(a.label(language), tr("Nivel $level", "Level $level"), (points - from) / (to - from), Palette.moss, sources(content, a))
             }
         }
-        Card("En combate") {
+        Card(tr("En combate", "In combat")) {
             val f = engine.heroFighter(s)
-            StatRow("Vida", number(f.maxHp))
-            StatRow("Ataque", number(f.attack))
-            StatRow("Defensa", number(f.defense))
-            StatRow("Golpe crítico", "${(f.crit * 100).roundToInt()} %")
-            StatRow("Percepción", "${(engine.perception(s) * 100).roundToInt()} %")
-            StatRow("Esquiva", "${(f.dodge * 100).roundToInt()} %")
+            StatRow(tr("Vida", "Health"), number(f.maxHp))
+            StatRow(tr("Ataque", "Attack"), number(f.attack))
+            StatRow(tr("Defensa", "Defense"), number(f.defense))
+            StatRow(tr("Golpe crítico", "Critical hit"), "${(f.crit * 100).roundToInt()}$percentSign")
+            StatRow(tr("Percepción", "Perception"), "${(engine.perception(s) * 100).roundToInt()}$percentSign")
+            StatRow(tr("Esquiva", "Dodge"), "${(f.dodge * 100).roundToInt()}$percentSign")
         }
-        Card("Armas") {
+        Card(tr("Armas", "Weapons")) {
             val now = engine.weaponFor(s, engine.monsterAt(s.stage).style)
-            if (s.weapons.isEmpty()) Muted("Nada todavía. Las irá encontrando.")
+            if (s.weapons.isEmpty()) Muted(tr("Nada todavía. Las irá encontrando.", "Nothing yet. They will turn up."))
             s.weapons.values.sortedByDescending { engine.weaponPower(s, it) }.forEach { w ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     ItemIcon(w)
@@ -96,70 +102,79 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                         Text(engine.gearName(w), style = MaterialTheme.typography.bodyMedium, color = rarityColors[w.rarity])
                         Muted("${engine.weaponKind(w)}, ${content.rarities[w.rarity].name.lowercase()}")
                         AuraNote(engine, s, w)
-                        if (engine.weaponCap(s, w) < w.level) Muted("Aún no le saca todo el partido: falta nivel en su zona.")
+                        if (engine.weaponCap(s, w) < w.level) Muted(tr("Aún no le saca todo el partido: falta nivel en su zona.", "Not at its full potential yet: more levels needed in its region."))
                     }
-                    if (w == now) Text("En uso", color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
+                    if (w == now) Text(tr("En uso", "In use"), color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Muted("Usa la que más conviene contra cada enemigo. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.")
+            Muted(tr("Usa la que más conviene contra cada enemigo. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.", "Uses whichever works best against each enemy. Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them."))
         }
-        Card("Equipo") {
+        Card(tr("Equipo", "Gear")) {
             Slot.entries.filter { it != Slot.ARMA }.forEach { slot ->
                 val item = s.gear[slot]
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (item != null) ItemIcon(item)
                     Column(Modifier.weight(1f)) {
-                        Text(item?.let(engine::gearName) ?: "Nada todavía", style = MaterialTheme.typography.bodyMedium, color = item?.let { rarityColors[it.rarity] } ?: Palette.muted)
-                        Muted(item?.let { "${slot.label}, ${content.rarities[it.rarity].name.lowercase()}" } ?: slot.label)
+                        Text(item?.let(engine::gearName) ?: tr("Nada todavía", "Nothing yet"), style = MaterialTheme.typography.bodyMedium, color = item?.let { rarityColors[it.rarity] } ?: Palette.muted)
+                        Muted(item?.let { "${slot.label(language)}, ${content.rarities[it.rarity].name.lowercase()}" } ?: slot.label(language))
                         if (item != null) AuraNote(engine, s, item)
                     }
                     if (item != null) Body("+${s.temper[slot] ?: 0}")
                 }
             }
-            Muted("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.")
+            Muted(tr("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.", "Equipped and forged automatically. The forging limit is now +${engine.temperCap(s)} and rises with your level."))
         }
         UnknownCard(model, s)
         SpellsCard(model, s)
         CraftsCard(model, s)
-        if (s.familiars.isNotEmpty()) Card("Familiares") {
+        if (s.familiars.isNotEmpty()) Card(tr("Familiares", "Familiars")) {
             content.familiars.filter { it.id in s.familiars }.forEach { f ->
                 val active = engine.activeFamiliar(s)?.id == f.id
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     familiarSprites[f.id]?.let { SpriteImage(it, plainTint, Modifier.size(40.dp)) }
                     Column(Modifier.weight(1f)) {
                         val level = engine.familiarLevel(s.familiars.getValue(f.id))
-                        Body("${f.name}, nivel $level")
+                        Body(tr("${engine.familiarName(s, f)}, nivel $level", "${engine.familiarName(s, f)}, level $level"))
                         Muted("${f.text} ${statName(f.stat).replaceFirstChar { it.uppercase() }} ${percent(f.perLevel * level)}.")
                     }
-                    if (active) Text("Contigo", color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
-                    else TextButton(onClick = { model.manage { it.copy(familiarChoice = f.id) } }) { Text("Llevar") }
+                    CompanionButtons(engine.familiarName(s, f), active, onRename = { renaming = f.id }) { model.manage { it.copy(familiarChoice = f.id) } }
                 }
+                if (renaming == f.id) RenameBox(engine.familiarName(s, f), canBeEmpty = true, onSave = { name -> model.manage { rename(it, f.id, name) } }) { renaming = null }
             }
         }
-        if (s.allies.isNotEmpty()) Card("Aliados") {
-            Muted("Pelean a su lado y suben ganando combates. Va uno cada vez, además del familiar.")
+        if (s.allies.isNotEmpty()) Card(tr("Aliados", "Allies")) {
+            Muted(tr("Pelean a su lado y suben ganando combates. Va uno cada vez, además del familiar.", "They fight alongside the hero and level up by winning. One at a time, as well as the familiar."))
             content.allies.filter { it.id in s.allies }.forEach { a ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     SpriteImage(allySprites.getValue(a.id), allyTints.getValue(a.id), Modifier.background(Palette.backdrop, pixelCorners).padding(4.dp).size(44.dp, 52.dp))
                     Column(Modifier.weight(1f)) {
                         val level = engine.allyLevel(s.allies.getValue(a.id))
-                        Body("${a.name}, nivel $level")
+                        Body(tr("${engine.allyName(s, a)}, nivel $level", "${engine.allyName(s, a)}, level $level"))
                         Muted("${a.text} ${statName(a.stat).replaceFirstChar { it.uppercase() }} ${percent(a.perLevel * level)}.")
                     }
-                    if (engine.activeAlly(s) == a) Text("Contigo", color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
-                    else TextButton(onClick = { model.manage { it.copy(allyChoice = a.id) } }, Modifier.semantics { contentDescription = "Llevar a ${a.name}" }) { Text("Llevar") }
+                    CompanionButtons(engine.allyName(s, a), engine.activeAlly(s) == a, onRename = { renaming = a.id }) { model.manage { it.copy(allyChoice = a.id) } }
                 }
+                if (renaming == a.id) RenameBox(engine.allyName(s, a), canBeEmpty = true, onSave = { name -> model.manage { rename(it, a.id, name) } }) { renaming = null }
             }
         }
         ReadingCard(model)
-        Card("Consejos para el héroe") {
-            Muted("Opcional. Si no tocas nada, se apaña.")
-            Body("Forma de luchar")
-            Choices(Stance.entries, s.stance, { it.label }) { v -> model.manage { it.copy(stance = v) } }
-            Muted(s.stance.text + ".")
-            Body("Qué forjar")
-            Choices(ForgeFocus.entries, s.forgeFocus, { it.label }) { v -> model.manage { it.copy(forgeFocus = v) } }
+        Card(tr("Consejos para el héroe", "Advice for the hero")) {
+            Muted(tr("Opcional. Si no tocas nada, se apaña.", "Optional. If you leave it alone, they manage."))
+            Body(tr("Forma de luchar", "Fighting style"))
+            Choices(Stance.entries, s.stance, { it.label(language) }) { v -> model.manage { it.copy(stance = v) } }
+            Muted(s.stance.text(language) + ".")
+            Body(tr("Qué forjar", "What to forge"))
+            Choices(ForgeFocus.entries, s.forgeFocus, { it.label(language) }) { v -> model.manage { it.copy(forgeFocus = v) } }
         }
+    }
+}
+
+@Composable
+private fun CompanionButtons(name: String, active: Boolean, onRename: () -> Unit, onBring: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (active) Text(tr("Contigo", "With you"), color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
+        else TextButton(onClick = onBring, Modifier.semantics { contentDescription = tr("Llevar a $name", "Bring $name") }) { Text(tr("Llevar", "Bring")) }
+        TextButton(onClick = onRename, Modifier.semantics { contentDescription = tr("Cambiar el nombre de $name", "Rename $name") }) { Text(tr("Renombrar", "Rename")) }
     }
 }
 

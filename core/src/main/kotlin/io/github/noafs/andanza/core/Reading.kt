@@ -65,7 +65,7 @@ class Spells(private val content: Content) {
 
     /** Los comunes que ya se saben y uno por cada libro terminado. */
     fun known(s: GameState): List<Spell> = content.spells.filter { it.pages <= s.library.pages } +
-        s.library.books.map { Spell(BOOK + it.bookId, "Eco de «${it.title}»", 0, it.effect, it.value) }
+        s.library.books.map { Spell(BOOK + it.bookId, content.language("Eco de «${it.title}»", "Echo of “${it.title}”"), 0, it.effect, it.value) }
 
     fun next(s: GameState): Spell? = content.spells.filter { it.pages > s.library.pages }.minByOrNull { it.pages }
 

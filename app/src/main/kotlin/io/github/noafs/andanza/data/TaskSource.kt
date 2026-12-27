@@ -1,5 +1,6 @@
 package io.github.noafs.andanza.data
 
+import io.github.noafs.andanza.tr
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.TaskLevel
 import io.github.noafs.andanza.core.TaskTag
@@ -15,9 +16,9 @@ fun interface TaskSource {
 fun emptySampleDay(date: String) = DayTasks(
     date,
     listOf(
-        TaskLevel(Urdimbre.ESSENTIAL, "Esencial", 3, 0),
-        TaskLevel(Urdimbre.IMPORTANT, "Importante", 2, 0),
-        TaskLevel(Urdimbre.IMPROVEMENT, "Opcional", 2, 0),
+        TaskLevel(Urdimbre.ESSENTIAL, tr("Esencial", "Essential"), 3, 0),
+        TaskLevel(Urdimbre.IMPORTANT, tr("Importante", "Important"), 2, 0),
+        TaskLevel(Urdimbre.IMPROVEMENT, tr("Opcional", "Optional"), 2, 0),
     ),
-    tags = listOf(TaskTag("meditar", "Meditar", 2, 0), TaskTag("leer", "Leer", 2, 0), TaskTag("guitarra", "Guitarra", 2, 0)),
+    tags = listOf(TaskTag("meditar", tr("Meditar", "Meditate"), 2, 0), TaskTag("leer", tr("Leer", "Read"), 2, 0), TaskTag("guitarra", tr("Guitarra", "Guitar"), 2, 0)),
 )

@@ -3,6 +3,10 @@ package io.github.noafs.andanza
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -13,6 +17,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import io.github.noafs.andanza.core.Appraisal
 import io.github.noafs.andanza.core.Aura
 import io.github.noafs.andanza.core.BookSpell
@@ -54,10 +59,15 @@ class AppTest {
     @Test
     fun recorridoCompleto() {
         rule.mainClock.autoAdvance = true
+        waitText("Language")
+        shot("0-idioma")
+        rule.onNodeWithText("Español").performClick()
         waitText("¿Quién se pone en camino?")
-        rule.onNodeWithText("Zarza, sombra").performScrollTo().performClick()
+        rule.onNodeWithText("Sombra").performScrollTo().performClick()
+        rule.onNodeWithText("Empezar").assertIsNotEnabled()
+        rule.onNodeWithText("Nombre").performTextInput("Maite")
         shot("1-elegir")
-        rule.onNodeWithText("Empezar con Zarza").performClick()
+        rule.onNodeWithText("Empezar").performClick()
         waitText("La Linde")
         rule.onNodeWithText("Este teléfono no tiene Health Connect", substring = true).performScrollTo().assertIsDisplayed()
         shot("2-camino-inicio")
@@ -92,6 +102,11 @@ class AppTest {
         rule.onNodeWithContentDescription("Llevar a Bruno, el caminero").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.allyChoice == "bruno" }
         shot("5d-aliados")
+        rule.onNodeWithContentDescription("Cambiar el nombre de Bruno, el caminero").performScrollTo().performClick()
+        rule.onNodeWithText("Bruno, el caminero").performTextReplacement("Koldo")
+        shot("5e-nombre")
+        rule.onNodeWithText("Guardar").performScrollTo().performClick()
+        waitText("Koldo, nivel")
 
         fakeHardcover.read = 100
         rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
@@ -168,7 +183,61 @@ class AppTest {
         shot("10-ajustes")
         rule.onNodeWithText("Empezar de nuevo").performScrollTo().performClick()
         rule.onNodeWithText("Cancelar").performClick()
-        assertEquals("zarza", model.save.value!!.game!!.heroId)
+        assertEquals("Maite", model.save.value!!.game!!.heroName)
         assertEquals(0, rule.onAllNodesWithText("¿Empezar de nuevo?").fetchSemanticsNodes().size)
+    }
+
+    /** Lo que se lee o dice el lector de pantalla y sigue en español. */
+    private fun spanishLeft(): List<String> {
+        val spanish = Regex("[áéíóúñÁÉÍÓÚÑ¿¡«»]|\\b(el|la|los|las|de|del|que|con|sin|una|nivel)\\b", RegexOption.IGNORE_CASE)
+        val nodes = rule.onAllNodes(SemanticsMatcher("todos") { true }, useUnmergedTree = true).fetchSemanticsNodes()
+        return nodes.flatMap { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+            .filter { it != "Español" && spanish.containsMatchIn(it) }
+    }
+
+    @Test
+    fun enIngles() {
+        waitText("Language")
+        rule.onNodeWithText("English").performClick()
+        // Las dos pruebas comparten carpeta y puede quedar la partida de la otra.
+        model.restart()
+        waitText("Who is setting out?")
+        assertEquals(emptyList<String>(), spanishLeft())
+        rule.onNodeWithText("Name").performTextInput("Ana")
+        shot("en-1-elegir")
+        rule.onNodeWithText("Start").performClick()
+        waitText("The Hedge")
+        model.setMadeUpHealth(true)
+        rule.waitUntil(10_000) { model.save.value!!.madeUpHealth }
+        repeat(6) { model.skipHours(24 * 7) }
+        rule.waitUntil(20_000) { model.save.value!!.let { it.clockOffset == 6 * 7 * 24 * 3_600_000L && it.game!!.lastDate == model.today() } }
+        waitText("While you were away")
+        val today = model.today()
+        model.manage { s ->
+            s.copy(
+                unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED)), gear = s.gear + (Slot.AMULETO to Item(Slot.AMULETO, 2, 20, aura = Aura.CURSED)),
+                library = s.library.copy(pages = 520.0, books = listOf(BookSpell("7", "Test book", today, SpellEffect.WEAKEN, 0.1))), crafts = mapOf("musica" to 9.0),
+            )
+        }
+        model.setSampleMode(true)
+        rule.waitUntil(5_000) { model.save.value!!.sampleMode && model.save.value!!.game!!.unknown.isNotEmpty() }
+        for (tab in listOf("Road", "Hero", "Talents", "Village", "Log", "Settings")) {
+            if (tab != "Road") rule.onNodeWithText(tab).performClick()
+            rule.waitForIdle()
+            shot("en-$tab")
+            assertEquals(tab, emptyList<String>(), spanishLeft())
+        }
+        rule.onNodeWithText("Español").performScrollTo().performClick()
+        waitText("Datos de salud")
+        assertEquals("sigue en Ajustes y con su partida", "Ana", model.save.value!!.game!!.heroName)
+
+        // Una partida de antes de que se preguntara el nombre.
+        model.manage { it.copy(heroName = null) }
+        waitText("Ponle nombre")
+        shot("0b-ponle-nombre")
+        rule.onNodeWithText("Nombre").performTextInput("Leire")
+        rule.onNodeWithText("Seguir").performScrollTo().performClick()
+        waitText("Datos de salud")
+        assertEquals("Leire", model.save.value!!.game!!.heroName)
     }
 }

@@ -27,14 +27,21 @@ enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, M
 data class Event(val time: Long, val kind: EventKind, val text: String, val count: Int = 1)
 
 @Serializable
-enum class Stance(val label: String, val text: String) {
-    PRUDENTE("Prudente", "Más defensa, menos ataque"),
-    EQUILIBRADA("Equilibrada", "Sin cambios"),
-    AUDAZ("Audaz", "Más ataque, menos defensa"),
+enum class Stance(private val es: String, private val en: String, private val textEs: String, private val textEn: String) {
+    PRUDENTE("Prudente", "Careful", "Más defensa, menos ataque", "More defense, less attack"),
+    EQUILIBRADA("Equilibrada", "Balanced", "Sin cambios", "No changes"),
+    AUDAZ("Audaz", "Bold", "Más ataque, menos defensa", "More attack, less defense");
+
+    fun label(t: Language) = t(es, en)
+    fun text(t: Language) = t(textEs, textEn)
 }
 
 @Serializable
-enum class ForgeFocus(val label: String) { EQUILIBRADA("Equilibrada"), ATAQUE("Ataque primero"), DEFENSA("Defensa primero") }
+enum class ForgeFocus(private val es: String, private val en: String) {
+    EQUILIBRADA("Equilibrada", "Balanced"), ATAQUE("Ataque primero", "Attack first"), DEFENSA("Defensa primero", "Defense first");
+
+    fun label(t: Language) = t(es, en)
+}
 
 /** Tareas de un nivel en un día. Los niveles los define la app de tareas; el juego no fija cuántos hay. */
 @Serializable
@@ -107,6 +114,10 @@ data class GameState(
     val lastDate: String,
     val rng: Long,
     val heroId: String,
+    /** El que le puso la persona. null en las partidas de antes de que se preguntara. */
+    val heroName: String? = null,
+    /** Nombres cambiados de aliados y familiares, por su id. */
+    val names: Map<String, String> = emptyMap(),
     val attributePoints: Map<Attribute, Double> = emptyMap(),
     val energy: Double,
     val hpFraction: Double = 1.0,

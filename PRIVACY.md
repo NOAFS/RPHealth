@@ -21,3 +21,26 @@ Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qu�
 - No escribe nada en Health Connect.
 - Los totales diarios se guardan con la partida unos 35 días. No se incluyen en la copia de seguridad en la nube; sí se copian al pasar tus datos de un teléfono a otro.
 - Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado y Hardcover en Héroe cuando quieras.
+
+---
+
+# Andanza privacy policy
+
+Andanza reads four kinds of data from Health Connect and uses them only for the game:
+
+| Data | What it is used for |
+| --- | --- |
+| Steps | They raise attributes and give the hero energy |
+| Floors climbed | They raise strength |
+| Workouts (type and duration) | They raise attributes and give energy |
+| Sleep (duration) | It gives energy |
+
+If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is off until you connect it, it is encrypted and it never leaves the phone.
+
+If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. That is the only thing it uses the internet for: it asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it.
+
+- Your health data never leaves the phone.
+- There are no accounts of our own, ads or usage statistics.
+- Nothing is written to Health Connect.
+- Daily totals are kept with your game for about 35 days. They are not included in cloud backups; they are copied when you move your data from one phone to another.
+- You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect Urdimbre in Village and Hardcover in Hero whenever you want.

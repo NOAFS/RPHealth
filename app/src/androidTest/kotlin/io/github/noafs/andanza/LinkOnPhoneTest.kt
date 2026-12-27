@@ -38,7 +38,7 @@ class LinkOnPhoneTest {
     fun conecta_lee_y_deja_leer() = runBlocking {
         val message = """{"format":"urdimbre game days 1","today":"2026-03-05","levels":[{"id":"essential","name":"Esencial"}],
             "days":[{"day":"2026-03-05","complete":false,"resting":false,"updated":"2026-03-05T18:40:02Z","counts":{"essential":{"planned":3,"done":2}}}]}"""
-        app.repository.start("zarza")
+        app.repository.start("zarza", "Zarza")
         val link = app.link
         link.disconnect()
         urdimbre("test_start")

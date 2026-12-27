@@ -41,12 +41,16 @@ class GameRepository(
     private val tasks: TaskSource = TaskSource { Reading.Gone },
     /** Las lecturas de la persona, o null si no hay nada nuevo que mirar. */
     private val books: suspend () -> List<BookRead>? = { null },
-    val engine: Engine = Engine(),
+    firstEngine: Engine = Engine(),
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val mutex = Mutex()
     private var loaded = false
+
+    /** Lleva los textos del juego, así que cambia con el idioma. */
+    @Volatile var engine: Engine = firstEngine
+
     private val mutableSave = MutableStateFlow<Save?>(null)
 
     /** null mientras se lee el archivo por primera vez. */
@@ -57,7 +61,7 @@ class GameRepository(
     fun now(): Long = clock() + (mutableSave.value?.clockOffset ?: 0)
     fun today(): LocalDate = engine.dateOf(now())
 
-    suspend fun start(heroId: String) = change { it.copy(game = engine.newGame(heroId, now())) }
+    suspend fun start(heroId: String, name: String? = null) = change { it.copy(game = engine.newGame(heroId, now(), name = name)) }
 
     suspend fun restart() = change { Save() }
 

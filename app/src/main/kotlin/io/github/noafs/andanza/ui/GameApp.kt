@@ -1,5 +1,13 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.chosenLanguage
+import io.github.noafs.andanza.tr
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import io.github.noafs.andanza.core.Engine
+import io.github.noafs.andanza.core.Language
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawBehind
@@ -47,35 +55,53 @@ import io.github.noafs.andanza.data.Save
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-enum class Tab(val label: String, val icon: String) {
-    CAMINO("Camino", "camino"), HEROE("Héroe", "heroe"), TALENTOS("Talentos", "talentos"), POBLADO("Poblado", "poblado"), CRONICA("Crónica", "cronica")
+enum class Tab(private val es: String, private val en: String, val icon: String) {
+    CAMINO("Camino", "Road", "camino"), HEROE("Héroe", "Hero", "heroe"), TALENTOS("Talentos", "Talents", "talentos"),
+    POBLADO("Poblado", "Village", "poblado"), CRONICA("Crónica", "Log", "cronica");
+
+    val label get() = tr(es, en)
 }
 
 @Composable
 fun GameApp(model: GameViewModel) {
     val save by model.save.collectAsStateWithLifecycle()
     val current = save
+    val chosen by chosenLanguage.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableStateOf(Tab.CAMINO) }
+    var settings by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize()) {
-        when {
-            current == null -> Box(Modifier.fillMaxSize())
-            current.game == null -> ChooseHero(model.engine.content, model::start)
-            else -> Game(model, current, current.game)
+        // Al cambiar de idioma se rehace todo, menos la pantalla en la que se está.
+        key(chosen) {
+            when {
+                current == null -> Box(Modifier.fillMaxSize())
+                chosen == null -> ChooseLanguage(model::speak)
+                current.game == null -> ChooseHero(model.engine.content) { id, name -> tab = Tab.CAMINO; settings = false; model.start(id, name) }
+                current.game.heroName == null -> NameHero(current.game) { name -> model.manage { nameHero(it, name) } }
+                else -> Game(model, current, current.game, tab, settings) { t, open -> tab = t; settings = open }
+            }
         }
     }
 }
 
+/** Lo primero que se ve. Está en los dos idiomas porque aún no se sabe cuál es el suyo. */
 @Composable
-private fun Game(model: GameViewModel, save: Save, state: GameState) {
-    var tab by rememberSaveable { mutableStateOf(Tab.CAMINO) }
-    var settings by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = settings || tab != Tab.CAMINO) { if (settings) settings = false else tab = Tab.CAMINO }
+private fun ChooseLanguage(pick: (Language) -> Unit) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Idioma\nLanguage", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Language.entries.forEach { l -> MainButton(l.label, Modifier.widthIn(max = 320.dp).fillMaxWidth()) { pick(l) } }
+    }
+}
+
+@Composable
+private fun Game(model: GameViewModel, save: Save, state: GameState, tab: Tab, settings: Boolean, go: (Tab, Boolean) -> Unit) {
+    BackHandler(enabled = settings || tab != Tab.CAMINO) { if (settings) go(tab, false) else go(Tab.CAMINO, false) }
 
     Scaffold(
         bottomBar = {
             Row(Modifier.fillMaxWidth().background(Palette.card).drawBehind { drawRect(Palette.line, size = Size(size.width, 2.dp.toPx())) }.navigationBarsPadding()) {
                 Tab.entries.forEach { t ->
                     val selected = t == tab && !settings
-                    NavItem(t.label, t.icon, selected) { tab = t; settings = false }
+                    NavItem(t.label, t.icon, selected) { go(t, false) }
                 }
             }
         },
@@ -87,14 +113,14 @@ private fun Game(model: GameViewModel, save: Save, state: GameState) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (settings) "Ajustes" else tab.label, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                    TextButton(onClick = { settings = !settings }) { Text(if (settings) "Cerrar" else "Ajustes") }
+                    Text(if (settings) tr("Ajustes", "Settings") else tab.label, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                    TextButton(onClick = { go(tab, !settings) }) { Text(if (settings) tr("Cerrar", "Close") else tr("Ajustes", "Settings")) }
                 }
                 val width = Modifier.widthIn(max = 640.dp)
                 if (settings) {
                     SettingsScreen(model, save, width)
                 } else when (tab) {
-                    Tab.CAMINO -> AdventureScreen(model, save, state, width, openChronicle = { tab = Tab.CRONICA })
+                    Tab.CAMINO -> AdventureScreen(model, save, state, width, openChronicle = { go(Tab.CRONICA, false) })
                     Tab.HEROE -> HeroScreen(model, state, width)
                     Tab.TALENTOS -> TalentsScreen(model, state, width)
                     Tab.POBLADO -> VillageScreen(model, save, state, width)
@@ -107,19 +133,60 @@ private fun Game(model: GameViewModel, save: Save, state: GameState) {
 }
 
 @Composable
-private fun ChooseHero(content: Content, start: (String) -> Unit) {
+private fun ChooseHero(content: Content, start: (String, String) -> Unit) {
     var chosen by rememberSaveable { mutableStateOf(content.heroes.first().id) }
+    var name by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier.weight(1f).widthIn(max = 640.dp).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("¿Quién se pone en camino?", style = MaterialTheme.typography.headlineSmall)
-            Body("Tu héroe avanza solo. Lo que caminas, entrenas y duermes lo hace más fuerte y le da energía para seguir.")
+            Text(tr("¿Quién se pone en camino?", "Who is setting out?"), style = MaterialTheme.typography.headlineSmall)
+            Body(tr("Tu héroe avanza solo. Lo que caminas, entrenas y duermes lo hace más fuerte y le da energía para seguir.", "Your hero travels alone. Walking, training and sleeping make them stronger and give them the energy to go on."))
             content.heroes.forEach { hero -> HeroOption(content, hero, hero.id == chosen) { chosen = hero.id } }
-            Muted("Esto solo decide el aspecto y por dónde empieza. Después podrá aprender de todas las zonas.")
+            Muted(tr("Esto solo decide el aspecto y por dónde empieza. Después podrá aprender de todas las zonas.", "This only decides the look and the starting region. Later they can learn from every region."))
         }
-        MainButton("Empezar con ${content.hero(chosen).name}", Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(16.dp)) { start(chosen) }
+        Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            NameField(name) { name = it }
+            MainButton(tr("Empezar", "Start"), Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { start(chosen, name) }
+        }
+    }
+}
+
+/** Para las partidas de antes de que se preguntara el nombre. */
+@Composable
+private fun NameHero(s: GameState, save: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Portrait(s.heroId, Modifier.size(136.dp, 160.dp))
+        Text(tr("Ponle nombre", "Name your hero"), style = MaterialTheme.typography.headlineSmall)
+        Body(tr("Ahora el nombre lo eliges tú. Tu partida sigue donde estaba.", "Now you choose the name. Your game is right where you left it."))
+        NameField(name) { name = it }
+        MainButton(tr("Seguir", "Continue"), Modifier.widthIn(max = 640.dp).fillMaxWidth(), enabled = name.isNotBlank()) { save(name) }
+    }
+}
+
+@Composable
+private fun NameField(name: String, onChange: (String) -> Unit) = OutlinedTextField(
+    name, { onChange(it.take(Engine.MAX_NAME)) }, Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+    label = { Text(tr("Nombre", "Name")) }, singleLine = true, shape = pixelCorners,
+    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+)
+
+/** Va dentro de la ficha de quien cambia de nombre. [onSave] puede recibir un texto vacío si [canBeEmpty]: vuelve al de siempre. */
+@Composable
+fun RenameBox(current: String, canBeEmpty: Boolean, onSave: (String) -> Unit, onClose: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(current.take(Engine.MAX_NAME)) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        NameField(name) { name = it }
+        if (canBeEmpty) Muted(tr("Si lo dejas vacío, vuelve a su nombre de siempre.", "Leave it empty to go back to the original name."))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SideButton(tr("Guardar", "Save"), enabled = canBeEmpty || name.isNotBlank()) { onClose(); onSave(name) }
+            TextButton(onClick = onClose) { Text(tr("Cancelar", "Cancel")) }
+        }
     }
 }
 
@@ -135,33 +202,36 @@ fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: ()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val region = content.regions.first { it.id == hero.region }
                 val first = region.talents.first()
-                Text("${hero.name}, ${region.name.lowercase()}", style = MaterialTheme.typography.titleMedium)
+                Text(region.name, style = MaterialTheme.typography.titleMedium)
                 Body(hero.text)
                 Muted("${first.name}: ${talentText(first)}")
-                Muted("Le rinde más: ${region.trains}.")
+                Muted(tr("Le rinde más: ${region.trains}.", "Gains most from: ${region.trains}."))
             }
             PickMark(selected)
         }
     }
 }
 
-fun percent(v: Double): String = "${if (v < 0) "−" else "+"}${abs(v * 100).roundToInt()}\u00A0%"
+/** En español, el signo va separado. */
+val percentSign get() = tr("\u00A0%", "%")
+
+fun percent(v: Double): String = "${if (v < 0) "−" else "+"}${abs(v * 100).roundToInt()}$percentSign"
 
 fun statName(stat: Stat): String = when (stat) {
-    Stat.HP -> "vida"
-    Stat.ATTACK -> "ataque"
-    Stat.DEFENSE -> "defensa"
-    Stat.CRIT -> "críticos"
-    Stat.DODGE -> "esquiva"
-    Stat.HEAL -> "cura entre combates"
-    Stat.LOOT -> "botín"
-    Stat.GOLD -> "oro"
-    Stat.ENERGY_COST -> "gasto de energía"
-    Stat.FORGE_COST -> "coste de forja"
-    Stat.REST -> "tiempo de reposo"
-    Stat.DAILY_ENERGY -> "energía diaria"
-    Stat.FAMILIAR -> "ayuda del familiar"
-    Stat.CURSE -> "ritmo del altar"
-    Stat.PROVISIONS -> "provisiones"
-    Stat.PERCEPTION -> "percepción"
+    Stat.HP -> tr("vida", "health")
+    Stat.ATTACK -> tr("ataque", "attack")
+    Stat.DEFENSE -> tr("defensa", "defense")
+    Stat.CRIT -> tr("críticos", "critical hits")
+    Stat.DODGE -> tr("esquiva", "dodge")
+    Stat.HEAL -> tr("cura entre combates", "healing between fights")
+    Stat.LOOT -> tr("botín", "loot")
+    Stat.GOLD -> tr("oro", "gold")
+    Stat.ENERGY_COST -> tr("gasto de energía", "energy use")
+    Stat.FORGE_COST -> tr("coste de forja", "forging cost")
+    Stat.REST -> tr("tiempo de reposo", "resting time")
+    Stat.DAILY_ENERGY -> tr("energía diaria", "daily energy")
+    Stat.FAMILIAR -> tr("ayuda del familiar", "familiar's help")
+    Stat.CURSE -> tr("ritmo del altar", "altar pace")
+    Stat.PROVISIONS -> tr("provisiones", "provisions")
+    Stat.PERCEPTION -> tr("percepción", "perception")
 }

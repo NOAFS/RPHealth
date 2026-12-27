@@ -1,5 +1,6 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.tr
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -87,12 +88,12 @@ fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) 
     val beat by rememberInfiniteTransition(label = "escena").animateFloat(
         0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "paso",
     )
-    val hero = engine.content.hero(s.heroId).name
-    val group = listOfNotNull(hero, engine.activeAlly(s)?.name?.substringBefore(',')).joinToString(" y ")
+    val hero = engine.heroName(s)
+    val group = listOfNotNull(hero, engine.activeAlly(s)?.let { engine.allyName(s, it).substringBefore(',') }).joinToString(tr(" y ", " and "))
     val description = when (s.status) {
-        HeroStatus.FIGHTING -> "$group frente a ${monster.name} en ${place.zone.name}"
-        HeroStatus.RESTING -> "$hero se recupera junto al fuego en ${place.zone.name}"
-        HeroStatus.CAMPING -> "$hero acampa en ${place.zone.name} a la espera de energía"
+        HeroStatus.FIGHTING -> tr("$group frente a ${monster.name} en ${place.zone.name}", "$group facing ${monster.name} in ${place.zone.name}")
+        HeroStatus.RESTING -> tr("$hero se recupera junto al fuego en ${place.zone.name}", "$hero recovers by the fire in ${place.zone.name}")
+        HeroStatus.CAMPING -> tr("$hero acampa en ${place.zone.name} a la espera de energía", "$hero camps in ${place.zone.name}, waiting for energy")
     }
     Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().semantics { contentDescription = description }) {
         val horizon = floor(size.height * 0.66f / scenePixel()) * scenePixel()
@@ -138,7 +139,7 @@ private fun DrawScope.glow(center: Offset, radius: Int, pixel: Float) {
 @Composable
 fun VillageScene(content: Content, s: GameState, modifier: Modifier = Modifier) {
     val built = content.buildings.filter { (s.village.levels[it.id] ?: 0) > 0 }
-    val description = if (built.isEmpty()) "Un claro vacío" else "Poblado con " + built.joinToString { it.name.lowercase() }
+    val description = if (built.isEmpty()) tr("Un claro vacío", "An empty clearing") else tr("Poblado con ", "Village with ") + built.joinToString { it.name.lowercase() }
     Canvas(modifier.fillMaxWidth().height(250.dp).semantics { contentDescription = description }) {
         landscape(Color(0xFF78C8F0), Color(0xFF58A840), floor(size.height * 0.38f / scenePixel()) * scenePixel(), 3)
         val columns = 4
