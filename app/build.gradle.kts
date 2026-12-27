@@ -73,11 +73,6 @@ android {
     }
 }
 
-// El APK de pruebas se descarga a mano en el teléfono: con el código comprimido ocupa un tercio.
-androidComponents {
-    onVariants(selector().withBuildType("debug")) { it.packaging.dex.useLegacyPackaging.set(true) }
-}
-
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.compose.bom))
