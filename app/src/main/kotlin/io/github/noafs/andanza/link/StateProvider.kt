@@ -34,8 +34,8 @@ class StateProvider : ContentProvider() {
     /** El nombre lo verifica Android. Además tiene que ser la única app de su uid. null si no está claro quién llama. */
     private fun caller(packages: PackageManager): String? = try {
         callingPackage?.takeIf { packages.getPackagesForUid(Binder.getCallingUid())?.singleOrNull() == it }
-    } catch (_: SecurityException) {
-        // Android 11 y anteriores lanzan esto cuando el nombre no corresponde a quien llama.
+    } catch (_: RuntimeException) {
+        // Si el nombre no es de quien llama o no viene, Android 11 y anteriores lanzan un error en vez de devolver null.
         null
     }
 
