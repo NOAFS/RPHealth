@@ -17,6 +17,7 @@ después de publicar en una tienda.
 - **Mantenimiento:** el sueño y el movimiento del día dan energía. Cada combate gasta. Sin energía, el héroe acampa y no pierde nada.
 - **Camino:** ocho zonas de diez etapas con un jefe al final. Al perder, vuelve al último punto de control.
 - **Solo:** equipo, forja, familiares, encargos y la bajada diaria a la Sima se resuelven sin tocar nada.
+- **Hechizos:** se aprenden leyendo y los usa cualquier héroe. Lleva pocos a la vez; elige solo o se le fijan.
 - **Poblado:** crece con tu actividad o, si lo activas, con tus tareas. Sus edificios ayudan al héroe.
 
 ## Cambiar el juego
@@ -44,6 +45,12 @@ El contrato es `docs/game.md` de ese repositorio. Aquí, `core/Urdimbre.kt` lee 
 ocupa de emparejar, cifrar y comprobar quién llama. Cada día leído sustituye al anterior; no se suma encima.
 La versión de pruebas es otra app para Android, así que se empareja aparte.
 
+## Lectura con Hardcover
+
+Las páginas leídas enseñan hechizos y cada libro terminado da uno especial. `reading/Hardcover.kt` es lo único que usa internet:
+entra con el código de dispositivo de [Hardcover](https://docs.hardcover.app/api/oauth) o con una clave personal, y solo lee.
+El identificador del juego en Hardcover es `HARDCOVER_CLIENT_ID`, en `app/build.gradle.kts`. Al conectar no cuenta lo ya leído.
+
 ## Compilar
 
 Hace falta JDK 21 y el SDK de Android 37.1.
@@ -57,7 +64,7 @@ La versión de pruebas se instala aparte (`.pruebas`) y trae en Ajustes herramie
 
 ## Privacidad y licencia
 
-La app no tiene permiso de internet. Ver [PRIVACY.md](PRIVACY.md).
+Los datos de salud no salen del teléfono. Internet solo se usa si se conecta Hardcover. Ver [PRIVACY.md](PRIVACY.md).
 
 GPL-3.0 o posterior. Ver [LICENSE](LICENSE). Las letras son [Press Start 2P](licencias/PressStart2P-OFL.txt) y
 [VT323](licencias/VT323-OFL.txt), con licencia SIL OFL 1.1. Los dibujos son propios y están en `ui/Sprites.kt`.
