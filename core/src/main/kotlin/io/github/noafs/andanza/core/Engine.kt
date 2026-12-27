@@ -404,15 +404,20 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val today = dateOf(now)
         val from = LocalDate.parse(maxOf(state.startDate, state.tasksSince ?: state.startDate))
         var s = state
-        for (day in days.sortedBy { it.date }) {
-            val date = LocalDate.parse(day.date)
+        for (read in days.sortedBy { it.date }) {
+            val date = LocalDate.parse(read.date)
             if (date.isBefore(from) || date.isAfter(today)) continue
-            val old = s.days[day.date] ?: DayLedger()
+            val old = s.days[read.date] ?: DayLedger()
+            // Una etiqueta que falta ya no se comparte: no es un cero, así que se conserva lo que se sabía de ella.
+            val shared = read.tags.map { it.id }.toSet()
+            val day = read.copy(tags = read.tags + old.tasks?.tags.orEmpty().filter { it.id !in shared }.map { it.copy(kept = true) })
             // Un día que no ha cambiado se queda con el valor que se le dio entonces.
             if (old.tasks == day && !again) continue
             // Un nivel que el juego no conoce entra con un valor modesto hasta que la persona lo ajuste.
             val unknown = day.levels.filter { it.id !in s.levelRules }.associate { it.id to LevelRule(1, false) }
-            s = s.copy(levelRules = s.levelRules + unknown)
+            // El oficio que sugiere el nombre queda fijado: cambiar de nombre una etiqueta no la cambia de oficio.
+            val guessed = day.tags.filter { it.id !in s.tagRules }.associate { it.id to tagRule(s, it) }
+            s = s.copy(levelRules = s.levelRules + unknown, tagRules = s.tagRules + guessed)
             val growth = max(old.activityGrowth, taskGrowth(s, day))
             s = s.grow(growth - old.villageGrowth, now)
             s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth)))
@@ -489,11 +494,12 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         for (tag in day.tags) {
             val rule = tagRule(state, tag)
             val craft = content.crafts.firstOrNull { it.id == rule.craft } ?: continue
-            if (tag.done > 0) done.merge(craft.id, tag.done.toDouble(), Double::plus)
+            // Una misma tarea puede llevar dos etiquetas: si van al mismo oficio cuenta la mayor, sin sumarlas.
+            if (tag.done > 0) done.merge(craft.id, tag.done.toDouble(), ::max)
             craft.metric?.let { m ->
                 // Los minutos medidos solo valen para lo que se mide en minutos.
                 val amount = tag.minutes?.takeIf { m != Metric.READING_PAGES } ?: (tag.done * rule.amount.toDouble())
-                fresh.merge(m, amount, Double::plus)
+                fresh.merge(m, amount, ::max)
             }
         }
         for ((m, v) in fresh) metrics[m] = max(metrics[m] ?: 0.0, v)
