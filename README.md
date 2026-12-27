@@ -1,0 +1,53 @@
+# Andanza
+
+Juego RPG para Android que se juega solo. El héroe avanza por su cuenta, y lo que caminas, entrenas y duermes
+(leído de [Health Connect](https://developer.android.com/health-connect)) lo hace más fuerte y le da energía.
+
+*Andanza* y el identificador `io.github.noafs.andanza` son provisionales. El identificador no se puede cambiar
+después de publicar en una tienda.
+
+## Cómo funciona
+
+- **Héroes:** cinco, cada uno con una pasiva, ventajas y un tipo de entrenamiento que le rinde más.
+- **Subidas permanentes:** pasos, pisos y entrenamientos suben vigor, fuerza, destreza y temple. Nunca bajan y tienen tope diario.
+- **Mantenimiento:** el sueño y el movimiento del día dan energía. Cada combate gasta. Sin energía, el héroe acampa y no pierde nada.
+- **Camino:** ocho zonas de diez etapas con un jefe al final. Al perder, vuelve al último punto de control.
+- **Solo:** equipo, forja, familiares, encargos y la bajada diaria a la Sima se resuelven sin tocar nada.
+- **Poblado:** crece con tu actividad o, si lo activas, con tus tareas. Sus edificios ayudan al héroe.
+
+## Cambiar el juego
+
+Héroes, zonas, monstruos, conversiones, edificios y números están en
+[`core/src/main/resources/content.json`](core/src/main/resources/content.json). Después de cambiarlo:
+
+```
+./gradlew :core:test
+```
+
+`BalanceTest` juega meses enteros con varios perfiles y avisa si el ritmo se rompe.
+
+## Partes
+
+| Módulo | Qué hace |
+| --- | --- |
+| `core` | Motor del juego en Kotlin puro. Recibe una partida y devuelve otra; no guarda nada ni lee el reloj |
+| `app` | Pantallas, guardado y lectura de Health Connect |
+
+`TaskSource` es el punto donde se conectará una app de tareas. Por ahora solo hay tareas de prueba que se marcan a mano.
+
+## Compilar
+
+Hace falta JDK 21 y el SDK de Android 37.1.
+
+```
+./gradlew :app:assembleDebug
+```
+
+La versión de pruebas se instala aparte (`.pruebas`) y trae en Ajustes herramientas para inventar datos y adelantar el reloj.
+`app/pruebas.keystore` es una clave pública solo para esa versión.
+
+## Privacidad y licencia
+
+La app no tiene permiso de internet. Ver [PRIVACY.md](PRIVACY.md).
+
+GPL-3.0 o posterior. Ver [LICENSE](LICENSE).

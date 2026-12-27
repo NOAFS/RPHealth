@@ -1,0 +1,76 @@
+package io.github.noafs.andanza
+
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import io.github.noafs.andanza.core.DayHealth
+import io.github.noafs.andanza.core.Metric
+import io.github.noafs.andanza.data.GameRepository
+import io.github.noafs.andanza.data.HealthConnectSource
+import io.github.noafs.andanza.data.HealthSource
+import java.io.File
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class GameRepositoryTest {
+    @get:Rule val folder = TemporaryFolder()
+    private var time = 1_800_000_000_000L
+    private var failing = false
+    private val health = object : HealthSource {
+        override suspend fun read(from: LocalDate, to: LocalDate): List<DayHealth> {
+            if (failing) throw SecurityException("sin permiso")
+            return listOf(DayHealth(to.toString(), mapOf(Metric.STEPS to 8000.0)))
+        }
+    }
+    private val file by lazy { File(folder.root, "partida.json") }
+    private fun repository() = GameRepository(file, health) { time }
+
+    @Test
+    fun `la partida sobrevive a cerrar la app`() = runBlocking {
+        repository().run { start("roble"); sync(); time += 5 * 3_600_000; assertNotNull(sync()) }
+        val saved = repository().also { it.ensureLoaded() }.save.value!!.game!!
+        assertEquals("roble", saved.heroId)
+        assertTrue(saved.totals.victories > 0)
+        assertTrue(saved.attributePoints.values.sum() > 0)
+    }
+
+    @Test
+    fun `si falla la lectura no se juega el tiempo y luego se recupera`() = runBlocking {
+        val r = repository()
+        r.start("roble")
+        val before = r.save.value
+        failing = true
+        time += 10 * 3_600_000
+        assertNull(r.sync())
+        assertEquals(before, r.save.value)
+        assertTrue(r.healthError.value)
+        failing = false
+        assertEquals(10, r.sync()!!.hours)
+    }
+
+    @Test
+    fun `un guardado roto se aparta sin borrarlo`() = runBlocking {
+        file.writeText("{roto")
+        val r = repository()
+        r.ensureLoaded()
+        assertNull(r.save.value!!.game)
+        assertEquals("{roto", folder.root.listFiles()!!.single { it.name.startsWith("partida-ilegible") }.readText())
+    }
+
+    @Test
+    fun `caminar no cuenta dos veces`() {
+        assertNull(HealthConnectSource.exerciseMetric(ExerciseSessionRecord.EXERCISE_TYPE_WALKING))
+        assertEquals(Metric.CARDIO_MIN, HealthConnectSource.exerciseMetric(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING))
+        assertEquals(Metric.CALM_MIN, HealthConnectSource.exerciseMetric(ExerciseSessionRecord.EXERCISE_TYPE_YOGA))
+    }
+}

@@ -1,0 +1,97 @@
+package io.github.noafs.andanza.core
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class Item(val slot: Slot, val rarity: Int, val level: Int)
+
+@Serializable
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP }
+
+/** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
+@Serializable
+data class Event(val time: Long, val kind: EventKind, val text: String, val count: Int = 1)
+
+@Serializable
+enum class Stance(val label: String, val text: String) {
+    PRUDENTE("Prudente", "Más defensa, menos ataque"),
+    EQUILIBRADA("Equilibrada", "Sin cambios"),
+    AUDAZ("Audaz", "Más ataque, menos defensa"),
+}
+
+@Serializable
+enum class ForgeFocus(val label: String) { EQUILIBRADA("Equilibrada"), ATAQUE("Ataque primero"), DEFENSA("Defensa primero") }
+
+/** Tareas de un nivel en un día. Los niveles los define la app de tareas; el juego no fija cuántos hay. */
+@Serializable
+data class TaskLevel(val id: String, val name: String, val due: Int, val done: Int)
+
+@Serializable
+data class DayTasks(val date: String, val levels: List<TaskLevel>, val rest: Boolean = false, val updatedAt: Long = 0)
+
+/** Lo que aporta al poblado completar un nivel entero en un día. Si es [required] y queda algo, ese día no crece. */
+@Serializable
+data class LevelRule(val growth: Int, val required: Boolean)
+
+@Serializable
+data class DayHealth(val date: String, val metrics: Map<Metric, Double>)
+
+/** Lo ya abonado de cada día. Permite repetir una sincronización sin contar nada dos veces. */
+@Serializable
+data class DayLedger(
+    val metrics: Map<Metric, Double> = emptyMap(),
+    val attributePoints: Map<Attribute, Double> = emptyMap(),
+    val upkeepEnergy: Double = 0.0,
+    val villageGrowth: Double = 0.0,
+    val tasks: DayTasks? = null,
+    val missionsDone: Set<String> = emptySet(),
+    val dungeonDone: Boolean = false,
+)
+
+@Serializable
+data class Village(
+    val growth: Double = 0.0,
+    val levels: Map<String, Int> = emptyMap(),
+    /** Edificio elegido por la persona; si es null se construye el más atrasado. */
+    val nextChoice: String? = null,
+)
+
+@Serializable
+data class Totals(val victories: Int = 0, val defeats: Int = 0, val goldEarned: Long = 0, val missions: Int = 0)
+
+@Serializable
+enum class HeroStatus { FIGHTING, RESTING, CAMPING }
+
+@Serializable
+data class GameState(
+    val version: Int = 1,
+    val startDate: String,
+    val lastTick: Long,
+    val lastDate: String,
+    val rng: Long,
+    val heroId: String,
+    val attributePoints: Map<Attribute, Double> = emptyMap(),
+    val energy: Double,
+    val hpFraction: Double = 1.0,
+    val restTicks: Int = 0,
+    val status: HeroStatus = HeroStatus.FIGHTING,
+    val stage: Int = 0,
+    val checkpoint: Int = 0,
+    val bestStage: Int = 0,
+    val gold: Long = 0,
+    val iron: Long = 0,
+    val gear: Map<Slot, Item> = emptyMap(),
+    /** El temple es del hueco, no del objeto: cambiar de equipo no hace perder lo forjado. */
+    val temper: Map<Slot, Int> = emptyMap(),
+    val familiars: Map<String, Double> = emptyMap(),
+    val familiarChoice: String? = null,
+    val stance: Stance = Stance.EQUILIBRADA,
+    val forgeFocus: ForgeFocus = ForgeFocus.EQUILIBRADA,
+    val dungeonBest: Int = 0,
+    val village: Village = Village(),
+    val tasksEnabled: Boolean = false,
+    val levelRules: Map<String, LevelRule> = emptyMap(),
+    val days: Map<String, DayLedger> = emptyMap(),
+    val totals: Totals = Totals(),
+    val chronicle: List<Event> = emptyList(),
+)
