@@ -26,7 +26,8 @@ class StateProvider : ContentProvider() {
             runBlocking { withTimeoutOrNull(WAIT_MILLIS) { app.repository.stateForUrdimbre() } }
         }
     } catch (e: Exception) {
-        Log.w("Andanza", "No se ha podido contestar: ${e.javaClass.simpleName}")
+        // Sin el mensaje, que podría llevar datos.
+        Log.w("Andanza", "No se ha podido contestar: ${e.javaClass.name} en ${e.stackTrace.take(6)}")
         UrdimbreLink.error("failed")
     }
 

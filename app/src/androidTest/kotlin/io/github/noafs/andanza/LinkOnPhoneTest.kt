@@ -59,7 +59,7 @@ class LinkOnPhoneTest {
 
         assertTrue(urdimbre("test_state", app.packageName).getString("state")!!.contains("\"name\":\"Zarza\""))
         val stranger = shell("content call --uri content://${app.packageName}.urdimbre --method state")
-        assertTrue(stranger, stranger.contains("not_paired") && !stranger.contains("data="))
+        assertTrue(stranger + shell("logcat -d -s Andanza:W"), stranger.contains("not_paired") && !stranger.contains("data="))
 
         urdimbre("test_forget")
         assertEquals(Reading.Gone, link.readDays())
