@@ -99,7 +99,7 @@ fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) 
         val ground = hex(place.zone.ground)
         landscape(if (fighting) sky else lerp(sky, Palette.ink, 0.55f), if (fighting) ground else lerp(ground, Palette.ink, 0.4f), horizon, place.zone.id.length + s.stage / 10)
         val pixel = scenePixel()
-        val feet = size.height * 0.82f
+        val feet = size.height * 0.88f
         // Dos fotogramas, como en un juego de píxeles.
         val hop = if (beat > 0.5f) pixel else 0f
         val heroSprite = heroSprites[s.heroId] ?: heroSprites.values.first()

@@ -30,6 +30,7 @@ object Palette {
     val ink = Color(0xFF0C0C18)
     val card = Color(0xFF181830)
     val cardHigh = Color(0xFF2C2C58)
+    val backdrop = Color(0xFF6878B8)
     val line = Color(0xFF6068A8)
     val parchment = Color(0xFFF8F0D8)
     val muted = Color(0xFFB4B8D0)
