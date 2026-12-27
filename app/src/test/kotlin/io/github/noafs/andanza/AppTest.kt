@@ -146,7 +146,7 @@ class AppTest {
         waitText("Conectar con Urdimbre")
         val urdimbre = installUrdimbre()
         urdimbre.call("test_start", null, null)
-        urdimbre.days = daysMessage(model.today(), 3)
+        urdimbre.days = daysMessage(today, 3)
         rule.onNodeWithText("Conectar con Urdimbre").performScrollTo().performClick()
         waitText("¿Es el mismo código?")
         val code = urdimbre.call("test_code", null, null)!!.getString("code")!!
@@ -157,9 +157,10 @@ class AppTest {
         urdimbre.call("test_accept", null, null)
         waitText("Tu día en Urdimbre")
         waitText("3 de 3")
+        // Las tareas de prueba de antes también decían «3 de 3»: hay que esperar a que llegue lo de Urdimbre.
+        rule.waitUntil(5_000) { model.save.value!!.game!!.days.getValue(today).villageGrowth == 7.5 }
         rule.onNodeWithText("Desconectar").performScrollTo()
         shot("8c-conectado")
-        assertEquals(7.5, model.save.value!!.game!!.let { it.days.getValue(model.today()).villageGrowth }, 1e-9)
 
         rule.onNodeWithText("Crónica").performClick()
         shot("9-cronica")
