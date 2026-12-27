@@ -44,8 +44,8 @@ import java.util.Locale
 private val stamp = DateTimeFormatter.ofPattern("EEE d MMM, H:mm", Locale.forLanguageTag("es-ES"))
 
 private fun eventColor(kind: EventKind): Color = when (kind) {
-    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL -> Palette.ochre
-    EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR -> Palette.moss
+    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC -> Palette.ochre
+    EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR, EventKind.CRAFT -> Palette.moss
     EventKind.DEFEAT -> Palette.clay
     EventKind.VILLAGE, EventKind.DUNGEON, EventKind.CAMP -> Palette.sky
 }
@@ -132,7 +132,7 @@ fun PrivacyText(modifier: Modifier = Modifier) {
         Body("Pisos subidos: suben la fuerza.")
         Body("Entrenamientos (tipo y duración): suben atributos y dan energía.")
         Body("Sueño (duración): da energía.")
-        Body("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.")
+        Body("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.")
         Body("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Es lo único para lo que usa internet: pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.")
         Body("Tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.")
         Body("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado y Hardcover en Héroe.")

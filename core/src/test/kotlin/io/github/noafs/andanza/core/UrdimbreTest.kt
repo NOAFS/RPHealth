@@ -28,6 +28,16 @@ class UrdimbreTest {
     }
 
     @Test
+    fun `lee las etiquetas si vienen`() {
+        val text = """{"format":"urdimbre game days 1","levels":[{"id":"essential","name":"Esencial"}],"tags":[{"id":"t1","name":"Meditar"},{"id":"t2","name":"Leer"}],
+            "days":[{"day":"2026-03-04","counts":{},"tagCounts":{"t1":{"planned":2,"done":1},"otra":{"planned":1,"done":1}}},{"day":"2026-03-05","counts":{}}]}"""
+        val (first, second) = Urdimbre.readDays(text)
+        assertEquals(listOf(TaskTag("t1", "Meditar", 2, 1)), first.tags)
+        assertEquals(emptyList<TaskTag>(), second.tags)
+        assertEquals("sin etiquetas también vale", emptyList<TaskTag>(), Urdimbre.readDays(example)[0].tags)
+    }
+
+    @Test
     fun `rechaza lo que no cumple el contrato`() {
         listOf("", "{}", example.replace("days 1", "days 2"), example.replace("\"done\":3", "\"done\":9"), example.replace("\"2026-03-04\"", "\"ayer\"")).forEach {
             assertThrows(IllegalArgumentException::class.java) { Urdimbre.readDays(it) }

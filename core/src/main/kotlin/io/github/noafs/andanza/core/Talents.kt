@@ -142,6 +142,7 @@ class Talents(private val content: Content) {
         Stat.ENERGY_COST -> -0.5
         Stat.FORGE_COST, Stat.REST -> -0.2
         Stat.DAILY_ENERGY -> 0.008
+        Stat.CURSE -> 0.0
     }
 
     /** En los costes, lo bueno es que bajen. */

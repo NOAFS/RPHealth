@@ -10,6 +10,9 @@ data class Item(
     /** Solo en las armas: la zona a la que pertenece y, si es híbrida, la segunda. */
     val region: String? = null,
     val second: String? = null,
+    val aura: Aura = Aura.NORMAL,
+    /** Lo que ya se ha ido de la maldición, de 0 a 1. */
+    val lifted: Double = 0.0,
 )
 
 /** Una combinación de talentos guardada por la persona. */
@@ -17,7 +20,7 @@ data class Item(
 data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
@@ -38,7 +41,22 @@ enum class ForgeFocus(val label: String) { EQUILIBRADA("Equilibrada"), ATAQUE("A
 data class TaskLevel(val id: String, val name: String, val due: Int, val done: Int)
 
 @Serializable
-data class DayTasks(val date: String, val levels: List<TaskLevel>, val rest: Boolean = false, val updatedAt: Long = 0)
+data class DayTasks(
+    val date: String,
+    val levels: List<TaskLevel>,
+    val rest: Boolean = false,
+    val updatedAt: Long = 0,
+    /** Vacío si la app de tareas aún no envía etiquetas. */
+    val tags: List<TaskTag> = emptyList(),
+)
+
+/** Lo hecho en un día con una etiqueta. [minutes] solo viene si la app de tareas sabe cuánto duró. */
+@Serializable
+data class TaskTag(val id: String, val name: String, val due: Int, val done: Int, val minutes: Double? = null)
+
+/** A qué oficio va una etiqueta, o null si a ninguno. [amount] es cuántos minutos o páginas vale cada vez, si no se sabe. */
+@Serializable
+data class TagRule(val craft: String?, val amount: Int = 10)
 
 /** Lo que aporta al poblado completar un nivel entero en un día. Si es [required] y queda algo, ese día no crece. */
 @Serializable
@@ -59,6 +77,9 @@ data class DayLedger(
     val tasks: DayTasks? = null,
     val missionsDone: Set<String> = emptySet(),
     val dungeonDone: Boolean = false,
+    /** La parte de [metrics] que viene de etiquetas y no de los datos de salud. */
+    val fromTags: Map<Metric, Double> = emptyMap(),
+    val crafts: Map<String, Double> = emptyMap(),
 )
 
 @Serializable
@@ -116,6 +137,12 @@ data class GameState(
     val tasksSince: String? = null,
     val levelRules: Map<String, LevelRule> = emptyMap(),
     val library: Library = Library(),
+    val tagRules: Map<String, TagRule> = emptyMap(),
+    /** Veces que se ha practicado cada oficio. */
+    val crafts: Map<String, Double> = emptyMap(),
+    /** Sin identificar, por orden de llegada. */
+    val unknown: List<Item> = emptyList(),
+    val appraisal: Appraisal = Appraisal(),
     val days: Map<String, DayLedger> = emptyMap(),
     val totals: Totals = Totals(),
     val chronicle: List<Event> = emptyList(),

@@ -10,7 +10,8 @@ Andanza lee cuatro datos de Health Connect y los usa solo para el juego:
 | Sueño (duración) | Da energía |
 
 Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas.
-Nunca sus nombres. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos
+Nunca sus nombres. Si en Urdimbre eliges compartir alguna
+etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos
 de salud. Está apagado hasta que lo conectas, va cifrado y no sale del teléfono.
 
 Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Es lo único para lo que usa internet: pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.

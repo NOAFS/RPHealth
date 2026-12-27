@@ -1,0 +1,109 @@
+package io.github.noafs.andanza.core
+
+import java.time.LocalDate
+import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RelicsTest {
+    private val engine = Engine(zoneId = ZoneOffset.UTC)
+    private val day0 = LocalDate.of(2027, 1, 10)
+    private val start = day0.atTime(8, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+    private val hour = 3_600_000L
+    private fun game() = engine.newGame("roble", start, seed = 7).copy(energy = 0.0)
+    private fun boots(aura: Aura, level: Int = 20) = Item(Slot.BOTAS, 0, level, aura = aura)
+
+    @Test
+    fun `identifica solo y se pone lo que merece la pena`() {
+        val s = game().copy(unknown = listOf(boots(Aura.BLESSED)))
+        assertEquals("mientras no se sepa, no se lo pone", null, engine.advance(s, start + hour / 2).gear[Slot.BOTAS])
+        val after = engine.advance(s, start + 4 * hour)
+        assertEquals(boots(Aura.BLESSED), after.gear[Slot.BOTAS])
+        assertTrue(after.unknown.isEmpty() && after.appraisal.practice > 0)
+        assertTrue(after.chronicle.any { it.kind == EventKind.RELIC && "bendito" in it.text })
+    }
+
+    @Test
+    fun `lo maldito identificado se deshace`() {
+        val after = engine.advance(game().copy(unknown = listOf(boots(Aura.CURSED))), start + 4 * hour)
+        assertEquals(null, after.gear[Slot.BOTAS])
+        assertTrue(after.iron > 0)
+    }
+
+    @Test
+    fun `arriesgarse puede salir mal un tiempo y el altar lo acorta`() {
+        val s = engine.wearUnknown(game().copy(unknown = listOf(boots(Aura.CURSED), boots(Aura.BLESSED, 40))), 0, start)
+        assertEquals(Aura.CURSED, s.gear.getValue(Slot.BOTAS).aura)
+        assertEquals("no se lo puede quitar", s, engine.wearUnknown(s, 0, start))
+        fun daysCursed(from: GameState): Int {
+            var x = from
+            return (1..30).first { d -> x = engine.advance(x, start + d * 24 * hour); x.gear.getValue(Slot.BOTAS).aura != Aura.CURSED }
+        }
+        val alone = daysCursed(s)
+        val helped = daysCursed(s.copy(village = Village(levels = mapOf("altar" to 2))))
+        assertTrue("$alone", alone in 13..15)
+        assertTrue("$helped", helped in 6..8)
+    }
+
+    @Test
+    fun `leer y dormir aceleran`() {
+        val s = game().copy(unknown = listOf(boots(Aura.NORMAL).copy(rarity = 4)))
+        val rested = engine.creditHealth(s, listOf(DayHealth(day0.toString(), mapOf(Metric.SLEEP_MIN to 480.0, Metric.READING_PAGES to 30.0))), start)
+        assertEquals(16.0 + 30.0, rested.appraisal.work, 1e-9)
+        assertEquals("repetir no suma", rested.appraisal, engine.creditHealth(rested, listOf(DayHealth(day0.toString(), mapOf(Metric.SLEEP_MIN to 480.0))), start).appraisal)
+    }
+
+    @Test
+    fun `el botin trae cosas sin identificar y la bolsa no se desborda`() {
+        var s = engine.newGame("yunque", start, seed = 3)
+        var seen = 0
+        for (d in 0 until 20L) {
+            val at = start + d * 24 * hour
+            s = engine.catchUp(s, listOf(DayHealth(day0.plusDays(d).toString(), mapOf(Metric.STEPS to 9000.0, Metric.SLEEP_MIN to 440.0))), emptyList(), at)
+            seen = maxOf(seen, s.unknown.size)
+        }
+        assertTrue("$seen", seen in 1..engine.content.rules.unknownMax)
+        assertTrue(s.appraisal.practice > 5)
+    }
+
+    // ---------- Etiquetas y oficios ----------
+
+    private fun tasks(vararg tags: TaskTag, back: Long = 0) = listOf(DayTasks(day0.minusDays(back).toString(), listOf(TaskLevel("essential", "Esencial", 1, 0)), tags = tags.toList()))
+    private fun connected() = engine.connectTasks(game(), Urdimbre.defaultRules, start)
+
+    @Test
+    fun `meditar y leer entran solos por el nombre de la etiqueta`() {
+        val s = engine.creditTasks(connected(), tasks(TaskTag("a", "Meditar", 2, 2), TaskTag("b", "Leer un rato", 1, 1)), start)
+        val metrics = s.days.getValue(day0.toString()).metrics
+        assertEquals(20.0, metrics[Metric.CALM_MIN])
+        assertEquals(10.0, metrics[Metric.READING_PAGES])
+        assertEquals(10.0, s.library.pages, 1e-9)
+        assertTrue((s.attributePoints[Attribute.TEMPLE] ?: 0.0) >= 60)
+        assertEquals("el poblado no crece sin lo imprescindible", 0.0, s.village.growth, 0.0)
+        assertEquals("repetir no suma", s, engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 2, 2), TaskTag("b", "Leer un rato", 1, 1)), start))
+    }
+
+    @Test
+    fun `lo de las etiquetas se suma a lo del reloj sin contarse dos veces`() {
+        val health = listOf(DayHealth(day0.toString(), mapOf(Metric.CALM_MIN to 15.0)))
+        var s = engine.creditHealth(connected(), health, start)
+        s = engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 1, 1)), start)
+        repeat(2) { s = engine.creditHealth(s, health, start) }
+        assertEquals(25.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
+        assertEquals(75.0, s.attributePoints.getValue(Attribute.TEMPLE), 1e-9)
+    }
+
+    @Test
+    fun `los oficios suben, se corrigen y ayudan`() {
+        val s = engine.creditTasks(connected(), tasks(TaskTag("g", "Guitarra", 9, 9)), start)
+        assertEquals(9.0, s.crafts["musica"])
+        assertTrue(engine.craftLevel(s, "musica") >= 2)
+        assertTrue(engine.multiplier(s, Stat.HEAL) > engine.multiplier(connected(), Stat.HEAL))
+        val less = engine.creditTasks(s, tasks(TaskTag("g", "Guitarra", 9, 4)), start)
+        assertEquals(4.0, less.crafts["musica"])
+        val moved = engine.changeTagRule(less, "g", TagRule("dibujo"), start)
+        assertEquals(mapOf("dibujo" to 4.0), moved.crafts)
+        assertEquals(emptyMap<String, Double>(), engine.changeTagRule(moved, "g", TagRule(null), start).crafts)
+    }
+}

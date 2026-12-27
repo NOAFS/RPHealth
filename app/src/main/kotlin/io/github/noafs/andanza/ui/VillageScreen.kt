@@ -135,6 +135,7 @@ private fun ConnectedCard(model: GameViewModel, s: GameState, problem: LinkProbl
             }
             if (day.rest) Muted("Hoy descansas: el poblado se queda como está.")
             LevelRules(model, s, day)
+            TagRules(model, s, day)
         }
         Muted("Urdimbre también puede ver el nivel de tu héroe y de tu poblado. Nunca tus datos de salud.")
         LinkButton("Desconectar") { confirm = true }
@@ -170,7 +171,7 @@ private fun SampleCard(model: GameViewModel, save: Save, s: GameState) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Body(level.name); Muted("${level.done} de ${level.due} hechas") }
                 fun set(done: Int) = model.setSampleTasks(day.copy(levels = day.levels.map { if (it.id == level.id) it.copy(done = done) else it }))
-                Stepper("tareas de ${level.name}", level.done, 0..level.due, ::set)
+                Stepper("tareas de ${level.name}", level.done, 0..level.due, onChange = ::set)
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -178,6 +179,13 @@ private fun SampleCard(model: GameViewModel, save: Save, s: GameState) {
             Toggle(day.rest, onChange = { model.setSampleTasks(day.copy(rest = it)) }, Modifier.semantics { contentDescription = "Día de descanso" })
         }
         LevelRules(model, s, day)
+        day.tags.forEach { tag ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Body("Hecho con «${tag.name}»", Modifier.weight(1f))
+                Stepper(tag.name, tag.done, 0..tag.due) { n -> model.setSampleTasks(day.copy(tags = day.tags.map { if (it.id == tag.id) it.copy(done = n) else it })) }
+            }
+        }
+        TagRules(model, s, day)
         LinkButton("Dejar de usar tareas") { model.setSampleMode(false) }
     }
 }
@@ -200,10 +208,10 @@ private fun LevelRules(model: GameViewModel, s: GameState, day: DayTasks) {
 }
 
 @Composable
-private fun Stepper(what: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+fun Stepper(what: String, value: Int, range: IntRange, step: Int = 1, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalIconButton(onClick = { onChange(value - 1) }, shape = pixelCorners, enabled = value > range.first, modifier = Modifier.semantics { contentDescription = "Quitar en $what" }) { Text("−") }
+        FilledTonalIconButton(onClick = { onChange(value - step) }, shape = pixelCorners, enabled = value > range.first, modifier = Modifier.semantics { contentDescription = "Quitar en $what" }) { Text("−") }
         Body("$value", Modifier.padding(horizontal = 4.dp))
-        FilledTonalIconButton(onClick = { onChange(value + 1) }, shape = pixelCorners, enabled = value < range.last, modifier = Modifier.semantics { contentDescription = "Añadir en $what" }) { Text("+") }
+        FilledTonalIconButton(onClick = { onChange(value + step) }, shape = pixelCorners, enabled = value < range.last, modifier = Modifier.semantics { contentDescription = "Añadir en $what" }) { Text("+") }
     }
 }

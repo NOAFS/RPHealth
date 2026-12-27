@@ -13,7 +13,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import io.github.noafs.andanza.core.Appraisal
+import io.github.noafs.andanza.core.Aura
 import io.github.noafs.andanza.core.BookSpell
+import io.github.noafs.andanza.core.Item
+import io.github.noafs.andanza.core.Slot
 import io.github.noafs.andanza.core.SpellEffect
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -75,6 +79,16 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
 
+        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED), Item(Slot.ARMA, 2, 20, "sombra")), appraisal = Appraisal(100.0, 20.0)) }
+        rule.waitUntil(5_000) { model.save.value!!.game!!.unknown.size == 2 }
+        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas").performScrollTo()
+        shot("5b-extranos")
+        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas").performClick()
+        rule.onNodeWithText("Ponérselo").performClick()
+        waitText("Maldito: no se lo puede quitar")
+        rule.onNodeWithText("Armas").performScrollTo()
+        shot("5c-maldito")
+
         fakeHardcover.read = 100
         rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
         shot("6a-lectura")
@@ -118,6 +132,10 @@ class AppTest {
         }
         assertTrue("el poblado crece", model.save.value!!.game!!.village != before)
         shot("8-tareas")
+        rule.onNodeWithContentDescription("Añadir en Guitarra").performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.crafts["musica"] == 1.0 }
+        rule.onNodeWithText("Etiquetas").performScrollTo()
+        shot("8a-etiquetas")
 
         rule.onNodeWithText("Dejar de usar tareas").performScrollTo().performClick()
 

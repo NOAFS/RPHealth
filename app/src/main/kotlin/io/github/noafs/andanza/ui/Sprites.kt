@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import io.github.noafs.andanza.core.Slot
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -544,6 +545,23 @@ val buildingSprites = mapOf(
         "....kptuqqk.....",
         "....kkkkkkk.....",
     ),
+    "altar" to Sprite(
+        ".......yy.......",
+        "......yoy.......",
+        "..k...kyk...k...",
+        ".kyk..kwk..kyk..",
+        ".kwk..kwk..kwk..",
+        ".kwk.kkkkk.kwk..",
+        ".kkkkmmmmmkkkk..",
+        "kmmmmmmmmmmmmmk.",
+        "knnnnnnnnnnnnnk.",
+        ".kkkkkkkkkkkkk..",
+        "..kmrrrrrrrnk...",
+        "..kmrrryrrrnk...",
+        "..kmrryyyrrnk...",
+        "..kmrrryrrrnk...",
+        ".kkkkkkkkkkkkk..",
+    ),
 )
 
 val familiarSprites = mapOf(
@@ -555,6 +573,14 @@ val familiarSprites = mapOf(
 )
 
 val campfire = Sprite("...y....", "..yy.y..", "..yoyy..", ".yoooy..", ".yoroy..", "tuyrytut", ".tuuttu.")
+
+/** Objetos del equipo, teñidos con el color de su rareza. */
+val itemSprites = mapOf(
+    Slot.ARMA to Sprite("..........kkk", ".........kcak", "........kcabk", ".......kcabk.", "......kcabk..", ".....kcabk...", ".kk.kcabk....", ".kykcabk.....", "..kyabk......", "..ktykk......", ".kttkyyk.....", "kttk.kkk.....", "kkk.........."),
+    Slot.ARMADURA to Sprite(".kkk.....kkk.", "kcaak...kaabk", "kcaaakkkaaabk", "kcaaaaaaaaabk", "kkcaaaaaaabkk", ".kkcaaaaabkk.", "..kcaaaaabk..", "..kyyyyyyyk..", "..kcaaaaabk..", "..kcaaaaabk..", "..kcaaaabbk..", "..kkkkkkkkk.."),
+    Slot.BOTAS to Sprite(".kkkkk.......", ".kcaabk.kkkk.", ".kyyyyk.kcabk", ".kcaabk.kyyyk", ".kcaabk.kcabk", ".kcaabkkkcabk", ".kcaaaakkcaak", ".kcaaaaakcaaa", ".kbbbbbbkbbbb", ".kuuuuuukuuuu", ".kkkkkkkkkkkk"),
+    Slot.AMULETO to Sprite("...kkkkkk....", "..ky....yk...", ".ky......yk..", ".ky......yk..", ".ky......yk..", "..ky....yk...", "...kykkyk....", "...kkyykk....", "..kcaaabk....", "..kcawabk....", "..kaaaabk....", "...kabbk.....", "....kkk......"),
+)
 
 /** Iconos de la barra inferior. Se tiñen enteros con el color de la pestaña. */
 val navIcons = mapOf(

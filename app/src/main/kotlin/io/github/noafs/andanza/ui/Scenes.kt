@@ -134,10 +134,10 @@ fun VillageScene(content: Content, s: GameState, modifier: Modifier = Modifier) 
     val description = if (built.isEmpty()) "Un claro vacío" else "Poblado con " + built.joinToString { it.name.lowercase() }
     Canvas(modifier.fillMaxWidth().height(250.dp).semantics { contentDescription = description }) {
         landscape(Color(0xFF78C8F0), Color(0xFF58A840), floor(size.height * 0.38f / scenePixel()) * scenePixel(), 3)
-        val columns = 3
+        val columns = 4
         content.buildings.forEachIndexed { i, b ->
             val level = s.village.levels[b.id] ?: 0
-            val cx = size.width * (0.18f + 0.32f * (i % columns))
+            val cx = size.width * (0.13f + 0.245f * (i % columns))
             val bottom = size.height * if (i < columns) 0.55f else 0.94f
             val art = buildingSprites[b.id] ?: return@forEachIndexed
             val pixel = floor(4.dp.toPx())
