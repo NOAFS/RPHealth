@@ -8,7 +8,11 @@ después de publicar en una tienda.
 
 ## Cómo funciona
 
-- **Héroes:** cinco, cada uno con una pasiva, ventajas y un tipo de entrenamiento que le rinde más.
+- **Héroes:** ocho. Deciden el aspecto y por dónde se empieza, nada más.
+- **Mapa de talentos:** ocho zonas sin clases cerradas. Cada zona tiene su nivel, sus diez talentos y el tipo de actividad que le
+  rinde más. Se puede entrenar en cualquiera sin perder lo aprendido, y todas siguen subiendo con mejoras cada vez menores.
+- **Combinaciones:** aprender no tiene límite; llevar talentos al combate, sí. El héroe elige solo o se guardan mezclas propias.
+- **Armas:** una por zona, limitada por el nivel de esa zona. Con dos zonas entrenadas aparecen armas híbridas.
 - **Subidas permanentes:** pasos, pisos y entrenamientos suben vigor, fuerza, destreza y temple. Nunca bajan y tienen tope diario.
 - **Mantenimiento:** el sueño y el movimiento del día dan energía. Cada combate gasta. Sin energía, el héroe acampa y no pierde nada.
 - **Camino:** ocho zonas de diez etapas con un jefe al final. Al perder, vuelve al último punto de control.
@@ -17,7 +21,7 @@ después de publicar en una tienda.
 
 ## Cambiar el juego
 
-Héroes, zonas, monstruos, conversiones, edificios y números están en
+Héroes, talentos, armas, zonas, monstruos, conversiones, edificios y números están en
 [`core/src/main/resources/content.json`](core/src/main/resources/content.json). Después de cambiarlo:
 
 ```

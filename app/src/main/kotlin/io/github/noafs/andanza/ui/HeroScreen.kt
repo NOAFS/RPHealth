@@ -40,6 +40,9 @@ private fun metricName(m: Metric) = when (m) {
     Metric.STRENGTH_MIN -> "fuerza"
     Metric.CALM_MIN -> "yoga y estiramientos"
     Metric.SLEEP_MIN -> "sueño"
+    Metric.READING_PAGES -> "lectura"
+    Metric.VARIETY -> "variedad"
+    Metric.STREAK -> "constancia"
 }
 
 private fun sources(c: Content, a: Attribute) =
@@ -57,12 +60,12 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                 SpriteImage(heroSprites.getValue(hero.id), heroTints.getValue(hero.id), Modifier.size(96.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("${hero.name}, nivel ${engine.heroLevel(s)}", style = MaterialTheme.typography.titleMedium)
-                    Body("${hero.passive.name}: ${hero.passive.text}")
+                    Body("Entrena en la zona de ${engine.talents.region(s.region).name}.")
                 }
             }
-            LinkButton(if (choosing) "Dejarlo como está" else "Cambiar de héroe") { choosing = !choosing }
+            LinkButton(if (choosing) "Dejarlo como está" else "Cambiar de aspecto") { choosing = !choosing }
             if (choosing) content.heroes.forEach { h ->
-                HeroOption(h, h.id == s.heroId) { model.manage { chooseHero(it, h.id) }; choosing = false }
+                HeroOption(content, h, h.id == s.heroId) { model.manage { chooseHero(it, h.id) }; choosing = false }
             }
         }
         Card("Atributos") {
@@ -83,8 +86,23 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             StatRow("Golpe crítico", "${(f.crit * 100).roundToInt()} %")
             StatRow("Esquiva", "${(f.dodge * 100).roundToInt()} %")
         }
+        Card("Armas") {
+            val now = engine.weaponFor(s, engine.monsterAt(s.stage).style)
+            if (s.weapons.isEmpty()) Muted("Nada todavía. Las irá encontrando.")
+            s.weapons.values.sortedByDescending { engine.weaponPower(s, it) }.forEach { w ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text(engine.gearName(w), style = MaterialTheme.typography.bodyMedium, color = rarityColors[w.rarity])
+                        Muted("${engine.weaponKind(w)}, ${content.rarities[w.rarity].name.lowercase()}")
+                        if (engine.weaponCap(s, w) < w.level) Muted("Aún no le saca todo el partido: falta nivel en su zona.")
+                    }
+                    if (w == now) Text("En uso", color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Muted("Usa la que más conviene contra cada enemigo. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.")
+        }
         Card("Equipo") {
-            Slot.entries.forEach { slot ->
+            Slot.entries.filter { it != Slot.ARMA }.forEach { slot ->
                 val item = s.gear[slot]
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {

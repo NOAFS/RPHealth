@@ -47,7 +47,7 @@ import java.util.Locale
 private val stamp = DateTimeFormatter.ofPattern("EEE d MMM, H:mm", Locale.forLanguageTag("es-ES"))
 
 private fun eventColor(kind: EventKind): Color = when (kind) {
-    EventKind.STORY, EventKind.LOOT -> Palette.ochre
+    EventKind.STORY, EventKind.LOOT, EventKind.TALENT -> Palette.ochre
     EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR -> Palette.moss
     EventKind.DEFEAT -> Palette.clay
     EventKind.VILLAGE, EventKind.DUNGEON, EventKind.CAMP -> Palette.sky

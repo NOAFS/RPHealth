@@ -49,7 +49,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 enum class Tab(val label: String, val icon: String) {
-    CAMINO("Camino", "camino"), HEROE("Héroe", "heroe"), POBLADO("Poblado", "poblado"), CRONICA("Crónica", "cronica")
+    CAMINO("Camino", "camino"), HEROE("Héroe", "heroe"), TALENTOS("Talentos", "talentos"), POBLADO("Poblado", "poblado"), CRONICA("Crónica", "cronica")
 }
 
 @Composable
@@ -106,6 +106,7 @@ private fun Game(model: GameViewModel, save: Save, state: GameState) {
                 } else when (tab) {
                     Tab.CAMINO -> AdventureScreen(model, save, state, width, openChronicle = { tab = Tab.CRONICA })
                     Tab.HEROE -> HeroScreen(model, state, width)
+                    Tab.TALENTOS -> TalentsScreen(model, state, width)
                     Tab.POBLADO -> VillageScreen(model, save, state, width)
                     Tab.CRONICA -> ChronicleScreen(state, width)
                 }
@@ -125,8 +126,8 @@ private fun ChooseHero(content: Content, start: (String) -> Unit) {
         ) {
             Text("¿Quién se pone en camino?", style = MaterialTheme.typography.headlineSmall)
             Body("Tu héroe avanza solo. Lo que caminas, entrenas y duermes lo hace más fuerte y le da energía para seguir.")
-            content.heroes.forEach { hero -> HeroOption(hero, hero.id == chosen) { chosen = hero.id } }
-            Muted("Podrás cambiar de héroe cuando quieras sin perder nada.")
+            content.heroes.forEach { hero -> HeroOption(content, hero, hero.id == chosen) { chosen = hero.id } }
+            Muted("Esto solo decide el aspecto y por dónde empieza. Después podrá aprender de todas las zonas.")
         }
         Button(onClick = { start(chosen) }, Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(16.dp)) {
             Text("Empezar con ${content.hero(chosen).name}")
@@ -135,7 +136,7 @@ private fun ChooseHero(content: Content, start: (String) -> Unit) {
 }
 
 @Composable
-fun HeroOption(hero: HeroType, selected: Boolean, onSelect: () -> Unit) {
+fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: () -> Unit) {
     Surface(
         Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton, onClick = onSelect),
         shape = RoundedCornerShape(12.dp),
@@ -144,24 +145,19 @@ fun HeroOption(hero: HeroType, selected: Boolean, onSelect: () -> Unit) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             SpriteImage(heroSprites.getValue(hero.id), heroTints.getValue(hero.id), Modifier.size(64.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(hero.name, style = MaterialTheme.typography.titleMedium)
+                val region = content.regions.first { it.id == hero.region }
+                val first = region.talents.first()
+                Text("${hero.name}, ${region.name.lowercase()}", style = MaterialTheme.typography.titleMedium)
                 Body(hero.text)
-                Muted("${hero.passive.name}: ${hero.passive.text}")
-                heroModifiers(hero)?.let { Muted(it) }
+                Muted("${first.name}: ${talentText(first)}")
+                Muted("Le rinde más: ${region.trains}.")
             }
             RadioButton(selected, onClick = null)
         }
     }
 }
 
-/** Lista corta de ventajas y desventajas, por ejemplo "Vida +15 %, ataque −5 %". */
-fun heroModifiers(hero: HeroType): String? {
-    val stats = hero.modifiers.map { (stat, m) -> "${statName(stat)} ${percent(m - 1)}" }
-    val training = hero.training.map { (a, m) -> "entrenar ${a.label.lowercase()} ${percent(m - 1)}" }
-    return (stats + training).joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { null }
-}
-
-fun percent(v: Double): String = "${if (v < 0) "−" else "+"}${abs(v * 100).roundToInt()} %"
+fun percent(v: Double): String = "${if (v < 0) "−" else "+"}${abs(v * 100).roundToInt()}\u00A0%"
 
 fun statName(stat: Stat): String = when (stat) {
     Stat.HP -> "vida"
@@ -176,4 +172,5 @@ fun statName(stat: Stat): String = when (stat) {
     Stat.FORGE_COST -> "coste de forja"
     Stat.REST -> "tiempo de reposo"
     Stat.DAILY_ENERGY -> "energía diaria"
+    Stat.FAMILIAR -> "ayuda del familiar"
 }

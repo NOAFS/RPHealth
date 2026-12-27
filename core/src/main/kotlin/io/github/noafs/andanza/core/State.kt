@@ -3,10 +3,21 @@ package io.github.noafs.andanza.core
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Item(val slot: Slot, val rarity: Int, val level: Int)
+data class Item(
+    val slot: Slot,
+    val rarity: Int,
+    val level: Int,
+    /** Solo en las armas: la zona a la que pertenece y, si es híbrida, la segunda. */
+    val region: String? = null,
+    val second: String? = null,
+)
+
+/** Una combinación de talentos guardada por la persona. */
+@Serializable
+data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
@@ -66,7 +77,7 @@ enum class HeroStatus { FIGHTING, RESTING, CAMPING }
 
 @Serializable
 data class GameState(
-    val version: Int = 1,
+    val version: Int = VERSION,
     val startDate: String,
     val lastTick: Long,
     val lastDate: String,
@@ -82,6 +93,15 @@ data class GameState(
     val bestStage: Int = 0,
     val gold: Long = 0,
     val iron: Long = 0,
+    /** Zona del mapa en la que se entrena ahora, y talento al que se quiere llegar. */
+    val region: String = "",
+    val goal: String? = null,
+    val regions: Map<String, RegionProgress> = emptyMap(),
+    val builds: List<Build> = emptyList(),
+    /** null: el héroe elige sus talentos solo. */
+    val activeBuild: Int? = null,
+    /** La mejor arma de cada zona. En combate usa la que más convenga contra cada enemigo. */
+    val weapons: Map<String, Item> = emptyMap(),
     val gear: Map<Slot, Item> = emptyMap(),
     /** El temple es del hueco, no del objeto: cambiar de equipo no hace perder lo forjado. */
     val temper: Map<Slot, Int> = emptyMap(),
@@ -98,4 +118,10 @@ data class GameState(
     val days: Map<String, DayLedger> = emptyMap(),
     val totals: Totals = Totals(),
     val chronicle: List<Event> = emptyList(),
-)
+) {
+    fun build(): Build? = activeBuild?.let(builds::getOrNull)
+
+    companion object {
+        const val VERSION = 2
+    }
+}

@@ -16,7 +16,7 @@
     "monsterHp": 55,
     "monsterAttack": 9,
     "monsterDefense": 6,
-    "monsterGrowth": 1.7,
+    "monsterGrowth": 1.8,
     "bossHp": 1.8,
     "bossAttack": 1.25,
     "temperBonus": 0.04,
@@ -25,195 +25,408 @@
     "dungeonHeal": 0.15,
     "buildingCost": 8,
     "buildingMaxLevel": 10,
-    "villageFromActivity": 5
+    "villageFromActivity": 5,
+    "regionCurveBase": 200,
+    "regionCurvePower": 1.5,
+    "talentSlots": 3,
+    "heroLevelsPerSlot": 8,
+    "maxTalentSlots": 14,
+    "masteryFrom": 10,
+    "mastery": 0.05,
+    "styleAdvantage": 0.15,
+    "hybridFrom": 5,
+    "hybridBonus": 1.15,
+    "weaponLevelBase": 6,
+    "weaponLevelPerRegion": 5
   },
   "conversions": [
-    { "metric": "STEPS", "attribute": "VIGOR", "per": 100, "points": 1.0, "dailyCap": 15000 },
-    { "metric": "STEPS", "attribute": "FUERZA", "per": 100, "points": 0.25, "dailyCap": 15000 },
-    { "metric": "STEPS", "attribute": "DESTREZA", "per": 100, "points": 0.25, "dailyCap": 15000 },
-    { "metric": "STEPS", "attribute": "TEMPLE", "per": 100, "points": 0.25, "dailyCap": 15000 },
-    { "metric": "FLOORS", "attribute": "FUERZA", "per": 1, "points": 4.0, "dailyCap": 25 },
-    { "metric": "STRENGTH_MIN", "attribute": "FUERZA", "per": 1, "points": 2.5, "dailyCap": 90 },
-    { "metric": "CARDIO_MIN", "attribute": "DESTREZA", "per": 1, "points": 2.0, "dailyCap": 120 },
-    { "metric": "CARDIO_MIN", "attribute": "VIGOR", "per": 1, "points": 0.5, "dailyCap": 120 },
-    { "metric": "CALM_MIN", "attribute": "TEMPLE", "per": 1, "points": 3.0, "dailyCap": 60 },
-    { "metric": "STRENGTH_MIN", "attribute": "TEMPLE", "per": 1, "points": 0.75, "dailyCap": 90 }
+    {"metric": "STEPS", "attribute": "VIGOR", "per": 100, "points": 1.0, "dailyCap": 15000},
+    {"metric": "STEPS", "attribute": "FUERZA", "per": 100, "points": 0.25, "dailyCap": 15000},
+    {"metric": "STEPS", "attribute": "DESTREZA", "per": 100, "points": 0.25, "dailyCap": 15000},
+    {"metric": "STEPS", "attribute": "TEMPLE", "per": 100, "points": 0.25, "dailyCap": 15000},
+    {"metric": "FLOORS", "attribute": "FUERZA", "per": 1, "points": 4.0, "dailyCap": 25},
+    {"metric": "STRENGTH_MIN", "attribute": "FUERZA", "per": 1, "points": 2.5, "dailyCap": 90},
+    {"metric": "CARDIO_MIN", "attribute": "DESTREZA", "per": 1, "points": 2.0, "dailyCap": 120},
+    {"metric": "CARDIO_MIN", "attribute": "VIGOR", "per": 1, "points": 0.5, "dailyCap": 120},
+    {"metric": "CALM_MIN", "attribute": "TEMPLE", "per": 1, "points": 3.0, "dailyCap": 60},
+    {"metric": "STRENGTH_MIN", "attribute": "TEMPLE", "per": 1, "points": 0.75, "dailyCap": 90}
   ],
   "upkeep": [
-    { "group": "descanso", "metric": "SLEEP_MIN", "full": 450, "energy": 50 },
-    { "group": "actividad", "metric": "STEPS", "full": 8000, "energy": 40 },
-    { "group": "actividad", "metric": "CARDIO_MIN", "full": 40, "energy": 40 },
-    { "group": "actividad", "metric": "STRENGTH_MIN", "full": 40, "energy": 40 },
-    { "group": "actividad", "metric": "CALM_MIN", "full": 40, "energy": 40 }
+    {"group": "descanso", "metric": "SLEEP_MIN", "full": 450, "energy": 50},
+    {"group": "actividad", "metric": "STEPS", "full": 8000, "energy": 40},
+    {"group": "actividad", "metric": "CARDIO_MIN", "full": 40, "energy": 40},
+    {"group": "actividad", "metric": "STRENGTH_MIN", "full": 40, "energy": 40},
+    {"group": "actividad", "metric": "CALM_MIN", "full": 40, "energy": 40}
+  ],
+  "regionGains": [
+    {"metric": "STEPS", "per": 100, "points": 1, "dailyCap": 15000},
+    {"metric": "FLOORS", "per": 1, "points": 3, "dailyCap": 25},
+    {"metric": "CARDIO_MIN", "per": 1, "points": 2, "dailyCap": 120},
+    {"metric": "STRENGTH_MIN", "per": 1, "points": 2.5, "dailyCap": 90},
+    {"metric": "CALM_MIN", "per": 1, "points": 2.5, "dailyCap": 60},
+    {"metric": "READING_PAGES", "per": 1, "points": 1.5, "dailyCap": 60}
   ],
   "heroes": [
+    {"id": "roble", "name": "Guardarroble", "region": "guardian", "text": "Paciente y difícil de tumbar."},
+    {"id": "yunque", "name": "Yunque", "region": "barbaro", "text": "Forja, bebe y discute, en ese orden."},
+    {"id": "trocha", "name": "Trocha", "region": "cazador", "text": "Conoce todos los atajos."},
+    {"id": "zarza", "name": "Zarza", "region": "sombra", "text": "Nadie la oye llegar."},
+    {"id": "rocio", "name": "Rocío", "region": "monje", "text": "No tiene prisa nunca."},
+    {"id": "bellota", "name": "Bellota", "region": "druida", "text": "Habla con los árboles. Contestan."},
+    {"id": "tinta", "name": "Tinta", "region": "arcanista", "text": "Siempre con un libro a medias."},
+    {"id": "osario", "name": "Osario", "region": "nigromante", "text": "Tiene más amigos de los que se ven."}
+  ],
+  "regions": [
     {
-      "id": "roble", "name": "Guardarroble",
-      "text": "Aguanta lo que le echen. Los pasos le rinden más.",
-      "passive": { "name": "Corteza", "text": "Con menos de media vida recibe un 25 % menos de daño.", "type": "THICK_SKIN", "value": 0.25 },
-      "modifiers": { "HP": 1.15, "ATTACK": 0.95 },
-      "training": { "VIGOR": 1.15 }
+      "id": "guardian",
+      "name": "Guardián",
+      "text": "Aguanta lo que le echen y sigue andando.",
+      "style": "MELEE",
+      "trains": "pasos",
+      "gains": [{"metric": "STEPS", "per": 100, "points": 0.6, "dailyCap": 15000}],
+      "weapons": ["Vara de fresno", "Espada corta", "Espada de cantera", "Mandoble templado", "Filo del confín"],
+      "talents": [
+        {
+          "id": "guardian-0",
+          "name": "Corteza",
+          "text": "Con menos de media vida recibe un 25 % menos de daño.",
+          "special": {"type": "THICK_SKIN", "value": 0.25}
+        },
+        {"id": "guardian-1", "name": "Buen pie", "requires": ["guardian-0"], "effects": {"HP": 0.06}},
+        {"id": "guardian-2", "name": "Escudo alto", "requires": ["guardian-0"], "effects": {"DEFENSE": 0.08}},
+        {"id": "guardian-3", "name": "Paso firme", "requires": ["guardian-0"], "effects": {"REST": -0.1}},
+        {"id": "guardian-4", "name": "Espalda ancha", "requires": ["guardian-1"], "effects": {"HP": 0.08}},
+        {"id": "guardian-5", "name": "Muralla", "requires": ["guardian-2"], "effects": {"DEFENSE": 0.1}},
+        {"id": "guardian-6", "name": "Marcha larga", "requires": ["guardian-3"], "effects": {"ENERGY_COST": -0.05}},
+        {"id": "guardian-7", "name": "Hombro con hombro", "requires": ["guardian-4", "guardian-5"], "effects": {"HP": 0.06, "FAMILIAR": 0.15}},
+        {"id": "guardian-8", "name": "Sin retroceder", "requires": ["guardian-5", "guardian-6"], "effects": {"DEFENSE": 0.08, "ATTACK": 0.04}},
+        {"id": "guardian-9", "name": "Mojón vivo", "requires": ["guardian-7", "guardian-8"], "effects": {"HP": 0.12, "DEFENSE": 0.1}}
+      ]
     },
     {
-      "id": "zarza", "name": "Zarza",
-      "text": "Golpea antes de que la vean. El cardio le rinde más.",
-      "passive": { "name": "Emboscada", "text": "El primer golpe de cada combate hace el doble de daño.", "type": "FIRST_BLOW", "value": 2.0 },
-      "modifiers": { "CRIT": 1.4, "DODGE": 1.3, "HP": 0.92 },
-      "training": { "DESTREZA": 1.15 }
+      "id": "barbaro",
+      "name": "Bárbaro",
+      "text": "Cuanto peor está, más fuerte pega.",
+      "style": "MELEE",
+      "trains": "fuerza",
+      "gains": [{"metric": "STRENGTH_MIN", "per": 1, "points": 2.5, "dailyCap": 90}],
+      "weapons": ["Garrote", "Hacha de leña", "Hacha de cantera", "Maza de ceniza", "Partemontes"],
+      "talents": [
+        {"id": "barbaro-0", "name": "Furia", "text": "Pega hasta un 30 % más cuanto menos vida le queda.", "special": {"type": "RAGE", "value": 0.3}},
+        {"id": "barbaro-1", "name": "Brazo de leñador", "requires": ["barbaro-0"], "effects": {"ATTACK": 0.06}},
+        {"id": "barbaro-2", "name": "Pellejo duro", "requires": ["barbaro-0"], "effects": {"HP": 0.06}},
+        {"id": "barbaro-3", "name": "Ojo morado", "requires": ["barbaro-0"], "effects": {"CRIT": 0.12}},
+        {"id": "barbaro-4", "name": "Golpe de maza", "requires": ["barbaro-1"], "effects": {"ATTACK": 0.08}},
+        {"id": "barbaro-5", "name": "Sangre caliente", "requires": ["barbaro-2"], "effects": {"HEAL": 0.12}},
+        {"id": "barbaro-6", "name": "Rabia ciega", "requires": ["barbaro-3"], "effects": {"ATTACK": 0.1, "DEFENSE": -0.05}},
+        {"id": "barbaro-7", "name": "Buen metal", "requires": ["barbaro-4", "barbaro-5"], "effects": {"FORGE_COST": -0.15}},
+        {"id": "barbaro-8", "name": "Aguante", "requires": ["barbaro-5", "barbaro-6"], "effects": {"HP": 0.1}},
+        {"id": "barbaro-9", "name": "Terremoto", "requires": ["barbaro-7", "barbaro-8"], "effects": {"ATTACK": 0.12, "CRIT": 0.15}}
+      ]
     },
     {
-      "id": "yunque", "name": "Yunque",
-      "text": "Vive de lo que forja. Los pisos y la fuerza le rinden más.",
-      "passive": { "name": "Buen metal", "text": "Forjar cuesta un 25 % menos y gana un 15 % más de oro.", "type": "MODIFIERS_ONLY" },
-      "modifiers": { "FORGE_COST": 0.75, "GOLD": 1.15, "ATTACK": 1.05 },
-      "training": { "FUERZA": 1.15 }
+      "id": "cazador",
+      "name": "Cazador",
+      "text": "Nunca viaja solo y siempre encuentra algo.",
+      "style": "RANGED",
+      "trains": "pisos",
+      "gains": [{"metric": "FLOORS", "per": 1, "points": 4, "dailyCap": 25}],
+      "weapons": ["Honda", "Arco de tejo", "Arco largo", "Ballesta de ceniza", "Arco del confín"],
+      "talents": [
+        {"id": "cazador-0", "name": "Buen olfato", "effects": {"FAMILIAR": 0.5, "LOOT": 0.2}},
+        {"id": "cazador-1", "name": "Rastreo", "requires": ["cazador-0"], "effects": {"LOOT": 0.15}},
+        {"id": "cazador-2", "name": "Pulso firme", "requires": ["cazador-0"], "effects": {"ATTACK": 0.06}},
+        {"id": "cazador-3", "name": "Paso ligero", "requires": ["cazador-0"], "effects": {"ENERGY_COST": -0.06}},
+        {"id": "cazador-4", "name": "Bolsa sin fondo", "requires": ["cazador-1"], "effects": {"GOLD": 0.2, "LOOT": 0.1}},
+        {"id": "cazador-5", "name": "Flecha certera", "requires": ["cazador-2"], "effects": {"CRIT": 0.2}},
+        {"id": "cazador-6", "name": "Atajos", "requires": ["cazador-3"], "effects": {"ENERGY_COST": -0.08}},
+        {"id": "cazador-7", "name": "Manada", "requires": ["cazador-4", "cazador-5"], "effects": {"FAMILIAR": 0.4}},
+        {"id": "cazador-8", "name": "Puesto en alto", "requires": ["cazador-5", "cazador-6"], "effects": {"ATTACK": 0.08, "DODGE": 0.1}},
+        {"id": "cazador-9", "name": "Cazador mayor", "requires": ["cazador-7", "cazador-8"], "effects": {"ATTACK": 0.1, "LOOT": 0.25}}
+      ]
     },
     {
-      "id": "rocio", "name": "Rocío",
-      "text": "Se recompone cuando parece vencida. La calma le rinde más.",
-      "passive": { "name": "Segundo aliento", "text": "Una vez por combate, casi sin vida, recupera un 20 %.", "type": "SECOND_WIND", "value": 0.2 },
-      "modifiers": { "HEAL": 1.3, "DEFENSE": 1.05, "ATTACK": 0.97 },
-      "training": { "TEMPLE": 1.25 }
+      "id": "sombra",
+      "name": "Sombra",
+      "text": "Golpea antes de que la vean.",
+      "style": "MELEE",
+      "trains": "cardio",
+      "gains": [{"metric": "CARDIO_MIN", "per": 1, "points": 2, "dailyCap": 120}],
+      "weapons": ["Navaja", "Hoz afilada", "Dagas gemelas", "Estilete de ceniza", "Colmillos del confín"],
+      "talents": [
+        {
+          "id": "sombra-0",
+          "name": "Emboscada",
+          "text": "El primer golpe de cada combate hace el doble de daño.",
+          "special": {"type": "FIRST_BLOW", "value": 2.0}
+        },
+        {"id": "sombra-1", "name": "Filo fino", "requires": ["sombra-0"], "effects": {"CRIT": 0.15}},
+        {"id": "sombra-2", "name": "Pies de gato", "requires": ["sombra-0"], "effects": {"DODGE": 0.15}},
+        {"id": "sombra-3", "name": "Dedos largos", "requires": ["sombra-0"], "effects": {"GOLD": 0.15}},
+        {"id": "sombra-4", "name": "Punto débil", "requires": ["sombra-1"], "effects": {"CRIT": 0.2}},
+        {"id": "sombra-5", "name": "Niebla", "requires": ["sombra-2"], "effects": {"DODGE": 0.2}},
+        {"id": "sombra-6", "name": "Botín doble", "requires": ["sombra-3"], "effects": {"LOOT": 0.2}},
+        {"id": "sombra-7", "name": "Veneno", "requires": ["sombra-4", "sombra-5"], "effects": {"ATTACK": 0.09}},
+        {"id": "sombra-8", "name": "Desaparecer", "requires": ["sombra-5", "sombra-6"], "effects": {"DODGE": 0.15, "REST": -0.1}},
+        {"id": "sombra-9", "name": "Mil cortes", "requires": ["sombra-7", "sombra-8"], "effects": {"ATTACK": 0.08, "CRIT": 0.25}}
+      ]
     },
     {
-      "id": "trocha", "name": "Trocha",
-      "text": "Conoce todos los atajos. Llega lejos con poca energía.",
-      "passive": { "name": "Paso ligero", "text": "Cada combate gasta un 20 % menos de energía y encuentra más botín.", "type": "MODIFIERS_ONLY" },
-      "modifiers": { "ENERGY_COST": 0.8, "LOOT": 1.3 },
-      "training": { "VIGOR": 1.05, "DESTREZA": 1.05 }
+      "id": "monje",
+      "name": "Monje",
+      "text": "Se recompone cuando parece vencido.",
+      "style": "MELEE",
+      "trains": "sueño y calma",
+      "gains": [{"metric": "SLEEP_MIN", "per": 10, "points": 0.9, "dailyCap": 480}, {"metric": "CALM_MIN", "per": 1, "points": 2, "dailyCap": 60}],
+      "weapons": ["Bastón de paseo", "Bastón de roble", "Puños de cuero", "Bastón de ceniza", "Bastón del alba"],
+      "talents": [
+        {
+          "id": "monje-0",
+          "name": "Segundo aliento",
+          "text": "Una vez por combate, casi sin vida, recupera un 20 %.",
+          "special": {"type": "SECOND_WIND", "value": 0.2}
+        },
+        {"id": "monje-1", "name": "Respirar hondo", "requires": ["monje-0"], "effects": {"HEAL": 0.15}},
+        {"id": "monje-2", "name": "Equilibrio", "requires": ["monje-0"], "effects": {"DEFENSE": 0.06}},
+        {"id": "monje-3", "name": "Madrugar", "requires": ["monje-0"], "effects": {"DAILY_ENERGY": 4}},
+        {"id": "monje-4", "name": "Manos que curan", "requires": ["monje-1"], "effects": {"HEAL": 0.2}},
+        {"id": "monje-5", "name": "Serenidad", "requires": ["monje-2"], "effects": {"DEFENSE": 0.08}},
+        {"id": "monje-6", "name": "Dormir bien", "requires": ["monje-3"], "effects": {"REST": -0.15}},
+        {"id": "monje-7", "name": "Templo", "requires": ["monje-4", "monje-5"], "effects": {"HP": 0.08}},
+        {"id": "monje-8", "name": "Palma abierta", "requires": ["monje-5", "monje-6"], "effects": {"ATTACK": 0.08}},
+        {"id": "monje-9", "name": "Alba", "requires": ["monje-7", "monje-8"], "effects": {"HP": 0.08, "DEFENSE": 0.08, "HEAL": 0.15}}
+      ]
+    },
+    {
+      "id": "druida",
+      "name": "Druida",
+      "text": "Cambia de forma según lo que tenga delante.",
+      "style": "MAGIC",
+      "trains": "actividad variada",
+      "gains": [{"metric": "VARIETY", "per": 1, "points": 15, "dailyCap": 5}],
+      "weapons": ["Rama verde", "Cayado nudoso", "Garras de cantera", "Cayado de ceniza", "Raíz del confín"],
+      "talents": [
+        {
+          "id": "druida-0",
+          "name": "Cambiaformas",
+          "text": "Pelea siempre con el estilo que gana al enemigo.",
+          "special": {"type": "SHAPESHIFT", "value": 1}
+        },
+        {"id": "druida-1", "name": "Piel de oso", "requires": ["druida-0"], "effects": {"HP": 0.07}},
+        {"id": "druida-2", "name": "Savia", "requires": ["druida-0"], "effects": {"HEAL": 0.12}},
+        {"id": "druida-3", "name": "Zarpa", "requires": ["druida-0"], "effects": {"ATTACK": 0.05}},
+        {"id": "druida-4", "name": "Hibernar", "requires": ["druida-1"], "effects": {"REST": -0.1, "HP": 0.05}},
+        {"id": "druida-5", "name": "Cosecha", "requires": ["druida-2"], "effects": {"DAILY_ENERGY": 5}},
+        {"id": "druida-6", "name": "Colmillo", "requires": ["druida-3"], "effects": {"ATTACK": 0.08}},
+        {"id": "druida-7", "name": "Corazón del bosque", "requires": ["druida-4", "druida-5"], "effects": {"HP": 0.1}},
+        {"id": "druida-8", "name": "Voz de la manada", "requires": ["druida-5", "druida-6"], "effects": {"FAMILIAR": 0.35}},
+        {"id": "druida-9", "name": "Gran roble", "requires": ["druida-7", "druida-8"], "effects": {"HP": 0.08, "ATTACK": 0.08, "DEFENSE": 0.06}}
+      ]
+    },
+    {
+      "id": "arcanista",
+      "name": "Arcanista",
+      "text": "Lo que lee, lo convierte en rayos.",
+      "style": "MAGIC",
+      "trains": "lectura",
+      "gains": [{"metric": "READING_PAGES", "per": 1, "points": 2, "dailyCap": 60}],
+      "weapons": ["Pluma afilada", "Varita de avellano", "Varita de cristal", "Orbe de ceniza", "Estrella del confín"],
+      "talents": [
+        {
+          "id": "arcanista-0",
+          "name": "Chispa",
+          "text": "Cada tres turnos lanza un rayo que ignora la defensa.",
+          "special": {"type": "BOLT", "value": 0.8}
+        },
+        {"id": "arcanista-1", "name": "Tinta viva", "requires": ["arcanista-0"], "effects": {"ATTACK": 0.06}},
+        {"id": "arcanista-2", "name": "Memoria", "requires": ["arcanista-0"], "effects": {"FORGE_COST": -0.1}},
+        {"id": "arcanista-3", "name": "Escudo de papel", "requires": ["arcanista-0"], "effects": {"DEFENSE": 0.06}},
+        {"id": "arcanista-4", "name": "Fuego fatuo", "requires": ["arcanista-1"], "effects": {"ATTACK": 0.09}},
+        {"id": "arcanista-5", "name": "Concentración", "requires": ["arcanista-2"], "effects": {"CRIT": 0.18}},
+        {"id": "arcanista-6", "name": "Círculo de tiza", "requires": ["arcanista-3"], "effects": {"DEFENSE": 0.09}},
+        {"id": "arcanista-7", "name": "Tormenta", "requires": ["arcanista-4", "arcanista-5"], "effects": {"ATTACK": 0.1}},
+        {"id": "arcanista-8", "name": "Reloj de arena", "requires": ["arcanista-5", "arcanista-6"], "effects": {"ENERGY_COST": -0.07}},
+        {"id": "arcanista-9", "name": "Gran biblioteca", "requires": ["arcanista-7", "arcanista-8"], "effects": {"ATTACK": 0.14}}
+      ]
+    },
+    {
+      "id": "nigromante",
+      "name": "Nigromante",
+      "text": "Lo que vence, camina a su lado.",
+      "style": "MAGIC",
+      "trains": "lectura y constancia",
+      "gains": [{"metric": "READING_PAGES", "per": 1, "points": 1, "dailyCap": 60}, {"metric": "STREAK", "per": 1, "points": 8, "dailyCap": 7}],
+      "weapons": ["Hueso tallado", "Hoz negra", "Cetro de cantera", "Guadaña de ceniza", "Guadaña del olvido"],
+      "talents": [
+        {
+          "id": "nigromante-0",
+          "name": "Séquito",
+          "text": "Lo último que venció pelea a su lado: un golpe extra del 15 % cada turno.",
+          "special": {"type": "MINION", "value": 0.15}
+        },
+        {"id": "nigromante-1", "name": "Frío", "requires": ["nigromante-0"], "effects": {"DEFENSE": 0.06}},
+        {"id": "nigromante-2", "name": "Deuda", "requires": ["nigromante-0"], "effects": {"GOLD": 0.2}},
+        {"id": "nigromante-3", "name": "Susurros", "requires": ["nigromante-0"], "effects": {"ATTACK": 0.06}},
+        {"id": "nigromante-4", "name": "Mortaja", "requires": ["nigromante-1"], "effects": {"HP": 0.08}},
+        {"id": "nigromante-5", "name": "Cobrar en vida", "requires": ["nigromante-2"], "effects": {"HEAL": 0.18}},
+        {"id": "nigromante-6", "name": "Maldición", "requires": ["nigromante-3"], "effects": {"ATTACK": 0.08}},
+        {"id": "nigromante-7", "name": "Osario", "requires": ["nigromante-4", "nigromante-5"], "effects": {"LOOT": 0.25, "FORGE_COST": -0.08}},
+        {"id": "nigromante-8", "name": "Voluntad ajena", "requires": ["nigromante-5", "nigromante-6"], "effects": {"FAMILIAR": 0.25, "ATTACK": 0.05}},
+        {"id": "nigromante-9", "name": "Volver siempre", "requires": ["nigromante-7", "nigromante-8"], "effects": {"HP": 0.1, "REST": -0.2}}
+      ]
     }
   ],
   "zones": [
     {
-      "id": "linde", "name": "La Linde",
+      "id": "linde",
+      "name": "La Linde",
       "intro": "Los caminos se han cerrado y nadie recuerda por qué. El primero empieza detrás de tu casa.",
       "outro": "Entre las raíces aparece un mojón con un nombre borrado.",
-      "sky": "#8EC5D6", "ground": "#4F7D4A", "familiar": "erizo",
+      "sky": "#8EC5D6",
+      "ground": "#4F7D4A",
+      "familiar": "erizo",
       "monsters": [
-        { "name": "Babosa de musgo", "sprite": "slime", "hp": 1.1, "attack": 0.85 },
-        { "name": "Cuervo ladrón", "sprite": "bird", "hp": 0.8, "attack": 1.1 },
-        { "name": "Zarzal andante", "sprite": "plant", "defense": 1.4 }
+        {"name": "Babosa de musgo", "sprite": "slime", "hp": 1.1, "attack": 0.85, "style": "MAGIC"},
+        {"name": "Cuervo ladrón", "sprite": "bird", "hp": 0.8, "attack": 1.1, "style": "RANGED"},
+        {"name": "Zarzal andante", "sprite": "plant", "defense": 1.4, "style": "RANGED"}
       ],
-      "boss": { "name": "El Tocón Viejo", "sprite": "golem" }
+      "boss": {"name": "El Tocón Viejo", "sprite": "golem", "style": "MELEE"}
     },
     {
-      "id": "molinos", "name": "Molinos Quietos",
+      "id": "molinos",
+      "name": "Molinos Quietos",
       "intro": "Las aspas no giran desde el año de la niebla, pero dentro se oye moler.",
       "outro": "El viento vuelve de golpe. Alguien había atado las aspas desde dentro.",
-      "sky": "#E8C88A", "ground": "#A88B4A", "familiar": "lechuza",
+      "sky": "#E8C88A",
+      "ground": "#A88B4A",
+      "familiar": "lechuza",
       "monsters": [
-        { "name": "Rata harinera", "sprite": "beast", "hp": 0.85, "attack": 1.05 },
-        { "name": "Espantapájaros", "sprite": "ghost", "hp": 1.0, "attack": 1.0 },
-        { "name": "Polvareda", "sprite": "slime", "hp": 0.9, "attack": 1.1, "defense": 0.7 }
+        {"name": "Rata harinera", "sprite": "beast", "hp": 0.85, "attack": 1.05, "style": "MELEE"},
+        {"name": "Espantapájaros", "sprite": "ghost", "hp": 1.0, "attack": 1.0, "style": "MAGIC"},
+        {"name": "Polvareda", "sprite": "slime", "hp": 0.9, "attack": 1.1, "defense": 0.7, "style": "MAGIC"}
       ],
-      "boss": { "name": "La Molinera Hueca", "sprite": "ghost" }
+      "boss": {"name": "La Molinera Hueca", "sprite": "ghost", "style": "MAGIC"}
     },
     {
-      "id": "turbera", "name": "La Turbera",
+      "id": "turbera",
+      "name": "La Turbera",
       "intro": "El suelo respira. Las luces que flotan conocen tu nombre.",
       "outro": "Bajo el agua hay otro mojón. Este lleva el mismo nombre que el primero.",
-      "sky": "#6E8F8A", "ground": "#3E5247", "familiar": "sapo",
+      "sky": "#6E8F8A",
+      "ground": "#3E5247",
+      "familiar": "sapo",
       "monsters": [
-        { "name": "Fuego fatuo", "sprite": "ghost", "hp": 0.75, "attack": 1.2 },
-        { "name": "Sanguijuela", "sprite": "slime", "hp": 1.2, "attack": 0.9 },
-        { "name": "Junco voraz", "sprite": "plant", "defense": 1.3 }
+        {"name": "Fuego fatuo", "sprite": "ghost", "hp": 0.75, "attack": 1.2, "style": "MAGIC"},
+        {"name": "Sanguijuela", "sprite": "slime", "hp": 1.2, "attack": 0.9, "style": "MAGIC"},
+        {"name": "Junco voraz", "sprite": "plant", "defense": 1.3, "style": "RANGED"}
       ],
-      "boss": { "name": "La Madre del Cieno", "sprite": "slime" }
+      "boss": {"name": "La Madre del Cieno", "sprite": "slime", "style": "MAGIC"}
     },
     {
-      "id": "cantera", "name": "Cantera Rota",
+      "id": "cantera",
+      "name": "Cantera Rota",
       "intro": "Aquí se tallaron todos los mojones. El último cantero sigue trabajando.",
       "outro": "El cantero suelta el cincel. No borraba los nombres: los protegía.",
-      "sky": "#B9B4AC", "ground": "#77706A", "familiar": "topo",
+      "sky": "#B9B4AC",
+      "ground": "#77706A",
+      "familiar": "topo",
       "monsters": [
-        { "name": "Guijarro vivo", "sprite": "golem", "hp": 1.0, "attack": 0.9, "defense": 1.8 },
-        { "name": "Murciélago de cal", "sprite": "bird", "hp": 0.8, "attack": 1.15 },
-        { "name": "Escorpión de grava", "sprite": "beast", "defense": 1.3 }
+        {"name": "Guijarro vivo", "sprite": "golem", "hp": 1.0, "attack": 0.9, "defense": 1.8, "style": "MELEE"},
+        {"name": "Murciélago de cal", "sprite": "bird", "hp": 0.8, "attack": 1.15, "style": "RANGED"},
+        {"name": "Escorpión de grava", "sprite": "beast", "defense": 1.3, "style": "MELEE"}
       ],
-      "boss": { "name": "El Último Cantero", "sprite": "knight" }
+      "boss": {"name": "El Último Cantero", "sprite": "knight", "style": "MELEE"}
     },
     {
-      "id": "pinar", "name": "Pinar Ceniciento",
+      "id": "pinar",
+      "name": "Pinar Ceniciento",
       "intro": "Ardió hace mucho y todavía huele a humo. Algo mantiene el rescoldo encendido.",
       "outro": "El rescoldo se apaga y, por primera vez en años, llueve.",
-      "sky": "#D08C6A", "ground": "#5A4A46", "familiar": "zorro",
+      "sky": "#D08C6A",
+      "ground": "#5A4A46",
+      "familiar": "zorro",
       "monsters": [
-        { "name": "Lobo de ceniza", "sprite": "beast", "attack": 1.1 },
-        { "name": "Ascua errante", "sprite": "ghost", "hp": 0.8, "attack": 1.25 },
-        { "name": "Pino quemado", "sprite": "plant", "hp": 1.2, "defense": 1.3 }
+        {"name": "Lobo de ceniza", "sprite": "beast", "attack": 1.1, "style": "MELEE"},
+        {"name": "Ascua errante", "sprite": "ghost", "hp": 0.8, "attack": 1.25, "style": "MAGIC"},
+        {"name": "Pino quemado", "sprite": "plant", "hp": 1.2, "defense": 1.3, "style": "RANGED"}
       ],
-      "boss": { "name": "El Rescoldo", "sprite": "dragon" }
+      "boss": {"name": "El Rescoldo", "sprite": "dragon", "style": "RANGED"}
     },
     {
-      "id": "puerto", "name": "Puerto Alto",
+      "id": "puerto",
+      "name": "Puerto Alto",
       "intro": "Más arriba no hay sendero, solo estacas en la nieve y huellas que bajan.",
       "outro": "Desde la cumbre se ven todos los caminos. Juntos dibujan una cara.",
-      "sky": "#C9DCEB", "ground": "#D8E2EA",
+      "sky": "#C9DCEB",
+      "ground": "#D8E2EA",
       "monsters": [
-        { "name": "Águila de hielo", "sprite": "bird", "hp": 0.9, "attack": 1.2 },
-        { "name": "Cabra furiosa", "sprite": "beast", "hp": 1.1 },
-        { "name": "Bloque errante", "sprite": "golem", "attack": 0.95, "defense": 1.7 }
+        {"name": "Águila de hielo", "sprite": "bird", "hp": 0.9, "attack": 1.2, "style": "RANGED"},
+        {"name": "Cabra furiosa", "sprite": "beast", "hp": 1.1, "style": "MELEE"},
+        {"name": "Bloque errante", "sprite": "golem", "attack": 0.95, "defense": 1.7, "style": "MELEE"}
       ],
-      "boss": { "name": "La Dama del Puerto", "sprite": "knight" }
+      "boss": {"name": "La Dama del Puerto", "sprite": "knight", "style": "MELEE"}
     },
     {
-      "id": "ciudad", "name": "Ciudad sin Puertas",
+      "id": "ciudad",
+      "name": "Ciudad sin Puertas",
       "intro": "Una muralla entera, sin una sola entrada. Tus botas ya saben por dónde pasar.",
       "outro": "Dentro no hay nadie. Solo un mapa con un camino que aún no existe: el tuyo.",
-      "sky": "#8A7FB0", "ground": "#5B5672",
+      "sky": "#8A7FB0",
+      "ground": "#5B5672",
       "monsters": [
-        { "name": "Centinela vacío", "sprite": "knight", "defense": 1.4 },
-        { "name": "Gárgola", "sprite": "dragon", "hp": 0.95, "attack": 1.15 },
-        { "name": "Eco", "sprite": "ghost", "hp": 0.8, "attack": 1.2 }
+        {"name": "Centinela vacío", "sprite": "knight", "defense": 1.4, "style": "MELEE"},
+        {"name": "Gárgola", "sprite": "dragon", "hp": 0.95, "attack": 1.15, "style": "RANGED"},
+        {"name": "Eco", "sprite": "ghost", "hp": 0.8, "attack": 1.2, "style": "MAGIC"}
       ],
-      "boss": { "name": "El Portero", "sprite": "golem" }
+      "boss": {"name": "El Portero", "sprite": "golem", "style": "MELEE"}
     },
     {
-      "id": "confin", "name": "El Confín",
+      "id": "confin",
+      "name": "El Confín",
       "intro": "Aquí termina el mapa. Quien borró los nombres espera sentado en el último mojón.",
       "outro": "El Olvido se levanta y te cede el sitio. Los caminos se abren, y vuelven a empezar.",
-      "sky": "#2F3358", "ground": "#23264A",
+      "sky": "#2F3358",
+      "ground": "#23264A",
       "monsters": [
-        { "name": "Sombra de caminante", "sprite": "knight", "attack": 1.1 },
-        { "name": "Estrella caída", "sprite": "slime", "hp": 1.1, "attack": 1.1 },
-        { "name": "Serpiente del borde", "sprite": "dragon", "attack": 1.1, "defense": 1.2 }
+        {"name": "Sombra de caminante", "sprite": "knight", "attack": 1.1, "style": "MELEE"},
+        {"name": "Estrella caída", "sprite": "slime", "hp": 1.1, "attack": 1.1, "style": "MAGIC"},
+        {"name": "Serpiente del borde", "sprite": "dragon", "attack": 1.1, "defense": 1.2, "style": "RANGED"}
       ],
-      "boss": { "name": "El Olvido", "sprite": "dragon" }
+      "boss": {"name": "El Olvido", "sprite": "dragon", "style": "RANGED"}
     }
   ],
   "familiars": [
-    { "id": "erizo", "name": "Erizo Púas", "text": "Se hace bola delante de ti.", "stat": "DEFENSE", "perLevel": 0.02 },
-    { "id": "lechuza", "name": "Lechuza Nana", "text": "Vela mientras duermes y cura mejor.", "stat": "HEAL", "perLevel": 0.05 },
-    { "id": "sapo", "name": "Sapo Doblón", "text": "Encuentra monedas donde nadie mira.", "stat": "GOLD", "perLevel": 0.05 },
-    { "id": "topo", "name": "Topo Candil", "text": "Escarba y saca más botín.", "stat": "LOOT", "perLevel": 0.05 },
-    { "id": "zorro", "name": "Zorro Brasa", "text": "Muerde primero y pregunta después.", "stat": "ATTACK", "perLevel": 0.015 }
+    {"id": "erizo", "name": "Erizo Púas", "text": "Se hace bola delante de ti.", "stat": "DEFENSE", "perLevel": 0.02},
+    {"id": "lechuza", "name": "Lechuza Nana", "text": "Vela mientras duermes y cura mejor.", "stat": "HEAL", "perLevel": 0.05},
+    {"id": "sapo", "name": "Sapo Doblón", "text": "Encuentra monedas donde nadie mira.", "stat": "GOLD", "perLevel": 0.05},
+    {"id": "topo", "name": "Topo Candil", "text": "Escarba y saca más botín.", "stat": "LOOT", "perLevel": 0.05},
+    {"id": "zorro", "name": "Zorro Brasa", "text": "Muerde primero y pregunta después.", "stat": "ATTACK", "perLevel": 0.015}
   ],
   "buildings": [
-    { "id": "huerto", "name": "Huerto", "text": "Comida para el camino: energía fija cada día.", "stat": "DAILY_ENERGY", "perLevel": 4 },
-    { "id": "fragua", "name": "Fragua", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04 },
-    { "id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06 },
-    { "id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05 },
-    { "id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02 },
-    { "id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015 }
+    {"id": "huerto", "name": "Huerto", "text": "Comida para el camino: energía fija cada día.", "stat": "DAILY_ENERGY", "perLevel": 4},
+    {"id": "fragua", "name": "Fragua", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04},
+    {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06},
+    {"id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05},
+    {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},
+    {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015}
   ],
   "missions": [
-    { "id": "pasos5", "text": "camina 5.000 pasos", "metric": "STEPS", "target": 5000, "gold": 20, "iron": 3 },
-    { "id": "pasos8", "text": "camina 8.000 pasos", "metric": "STEPS", "target": 8000, "gold": 35, "iron": 5 },
-    { "id": "pisos5", "text": "sube 5 pisos", "metric": "FLOORS", "target": 5, "gold": 20, "iron": 4 },
-    { "id": "cardio20", "text": "haz 20 minutos de cardio", "metric": "CARDIO_MIN", "target": 20, "gold": 30, "iron": 5 },
-    { "id": "fuerza20", "text": "haz 20 minutos de fuerza", "metric": "STRENGTH_MIN", "target": 20, "gold": 30, "iron": 6 },
-    { "id": "calma10", "text": "dedica 10 minutos a estirar, yoga o respirar", "metric": "CALM_MIN", "target": 10, "gold": 25, "iron": 4 },
-    { "id": "dormir7", "text": "duerme 7 horas", "metric": "SLEEP_MIN", "target": 420, "gold": 30, "iron": 4 }
+    {"id": "pasos5", "text": "camina 5.000 pasos", "metric": "STEPS", "target": 5000, "gold": 20, "iron": 3},
+    {"id": "pasos8", "text": "camina 8.000 pasos", "metric": "STEPS", "target": 8000, "gold": 35, "iron": 5},
+    {"id": "pisos5", "text": "sube 5 pisos", "metric": "FLOORS", "target": 5, "gold": 20, "iron": 4},
+    {"id": "cardio20", "text": "haz 20 minutos de cardio", "metric": "CARDIO_MIN", "target": 20, "gold": 30, "iron": 5},
+    {"id": "fuerza20", "text": "haz 20 minutos de fuerza", "metric": "STRENGTH_MIN", "target": 20, "gold": 30, "iron": 6},
+    {"id": "calma10", "text": "dedica 10 minutos a estirar, yoga o respirar", "metric": "CALM_MIN", "target": 10, "gold": 25, "iron": 4},
+    {"id": "dormir7", "text": "duerme 7 horas", "metric": "SLEEP_MIN", "target": 420, "gold": 30, "iron": 4}
   ],
   "rarities": [
-    { "name": "Común", "multiplier": 1.0, "weight": 60, "iron": 2 },
-    { "name": "Poco común", "multiplier": 1.15, "weight": 26, "iron": 4 },
-    { "name": "Raro", "multiplier": 1.35, "weight": 10, "iron": 8 },
-    { "name": "Épico", "multiplier": 1.6, "weight": 3.3, "iron": 15 },
-    { "name": "Legendario", "multiplier": 2.0, "weight": 0.7, "iron": 30 }
+    {"name": "Común", "multiplier": 1.0, "weight": 60, "iron": 2},
+    {"name": "Poco común", "multiplier": 1.15, "weight": 26, "iron": 4},
+    {"name": "Raro", "multiplier": 1.35, "weight": 10, "iron": 8},
+    {"name": "Épico", "multiplier": 1.6, "weight": 3.3, "iron": 15},
+    {"name": "Legendario", "multiplier": 2.0, "weight": 0.7, "iron": 30}
   ],
   "gearNames": {
-    "ARMA": ["Vara de fresno", "Hoz afilada", "Hacha de cantera", "Lanza de ceniza", "Filo del confín"],
     "ARMADURA": ["Capa de lana", "Peto de cuero", "Cota de pizarra", "Coraza templada", "Manto del confín"],
     "BOTAS": ["Alpargatas", "Botas de barro", "Botas herradas", "Botas de nieve", "Pasos del confín"],
     "AMULETO": ["Cordel con nudo", "Diente de molino", "Farol pequeño", "Copo eterno", "Estrella del confín"]
