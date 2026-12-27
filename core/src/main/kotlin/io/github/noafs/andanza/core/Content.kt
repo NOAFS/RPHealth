@@ -86,9 +86,29 @@ data class Conversion(val metric: Metric, val attribute: Attribute, val per: Dou
 @Serializable
 data class Upkeep(val group: String, val metric: Metric, val full: Double, val energy: Double)
 
-/** Un personaje. Solo decide el aspecto y la zona del mapa en la que empieza. El nombre lo pone la persona. */
+/** Lo que gasta un personaje al pelear, de 0 a [FULL]. Empieza cada combate en [start]. */
 @Serializable
-data class HeroType(val id: String, val region: String, val text: String)
+data class Resource(
+    val id: String,
+    val name: String,
+    val text: String,
+    val start: Double,
+    /** Lo que gana cada turno, al acertar un golpe y al recibirlo. */
+    val perTurn: Double,
+    val perHit: Double,
+    val perWound: Double,
+    val cost: Double,
+    /** Los hechizos aprendidos se lanzan con este recurso, por turno con el propio, en vez de cada tantas rondas. */
+    val casts: Boolean = false,
+) {
+    companion object {
+        const val FULL = 100.0
+    }
+}
+
+/** Un personaje: su aspecto, con qué recurso pelea, en qué lo gasta y en qué zona del mapa empieza. El nombre lo pone la persona. */
+@Serializable
+data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell)
 
 @Serializable
 data class Special(val type: SpecialType, val value: Double)
@@ -215,7 +235,6 @@ data class Rules(
     val weaponLevelPerRegion: Int,
     val spellEvery: Int,
     val spellSlots: Int,
-    val pagesPerSpellSlot: Int,
     val maxSpellSlots: Int,
     val pagesPerDayCap: Double,
     /** Fuerza del hechizo de un libro largo. Uno muy corto da la mitad. */
@@ -234,8 +253,14 @@ data class Rules(
     val cursedChance: Double,
     val blessedPower: Double,
     val cursedPower: Double,
-    /** Días que dura una maldición sin altar. */
+    /** Días que tarda en irse una maldición, que baja con cada nivel del altar. Sin altar no se va. */
     val curseDays: Double,
+    /** Probabilidad de que lo maldito se le pegue al estudiarlo, y lo que baja con cada nivel de tasación. */
+    val curseSticks: Double,
+    val curseSticksPerSkill: Double,
+    /** Páginas que hacen un grimorio si solo se cuentan por etiquetas, sin saber de qué libro son. */
+    val looseBookPages: Double,
+    val booksPerSpellSlot: Int,
     /** Energía que da cada provisión, y cuántas caben sin huerto y por cada nivel del huerto. */
     val provisionEnergy: Double,
     val provisionBag: Int,
@@ -255,6 +280,7 @@ data class Content(
     val conversions: List<Conversion>,
     val upkeep: List<Upkeep>,
     val regionGains: List<RegionGain>,
+    val resources: List<Resource>,
     val heroes: List<HeroType>,
     val regions: List<Region>,
     val zones: List<Zone>,
@@ -271,6 +297,7 @@ data class Content(
     @Transient val language: Language = Language.ES,
 ) {
     fun hero(id: String) = heroes.firstOrNull { it.id == id } ?: heroes.first()
+    fun resource(h: HeroType) = resources.first { it.id == h.resource }
 
     companion object {
         /** El contenido del juego vive en content.json para poder cambiarlo sin tocar el motor. */

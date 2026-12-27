@@ -11,7 +11,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.rememberTextMeasurer
+import io.github.noafs.andanza.core.SpellEffect
+import io.github.noafs.andanza.core.Style
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -93,46 +98,102 @@ private fun beat(): Float {
     return beat
 }
 
+/** El camino. Con [playback], el último combate; si no, lo que está pasando ahora. */
 @Composable
-fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) {
-    val place = engine.place(s.stage)
-    val monster = engine.monsterAt(s.stage)
-    val fighting = s.status == HeroStatus.FIGHTING
+fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, modifier: Modifier = Modifier) {
+    val stage = playback?.fight?.stage ?: s.stage
+    val place = engine.place(stage)
+    val monster = engine.monsterAt(stage)
+    val fighting = playback != null || s.status == HeroStatus.FIGHTING
     val beat = if (LocalAnimations.current) beat() else 0f
     val hero = engine.heroName(s)
+    val type = engine.content.hero(s.heroId)
+    val heroStyle = engine.talents.region(type.region).style
+    val power = resourceColor(type.resource)
+    val measurer = rememberTextMeasurer()
+    val numbers = MaterialTheme.typography.titleMedium
+    val words = MaterialTheme.typography.labelLarge
+    val names = remember(playback) { playback?.fight?.turns.orEmpty().mapNotNull { it.cast }.distinct().associateWith { engine.spells.name(s, it).orEmpty() } }
+    val effects = remember(playback) { (engine.spells.known(s) + type.skill).associate { it.id to it.effect } }
     val group = listOfNotNull(hero, engine.activeAlly(s)?.let { engine.allyName(s, it).substringBefore(',') }).joinToString(tr(" y ", " and "))
-    val description = when (s.status) {
-        HeroStatus.FIGHTING -> tr("$group frente a ${monster.name} en ${place.zone.name}", "$group facing ${monster.name} in ${place.zone.name}")
-        HeroStatus.RESTING -> tr("$hero se recupera junto al fuego en ${place.zone.name}", "$hero recovers by the fire in ${place.zone.name}")
-        HeroStatus.CAMPING -> tr("$hero acampa en ${place.zone.name} a la espera de energía", "$hero camps in ${place.zone.name}, waiting for energy")
+    val description = when {
+        fighting -> tr("$group frente a ${monster.name} en ${place.zone.name}", "$group facing ${monster.name} in ${place.zone.name}")
+        s.status == HeroStatus.RESTING -> tr("$hero se recupera junto al fuego en ${place.zone.name}", "$hero recovers by the fire in ${place.zone.name}")
+        else -> tr("$hero acampa en ${place.zone.name} a la espera de energía", "$hero camps in ${place.zone.name}, waiting for energy")
     }
+    val won = tr("¡Victoria!", "Victory!")
+    val lost = tr("Derrota", "Defeat")
+    val missed = tr("Falla", "Miss")
     Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().inked().semantics { contentDescription = description }) {
         val horizon = floor(size.height * 0.66f / scenePixel()) * scenePixel()
         val sky = hex(place.zone.sky)
         val ground = hex(place.zone.ground)
         // La tinta electrónica deja rastro donde hay mucho negro.
         val dusk = if (Palette.isGray) 0.15f else 0.5f
-        landscape(if (fighting) sky else lerp(sky, night, dusk), if (fighting) ground else lerp(ground, night, dusk), horizon, place.zone.id.length + s.stage / 10)
+        landscape(if (fighting) sky else lerp(sky, night, dusk), if (fighting) ground else lerp(ground, night, dusk), horizon, place.zone.id.length + stage / 10)
         val pixel = scenePixel()
         val feet = size.height * 0.88f
         // Dos fotogramas, como en un juego de píxeles.
         val hop = if (beat > 0.5f) pixel else 0f
+        val play = playback?.takeIf { !it.over }
+        val phase = play?.phase ?: 0f
+        val heroTurn = play != null && !play.enemyHits
+        val enemyTurn = play != null && play.enemyHits
+        val farewell = playback?.farewell ?: 0f
+        val heroFalls = playback != null && playback.over && !playback.fight.won
+        val enemyFalls = playback != null && playback.over && playback.fight.won
+
+        val m = monsterSprites[monster.sprite] ?: monsterSprites.values.first()
+        val scale = if (place.isBoss) pixel * 2 else pixel
+        val monsterX = size.width * (if (place.isBoss) 0.94f else 0.84f) - m.width * scale
+
         val heroSprite = heroSprites[s.heroId] ?: heroSprites.values.first()
         val heroTint = heroTints[s.heroId] ?: heroTints.values.first()
         val ally = engine.activeAlly(s)
-        val heroX = if (fighting) size.width * (if (ally == null) 0.2f else 0.36f) else size.width * (if (ally == null) 0.28f else 0.36f)
-        sprite(heroSprite, heroTint, Offset(heroX, feet - heroSprite.height * pixel - if (fighting) hop else 0f), pixel)
+        val homeX = if (fighting) size.width * (if (ally == null) 0.2f else 0.36f) else size.width * (if (ally == null) 0.28f else 0.36f)
+        val reach = (monsterX - homeX - heroSprite.width * pixel).coerceAtLeast(4 * pixel)
+        fun step(x: Float) = floor(x / pixel) * pixel
+        val heroStep = if (heroTurn) lunge(phase) * if (heroStyle == Style.MELEE) reach else 2 * pixel else 0f
+        val heroX = homeX + step(heroStep)
+        val heroTop = feet - heroSprite.height * pixel
+        val heroAlpha = if (heroFalls) 1f - farewell else if (enemyTurn) blink(phase, play!!.taken) else 1f
+        sprite(heroSprite, heroTint, Offset(heroX, heroTop - (if (fighting) hop else 0f) + if (heroFalls) step(farewell * 6 * pixel) else 0f), pixel, alpha = heroAlpha)
         val allySprite = ally?.let { allySprites[it.id] }
         // El aliado salta a contratiempo para que no parezcan uno solo.
-        val allyX = heroX - (allySprite?.let { it.width + 1 } ?: 0) * pixel
-        if (allySprite != null) sprite(allySprite, allyTints.getValue(ally.id), Offset(allyX, feet - allySprite.height * pixel - if (fighting) pixel - hop else 0f), pixel)
+        val allyX = homeX - (allySprite?.let { it.width + 1 } ?: 0) * pixel
+        if (allySprite != null) sprite(allySprite, allyTints.getValue(ally.id), Offset(allyX + if (heroTurn) step(lunge(phase) * 3 * pixel) else 0f, feet - allySprite.height * pixel - if (fighting) pixel - hop else 0f), pixel)
         engine.activeFamiliar(s)?.let { f ->
             familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(allyX - (it.width + 1) * pixel, feet - it.height * pixel + pixel * 2), pixel, flip = true) }
         }
         if (fighting) {
-            val m = monsterSprites[monster.sprite] ?: monsterSprites.values.first()
-            val scale = if (place.isBoss) pixel * 2 else pixel
-            sprite(m, monsterTints[(s.stage / 10 + s.stage % 10) % monsterTints.size], Offset(size.width * (if (place.isBoss) 0.94f else 0.84f) - m.width * scale, feet - m.height * scale - (pixel - hop)), scale)
+            val top = feet - m.height * scale
+            val monsterStep = if (enemyTurn) lunge(phase) * if (monster.style == Style.MELEE) reach else 2 * pixel else 0f
+            val alpha = if (enemyFalls) 1f - farewell else if (heroTurn) blink(phase, play!!.dealt) else 1f
+            sprite(
+                m, monsterTints[(stage / 10 + stage % 10) % monsterTints.size],
+                Offset(monsterX - step(monsterStep), top - (pixel - hop) + if (enemyFalls) step(farewell * 6 * pixel) else 0f), scale, alpha = alpha,
+            )
+            val heroCenter = Offset(homeX + heroSprite.width * pixel / 2, heroTop + heroSprite.height * pixel / 2)
+            val monsterCenter = Offset(monsterX + m.width * scale / 2, top + m.height * scale / 2)
+            if (play != null) {
+                val cast = play.now.cast
+                val effect = effects[cast]
+                val above = Offset(heroCenter.x, heroTop - 5 * pixel)
+                if (heroTurn) {
+                    // La habilidad de quien no hace magia es un golpe suyo, no una bola de luz.
+                    val orb = effect == SpellEffect.BOLT && (cast != type.skill.id || heroStyle == Style.MAGIC)
+                    if (heroStyle != Style.MELEE || orb) missile(if (orb) Style.MAGIC else heroStyle, if (Palette.isGray) ember else power, heroCenter, monsterCenter, phase, pixel)
+                    if (effect != null) aura(effect, if (effect == SpellEffect.WEAKEN) monsterCenter else heroCenter, phase, pixel)
+                    if (cast != null) caption(measurer, names[cast].orEmpty(), words, ember, above)
+                    if (phase >= Playback.HIT) caption(measurer, if (play.dealt > 0) "−${play.dealt}" else missed, numbers, Color.White, Offset(monsterCenter.x, (top - 2 * pixel).coerceAtLeast(8 * pixel) - (phase - Playback.HIT) * 6 * pixel))
+                } else {
+                    if (monster.style != Style.MELEE) missile(monster.style, Color(0xFFF87830), monsterCenter, heroCenter, phase, pixel)
+                    if (effect == SpellEffect.SHIELD) aura(effect, heroCenter, phase, pixel)
+                    // Si se ha curado más de lo que le han quitado, sale en positivo.
+                    if (phase >= Playback.HIT) caption(measurer, if (play.taken > 0) "−${play.taken}" else if (play.taken < 0) "+${-play.taken}" else missed, numbers, if (play.taken < 0) Color(0xFF70E048) else Color(0xFFF88868), above - Offset(0f, (phase - Playback.HIT) * 6 * pixel))
+                }
+            }
+            if (enemyFalls || heroFalls) caption(measurer, if (enemyFalls) won else lost, numbers, if (enemyFalls) ember else Color(0xFFF88868), Offset(size.width / 2, size.height * 0.22f))
         } else {
             val fireX = size.width * if (ally == null) 0.64f else 0.76f
             glow(Offset(fireX, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)

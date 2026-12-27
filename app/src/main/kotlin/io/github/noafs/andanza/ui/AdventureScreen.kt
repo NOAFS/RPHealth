@@ -46,8 +46,10 @@ fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Mo
     val absence by model.absence.collectAsStateWithLifecycle()
     val status by model.healthStatus.collectAsStateWithLifecycle()
     val healthError by model.healthError.collectAsStateWithLifecycle()
-    AdventureScene(engine, s)
+    val battle = rememberBattle(model, s)
+    AdventureScene(engine, s, battle.playback)
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FightCard(model, s, battle)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(engine.zoneName(s.stage), style = MaterialTheme.typography.titleMedium)
             Trail(engine, s)
@@ -97,9 +99,28 @@ private fun Trail(engine: Engine, s: GameState) {
     Muted(tr("$text${if (place.isBoss) ", el jefe de la zona" else ""}. Punto de control: ${if (back == 0) "aquí mismo" else "$back ${if (back == 1) "etapa" else "etapas"} atrás"}.", "$text${if (place.isBoss) ", the zone boss" else ""}. Checkpoint: ${if (back == 0) "right here" else "$back ${if (back == 1) "stage" else "stages"} back"}."))
 }
 
+/** Las barras y el resultado del último combate. */
+@Composable
+private fun FightCard(model: GameViewModel, s: GameState, battle: Battle) {
+    val engine = model.engine
+    Card {
+        BattleBars(engine, s, battle.playback)
+        when {
+            battle.playback != null -> Muted(tr("Viendo el último combate.", "Watching the last fight."))
+            s.status == HeroStatus.FIGHTING -> {
+                val left = ((s.lastTick - model.now()) / 60_000).toInt() + engine.content.rules.minutesPerFight
+                Muted(if (left <= 1) tr("El próximo combate está a punto de empezar.", "The next fight is about to start.") else tr("Próximo combate en $left minutos.", "Next fight in $left minutes."))
+            }
+        }
+        if (battle.playback == null) {
+            s.fights.lastOrNull()?.let { Body(tr("Último combate: ", "Last fight: ") + engine.fightText(s, it)) }
+            if (s.replay != null && LocalAnimations.current) LinkButton(tr("Ver el último combate", "Watch the last fight"), battle.again)
+        }
+    }
+}
+
 @Composable
 private fun NowCard(engine: Engine, s: GameState) {
-    val fighter = remember(s) { engine.heroFighter(s) }
     val chance = remember(s) { engine.winChance(s) }
     val monster = engine.monsterAt(s.stage).name
     val hero = engine.heroName(s)
@@ -127,9 +148,7 @@ private fun NowCard(engine: Engine, s: GameState) {
             HeroStatus.RESTING -> Body(tr("Vuelve al camino en ${s.restTicks * engine.content.rules.minutesPerFight} minutos.", "Back on the road in ${s.restTicks * engine.content.rules.minutesPerFight} minutes."))
             HeroStatus.CAMPING -> Body(tr("Se ha quedado sin energía. Dormir y moverte la recargan, y cada día trae un poco.", "Out of energy. Sleeping and moving recharge it, and every day brings a little."))
         }
-        if (s.status != HeroStatus.RESTING) {
-            Bar(tr("Vida", "Health"), "${number(fighter.maxHp * s.hpFraction)} / ${number(fighter.maxHp)}", s.hpFraction, Palette.clay)
-        }
+        engine.relics.curses(s).forEach { c -> Text(tr("Maldición: ", "Curse: ") + "${c.label(language)}. ${c.text(language)}", style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
         val cap = engine.energyCap(s)
         val fights = floor(s.energy / engine.energyPerFight(s)).toInt()
         Bar(tr("Energía", "Energy"), "${number(s.energy)} / ${number(cap)}", s.energy / cap, Palette.ochre, when (fights) { 0 -> tr("No da para otro combate.", "Not enough for another fight."); 1 -> tr("Da para 1 combate.", "Enough for 1 fight."); else -> tr("Da para $fights combates.", "Enough for $fights fights.") })

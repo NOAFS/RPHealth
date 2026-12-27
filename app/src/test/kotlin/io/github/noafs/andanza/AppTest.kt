@@ -83,6 +83,14 @@ class AppTest {
         waitText("Mientras no estabas")
         shot("3-camino")
         rule.onNodeWithText("Entendido").performScrollTo().performClick()
+        waitText("Último combate")
+        rule.onNodeWithText("Ver el último combate").performScrollTo()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Ver el último combate").performClick()
+        for (n in 1..9) { rule.mainClock.advanceTimeBy(430); shot("c-$n") }
+        rule.mainClock.advanceTimeBy(17_000)
+        shot("c-fin")
+        rule.mainClock.autoAdvance = true
         rule.onNodeWithText("Encargos").performScrollTo()
         shot("4-camino-hoy")
 
@@ -99,7 +107,7 @@ class AppTest {
         shot("5b-extranos")
         rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas").performClick()
         rule.onNodeWithText("Ponérselo").performClick()
-        waitText("Maldito: no se lo puede quitar")
+        waitText("Maldito, no se lo puede quitar")
         rule.onNodeWithText("Armas").performScrollTo()
         shot("5c-maldito")
 
@@ -112,6 +120,7 @@ class AppTest {
         rule.onNodeWithText("Guardar").performScrollTo().performClick()
         waitText("Koldo, nivel")
 
+        rule.onNodeWithText("Libros").performClick()
         fakeHardcover.read = 100
         rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
         shot("6a-lectura")
@@ -120,8 +129,10 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.library.since != null }
         assertEquals(0.0, model.save.value!!.game!!.library.pages, 0.0)
         val today = model.today()
-        model.manage { it.copy(library = it.library.copy(pages = 520.0, books = listOf(BookSpell("7", "Libro de prueba", today, SpellEffect.WEAKEN, 0.1)))) }
+        model.manage { it.copy(library = it.library.copy(learned = listOf("ascua", "centella"), books = listOf(BookSpell("5", "El nombre del viento", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Libro de prueba", today, SpellEffect.WEAKEN, 0.1)))) }
         waitText("Eco de «Libro de prueba»")
+        rule.onNodeWithText("Página 100 de 320").performScrollTo().assertIsDisplayed()
+        shot("6a-libros")
         rule.onNodeWithContentDescription("Fijar Centella").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.library.chosen == listOf("centella") }
         rule.onNodeWithText("Desconectar").performScrollTo()
@@ -190,7 +201,7 @@ class AppTest {
             rule.onNodeWithText(label).performScrollTo().performClick()
             rule.waitForIdle()
             shot("tema-$name-ajustes")
-            for (tab in listOf("Camino", "Héroe", "Talentos", "Poblado")) { rule.onNode(hasText(tab) and isSelectable()).performClick(); rule.waitForIdle(); shot("tema-$name-${tab.replace('é', 'e')}") }
+            for (tab in listOf("Camino", "Héroe", "Libros", "Poblado", "Crónica")) { rule.onNode(hasText(tab) and isSelectable()).performClick(); rule.waitForIdle(); shot("tema-$name-${tab.replace('é', 'e')}") }
             rule.onNodeWithText("Ajustes").performClick()
         }
         assertEquals("la tinta electrónica empieza quieta", Look(Theme.EINK, animations = false), chosenLook.value)
@@ -270,12 +281,12 @@ class AppTest {
         model.manage { s ->
             s.copy(
                 unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED)), gear = s.gear + (Slot.AMULETO to Item(Slot.AMULETO, 2, 20, aura = Aura.CURSED)),
-                library = s.library.copy(pages = 520.0, books = listOf(BookSpell("7", "Test book", today, SpellEffect.WEAKEN, 0.1))), crafts = mapOf("musica" to 9.0),
+                library = s.library.copy(learned = listOf("ascua"), loose = 40.0, books = listOf(BookSpell("5", "Another book", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Test book", today, SpellEffect.WEAKEN, 0.1))), crafts = mapOf("musica" to 9.0),
             )
         }
         model.setSampleMode(true)
         rule.waitUntil(5_000) { model.save.value!!.sampleMode && model.save.value!!.game!!.unknown.isNotEmpty() }
-        for (tab in listOf("Road", "Hero", "Talents", "Village", "Log", "Settings")) {
+        for (tab in listOf("Road", "Hero", "Talents", "Books", "Village", "Log", "Settings")) {
             if (tab != "Road") rule.onNodeWithText(tab).performClick()
             rule.waitForIdle()
             shot("en-$tab")

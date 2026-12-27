@@ -720,6 +720,7 @@ val navIcons = mapOf(
     "camino" to Sprite("......aaaa", "......aaaa", "......a...", "..aaaaa...", ".aa.......", ".aa.......", "..aaaaaaa.", "........aa", "........aa", ".aaaaaaaa."),
     "heroe" to Sprite("...aaaa...", "..aaaaaa..", "..a.aa.a..", "..aaaaaa..", "...a..a...", ".aaaaaaaa.", "aaaaaaaaaa", "aa.aaaa.aa", "...aaaa...", "...a..a..."),
     "talentos" to Sprite("....aa....", "....aa....", ".....a....", "..aaaaaa..", "..a.a..a..", ".aa.a..aa.", ".aa.a..aa.", "..a.aa.a..", "..aaaaaa..", "....aa...."),
+    "libros" to Sprite(".aaaaaaaa.", "aa.aaaaaaa", "aa.a....aa", "aa.aaaaaaa", "aa.aa..aaa", "aa.aaaaaaa", "aa.aaaaaaa", "aaaaaaaaaa", "aa........", ".aaaaaaaaa"),
     "poblado" to Sprite("....aa....", "...aaaa...", "..aaaaaa..", ".aaaaaaaa.", "aaaaaaaaaa", ".aaaaaaaa.", ".aa.aa.aa.", ".aa.aa.aa.", ".aaaa..aa.", ".aaaa..aa."),
     "cronica" to Sprite("aaaa..aaaa", "a...aa...a", "a.a.aa.a.a", "a...aa...a", "a.a.aa.a.a", "a...aa...a", "a.a.aa.a.a", "a...aa...a", "aaaa..aaaa", "....aa...."),
 )

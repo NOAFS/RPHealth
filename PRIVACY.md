@@ -23,7 +23,7 @@ Si guardas una copia de la partida en un archivo o la conectas con tu nube (Next
 - No hay cuentas propias, anuncios ni estadísticas de uso.
 - No escribe nada en Health Connect.
 - Los totales diarios se guardan con la partida unos 35 días. No se incluyen en la copia de seguridad de Android; sí se copian al pasar tus datos de un teléfono a otro.
-- Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube en Ajustes, Urdimbre en Poblado y Hardcover en Héroe cuando quieras.
+- Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube en Ajustes, Urdimbre en Poblado y Hardcover en Libros cuando quieras.
 
 ---
 
@@ -49,4 +49,4 @@ If you save a copy of your game to a file or connect it to your cloud (Nextcloud
 - There are no accounts of our own, ads or usage statistics.
 - Nothing is written to Health Connect.
 - Daily totals are kept with your game for about 35 days. They are not included in Android's cloud backups; they are copied when you move your data from one phone to another.
-- You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud in Settings, Urdimbre in Village and Hardcover in Hero whenever you want.
+- You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud in Settings, Urdimbre in Village and Hardcover in Books whenever you want.

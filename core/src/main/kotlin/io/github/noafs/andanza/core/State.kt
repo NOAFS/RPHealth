@@ -13,6 +13,8 @@ data class Item(
     val aura: Aura = Aura.NORMAL,
     /** Lo que ya se ha ido de la maldición, de 0 a 1. */
     val lifted: Double = 0.0,
+    /** Lo que llevaba antes de que este, maldito, se le pegara. Lo recupera al irse la maldición. */
+    val covers: Item? = null,
 )
 
 /** Una combinación de talentos guardada por la persona. */
@@ -20,11 +22,19 @@ data class Item(
 data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY, CURSE }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
 data class Event(val time: Long, val kind: EventKind, val text: String, val count: Int = 1)
+
+/** Un combate acabado, para la crónica. El texto se escribe al enseñarlo. */
+@Serializable
+data class Fight(val time: Long, val stage: Int, val won: Boolean, val lost: Int, val gold: Long = 0, val iron: Long = 0)
+
+/** El último combate, turno a turno, para poder verlo. */
+@Serializable
+data class Replay(val time: Long, val stage: Int, val won: Boolean, val heroMax: Int, val heroStart: Int, val enemyMax: Int, val power: Int, val turns: List<Turn>)
 
 @Serializable
 enum class Stance(private val es: String, private val en: String, private val textEs: String, private val textEn: String) {
@@ -165,10 +175,12 @@ data class GameState(
     val days: Map<String, DayLedger> = emptyMap(),
     val totals: Totals = Totals(),
     val chronicle: List<Event> = emptyList(),
+    val fights: List<Fight> = emptyList(),
+    val replay: Replay? = null,
 ) {
     fun build(): Build? = activeBuild?.let(builds::getOrNull)
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }

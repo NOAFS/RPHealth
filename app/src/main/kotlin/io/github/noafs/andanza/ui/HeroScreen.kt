@@ -68,7 +68,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             }
             if (renaming == "") RenameBox(engine.heroName(s), canBeEmpty = false, onSave = { name -> model.manage { nameHero(it, name) } }) { renaming = null }
             else LinkButton(tr("Cambiar nombre", "Rename")) { renaming = "" }
-            LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de aspecto", "Change appearance")) { choosing = !choosing }
+            LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de personaje", "Change character")) { choosing = !choosing }
             if (choosing) content.heroes.forEach { h ->
                 HeroOption(content, h, h.id == s.heroId) { model.manage { chooseHero(it, h.id) }; choosing = false }
             }
@@ -85,6 +85,10 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
         }
         Card(tr("En combate", "In combat")) {
             val f = engine.heroFighter(s)
+            f.resource?.let {
+                Text(it.name, style = MaterialTheme.typography.bodyMedium, color = resourceColor(it.id))
+                Muted("${it.text} ${skillText(content, hero)}")
+            }
             StatRow(tr("Vida", "Health"), number(f.maxHp))
             StatRow(tr("Ataque", "Attack"), number(f.attack))
             StatRow(tr("Defensa", "Defense"), number(f.defense))
@@ -125,7 +129,6 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             Muted(tr("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.", "Equipped and forged automatically. The forging limit is now +${engine.temperCap(s)} and rises with your level."))
         }
         UnknownCard(model, s)
-        SpellsCard(model, s)
         CraftsCard(model, s)
         if (s.familiars.isNotEmpty()) Card(tr("Familiares", "Familiars")) {
             content.familiars.filter { it.id in s.familiars }.forEach { f ->
@@ -157,7 +160,6 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                 if (renaming == a.id) RenameBox(engine.allyName(s, a), canBeEmpty = true, onSave = { name -> model.manage { rename(it, a.id, name) } }) { renaming = null }
             }
         }
-        ReadingCard(model)
         Card(tr("Consejos para el héroe", "Advice for the hero")) {
             Muted(tr("Opcional. Si no tocas nada, se apaña.", "Optional. If you leave it alone, they manage."))
             Body(tr("Forma de luchar", "Fighting style"))

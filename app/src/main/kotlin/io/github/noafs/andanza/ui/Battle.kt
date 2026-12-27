@@ -1,0 +1,205 @@
+package io.github.noafs.andanza.ui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.noafs.andanza.GameViewModel
+import io.github.noafs.andanza.core.Engine
+import io.github.noafs.andanza.core.GameState
+import io.github.noafs.andanza.core.HeroStatus
+import io.github.noafs.andanza.core.Replay
+import io.github.noafs.andanza.core.SpellEffect
+import io.github.noafs.andanza.core.Style
+import io.github.noafs.andanza.core.Turn
+import io.github.noafs.andanza.tr
+import kotlin.math.PI
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/** El último combate, que se está volviendo a ver. [clock] cuenta turnos; al pasar del último queda la despedida. */
+class Playback(val fight: Replay, private val clock: () -> Float) {
+    val over get() = clock() >= fight.turns.size
+    val turn get() = clock().toInt().coerceIn(0, fight.turns.lastIndex)
+
+    /** Cada turno tiene dos mitades: pega el héroe y pega el enemigo. */
+    val enemyHits get() = over || clock() % 1 >= 0.5f
+
+    /** De 0 a 1 dentro de la mitad. */
+    val phase get() = if (over) 1f else clock() % 0.5f * 2
+
+    /** De 0 a 1 mientras se retira el que pierde. */
+    val farewell get() = ((clock() - fight.turns.size) / FAREWELL).coerceIn(0f, 1f)
+
+    private val before get() = if (turn == 0) Turn(fight.heroStart, fight.enemyMax, fight.power) else fight.turns[turn - 1]
+    val now get() = fight.turns[turn]
+    val dealt get() = before.enemy - now.enemy
+    val taken get() = before.hero - now.hero
+
+    /** Las barras bajan al llegar cada golpe, no antes. */
+    val hero get() = if (enemyHits && (over || phase >= HIT)) now.hero else before.hero
+    val enemy get() = if (enemyHits || phase >= HIT) now.enemy else before.enemy
+    val power get() = if (enemyHits) now.power else before.power
+
+    companion object {
+        const val HIT = 0.5f
+        const val FAREWELL = 2f
+    }
+}
+
+class Battle(val playback: Playback?, val again: () -> Unit)
+
+/** Enseña el último combate al entrar y cada vez que acaba uno nuevo. null en [Battle.playback] cuando no se está viendo nada. */
+@Composable
+fun rememberBattle(model: GameViewModel, s: GameState): Battle {
+    val animated = LocalAnimations.current
+    val fight = s.replay?.takeIf { it.turns.isNotEmpty() }
+    val clock = remember { Animatable(0f) }
+    var asked by remember { mutableIntStateOf(0) }
+    var playing by remember { mutableStateOf<Replay?>(null) }
+    LaunchedEffect(fight?.time, asked, animated) {
+        playing = null
+        if (fight == null || !animated || asked == 0 && model.seenFight == fight.time) return@LaunchedEffect
+        clock.snapTo(0f)
+        playing = fight
+        val end = fight.turns.size + Playback.FAREWELL
+        // Los combates largos van algo más deprisa.
+        clock.animateTo(end, tween((end * (MAX_MILLIS / end).coerceIn(300f, 1000f)).toInt(), easing = LinearEasing))
+        model.seenFight = fight.time
+        playing = null
+    }
+    val playback = remember(playing) { playing?.let { Playback(it) { clock.value } } }
+    return Battle(playback) { asked++ }
+}
+
+private const val MAX_MILLIS = 16_000f
+
+fun resourceColor(id: String?): Color = when (id) {
+    "furia" -> Palette.ochre
+    "resistencia" -> Palette.moss
+    "concentracion" -> Palette.parchment
+    "espiritu" -> Palette.violet
+    else -> Palette.sky
+}
+
+/** Las barras de los dos, una frente a otra. */
+@Composable
+fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
+    val fighter = remember(s) { engine.heroFighter(s) }
+    val resource = fighter.resource
+    // Solo se rehace al cambiar un número, no en cada fotograma.
+    val hero by remember(playback, s) { derivedStateOf { playback?.hero ?: (fighter.maxHp * s.hpFraction).roundToInt() } }
+    val enemy by remember(playback, s) { derivedStateOf { playback?.enemy } }
+    val power by remember(playback, s) { derivedStateOf { playback?.power ?: resource?.start?.roundToInt() ?: 0 } }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val max = playback?.fight?.heroMax ?: fighter.maxHp.roundToInt()
+            FighterName(engine.heroName(s))
+            Gauge(tr("Vida", "Health"), hero, max, Palette.clay)
+            if (resource != null && (playback != null || s.status == HeroStatus.FIGHTING)) Gauge(resource.name, power, 100, resourceColor(resource.id))
+        }
+        if (playback != null || s.status == HeroStatus.FIGHTING) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val stage = playback?.fight?.stage ?: s.stage
+            val max = playback?.fight?.enemyMax ?: remember(s.stage) { engine.monsterFighter(s.stage).maxHp.roundToInt() }
+            FighterName(engine.monsterAt(stage).name)
+            Gauge(tr("Vida", "Health"), enemy ?: max, max, Palette.clay)
+        }
+    }
+}
+
+@Composable
+private fun FighterName(name: String) = Text(name, style = MaterialTheme.typography.bodyMedium, color = Palette.ochre, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+@Composable
+private fun Gauge(label: String, value: Int, max: Int, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+            Muted(label)
+            Text(if (max == 100) "$value" else "${number(value)} / ${number(max)}", style = MaterialTheme.typography.bodySmall)
+        }
+        BlockBar(value.toFloat() / max(1, max), color)
+    }
+}
+
+// ---------- Dibujo ----------
+
+/** Cuánto se adelanta quien pega cuerpo a cuerpo: va, golpea a mitad y vuelve. */
+fun lunge(phase: Float) = sin(phase * PI.toFloat())
+
+/** Quien recibe el golpe parpadea un momento. */
+fun blink(phase: Float, damage: Int) = if (damage > 0 && phase >= Playback.HIT && (phase * 12).toInt() % 2 == 0) 0.35f else 1f
+
+/** Una flecha o una bola que vuela de [from] a [to] y llega a mitad del golpe. */
+fun DrawScope.missile(style: Style, color: Color, from: Offset, to: Offset, phase: Float, pixel: Float) {
+    val t = phase / Playback.HIT
+    if (t >= 1f) return
+    val x = floor((from.x + (to.x - from.x) * t) / pixel) * pixel
+    val y = floor((from.y + (to.y - from.y) * t) / pixel) * pixel
+    val back = if (to.x > from.x) -pixel else pixel
+    if (style == Style.RANGED) {
+        for (i in 0..5) drawRect(if (i == 0) Color(0xFFF8F8F8) else color, Offset(x + back * i, y), Size(pixel, pixel))
+    } else {
+        drawRect(color, Offset(x - pixel, y - 2 * pixel), Size(3 * pixel, 5 * pixel))
+        drawRect(color, Offset(x - 2 * pixel, y - pixel), Size(5 * pixel, 3 * pixel))
+        drawRect(Color(0xFFF8F8F8), Offset(x, y - pixel), Size(pixel, 2 * pixel))
+        for (i in 1..3) drawRect(color, Offset(x + back * (2 * i + 2), y + if (i % 2 == 0) pixel else -pixel), Size(pixel, pixel), alpha = 1f - i * 0.25f)
+    }
+}
+
+/** Lo que se ve alrededor de [center] al lanzar algo que no es un golpe. */
+fun DrawScope.aura(effect: SpellEffect, center: Offset, phase: Float, pixel: Float) {
+    when (effect) {
+        SpellEffect.BOLT -> Unit
+        SpellEffect.HEAL -> for (i in 0..4) {
+            val x = center.x + (i * 5 - 10) * pixel
+            val y = center.y + (6 - phase * 14 - i * 3 % 5) * pixel
+            drawRect(Color(0xFF70E048), Offset(x - pixel, y), Size(3 * pixel, pixel))
+            drawRect(Color(0xFF70E048), Offset(x, y - pixel), Size(pixel, 3 * pixel))
+        }
+        SpellEffect.SHIELD -> for (i in -9..9) {
+            val curve = if (i in -5..5) 0 else if (i in -7..7) 1 else 2
+            drawRect(Color(0xFFA8D8F8), Offset(center.x + (12 - curve) * pixel, center.y + i * pixel), Size(2 * pixel, pixel), alpha = 1f - phase * 0.4f)
+        }
+        SpellEffect.WEAKEN -> for (i in 0..3) {
+            val x = center.x + (i * 5 - 8) * pixel
+            val y = center.y + (phase * 10 - 8 + i % 2 * 3) * pixel
+            drawRect(Color(0xFFC070F0), Offset(x - pixel, y), Size(3 * pixel, pixel))
+            drawRect(Color(0xFFC070F0), Offset(x, y + pixel), Size(pixel, pixel))
+        }
+    }
+}
+
+/** Texto con borde, para que se lea sobre cualquier paisaje. No se sale por los lados. */
+fun DrawScope.caption(measurer: TextMeasurer, text: String, style: TextStyle, color: Color, center: Offset, alpha: Float = 1f) {
+    val laid = measurer.measure(text, style)
+    val at = Offset((center.x - laid.size.width / 2).coerceIn(4.dp.toPx(), max(4.dp.toPx(), size.width - laid.size.width - 4.dp.toPx())), center.y - laid.size.height / 2)
+    val edge = 2.dp.toPx()
+    for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) drawText(laid, Color(0xFF0C0C18), at + Offset(dx * edge, dy * edge), alpha)
+    drawText(laid, color, at, alpha)
+}
