@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -83,10 +80,8 @@ fun HealthCard(status: HealthStatus, onChange: () -> Unit) {
             HealthStatus.UNAVAILABLE -> Body("Este teléfono no tiene Health Connect. El héroe avanzará muy despacio, solo con la energía de cada día.")
         }
         when (status) {
-            HealthStatus.NEEDS_PERMISSION, HealthStatus.PARTIAL -> Button(onClick = { ask.launch(HealthConnectSource.PERMISSIONS) }) {
-                Text(if (status == HealthStatus.PARTIAL) "Dar los que faltan" else "Conectar")
-            }
-            HealthStatus.NEEDS_UPDATE -> Button(onClick = { open(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))) }) { Text("Abrir la tienda") }
+            HealthStatus.NEEDS_PERMISSION, HealthStatus.PARTIAL -> MainButton(if (status == HealthStatus.PARTIAL) "Dar los que faltan" else "Conectar") { ask.launch(HealthConnectSource.PERMISSIONS) }
+            HealthStatus.NEEDS_UPDATE -> MainButton("Abrir la tienda") { open(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))) }
             HealthStatus.READY, HealthStatus.UNAVAILABLE -> Unit
         }
         if (status == HealthStatus.READY || status == HealthStatus.PARTIAL) {
@@ -105,18 +100,18 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
             Muted("Solo salen en esta versión de pruebas. Cambian tu partida.")
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Body("Usar datos de salud inventados", Modifier.weight(1f))
-                Switch(save.madeUpHealth, onCheckedChange = model::setMadeUpHealth, Modifier.semantics { contentDescription = "Usar datos de salud inventados" })
+                Toggle(save.madeUpHealth, onChange = model::setMadeUpHealth, Modifier.semantics { contentDescription = "Usar datos de salud inventados" })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { model.skipHours(8) }) { Text("Adelantar 8 horas") }
-                OutlinedButton(onClick = { model.skipHours(24 * 7) }) { Text("Una semana") }
+                SideButton("Adelantar 8 horas") { model.skipHours(8) }
+                SideButton("Una semana") { model.skipHours(24 * 7) }
             }
             if (save.clockOffset > 0) Muted("El reloj del juego va ${save.clockOffset / 3_600_000} horas por delante. Se corrige al empezar de nuevo.")
         }
         Card("Privacidad") { PrivacyText() }
         Card("Partida") {
-            OutlinedButton(onClick = { confirm = true }) { Text("Empezar de nuevo") }
-            Muted("Andanza ${BuildConfig.VERSION_NAME}. Software libre con licencia GPL-3.0 o posterior.")
+            SideButton("Empezar de nuevo") { confirm = true }
+            Muted("Andanza ${BuildConfig.VERSION_NAME}. Software libre con licencia GPL-3.0 o posterior. Letras: Press Start 2P y VT323, con licencia OFL 1.1.")
         }
     }
     if (confirm) AlertDialog(

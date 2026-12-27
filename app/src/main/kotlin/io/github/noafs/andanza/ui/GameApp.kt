@@ -1,6 +1,11 @@
 package io.github.noafs.andanza.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,14 +21,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -73,19 +72,10 @@ private fun Game(model: GameViewModel, save: Save, state: GameState) {
 
     Scaffold(
         bottomBar = {
-            NavigationBar(containerColor = Palette.card) {
+            Row(Modifier.fillMaxWidth().background(Palette.card).drawBehind { drawRect(Palette.line, size = Size(size.width, 2.dp.toPx())) }.navigationBarsPadding()) {
                 Tab.entries.forEach { t ->
                     val selected = t == tab && !settings
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = { tab = t; settings = false },
-                        icon = {
-                            val color = if (selected) Palette.ochre else Palette.muted
-                            SpriteImage(navIcons.getValue(t.icon), Tint(color, color, color), Modifier.size(24.dp))
-                        },
-                        label = { Text(t.label) },
-                        colors = NavigationBarItemDefaults.colors(selectedTextColor = Palette.ochre, indicatorColor = Palette.cardHigh),
-                    )
+                    NavItem(t.label, t.icon, selected) { tab = t; settings = false }
                 }
             }
         },
@@ -129,17 +119,15 @@ private fun ChooseHero(content: Content, start: (String) -> Unit) {
             content.heroes.forEach { hero -> HeroOption(content, hero, hero.id == chosen) { chosen = hero.id } }
             Muted("Esto solo decide el aspecto y por dónde empieza. Después podrá aprender de todas las zonas.")
         }
-        Button(onClick = { start(chosen) }, Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(16.dp)) {
-            Text("Empezar con ${content.hero(chosen).name}")
-        }
+        MainButton("Empezar con ${content.hero(chosen).name}", Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(16.dp)) { start(chosen) }
     }
 }
 
 @Composable
 fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: () -> Unit) {
     Surface(
-        Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton, onClick = onSelect),
-        shape = RoundedCornerShape(12.dp),
+        Modifier.fillMaxWidth().border(2.dp, if (selected) Palette.ochre else Palette.line, pixelCorners).selectable(selected, role = Role.RadioButton, onClick = onSelect),
+        shape = pixelCorners,
         color = if (selected) Palette.cardHigh else Palette.card,
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -152,7 +140,7 @@ fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: ()
                 Muted("${first.name}: ${talentText(first)}")
                 Muted("Le rinde más: ${region.trains}.")
             }
-            RadioButton(selected, onClick = null)
+            PickMark(selected)
         }
     }
 }

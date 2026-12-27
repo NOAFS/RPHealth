@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.noafs.andanza"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
         testApplicationId = "io.github.noafs.urdimbre"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

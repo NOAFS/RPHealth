@@ -1,16 +1,15 @@
 package io.github.noafs.andanza.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,23 +18,25 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.noafs.andanza.R
 
+/** Pocos colores y planos, en la línea de las consolas de 8 bits. */
 object Palette {
-    val ink = Color(0xFF171B26)
-    val card = Color(0xFF222838)
-    val cardHigh = Color(0xFF2F374B)
-    val parchment = Color(0xFFF1E7D3)
-    val muted = Color(0xFFB3AFA6)
-    val ochre = Color(0xFFE2A33C)
-    val moss = Color(0xFF8DB86A)
-    val clay = Color(0xFFDB7B58)
-    val sky = Color(0xFF7FB2C4)
+    val ink = Color(0xFF0C0C18)
+    val card = Color(0xFF181830)
+    val cardHigh = Color(0xFF2C2C58)
+    val line = Color(0xFF6068A8)
+    val parchment = Color(0xFFF8F0D8)
+    val muted = Color(0xFFB4B8D0)
+    val ochre = Color(0xFFF8B800)
+    val moss = Color(0xFF70D048)
+    val clay = Color(0xFFF87858)
+    val sky = Color(0xFF58C0F8)
 }
 
 private val colors = darkColorScheme(
@@ -46,27 +47,30 @@ private val colors = darkColorScheme(
     surface = Palette.ink, onSurface = Palette.parchment, onSurfaceVariant = Palette.muted,
     surfaceVariant = Palette.cardHigh, surfaceContainer = Palette.card, surfaceContainerHigh = Palette.card,
     surfaceContainerHighest = Palette.cardHigh,
-    outline = Color(0xFF6B7186), outlineVariant = Palette.cardHigh, error = Palette.clay, onError = Palette.ink,
+    outline = Palette.line, outlineVariant = Palette.cardHigh, error = Palette.clay, onError = Palette.ink,
 )
 
-private val serif = FontFamily.Serif
-private val type = Typography().let {
-    it.copy(
-        headlineSmall = TextStyle(fontFamily = serif, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp),
-        titleMedium = TextStyle(fontFamily = serif, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp),
-        bodyMedium = it.bodyMedium.copy(fontSize = 15.sp, lineHeight = 21.sp),
-        bodySmall = it.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
-    )
-}
+/** Titulares con la letra de las recreativas; el resto, con otra de píxeles más estrecha que se lee bien en pequeño. */
+private val arcade = FontFamily(Font(R.font.press_start_2p))
+private val terminal = FontFamily(Font(R.font.vt323))
+private fun text(size: Int, line: Int) = TextStyle(fontFamily = terminal, fontSize = size.sp, lineHeight = line.sp)
+private val type = Typography(
+    headlineSmall = TextStyle(fontFamily = arcade, fontSize = 17.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontFamily = arcade, fontSize = 12.sp, lineHeight = 19.sp),
+    bodyLarge = text(20, 23), bodyMedium = text(20, 23), bodySmall = text(18, 20),
+    labelLarge = text(20, 22), labelMedium = text(17, 18), labelSmall = text(16, 17),
+    displaySmall = TextStyle(fontFamily = arcade, fontSize = 26.sp, lineHeight = 36.sp),
+)
+private val shapes = Shapes(pixelCorners, pixelCorners, pixelCorners, pixelCorners, pixelCorners)
 
 @Composable
-fun AndanzaTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = colors, typography = type, content = content)
+fun AndanzaTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = colors, typography = type, shapes = shapes, content = content)
 
 @Composable
 fun Card(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = Palette.card) {
+    Surface(Modifier.fillMaxWidth().border(2.dp, Palette.line, pixelCorners), shape = pixelCorners, color = Palette.card) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
+            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.ochre)
             content()
         }
     }
@@ -89,13 +93,9 @@ fun Bar(label: String, value: String, fraction: Double, color: Color, note: Stri
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Body(label)
-            Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(value, style = MaterialTheme.typography.bodyMedium)
         }
-        LinearProgressIndicator(
-            progress = { fraction.coerceIn(0.0, 1.0).toFloat() },
-            modifier = Modifier.fillMaxWidth().height(8.dp),
-            color = color, trackColor = Palette.cardHigh, strokeCap = StrokeCap.Butt, gapSize = 0.dp, drawStopIndicator = {},
-        )
+        BlockBar(fraction.coerceIn(0.0, 1.0).toFloat(), color)
         if (note != null) Muted(note)
     }
 }
