@@ -1,6 +1,6 @@
 # Documentación de Andanza
 
-Describe la versión 0.15.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.17.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -32,6 +32,8 @@ Todas son de diciembre de 2026.
 | 0.13.0 | [12](https://github.com/NOAFS/healthConnect-game/pull/12) | Carpeta de la copia y registro de la conexión |
 | 0.14.0 | [13](https://github.com/NOAFS/healthConnect-game/pull/13) | Tres stats y nueve clases |
 | 0.15.0 | [14](https://github.com/NOAFS/healthConnect-game/pull/14) | Historia de 3 meses a 1 año, dibujos, vecinos raros y firma |
+| 0.16.0 | [18](https://github.com/NOAFS/healthConnect-game/pull/18) | Si te paras, el héroe se para, y te dice qué le ayudaría |
+| 0.17.0 | [18](https://github.com/NOAFS/healthConnect-game/pull/18) | Copias cifradas con contraseña, vida sin datos de sueño a elegir y margen en las tareas |
 
 ## Mantenerla al día
 

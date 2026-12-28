@@ -26,8 +26,10 @@ class RoadTest {
 
     @Test
     fun `el huerto llena la bolsa hasta su tope`() {
-        val s = strong().copy(village = Village(levels = mapOf("huerto" to 5)), provisions = 0.0, energy = 100_000.0)
+        val s = strong().copy(village = Village(levels = mapOf("huerto" to 5)), provisions = 0.0, energy = 100_000.0,
+            days = (0L..10L).associate { day0.plusDays(it).toString() to DayLedger(villageGrowth = 5.0) })
         assertEquals(2.0, engine.advance(s, start + day).provisions, 1e-9)
+        assertEquals("si la persona se para, el huerto también", 0.0, engine.advance(s.copy(days = emptyMap()), start + day).provisions, 1e-9)
         assertEquals(engine.provisionsMax(s).toDouble(), engine.advance(s, start + 10 * day).provisions, 1e-9)
     }
 

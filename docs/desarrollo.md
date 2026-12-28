@@ -15,6 +15,7 @@ Hace falta JDK 21 y el SDK de Android 37.1.
 | Datos de salud | Health Connect 1.1.0 |
 | Guardado | kotlinx-serialization 1.13.0 |
 | Internet | OkHttp 5.5.1 |
+| Cifrado de las copias | kage 0.8.0, que escribe el formato [age](https://age-encryption.org/v1), y Bouncy Castle 1.86 |
 | Pruebas | JUnit 4, Robolectric y teléfonos virtuales de Gradle |
 
 Las versiones exactas están en [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
@@ -31,14 +32,14 @@ GitHub lo pasa en cada PR y, además, prueba la conexión con Urdimbre en teléf
 
 Dos pruebas vigilan el juego entero:
 
-- **`BalanceTest`** juega hasta un año con las nueve clases y cuatro ritmos de vida. Falla si la historia se sale de estos días, si alguien pasa más de 14 en la misma etapa o si un peso de ropa deja a una clase más de un 20 % atrás.
+- **`BalanceTest`** juega la historia con las nueve clases y cuatro ritmos de vida, tres veces cada uno. Falla si la media se sale de estos días, si quien entrena pasa más de 28 en la misma etapa, si el héroe sigue avanzando cuando la persona se para o si un peso de ropa deja a una clase más de un 20 % atrás.
 
   | Ritmo | Pasos al día | Días para terminar |
   | --- | --- | --- |
-  | Todos los topes | 20.000 y mucho deporte | 90 a 170 |
-  | Activo | 13.000 y deporte | 95 a 190 |
-  | Normal | 8.000 y algo de deporte | 125 a 240 |
-  | Poco | 3.000, sin deporte | 220 a 365 |
+  | Todos los topes | 20.000 y mucho deporte | 85 a 130 |
+  | Activo | 13.000 y deporte | 100 a 150 |
+  | Normal | 8.000 y algo de deporte | 120 a 200 |
+  | Poco | 3.000, sin deporte | 330 a 440 |
 
 - **`LanguageTest`** falla si falta una traducción.
 

@@ -2,7 +2,6 @@ package io.github.noafs.andanza.core
 
 import java.time.Instant
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import java.time.ZoneId
 import kotlin.math.max
 import kotlin.math.min
@@ -25,6 +24,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     val spells = Spells(content)
     val relics = Relics(content, stats)
     val trades = Trades(content)
+    val coach = Coach(this)
     private val tickMillis = rules.minutesPerFight * 60_000L
 
     fun newGame(heroId: String, now: Long, seed: Long = now, name: String? = null): GameState {
@@ -32,63 +32,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val hero = content.hero(heroId)
         val first = content.zones.first()
         return GameState(
-            startDate = today, lastTick = now, lastDate = today, rng = seed, heroId = hero.id, heroName = name?.let(::cleanName),
-            energy = rules.baseDailyEnergy,
+            startDate = today, lastTick = now, lastDate = today, rng = seed, heroId = hero.id, heroName = name?.let(::cleanName) ?: talents.region(hero.region).name,
+            energy = rules.startEnergy,
             provisions = 1.0,
             days = mapOf(today to DayLedger()),
-        ).let { talents.goTo(it, hero.region).first }.let { it.log(now, EventKind.STORY, tr("${heroName(it)} se pone en camino. ${first.intro}", "${heroName(it)} sets out. ${first.intro}")) }
-    }
-
-    /** Adapta una partida guardada por una versión anterior sin perder nada de lo ganado. */
-    fun migrate(old: GameState): GameState {
-        if (old.version >= GameState.VERSION) return old
-        val s = fit(upgrade(old))
-        // Lo hecho esos días ya está cobrado: volver a leerlo no debe sumar otra vez.
-        return s.copy(version = GameState.VERSION, days = s.days.mapValues { (_, d) -> d.copy(attributePoints = stats.earned(d.metrics)) })
-    }
-
-    private fun upgrade(old: GameState): GameState {
-        if (old.version >= 4) return old
-        var s = settle(old)
-        if (old.version == 3) return s
-        // Hasta la 0.9.0 los hechizos comunes se aprendían por páginas.
-        s = s.copy(library = s.library.copy(learned = content.spells.filter { it.pages <= s.library.pages }.map { it.id }))
-        if (old.version == 2) return s
-        val region = content.hero(s.heroId).region
-        s = talents.goTo(s, region).first
-        // El esfuerzo hecho hasta ahora cuenta como entrenado en la zona del héroe.
-        s = talents.train(s, s.attributePoints.values.sum()).first
-        val weapon = s.gear[Slot.ARMA] ?: return s
-        return s.copy(gear = s.gear - Slot.ARMA, weapons = mapOf(region to weapon.copy(region = region)))
-    }
-
-    /** Deja fuera las zonas y los talentos que ya no están en el mapa. Las armas de esas zonas pasan a la del personaje. */
-    private fun fit(s: GameState): GameState {
-        val zones = content.regions.map { it.id }.toSet()
-        val home = content.hero(s.heroId).region
-        fun Item.fitted(): Item {
-            val first = region?.let { if (it in zones) it else home }
-            return copy(region = first, second = second?.takeIf { it in zones && it != first }, covers = covers?.fitted())
-        }
-        val fitted = s.copy(
-            regions = s.regions.filterKeys { it in zones }.mapValues { (_, r) -> r.copy(learned = r.learned.filter { talents.talent(it) != null }) },
-            builds = s.builds.map { b -> b.copy(talents = b.talents.filter { talents.talent(it) != null }) },
-            goal = s.goal?.takeIf { talents.talent(it) != null },
-            unknown = s.unknown.map { it.fitted() },
-        )
-        val placed = if (s.region in zones) fitted else talents.goTo(fitted, home).first
-        // Si con el cambio coinciden dos armas en una zona, se queda la mejor.
-        return placed.copy(weapons = s.weapons.values.map { it.fitted() }.groupBy { it.region ?: home }.mapValues { (_, arms) -> arms.maxBy { weaponPower(placed, it) } })
-    }
-
-    /** Hasta la 0.10.0 la ropa no pesaba y el poblado no trabajaba. Lo que lleva pasa a ser del peso de su personaje. */
-    private fun settle(old: GameState): GameState {
-        val weight = trades.wears(old)
-        fun Item.weighed(): Item = copy(weight = if (slot == Slot.ARMADURA || slot == Slot.BOTAS) weight else null, covers = covers?.weighed())
-        return old.copy(
-            gear = old.gear.mapValues { it.value.weighed() }, unknown = old.unknown.map { it.weighed() },
-            days = old.days.mapValues { (_, d) -> d.copy(worked = d.villageGrowth) },
-        )
+        ).let { talents.goTo(it, hero.region).first }.let { it.log(now, EventKind.STORY, tr("${it.heroName} se pone en camino. ${first.intro}", "${it.heroName} sets out. ${first.intro}")) }
     }
 
     fun dateOf(time: Long): LocalDate = Instant.ofEpochMilli(time).atZone(zoneId).toLocalDate()
@@ -252,7 +200,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val curses = relics.curses(s)
         val known = spells.active(s)
         return Fighter(
-            name = heroName(s),
+            name = s.heroName,
             maxHp = (110 + 8.0 * level + 5 * gear(Slot.ARMADURA)) * multiplier(s, Stat.HP) * life(s),
             attack = attack(s, weapon) * arrows(s, weapon) * multiplier(s, Stat.ATTACK),
             defense = (8 + 1.0 * level + 0.5 * stat(Attribute.FUERZA) + 0.8 * gear(Slot.ARMADURA) + 0.8 * gear(Slot.BOTAS)) *
@@ -282,7 +230,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** Parte de su vida que tiene ese día. Hasta que se sepa lo dormido esta noche, vale lo de la anterior. */
     fun life(s: GameState): Double {
         val day = dateOf(s.lastTick)
-        return stats.life(listOf(day, day.minusDays(1)).firstNotNullOfOrNull { d -> s.days[d.toString()]?.metrics?.get(Metric.SLEEP_MIN)?.takeIf { it > 0 } })
+        return stats.life(s, listOf(day, day.minusDays(1)).firstNotNullOfOrNull { d -> s.days[d.toString()]?.metrics?.get(Metric.SLEEP_MIN)?.takeIf { it > 0 } })
     }
 
     /** Los jefes que le siguen. */
@@ -314,23 +262,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         )
     }
 
-    /** Mientras no pasa de etapa le va cogiendo los trucos al tramo: cada día, sus enemigos pueden un poco menos. */
-    fun opponent(s: GameState): Fighter {
-        val m = monsterFighter(s.stage)
-        val ease = 1 - lesson(s)
-        return m.copy(maxHp = m.maxHp * ease, attack = m.attack * ease)
-    }
-
-    fun lesson(s: GameState): Double {
-        val since = s.bestSince ?: s.lastDate
-        return min(rules.lessonMax, rules.lesson * max(0, ChronoUnit.DAYS.between(LocalDate.parse(since), LocalDate.parse(s.lastDate))))
-    }
-
     /** Probabilidad aproximada de ganar el próximo combate, calculada con combates de prueba. */
     fun winChance(s: GameState, samples: Int = 60): Double {
         val rng = Rng(s.rng xor 0x5DEECE66DL)
         val hero = heroFighter(s, monsterAt(s.stage).style)
-        val monster = opponent(s)
+        val monster = monsterFighter(s.stage)
         val hp = hero.maxHp * if (s.status == HeroStatus.RESTING) 1.0 else s.hpFraction
         return (1..samples).count { Combat.fight(hero, hp, monster, rng).won } / samples.toDouble()
     }
@@ -461,7 +397,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         for (level in day.levels) {
             val rule = s.levelRules[level.id] ?: continue
             val done = min(level.done, level.due)
-            if (rule.required && done < level.due) return 0.0
+            if (rule.required && done < rule.needed(level.due)) return 0.0
             if (level.due > 0) growth += rule.growth * done.toDouble() / level.due
         }
         return growth
@@ -545,8 +481,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val title = spells.source(s, spell)?.title.orEmpty()
             s = s.log(
                 now, EventKind.SPELL,
-                if (title.isEmpty()) tr("${heroName(s)} aprende un hechizo: ${spell.name}.", "${heroName(s)} learns a spell: ${spell.name}.")
-                else tr("De «$title», ${heroName(s)} aprende un hechizo: ${spell.name}.", "From “$title”, ${heroName(s)} learns a spell: ${spell.name}."),
+                if (title.isEmpty()) tr("${s.heroName} aprende un hechizo: ${spell.name}.", "${s.heroName} learns a spell: ${spell.name}.")
+                else tr("De «$title», ${s.heroName} aprende un hechizo: ${spell.name}.", "From “$title”, ${s.heroName} learns a spell: ${spell.name}."),
             )
         }
         val old = spells.techniques(before)
@@ -555,12 +491,12 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val title = s.library.books.last { it.technique != null }.title
             s = s.log(
                 now, EventKind.SPELL,
-                if (title.isEmpty()) tr("${heroName(s)} aprende una técnica: ${t.name}.", "${heroName(s)} learns a technique: ${t.name}.")
-                else tr("De «$title», ${heroName(s)} aprende una técnica: ${t.name}.", "From “$title”, ${heroName(s)} learns a technique: ${t.name}."),
+                if (title.isEmpty()) tr("${s.heroName} aprende una técnica: ${t.name}.", "${s.heroName} learns a technique: ${t.name}.")
+                else tr("De «$title», ${s.heroName} aprende una técnica: ${t.name}.", "From “$title”, ${s.heroName} learns a technique: ${t.name}."),
             )
         }
-        if (learned.size == old.size && spells.techniqueBooks(s) > spells.techniqueBooks(before)) s = s.log(now, EventKind.SPELL, tr("${heroName(s)} afina sus técnicas con lo leído.", "${heroName(s)} sharpens their techniques with what they read."))
-        if (spells.slots(s) > spells.slots(before)) s = s.log(now, EventKind.SPELL, tr("${heroName(s)} ya puede llevar ${spells.slots(s)} hechizos a la vez.", "${heroName(s)} can now carry ${spells.slots(s)} spells at once."))
+        if (learned.size == old.size && spells.techniqueBooks(s) > spells.techniqueBooks(before)) s = s.log(now, EventKind.SPELL, tr("${s.heroName} afina sus técnicas con lo leído.", "${s.heroName} sharpens their techniques with what they read."))
+        if (spells.slots(s) > spells.slots(before)) s = s.log(now, EventKind.SPELL, tr("${s.heroName} ya puede llevar ${spells.slots(s)} hechizos a la vez.", "${s.heroName} can now carry ${spells.slots(s)} spells at once."))
         return s
     }
 
@@ -757,14 +693,16 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         var date = maxOf(LocalDate.parse(s.lastDate), today.minusDays(rules.maxOfflineDays.toLong()))
         if (!date.isBefore(today)) return s
         while (date.isBefore(today)) {
+            // El poblado trabaja al día siguiente si la persona hizo lo suyo. Con medio día basta.
+            val lived = min(1.0, (s.days[date.toString()]?.villageGrowth ?: 0.0) / (rules.villageFromActivity / 2))
             date = date.plusDays(1)
             val key = date.toString()
             s = s.copy(
-                lastDate = key, bestSince = s.bestSince ?: s.lastDate,
+                lastDate = key,
                 days = if (key in s.days) s.days else s.days + (key to DayLedger()),
                 energy = min(max(s.energy, energyCap(s)), s.energy + baseEnergy(s)),
-                provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + provisionsPerDay(s)),
-            ).let { work(it, rules.dailyWork, now) }
+                provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + lived * provisionsPerDay(s)),
+            ).let { work(it, lived * rules.dailyWork, now) }
         }
         val keep = today.minusDays(KEEP_DAYS).toString()
         return s.copy(days = s.days.filterKeys { it >= keep })
@@ -790,7 +728,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         if (s.energy < cost) {
             val healed = min(1.0, s.hpFraction + rules.healBetweenFights * multiplier(s, Stat.HEAL) * wits(s))
             if (s.status != HeroStatus.CAMPING) {
-                s = s.log(time, EventKind.CAMP, tr("Sin energía, ${heroName(s)} acampa. Volverá al camino cuando camines.", "Out of energy, ${heroName(s)} makes camp. Your steps will bring them back to the road."))
+                s = s.log(time, EventKind.CAMP, tr("Sin energía, ${s.heroName} acampa. Volverá al camino cuando camines.", "Out of energy, ${s.heroName} makes camp. Your steps will bring them back to the road."))
             }
             return s.copy(status = HeroStatus.CAMPING, hpFraction = healed)
         }
@@ -800,7 +738,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val style = monsterAt(s.stage).style
         val hero = heroFighter(s, style)
         if (s.arrows > 0 && usesArrows(weaponFor(s, style))) s = s.copy(arrows = s.arrows - 1)
-        val monster = opponent(s)
+        val monster = monsterFighter(s.stage)
         val turns = mutableListOf<Turn>()
         val hp = hero.maxHp * s.hpFraction
         val result = Combat.fight(hero, hp, monster, rng, turns)
@@ -833,7 +771,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         activeFamiliar(s)?.let { s = s.copy(familiars = s.familiars + (it.id to s.familiars.getValue(it.id) + rules.practicePerWin)) }
         activeAlly(s)?.let { s = s.copy(allies = s.allies + (it.id to s.allies.getValue(it.id) + 1)) }
         val level = heroLevel(s)
-        if (level > heroLevel(state)) s = s.log(time, EventKind.LEVEL, tr("${heroName(s)} sube al nivel $level.", "${heroName(s)} reaches level $level."))
+        if (level > heroLevel(state)) s = s.log(time, EventKind.LEVEL, tr("${s.heroName} sube al nivel $level.", "${s.heroName} reaches level $level."))
         val (trained, news) = talents.train(s, rules.practicePerWin * if (here.isBoss) rules.xpBoss else 1.0)
         s = trained
         for ((r, t) in news) s = s.log(time, EventKind.TALENT, tr("${r.name}, nivel ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: aprende ${t.name}.", "${r.name}, level ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: learns ${t.name}."))
@@ -884,7 +822,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val s = state.copy(raised = state.raised + id)
         if (!here.isBoss) return s
         val boss = here.zone.boss.name
-        return s.log(time, EventKind.ALLY, tr("«Levántate.» $boss obedece. Desde hoy se llama ${here.zone.captain} y va detrás de ${heroName(s)}.", "“Rise.” $boss obeys. From today the name is ${here.zone.captain}, and it walks behind ${heroName(s)}."))
+        return s.log(time, EventKind.ALLY, tr("«Levántate.» $boss obedece. Desde hoy se llama ${here.zone.captain} y va detrás de ${s.heroName}.", "“Rise.” $boss obeys. From today the name is ${here.zone.captain}, and it walks behind ${s.heroName}."))
     }
 
     /** Entre combate y combate puede haber una trampa o algo escondido. */
@@ -896,11 +834,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val trap = content.traps[rng.nextInt(content.traps.size)]
             if (!sees) {
                 val left = max(min(state.hpFraction, 0.1), state.hpFraction - rules.trapDamage)
-                return state.copy(hpFraction = left).log(time, EventKind.TRAP, tr("${heroName(state)} no ve $trap y sale con unos cuantos golpes.", "${heroName(state)} misses $trap and comes away with a few bruises."))
+                return state.copy(hpFraction = left).log(time, EventKind.TRAP, tr("${state.heroName} no ve $trap y sale con unos cuantos golpes.", "${state.heroName} misses $trap and comes away with a few bruises."))
             }
             val iron = 1L + stage / 15
             return state.copy(iron = state.iron + iron, totals = state.totals.copy(traps = state.totals.traps + 1))
-                .log(time, EventKind.TRAP, tr("${heroName(state)} ve a tiempo $trap y aprovecha el hierro.", "${heroName(state)} spots $trap in time and salvages the iron."))
+                .log(time, EventKind.TRAP, tr("${state.heroName} ve a tiempo $trap y aprovecha el hierro.", "${state.heroName} spots $trap in time and salvages the iron."))
         }
         // Un secreto que no se encuentra no deja rastro.
         if (!sees) return state
@@ -913,7 +851,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     /** «Ana vence a Zorro: −34 de vida, +12 de oro.» */
     fun fightText(s: GameState, f: Fight): String {
-        val hero = heroName(s)
+        val hero = s.heroName
         val monster = monsterAt(f.stage).name
         val spoils = listOfNotNull(
             if (f.lost == 0) tr("sin un rasguño", "without a scratch") else tr("${signed(-f.lost.toLong())} de vida", "${signed(-f.lost.toLong())} health"),
@@ -1167,8 +1105,6 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** El último día con tareas. No siempre es hoy: la app de tareas puede cambiar de día más tarde que el reloj. */
     fun lastTasks(s: GameState): DayTasks? = s.days.values.mapNotNull { it.tasks }.maxByOrNull { it.date }
 
-    /** El nombre que le puso la persona o, mientras no tenga, el de la zona en la que empezó. */
-    fun heroName(s: GameState): String = s.heroName ?: talents.region(content.hero(s.heroId).region).name
     fun allyName(s: GameState, a: Ally): String = s.names[a.id] ?: a.name
     fun neighborName(s: GameState, n: Neighbor): String = s.names[n.id] ?: n.name
     /** «Telmo», sin su profesión. */

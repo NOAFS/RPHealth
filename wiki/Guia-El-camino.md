@@ -13,9 +13,9 @@ El camino tiene 160 etapas: dieciséis zonas de diez, con un jefe al final de ca
 - Hay un combate cada diez minutos mientras quede energía. Entre uno y otro, el héroe camina.
 - **Si gana**, recupera un cuarto de la vida y sigue.
 - **Si pierde**, descansa dos horas y vuelve al último punto de control. Hay uno cada 5 etapas.
-- **Si se atasca**, les coge los trucos: cada día sin llegar a una etapa nueva, los enemigos aflojan un 6 %, hasta un 60 %.
+- **Si se atasca**, nadie se lo pone fácil: si te paras, el héroe se para. Tras dos días sin llegar más lejos, *Camino* dice qué le ayudaría más: andar, hacer ejercicio, correr, meditar o dormir. Lo ganado no se pierde.
 
-**¿Cuánto dura la historia?** En nuestras simulaciones, unos 4 meses si te mueves mucho, unos 6 con unos 8.000 pasos al día y cerca de un año si te mueves poco.
+**¿Cuánto dura la historia?** En nuestras simulaciones, unos 4 meses si te mueves mucho, de 5 a 6 con unos 8.000 pasos al día y algo de ejercicio, y un año o algo más si te mueves poco. Si no haces nada, el héroe se queda en las primeras zonas.
 
 ## Combates
 

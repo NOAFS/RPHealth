@@ -72,15 +72,6 @@ class ReadingTest {
     }
 
     @Test
-    fun `los hechizos aprendidos por paginas se conservan`() {
-        val old = game().copy(version = 2).let { it.copy(library = it.library.copy(pages = 850.0, books = listOf(BookSpell("9", "Viejo", "2027-01-01", SpellEffect.HEAL, 0.1)))) }
-        val s = engine.migrate(old)
-        assertEquals(listOf("ascua", "aliento", "velo", "desgana", "centella", "savia", "libro-9"), engine.spells.known(s).map { it.id })
-        assertEquals(s, engine.migrate(s))
-        assertEquals("muralla", engine.spells.next(s)?.id)
-    }
-
-    @Test
     fun `sin biblioteca, las paginas de las etiquetas valen por libros sin titulo`() {
         fun day(n: Long, times: Int) = listOf(DayTasks(day0.plusDays(n).toString(), emptyList(), tags = listOf(TaskTag("l", "Leer", times, times))))
         var s = engine.connectTasks(game(), Urdimbre.defaultRules, at(0))

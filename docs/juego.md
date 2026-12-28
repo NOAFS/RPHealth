@@ -2,14 +2,14 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.15.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.17.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
 | Lo que haces | Lo que da | Cuentas |
 | --- | --- | --- |
-| Caminar | Energía para combatir | 1 por cada 100 pasos, hasta 15.000. Hay 32 fijas al día y se acumula la de tres días |
-| Dormir | La vida del héroe ese día | 4 h, 50 %; 5 h, 65 %; 6 h, 80 %; 7 h 30, 100 %. Sin dato, 80 % |
+| Caminar | Energía para combatir | 1 por cada 100 pasos, hasta 15.000. Sin andar solo hay 9 al día, y se acumula la de tres días |
+| Dormir | La vida del héroe ese día | 4 h, 50 %; 5 h, 65 %; 6 h, 80 %; 7 h 30, 100 %. Sin dato, 50 %, o lo que se elija en Ajustes |
 | El ejercicio que elijas | Fuerza | 2,5 puntos por minuto, hasta 90 minutos al día |
 | Correr | Agilidad | 2,5 puntos por minuto, hasta 90 minutos |
 | Meditar | Inteligencia | 4 puntos por minuto, hasta 45 minutos |
@@ -79,13 +79,13 @@ Dieciséis zonas de diez etapas: 160 en total. La décima es el jefe, y hay un p
 
 - Hay un combate cada 10 minutos, y cada uno gasta 3 de energía. Entre dos peleas recupera un cuarto de la vida.
 - Al perder, descansa dos horas y vuelve al último punto de control.
-- Cada día sin llegar más lejos, los enemigos del tramo aflojan un 6 %, hasta un 60 %.
+- Los enemigos no se ablandan con el tiempo: si te paras, el héroe se para. Lo ganado no se pierde. Tras dos días sin llegar más lejos, *Camino* dice qué le ayudaría más: andar, hacer ejercicio, correr, meditar o dormir.
 - **Trampas y secretos.** Tras el 5 % de las victorias hay una trampa y tras el 4 %, un secreto. Verlos depende de la percepción.
 - **La Sima.** Desde el primer jefe, una bajada automática al día, de hasta 25 pisos, con un objeto cada cinco.
 - **Encargos.** Tres al día, que se cobran solos.
 - **Aliados.** Se unen al llegar a una etapa: Lía, la molinera (12), Bruno, el caminero (26), Nela, la cantera (46), Íker, el pregonero (66), Sabela, la arquera (86), Tomás, el del faro (106), Olmo, el campanero (124), Vera, la bibliotecaria (142). Va uno cada vez, y también un familiar.
 
-La historia dura de 3 a 4 meses para quien se mueve mucho, de 5 a 6 con unos 8.000 pasos al día y de 10 a 12 con 3.000 y sin deporte. Son cuentas de partidas simuladas.
+La historia dura de 3 a 4 meses para quien se mueve mucho, de 5 a 6 con unos 8.000 pasos al día y algo de deporte, y de 12 a 14 con 3.000 y sin deporte. Quien no hace nada no pasa de las primeras zonas. Son cuentas de partidas simuladas.
 
 ## Objetos
 
@@ -137,13 +137,13 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 | Torre de encantar | 115 | Solo el trabajo | Encantador. Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto. |
 
 - **Vecinos.** Trece, uno por profesión. Llegan rara vez, y solo si hay un edificio construido y vacío. Se colocan solos o se eligen. En su oficio aprenden un 50 % más deprisa.
-- **Trabajo.** Recogen materiales y fabrican primero lo que mejora al héroe. Lo que sobra se vende.
+- **Trabajo.** El huerto y los vecinos trabajan según lo que hiciste el día antes, y con medio día de movimiento o de tareas ya rinden todo. Si te paras, paran. Recogen materiales y fabrican primero lo que mejora al héroe. Lo que sobra se vende.
 - **Provisiones.** Cada una da 10 de energía, y se comen antes de acampar.
 - **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio.
 
 ### Tareas
 
-Si queda una esencial sin hacer, el poblado no crece ese día. Los días de descanso no suman ni restan. El valor de cada nivel se cambia en Poblado.
+Si queda una esencial sin hacer, el poblado no crece ese día. En Poblado se puede encender un margen de error, de 1 a 50 %: lo que puede faltar se redondea hacia arriba, así que con un 10 % y 6 esenciales basta con 5. Siempre hay que hacer al menos la mitad y, si solo hay una, esa. Lo que falte no suma. Los días de descanso no suman ni restan. El valor de cada nivel se cambia en Poblado.
 
 ## La historia y la crónica
 

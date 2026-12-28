@@ -16,7 +16,9 @@ Todo esto es opcional y está apagado hasta que lo actives. Qué se lee exactame
 | Importante | Hasta 3 | Da la parte hecha |
 | Opcional | Hasta 1 | Da la parte hecha |
 
-Puedes cambiar cuánto da cada nivel, y cuál es imprescindible, en *Poblado*. En un día de descanso el poblado se queda como está.
+Puedes cambiar cuánto da cada nivel, y cuál es imprescindible, en *Poblado*. Si quieres algo de holgura, enciende el margen de error de un nivel imprescindible y pon cuánto puede faltar. Se redondea a tu favor: con un 10 % y 6 tareas, basta con 5. Siempre hay que hacer al menos la mitad y, si solo hay una, esa.
+
+En un día de descanso el poblado se queda como está.
 
 **Para conectar:** en Urdimbre, abre *Ajustes*, *Funciones*, *Conexión con un juego* y *Conectar un juego*. Después, en *Poblado*, pulsa *Conectar con Urdimbre*. Comprueba que las dos apps enseñan el mismo código y acéptalo en ambas.
 
@@ -49,9 +51,9 @@ Las dos opciones están en *Ajustes*.
 - **En tu propia nube.** Con Nextcloud, pon la dirección y da permiso en el navegador; el juego nunca ve tu contraseña. Otro servidor WebDAV pide usuario y contraseña.
   - Se copia sola mientras usas la app, cada 30 minutos como mucho y siempre por https.
   - Va a una carpeta propia. Puedes elegir otra, y la copia se mueve allí.
-  - Si en esa carpeta hay otra partida, te pregunta con cuál te quedas.
+  - Si en esa carpeta hay otra copia, te pide su contraseña y te pregunta con qué partida te quedas.
 
-La copia lleva la partida entera en texto legible, con tus totales diarios de salud del último mes y los títulos de tus libros. Guárdala en un sitio de confianza.
+La copia lleva la partida entera, con tus totales diarios de salud del último mes y los títulos de tus libros. Va cifrada con una contraseña: el juego propone seis palabras, que puedes copiar, o escribes la tuya. **Apúntala.** Sin ella la copia no se puede abrir, y nadie puede recuperarla.
 
 ## Aspecto e idioma
 

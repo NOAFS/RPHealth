@@ -4,6 +4,7 @@ import android.util.Log
 import io.github.noafs.andanza.BuildConfig
 import io.github.noafs.andanza.core.BookRead
 import io.github.noafs.andanza.link.Vault
+import io.github.noafs.andanza.net.Coded
 import io.github.noafs.andanza.net.http
 import io.github.noafs.andanza.net.request
 import java.io.IOException
@@ -29,7 +30,7 @@ import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 
-class Answer(val code: Int, val body: String)
+class Answer(override val code: Int, val body: String) : Coded
 
 fun interface Web {
     @Throws(IOException::class)

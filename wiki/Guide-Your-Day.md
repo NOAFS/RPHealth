@@ -7,9 +7,9 @@
 Each fight uses 3 energy.
 
 - Every 100 steps give 1 energy, up to 15,000 steps a day.
-- There are also 32 a day for free, so the hero never stops completely.
-- Up to three days of energy can be stored: 546.
-- 8,000 steps make 112 energy in a day, about 37 fights.
+- Without walking there are only 9 a day, enough for 3 fights.
+- Up to three days of energy can be stored: 477.
+- 8,000 steps make 89 energy in a day, about 29 fights.
 
 When it runs out, the hero eats a provision from the garden (+10). With none left, they camp and wait. Nothing is lost.
 
@@ -24,7 +24,7 @@ Last night's sleep sets how much of their health the hero has that day.
 | 5 h | 65% |
 | 4 h or less | 50% |
 
-In between, it is proportional. Until last night's data arrives, the night before counts. With no data at all it is 80%. Sleep isn't a stat: it doesn't add up, and a bad night only affects that day.
+In between, it is proportional. Until last night's data arrives, the night before counts. With no data at all it is 50%, or the share you set in *Settings*. Sleep isn't a stat: it doesn't add up, and a bad night only affects that day.
 
 ## Training is permanent
 

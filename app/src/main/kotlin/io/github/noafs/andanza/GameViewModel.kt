@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.noafs.andanza.backup.Backup
 import io.github.noafs.andanza.backup.BackupReading
+import io.github.noafs.andanza.backup.DamagedCopy
+import io.github.noafs.andanza.backup.Sealer
 import io.github.noafs.andanza.backup.readLimited
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
@@ -26,6 +28,10 @@ import kotlinx.coroutines.withContext
 sealed interface FileNews {
     data object Saved : FileNews
     data object NotSaved : FileNews
+    data object Working : FileNews
+
+    /** Falta la contraseña de la copia. */
+    data class Locked(val wrong: Boolean = false) : FileNews
     data class Found(val backup: Backup) : FileNews
     data object Odd : FileNews
     data object TooNew : FileNews
@@ -115,14 +121,28 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Lo último que ha pasado al guardar o abrir un archivo. */
     val file = mutableFile.asStateFlow()
-    fun dismissFile() { mutableFile.value = null }
+    private val sealer = Sealer()
 
+    /** Solo mientras se elige dónde guardar. */
+    private var filePassword: String? = null
+
+    /** La copia elegida, mientras se pide su contraseña. */
+    private var lockedFile: ByteArray? = null
+
+    fun dismissFile() { mutableFile.value = null; lockedFile = null }
+    fun useForFile(password: String) { filePassword = password }
+
+    /** Con la contraseña de [useForFile]. Si Android ha cerrado el juego mientras se elegía el sitio, ya no está. */
     fun saveTo(target: Uri) = launch {
         val save = repository.save.value ?: return@launch
+        val password = filePassword
+        filePassword = null
+        mutableFile.value = FileNews.Working
         mutableFile.value = withContext(Dispatchers.IO) {
             try {
+                val sealed = sealer.seal(password!!, Backup.of(save, System.currentTimeMillis()).write())
                 // «wt»: si se guarda encima de una copia más larga, no debe quedar nada de la vieja.
-                getApplication<Application>().contentResolver.openOutputStream(target, "wt")!!.use { it.write(Backup.of(save, System.currentTimeMillis()).write().encodeToByteArray()) }
+                getApplication<Application>().contentResolver.openOutputStream(target, "wt")!!.use { it.write(sealed) }
                 FileNews.Saved
             } catch (e: Exception) {
                 Log.w("Andanza", "No se pudo guardar el archivo: ${e.javaClass.simpleName}")
@@ -134,16 +154,32 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun openFrom(source: Uri) = launch {
         mutableFile.value = withContext(Dispatchers.IO) {
             try {
-                when (val r = Backup.read(getApplication<Application>().contentResolver.openInputStream(source)!!.use(::readLimited), engine)) {
-                    is BackupReading.Ready -> FileNews.Found(r.backup)
-                    BackupReading.Odd -> FileNews.Odd
-                    BackupReading.TooNew -> FileNews.TooNew
-                }
+                val bytes = getApplication<Application>().contentResolver.openInputStream(source)!!.use(::readLimited)
+                if (Sealer.looksRight(bytes)) { lockedFile = bytes; FileNews.Locked() } else FileNews.Odd
             } catch (e: Exception) {
                 Log.w("Andanza", "No se pudo abrir el archivo: ${e.javaClass.simpleName}")
                 FileNews.Odd
             }
         }
+    }
+
+    fun unlockFile(password: String) = launch {
+        val bytes = lockedFile ?: return@launch
+        mutableFile.value = FileNews.Working
+        val news = withContext(Dispatchers.Default) {
+            try {
+                when (val r = sealer.open(password, bytes)?.let { Backup.read(it.text, engine) }) {
+                    null -> FileNews.Locked(wrong = true)
+                    is BackupReading.Ready -> FileNews.Found(r.backup)
+                    BackupReading.Odd -> FileNews.Odd
+                    BackupReading.TooNew -> FileNews.TooNew
+                }
+            } catch (_: DamagedCopy) {
+                FileNews.Odd
+            }
+        }
+        if (news !is FileNews.Locked) lockedFile = null
+        mutableFile.value = news
     }
 
     fun restoreFile(backup: Backup) = launch {
@@ -161,6 +197,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun moveCloud(folder: String): Unit = launch { nube.moveTo(folder) }
     fun cancelNextcloud() = launch { nube.cancelPermission() }
     fun saveToCloud() = launch { nube.sync(force = true) }
+    fun setCloudPassword(password: String) = launch { nube.setPassword(password) }
+    fun unlockCloud(password: String) = launch { nube.unlock(password) }
     fun keepMine() = launch { nube.keepMine() }
     fun takeCloud(found: Backup) = launch { mutableAbsence.value = null; repository.restore(found.save); nube.took(found); refresh() }
     fun disconnectCloud() = launch { nube.disconnect() }

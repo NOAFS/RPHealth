@@ -7,9 +7,9 @@
 Cada combate gasta 3 de energía.
 
 - Cada 100 pasos dan 1 de energía, hasta 15.000 pasos al día.
-- Además hay 32 fijas al día, así que el héroe nunca se para del todo.
-- Se guarda energía de tres días como mucho: 546.
-- Con 8.000 pasos se juntan 112 en un día, unos 37 combates.
+- Sin andar solo hay 9 al día, que dan para 3 combates.
+- Se guarda energía de tres días como mucho: 477.
+- Con 8.000 pasos se juntan 89 en un día, unos 29 combates.
 
 Cuando se acaba, el héroe come una provisión del huerto (+10). Sin provisiones, acampa y espera. No se pierde nada.
 
@@ -24,7 +24,7 @@ Lo que has dormido decide cuánta de su vida tiene el héroe ese día.
 | 5 h | 65 % |
 | 4 h o menos | 50 % |
 
-Entre medias es proporcional. Hasta que llegan los datos de anoche cuenta la noche anterior. Sin ningún dato es un 80 %. El sueño no es una stat: no se acumula, y una mala noche solo afecta a ese día.
+Entre medias es proporcional. Hasta que llegan los datos de anoche cuenta la noche anterior. Sin ningún dato es un 50 %, o lo que pongas en *Ajustes*. El sueño no es una stat: no se acumula, y una mala noche solo afecta a ese día.
 
 ## Lo entrenado es para siempre
 

@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.noafs.andanza.GameViewModel
+import io.github.noafs.andanza.core.Advice
 import io.github.noafs.andanza.core.DayLedger
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
@@ -123,8 +124,9 @@ private fun FightCard(model: GameViewModel, s: GameState, battle: Battle) {
 @Composable
 private fun NowCard(engine: Engine, s: GameState) {
     val chance = remember(s) { engine.winChance(s) }
+    val advice = remember(s) { engine.coach.advice(s) }
     val monster = engine.monsterAt(s.stage).name
-    val hero = engine.heroName(s)
+    val hero = s.heroName
     Card(
         when (s.status) {
             HeroStatus.FIGHTING -> tr("Le espera: $monster", "Up next: $monster")
@@ -137,15 +139,14 @@ private fun NowCard(engine: Engine, s: GameState) {
             val edge = engine.edge(s, engine.weaponFor(s, style), style)
             Muted(tr("Enemigo de ${style.label(language).lowercase()}. ", "${style.label(language).replaceFirstChar { it.uppercase() }} enemy. ") + if (edge > 1) tr("Llevas ventaja de estilo.", "You have the style advantage.") else if (edge < 1) tr("Tu estilo está en desventaja.", "Your style is at a disadvantage.") else tr("Estilos igualados.", "Styles are even."))
         }
-        val ease = (engine.lesson(s) * 100).roundToInt()
-        if (ease > 0) Muted(tr("Lleva unos días en este tramo y ya les coge los trucos: los enemigos pueden un $ease$percentSign menos.", "After a few days on this stretch, the hero is learning their tricks: enemies are $ease$percentSign weaker."))
+        advice?.let { Muted(adviceText(it, hero, engine.coach.stuckDays(s))) }
         when (s.status) {
             HeroStatus.FIGHTING -> Body(
                 when {
                     chance >= 0.85 -> tr("Lo tiene controlado.", "Under control.")
                     chance >= 0.5 -> tr("Va a estar reñido.", "It will be close.")
                     chance >= 0.15 -> tr("Lo tiene difícil.", "It looks hard.")
-                    else -> tr("Ahora mismo es demasiado para su nivel. Volverá más fuerte.", "Too much for their level right now. They'll come back stronger.")
+                    else -> tr("Ahora mismo es demasiado para su nivel. Necesita que le ayudes a hacerse más fuerte.", "Too much for their level right now. They need your help to get stronger.")
                 } + tr(" Gana unas ${(chance * 10).roundToInt()} de cada 10 veces.", " Wins about ${(chance * 10).roundToInt()} out of 10 times."),
             )
             HeroStatus.RESTING -> Body(tr("Vuelve al camino en ${s.restTicks * engine.content.rules.minutesPerFight} minutos.", "Back on the road in ${s.restTicks * engine.content.rules.minutesPerFight} minutes."))
@@ -162,13 +163,21 @@ private fun NowCard(engine: Engine, s: GameState) {
     }
 }
 
+private fun adviceText(advice: Advice, hero: String, days: Int): String = tr("Lleva $days días sin llegar más lejos. ", "No further for $days days. ") + when (advice) {
+    Advice.WALK -> tr("Lo que más le ayudaría es que andes: sin tus pasos apenas tiene energía para pelear.", "Walking would help most: without your steps there is barely any energy to fight.")
+    Advice.EXERCISE -> tr("Le falta fuerza: con dos o tres ratos de ejercicio esta semana, $hero tendría más opciones.", "More strength is needed: with two or three workouts this week, $hero would have a better chance.")
+    Advice.RUN -> tr("Le falta agilidad: con dos o tres carreras esta semana, $hero tendría más opciones.", "More agility is needed: with two or three runs this week, $hero would have a better chance.")
+    Advice.CALM -> tr("Le falta inteligencia: con dos o tres ratos de meditación esta semana, $hero tendría más opciones.", "More intelligence is needed: with two or three meditations this week, $hero would have a better chance.")
+    Advice.SLEEP -> tr("Lo que más le ayudaría es que duermas mejor: con el sueño de hoy no tiene toda su vida.", "Better sleep would help most: with today's sleep they don't have all their health.")
+}
+
 @Composable
 private fun TodayCard(engine: Engine, s: GameState, day: DayLedger, date: String) {
     val stats = engine.stats
     fun metric(m: Metric) = day.metrics[m] ?: 0.0
     Card(tr("Hoy", "Today")) {
         val sleep = metric(Metric.SLEEP_MIN)
-        val life = stats.life(sleep)
+        val life = stats.life(s, sleep)
         val share = "${(life * 100).roundToInt()}$percentSign"
         Bar(tr("Sueño", "Sleep"), sleepText(sleep), if (sleep > 0) life else 0.0, Palette.sky, if (sleep > 0) tr("Hoy tiene el $share de su vida.", "Today they have $share of their health.") else tr("Hasta que llegue, vale lo de anoche. Sin datos, tiene el $share de su vida.", "Until it arrives, last night's counts. With no data, they have $share of their health."))
         val energy = stats.stepEnergy(day.metrics)

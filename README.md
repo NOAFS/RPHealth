@@ -36,7 +36,7 @@ Your hero walks a long road alone, fights every ten minutes and gets stronger wi
 
 ## What's inside
 
-- **A story of months, not days.** Sixteen zones, 160 stages and a boss at the end of each zone. In our simulations it lasts about four months if you move a lot, and close to a year if you move little.
+- **A story of months, not days.** Sixteen zones, 160 stages and a boss at the end of each zone. In our simulations it lasts about four months if you move a lot, and a year or slightly more if you move little. If you stop, so does the hero.
 - **Nine classes, no walls.** The class is only a starting point. All of them share one map of 90 talents, and you can mix them as you like.
 - **Turn-based fights you can watch**, or read about later in the log.
 - **Loot with secrets.** Strange items to identify, blessings, and curses that only an altar can break.
@@ -81,4 +81,4 @@ Ideas and bugs are welcome in [Issues](https://github.com/NOAFS/healthConnect-ga
 
 ## License
 
-[GPL-3.0 or later](LICENSE). The drawings are original. The fonts are [Press Start 2P](licencias/PressStart2P-OFL.txt) and [VT323](licencias/VT323-OFL.txt), under the SIL OFL 1.1.
+[GPL-3.0 or later](LICENSE). The drawings are original. The fonts are [Press Start 2P](licencias/PressStart2P-OFL.txt) and [VT323](licencias/VT323-OFL.txt), under the SIL OFL 1.1. The password [word lists](licencias/palabras-MIT.txt) are under the MIT license.

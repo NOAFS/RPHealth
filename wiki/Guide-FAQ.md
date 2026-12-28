@@ -4,12 +4,12 @@
 
 ### My hero isn't moving
 
-- **Camping:** there is no energy. It returns with your steps, and with the daily 32.
+- **Camping:** there is no energy. It returns with your steps, and with the 9 of each day.
 - **Recovering:** they lost and are resting for two hours, less with a better Inn.
 
 ### They keep losing to the same enemy
 
-That is part of the game. Each day without progress, the enemies on that stretch get 6% weaker. Training, sleeping well and talents speed it up.
+That is part of the game. Enemies don't get weaker with time: the hero gets past them when you help. *Road* tells you what would help most right now.
 
 ### My steps or my workout don't show up
 

@@ -56,7 +56,7 @@ Thirteen people can settle in the village. They turn up rarely, after a win, and
 | **Enchanter** | Enchanting tower | Enchants gear with gems and herbs. The enchantment belongs to the slot: changing items doesn't lose it. | Elvira the enchanter |
 
 - **Anyone can learn any profession.** They learn their own 50% faster, and keep what they know when they move.
-- **The more the village grows in a day, the more work gets done.** There is always a minimum.
+- **The more the village grows in a day, the more work gets done.** If you stop, the garden and the workers stop too.
 - **Materials.** The storehouse holds 100 of each. Improvements for the hero come first, and what is left over is made to sell.
 - **Potions.** Up to 5. The hero drinks one when about to fight with less than half their health, and recovers 40%.
 - **Arrows.** Bows hit 10% harder while there are any.

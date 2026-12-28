@@ -35,4 +35,4 @@ Andanza is an RPG that plays itself. Your hero walks a long road, fights every t
 9. [Connections](Guide-Connections.md): tasks, reading and backups
 10. [Questions](Guide-FAQ.md)
 
-Numbers are from version 0.15.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.
+Numbers are from version 0.17.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.

@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.noafs.andanza"
         minSdk = 28
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.15.0"
+        versionCode = 18
+        versionName = "0.17.0"
         // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
         // Identificador público del juego en Hardcover. Vacío: solo se puede entrar con una clave personal.
         buildConfigField("String", "HARDCOVER_CLIENT_ID", "\"\"")
@@ -83,6 +83,9 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.health.connect)
     implementation(libs.okhttp)
+    // Su biblioteca para HKDF se cambia por la de Bouncy Castle. Está en HKDF.kt.
+    implementation(libs.kage) { exclude("at.favre.lib", "hkdf") }
+    implementation(libs.bouncycastle)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.junit)

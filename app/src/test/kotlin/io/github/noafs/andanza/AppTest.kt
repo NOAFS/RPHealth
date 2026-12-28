@@ -1,5 +1,6 @@
 package io.github.noafs.andanza
 
+import android.content.ClipboardManager
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -30,6 +31,7 @@ import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.core.Weight
 import io.github.noafs.andanza.reading.Web
 import java.io.File
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -103,6 +105,10 @@ class AppTest {
         rule.mainClock.autoAdvance = true
         rule.onNodeWithText("Encargos").performScrollTo()
         shot("4-camino-hoy")
+        model.manage { s -> s.copy(bestSince = LocalDate.parse(s.lastDate).minusDays(5).toString()) }
+        waitText("Lleva 5 días sin llegar más lejos")
+        rule.onNodeWithText("Lleva 5 días sin llegar más lejos", substring = true).performScrollTo()
+        shot("4b-atascado")
 
         rule.onNodeWithText("Héroe").performClick()
         shot("5-heroe")
@@ -248,6 +254,13 @@ class AppTest {
         rule.onNodeWithText("Oscuro").performScrollTo().performClick()
         assertEquals(Look(), chosenLook.value)
 
+        rule.onNodeWithText("Vida sin datos").performScrollTo().performTextReplacement("0")
+        waitText("Entre 1 y 100")
+        assertEquals("fuera de lo que vale no se guarda", 50, model.save.value!!.game!!.noSleepLife)
+        rule.onNodeWithText("Vida sin datos").performTextReplacement("73")
+        rule.waitUntil(5_000) { model.save.value!!.game!!.noSleepLife == 73 }
+        shot("10k-sin-sueno")
+
         fakeCloud.reset("https://casa.example/remote.php/webdav/")
         fakeNextcloud.reset()
         fakeNextcloud.pending = Int.MAX_VALUE
@@ -261,6 +274,16 @@ class AppTest {
         rule.onNodeWithText("Abrir la página otra vez").performScrollTo()
         shot("10d-permiso")
         fakeNextcloud.pending = 0
+        waitText("Proponer otra")
+        rule.onNodeWithText("Empezar a hacer copias").performScrollTo().assertIsNotEnabled()
+        shot("10g-contrasena")
+        rule.onNodeWithText("Copiar la contraseña").performScrollTo().performClick()
+        assertEquals(6, rule.activity.getSystemService(ClipboardManager::class.java).primaryClip!!.getItemAt(0).text.split(' ').size)
+        rule.onNodeWithText("Escribir la mía").performScrollTo().performClick()
+        rule.onNodeWithText("Contraseña de las copias").performScrollTo().performTextInput("Mi gato Lolo")
+        rule.onNodeWithContentDescription("La he apuntado").performScrollTo().performClick()
+        shot("10h-la-mia")
+        rule.onNodeWithText("Empezar a hacer copias").performScrollTo().performClick()
         waitText("Última copia")
         rule.onNodeWithText("Carpeta: Andanza").assertExists()
         rule.onNodeWithText("Cambiar de carpeta").performScrollTo().performClick()
@@ -268,7 +291,7 @@ class AppTest {
         shot("10e-carpeta")
         rule.onNodeWithText("Mover").performScrollTo().performClick()
         waitText("Carpeta: Juegos/Andanza")
-        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Andanza/andanza-partida.json"), fakeCloud.files.keys)
+        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Andanza/andanza-partida.andanza"), fakeCloud.files.keys)
         rule.onNodeWithText("Guardar ahora").performScrollTo()
         shot("10a-nube")
         rule.onNodeWithText("Copiar registro").performScrollTo()
@@ -286,18 +309,28 @@ class AppTest {
         waitText("¿Quién se pone en camino?")
         rule.onNodeWithText("Ya tengo una partida guardada").performScrollTo().performClick()
         model.saveToCloud()
+        waitText("En tu nube hay otra copia")
+        rule.onNodeWithText("Contraseña de la copia").performScrollTo().performTextInput("Mi gato Lolo")
+        shot("10i-abrir")
+        rule.onNodeWithText("Abrir la copia").performScrollTo().performClick()
         waitText("En tu nube hay otra partida")
         shot("10b-recuperar")
         rule.onNodeWithText("Traer la de la nube").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game?.heroName == "Maite" }
 
         // Lo mismo con un archivo, y vuelta atrás.
-        val file = File(rule.activity.cacheDir, "copia.json")
+        val file = File(rule.activity.cacheDir, "copia.andanza")
+        model.useForFile("Mi gato Lolo")
         model.saveTo(Uri.fromFile(file))
         rule.waitUntil(5_000) { model.file.value == FileNews.Saved }
         model.manage { nameHero(it, "Otra") }
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Otra" }
         model.openFrom(Uri.fromFile(file))
+        waitText("Abrir la copia")
+        model.unlockFile("no es esta")
+        waitText("Esa no es la contraseña de esta copia")
+        shot("10j-archivo")
+        model.unlockFile("Mi gato Lolo")
         rule.waitUntil(5_000) { model.file.value is FileNews.Found }
         model.restoreFile((model.file.value as FileNews.Found).backup)
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Maite" && model.canGoBack.value }
@@ -354,14 +387,5 @@ class AppTest {
         rule.onNodeWithText("Español").performScrollTo().performClick()
         waitText("Datos de salud")
         assertEquals("sigue en Ajustes y con su partida", "Ana", model.save.value!!.game!!.heroName)
-
-        // Una partida de antes de que se preguntara el nombre.
-        model.manage { it.copy(heroName = null) }
-        waitText("Ponle nombre")
-        shot("0b-ponle-nombre")
-        rule.onNodeWithText("Nombre").performTextInput("Leire")
-        rule.onNodeWithText("Seguir").performScrollTo().performClick()
-        waitText("Datos de salud")
-        assertEquals("Leire", model.save.value!!.game!!.heroName)
     }
 }

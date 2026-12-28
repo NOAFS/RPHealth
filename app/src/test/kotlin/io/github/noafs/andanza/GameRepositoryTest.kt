@@ -11,6 +11,7 @@ import io.github.noafs.andanza.link.Reading
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
+import io.github.noafs.andanza.core.GameState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -96,13 +97,12 @@ class GameRepositoryTest {
     }
 
     @Test
-    fun `una partida de la version anterior se abre sin perder nada`() = runBlocking {
-        val old = File("../core/src/test/resources/partida-5.json").readText()
-        file.writeText("""{"game":$old}""")
+    fun `una partida de otra version se aparta sin borrarla`() = runBlocking {
+        repository().start("egida", "Ana")
+        file.writeText(file.readText().replace("\"version\":${GameState.VERSION}", "\"version\":5"))
         val r = repository()
         r.ensureLoaded()
-        val game = r.save.value!!.game!!
-        assertEquals(6, game.version)
-        assertTrue(game.xp > 0 && game.totals.victories > 0)
+        assertNull(r.save.value!!.game)
+        assertTrue("Ana" in folder.root.listFiles()!!.single { it.name.startsWith("partida-ilegible") }.readText())
     }
 }

@@ -78,7 +78,6 @@ fun GameApp(model: GameViewModel) {
                 current == null -> Box(Modifier.fillMaxSize())
                 chosen == null -> ChooseLanguage(model::speak)
                 current.game == null -> ChooseHero(model) { id, name -> tab = Tab.CAMINO; settings = false; model.start(id, name) }
-                current.game.heroName == null -> NameHero(current.game) { name -> model.manage { nameHero(it, name) } }
                 else -> Game(model, current, current.game, tab, settings) { t, open -> tab = t; settings = open }
             }
         }
@@ -168,22 +167,6 @@ private fun ChooseHero(model: GameViewModel, start: (String, String) -> Unit) {
             NameField(name) { name = it }
             MainButton(tr("Empezar", "Start"), Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { start(chosen, name) }
         }
-    }
-}
-
-/** Para las partidas de antes de que se preguntara el nombre. */
-@Composable
-private fun NameHero(s: GameState, save: (String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf("") }
-    Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Portrait(s.heroId, Modifier.size(136.dp, 160.dp))
-        Text(tr("Ponle nombre", "Name your hero"), style = MaterialTheme.typography.headlineSmall)
-        Body(tr("Ahora el nombre lo eliges tú. Tu partida sigue donde estaba.", "Now you choose the name. Your game is right where you left it."))
-        NameField(name) { name = it }
-        MainButton(tr("Seguir", "Continue"), Modifier.widthIn(max = 640.dp).fillMaxWidth(), enabled = name.isNotBlank()) { save(name) }
     }
 }
 

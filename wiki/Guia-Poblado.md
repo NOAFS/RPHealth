@@ -56,7 +56,7 @@ Trece personas pueden quedarse a vivir en el poblado. Llegan rara vez, tras una 
 | **Encantador** | Torre de encantar | Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto. | Elvira, la encantadora |
 
 - **Cualquiera puede aprender cualquier profesión.** La suya la aprende un 50 % más deprisa, y al cambiar de sitio no olvida nada.
-- **Cuanto más crece el poblado en un día, más cunde el trabajo.** Siempre hay un mínimo.
+- **Cuanto más crece el poblado en un día, más cunde el trabajo.** Si te paras, el huerto y los vecinos también.
 - **Materiales.** El almacén guarda 100 de cada cosa. Primero va lo que mejora al héroe, y lo que sobra se hace para vender.
 - **Pociones.** Hasta 5. El héroe bebe una si va a pelear con menos de media vida, y recupera un 40 %.
 - **Flechas.** Los arcos pegan un 10 % más mientras haya.

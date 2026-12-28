@@ -23,14 +23,14 @@ Then run the tests:
 
 ## Balance
 
-`BalanceTest` plays up to a year with the nine classes and four ways of living. It fails if the story ends outside these ranges, or if someone is stuck on a stage for more than 14 days.
+`BalanceTest` plays the whole story with the nine classes and four ways of living. It fails if the story ends outside these ranges, or if someone is stuck on a stage for more than 28 days, unless they hardly move.
 
 | Pace | Steps a day | Days to finish |
 | --- | --- | --- |
-| At every daily limit | 20,000, and a lot of exercise | 90 to 170 |
-| Active | 13,000, and exercise | 95 to 190 |
-| Average | 8,000, and a little exercise | 125 to 240 |
-| Little | 3,000, no exercise | 220 to 365 |
+| At every daily limit | 20,000, and a lot of exercise | 85 to 130 |
+| Active | 13,000, and exercise | 100 to 150 |
+| Average | 8,000, and a little exercise | 120 to 200 |
+| Little | 3,000, no exercise | 330 to 440 |
 
 ## Two languages
 
@@ -42,7 +42,7 @@ Every text exists in Spanish and English.
 
 ## Saved games
 
-An existing game must always open. Give every new field in `GameState` a default value. If you remove a class, zone or building, `Engine.fit` clears it from old games.
+Give every new field in `GameState` a default value, and existing games will still open. If a change makes that impossible, raise `GameState.VERSION`: the game sets aside saves from another version, without deleting them, and doesn't convert them.
 
 ## Renaming the game
 

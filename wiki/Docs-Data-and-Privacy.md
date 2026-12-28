@@ -26,11 +26,13 @@ Daily totals are deleted after about 35 days. Nothing is written to Health Conne
 
 - **Urdimbre.** Pairing uses an ECDH key agreement on P-256 with a prior commitment, and a 6-digit code you compare in both apps. Messages are encrypted with AES-GCM, and the other app's name, signature and Android user are checked on every call.
 - **Cloud.** Only https, and redirects are not followed. With Nextcloud, permission is given in the browser, so the game never sees your password, and that permission is handed back when you disconnect.
-- Keys and passwords are stored encrypted on the phone and never go into a backup.
+- The keys and passwords of each connection are stored encrypted on the phone and never go into a backup.
 
-## Backups are readable
+## Backups are encrypted
 
-A backup is a text file with the whole game, the last month's daily health totals and your book titles. Anyone who can open the file can read it. Keep it somewhere you trust.
+A backup holds the whole game, the last month's daily health totals and your book titles. It is encrypted on the phone with a password that is not stored anywhere, so neither your server nor anyone who gets the file can read it. Nobody can recover that password, so write it down.
+
+It uses the open [age](https://age-encryption.org/v1) format, so you can also open it without the game: [here's how](https://github.com/NOAFS/healthConnect-game/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego) (in Spanish).
 
 ## What there isn't
 
