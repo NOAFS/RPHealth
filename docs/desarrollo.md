@@ -1,0 +1,71 @@
+# Desarrollo
+
+## Compilar
+
+Hace falta JDK 21 y el SDK de Android 37.1.
+
+```
+./gradlew :app:assembleDebug
+```
+
+| | |
+| --- | --- |
+| Android | 9 o posterior (`minSdk` 28, `targetSdk` 36) |
+| Lenguaje y pantallas | Kotlin 2.5.0 y Jetpack Compose |
+| Datos de salud | Health Connect 1.1.0 |
+| Guardado | kotlinx-serialization 1.13.0 |
+| Internet | OkHttp 5.5.1 |
+| Pruebas | JUnit 4, Robolectric y teléfonos virtuales de Gradle |
+
+Las versiones exactas están en [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
+
+La versión de pruebas se instala aparte (`.pruebas`). En Ajustes trae herramientas para inventar datos de salud, adelantar el reloj, apuntar tareas y copiar el registro de la conexión.
+
+## Probar
+
+```
+./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+GitHub lo pasa en cada PR y, además, prueba la conexión con Urdimbre en teléfonos virtuales con Android 11 y 14. El APK queda en la ejecución, sin zip.
+
+Dos pruebas vigilan el juego entero:
+
+- **`BalanceTest`** juega hasta un año con las nueve clases y cuatro ritmos de vida. Falla si la historia se sale de estos días, si alguien pasa más de 14 en la misma etapa o si un peso de ropa deja a una clase más de un 20 % atrás.
+
+  | Ritmo | Pasos al día | Días para terminar |
+  | --- | --- | --- |
+  | Todos los topes | 20.000 y mucho deporte | 90 a 170 |
+  | Activo | 13.000 y deporte | 95 a 190 |
+  | Normal | 8.000 y algo de deporte | 125 a 240 |
+  | Poco | 3.000, sin deporte | 220 a 365 |
+
+- **`LanguageTest`** falla si falta una traducción.
+
+Los nombres de las pruebas van sin tildes: con ellas, Gradle puede fallar al escribir el informe.
+
+## Cambiar el juego
+
+| Para | Se toca |
+| --- | --- |
+| Un número | `rules` en `content.json` |
+| Una zona, un monstruo o un jefe | `zones` |
+| Una clase o sus técnicas | `heroes`, y su zona de talentos en `regions` |
+| Un edificio, vecino o receta | `buildings` y `neighbors` |
+| Cuánto sube una stat | `conversions` |
+| Un dibujo | `ui/Sprites.kt` |
+
+Después de cualquiera, pasa `./gradlew :core:test`.
+
+Todo texto va en los dos idiomas. El del contenido se empareja en `content-en.json`; el del código se escribe junto, `tr("Camino", "Road")`. `tr` calcula siempre los dos textos, así que dentro no puede ir nada que gaste azar.
+
+Si cambia lo que se guarda, una partida existente tiene que seguir abriéndose. Los campos nuevos llevan un valor por defecto. `Engine.fit` quita de la partida lo que ya no existe en el contenido.
+
+La política de privacidad está en `PRIVACY.md` y también dentro de la app (`PrivacyText`, en `ui/OtherScreens.kt`): se cambian a la vez.
+
+## Sacar una versión
+
+1. Subir `versionCode` y `versionName` en `app/build.gradle.kts`.
+2. Poner al día estos documentos y la [tabla de versiones](README.md#historia-de-las-versiones).
+3. Abrir la PR contra `main` y esperar a que GitHub la dé por buena.
+4. Para publicar, [firmarla](firma.md) después de unirla.

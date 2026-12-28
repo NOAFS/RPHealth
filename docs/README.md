@@ -1,0 +1,40 @@
+# Documentación de Andanza
+
+Describe la versión 0.15.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+
+| Documento | Para qué |
+| --- | --- |
+| [Decisiones](decisiones.md) | Qué se ha decidido, quién y por qué. Las de Claude están ordenadas por criticidad y esperan revisión |
+| [El juego](juego.md) | Todas las reglas, con sus números |
+| [Datos y conexiones](datos-y-conexiones.md) | Qué lee el juego, qué guarda y cómo habla con Urdimbre, Hardcover y la nube |
+| [Arquitectura](arquitectura.md) | Cómo está hecho el código y dónde está cada cosa |
+| [Desarrollo](desarrollo.md) | Compilar, probar y cambiar el juego |
+| [Publicación](publicacion.md) | Qué falta para Google Play y F-Droid |
+| [Firmar las versiones](firma.md) | La clave y los pasos para sacar una versión publicable |
+
+La política de privacidad es [PRIVACY.md](../PRIVACY.md).
+
+## Historia de las versiones
+
+Todas son de diciembre de 2026.
+
+| Versión | PR | Qué trajo |
+| --- | --- | --- |
+| 0.1 y 0.2 | [1](https://github.com/NOAFS/healthConnect-game/pull/1) | Primera versión jugable y conexión con Urdimbre |
+| 0.3.0 | [2](https://github.com/NOAFS/healthConnect-game/pull/2) | Mapa de talentos |
+| 0.4.0 | [3](https://github.com/NOAFS/healthConnect-game/pull/3) | Aspecto de 8 bits |
+| 0.5.0 | [4](https://github.com/NOAFS/healthConnect-game/pull/4) | Lectura con Hardcover |
+| 0.6.0 | [5](https://github.com/NOAFS/healthConnect-game/pull/5) | Oficios por etiquetas e identificación de objetos |
+| 0.7.0 y 0.7.1 | [6](https://github.com/NOAFS/healthConnect-game/pull/6) | Trampas, secretos, provisiones y aliados |
+| 0.8.0 | [7](https://github.com/NOAFS/healthConnect-game/pull/7) | Español e inglés, y nombres propios |
+| 0.9.0 | [8](https://github.com/NOAFS/healthConnect-game/pull/8) | Copia de la partida y cinco temas |
+| 0.10.0 | [9](https://github.com/NOAFS/healthConnect-game/pull/9) | Combate animado, recursos, libros y maldiciones |
+| 0.11.0 | [10](https://github.com/NOAFS/healthConnect-game/pull/10) | Profesiones, vecinos y peso del equipo |
+| 0.12.0 | [11](https://github.com/NOAFS/healthConnect-game/pull/11) | Nextcloud con solo la dirección, y el Pícaro |
+| 0.13.0 | [12](https://github.com/NOAFS/healthConnect-game/pull/12) | Carpeta de la copia y registro de la conexión |
+| 0.14.0 | [13](https://github.com/NOAFS/healthConnect-game/pull/13) | Tres stats y nueve clases |
+| 0.15.0 | [14](https://github.com/NOAFS/healthConnect-game/pull/14) | Historia de 3 meses a 1 año, dibujos, vecinos raros y firma |
+
+## Mantenerla al día
+
+Cada versión nueva cambia en la misma PR el documento que le toque, añade una línea a esta tabla y anota sus decisiones en [decisiones.md](decisiones.md).
