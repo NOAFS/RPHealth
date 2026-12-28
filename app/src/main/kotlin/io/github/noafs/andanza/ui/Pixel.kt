@@ -69,7 +69,7 @@ val pixelCorners = PixelCorners(6.dp)
 /** La acción principal de una tarjeta. */
 @Composable
 fun MainButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
-    PixelButton(text, modifier, enabled, Palette.ochre, Palette.ink, Palette.parchment, onClick)
+    PixelButton(text, modifier, enabled, Palette.ochre, Palette.onAccent, Palette.parchment, onClick)
 
 @Composable
 fun SideButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
@@ -104,7 +104,7 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = M
         drawRect(if (checked) Palette.moss else Palette.line)
         drawRect(if (checked) Palette.moss else Palette.ink, Offset(line, line), Size(size.width - 2 * line, size.height - 2 * line))
         val knob = size.height - 4 * line
-        drawRect(if (checked) Palette.ink else Palette.muted, Offset(if (checked) size.width - knob - 2 * line else 2 * line, 2 * line), Size(knob, knob))
+        drawRect(if (checked) Palette.onAccent else Palette.muted, Offset(if (checked) size.width - knob - 2 * line else 2 * line, 2 * line), Size(knob, knob))
     }
 }
 

@@ -37,6 +37,10 @@ private fun hex(s: String): Color {
     return Color.hsv(hsv[0], (hsv[1] * 1.7f).coerceAtMost(0.8f), hsv[2])
 }
 
+/** No cambian con el tema: un paisaje de noche lo es también en el claro. */
+private val night = Color(0xFF0C0C18)
+private val ember = Color(0xFFF8B800)
+
 /** El mismo tamaño de píxel para todo lo que hay en una escena. */
 private fun DrawScope.scenePixel() = floor(4.dp.toPx())
 
@@ -80,14 +84,21 @@ private fun DrawScope.landscape(sky: Color, ground: Color, horizon: Float, seed:
     }
 }
 
+/** Va y vuelve entre 0 y 1. */
+@Composable
+private fun beat(): Float {
+    val beat by rememberInfiniteTransition(label = "escena").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "paso",
+    )
+    return beat
+}
+
 @Composable
 fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) {
     val place = engine.place(s.stage)
     val monster = engine.monsterAt(s.stage)
     val fighting = s.status == HeroStatus.FIGHTING
-    val beat by rememberInfiniteTransition(label = "escena").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "paso",
-    )
+    val beat = if (LocalAnimations.current) beat() else 0f
     val hero = engine.heroName(s)
     val group = listOfNotNull(hero, engine.activeAlly(s)?.let { engine.allyName(s, it).substringBefore(',') }).joinToString(tr(" y ", " and "))
     val description = when (s.status) {
@@ -95,11 +106,13 @@ fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) 
         HeroStatus.RESTING -> tr("$hero se recupera junto al fuego en ${place.zone.name}", "$hero recovers by the fire in ${place.zone.name}")
         HeroStatus.CAMPING -> tr("$hero acampa en ${place.zone.name} a la espera de energía", "$hero camps in ${place.zone.name}, waiting for energy")
     }
-    Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().semantics { contentDescription = description }) {
+    Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().inked().semantics { contentDescription = description }) {
         val horizon = floor(size.height * 0.66f / scenePixel()) * scenePixel()
         val sky = hex(place.zone.sky)
         val ground = hex(place.zone.ground)
-        landscape(if (fighting) sky else lerp(sky, Palette.ink, 0.55f), if (fighting) ground else lerp(ground, Palette.ink, 0.4f), horizon, place.zone.id.length + s.stage / 10)
+        // La tinta electrónica deja rastro donde hay mucho negro.
+        val dusk = if (Palette.isGray) 0.15f else 0.5f
+        landscape(if (fighting) sky else lerp(sky, night, dusk), if (fighting) ground else lerp(ground, night, dusk), horizon, place.zone.id.length + s.stage / 10)
         val pixel = scenePixel()
         val feet = size.height * 0.88f
         // Dos fotogramas, como en un juego de píxeles.
@@ -131,7 +144,7 @@ fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) 
 /** Resplandor del fuego: puntos alternos dentro de un rombo. */
 private fun DrawScope.glow(center: Offset, radius: Int, pixel: Float) {
     for (y in -radius..radius) for (x in -radius..radius) {
-        if (abs(x) + abs(y) <= radius && (x + y) % 2 == 0) drawRect(Palette.ochre, Offset(floor(center.x) + x * pixel, floor(center.y) + y * pixel), Size(pixel, pixel), alpha = 0.35f)
+        if (abs(x) + abs(y) <= radius && (x + y) % 2 == 0) drawRect(ember, Offset(floor(center.x) + x * pixel, floor(center.y) + y * pixel), Size(pixel, pixel), alpha = 0.35f)
     }
 }
 
@@ -140,7 +153,7 @@ private fun DrawScope.glow(center: Offset, radius: Int, pixel: Float) {
 fun VillageScene(content: Content, s: GameState, modifier: Modifier = Modifier) {
     val built = content.buildings.filter { (s.village.levels[it.id] ?: 0) > 0 }
     val description = if (built.isEmpty()) tr("Un claro vacío", "An empty clearing") else tr("Poblado con ", "Village with ") + built.joinToString { it.name.lowercase() }
-    Canvas(modifier.fillMaxWidth().height(250.dp).semantics { contentDescription = description }) {
+    Canvas(modifier.fillMaxWidth().height(250.dp).inked().semantics { contentDescription = description }) {
         landscape(Color(0xFF78C8F0), Color(0xFF58A840), floor(size.height * 0.38f / scenePixel()) * scenePixel(), 3)
         val columns = 4
         content.buildings.forEachIndexed { i, b ->
@@ -150,7 +163,7 @@ fun VillageScene(content: Content, s: GameState, modifier: Modifier = Modifier) 
             val art = buildingSprites[b.id] ?: return@forEachIndexed
             val pixel = floor(4.dp.toPx())
             if (level > 0) {
-                for (k in 0 until level) drawRect(Palette.ochre, Offset(cx + (k - level / 2f) * pixel * 2, bottom + pixel), Size(pixel, pixel))
+                for (k in 0 until level) drawRect(ember, Offset(cx + (k - level / 2f) * pixel * 2, bottom + pixel), Size(pixel, pixel))
                 sprite(art, plainTint, Offset(cx - art.width * pixel / 2, bottom - art.height * pixel), pixel)
             } else {
                 val w = 16 * 3.dp.toPx()

@@ -1,0 +1,152 @@
+package io.github.noafs.andanza.ui
+
+import io.github.noafs.andanza.tr
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.noafs.andanza.FileNews
+import io.github.noafs.andanza.GameViewModel
+import io.github.noafs.andanza.backup.Backup
+import io.github.noafs.andanza.backup.CloudProblem
+import io.github.noafs.andanza.backup.CloudState
+import io.github.noafs.andanza.core.Engine
+import java.time.LocalDate
+
+/** «Ana, nivel 12, en Los Tejos. Guardada el lun 3 ene, 10:15.» */
+private fun summary(engine: Engine, b: Backup): String {
+    val game = b.save.game ?: return ""
+    val who = engine.heroName(game)
+    return tr(
+        "$who, nivel ${engine.heroLevel(game)}, en ${engine.zoneName(game.stage)}. Guardada: ${dateText(b.savedAt)}.",
+        "$who, level ${engine.heroLevel(game)}, in ${engine.zoneName(game.stage)}. Saved: ${dateText(b.savedAt)}.",
+    )
+}
+
+/** Guardar y recuperar la partida. Sin partida empezada, solo recuperar. */
+@Composable
+fun SaveCards(model: GameViewModel, hasGame: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FileCard(model, hasGame)
+        CloudCard(model, hasGame)
+    }
+}
+
+@Composable
+private fun FileCard(model: GameViewModel, hasGame: Boolean) {
+    val news by model.file.collectAsStateWithLifecycle()
+    val canGoBack by model.canGoBack.collectAsStateWithLifecycle()
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { if (it != null) model.saveTo(it) }
+    // Cada gestor de archivos llama a su manera a un JSON, así que se enseñan todos y luego se comprueba.
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) model.openFrom(it) }
+    Card(tr("Copia en un archivo", "Copy in a file")) {
+        Body(if (hasGame) tr("Guarda la partida entera donde quieras y recupérala en este teléfono o en otro.", "Save the whole game wherever you like and bring it back on this phone or another one.") else tr("Abre el archivo que guardaste desde Ajustes.", "Open the file you saved from Settings."))
+        if (hasGame) MainButton(tr("Guardar en un archivo", "Save to a file")) { create.launch("andanza-${LocalDate.now()}.json") }
+        SideButton(tr("Recuperar de un archivo", "Restore from a file")) { open.launch(arrayOf("*/*")) }
+        when (news) {
+            FileNews.Saved -> Text(tr("Guardada.", "Saved."), style = MaterialTheme.typography.bodyMedium, color = Palette.moss)
+            FileNews.NotSaved -> Problem(tr("No se ha podido guardar ahí. Prueba en otra carpeta.", "It couldn't be saved there. Try another folder."))
+            FileNews.Odd -> Problem(tr("Ese archivo no es una partida de Andanza, o está dañado. No se ha cambiado nada.", "That file isn't an Andanza game, or it is damaged. Nothing has changed."))
+            FileNews.TooNew -> Problem(tooNew())
+            is FileNews.Found, null -> Unit
+        }
+        if (hasGame) Muted(tr("Lleva también tus totales diarios de salud del último mes y los títulos de tus libros, así que guárdala en un sitio de confianza.", "It also holds your daily health totals from the last month and your book titles, so keep it somewhere you trust."))
+        if (canGoBack) LinkButton(tr("Volver a la partida de antes de recuperar", "Go back to the game from before restoring")) { model.goBack() }
+    }
+    (news as? FileNews.Found)?.let { found ->
+        AlertDialog(
+            onDismissRequest = model::dismissFile,
+            title = { Text(tr("¿Recuperar esta partida?", "Restore this game?")) },
+            text = { Text(summary(model.engine, found.backup) + if (hasGame) tr(" Sustituye a la que tienes ahora. Podrás volver a ella desde Ajustes.", " It replaces the one you have now. You can go back to it from Settings.") else "") },
+            confirmButton = { TextButton(onClick = { model.restoreFile(found.backup) }) { Text(tr("Recuperar", "Restore")) } },
+            dismissButton = { TextButton(onClick = model::dismissFile) { Text(tr("Cancelar", "Cancel")) } },
+        )
+    }
+}
+
+@Composable
+private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
+    val state by model.cloud.collectAsStateWithLifecycle()
+    Card(tr("Copia en tu nube", "Copy in your cloud")) {
+        when (val now = state) {
+            is CloudState.Off -> CloudForm(model, hasGame, now.problem)
+            CloudState.Busy -> Body(tr("Probando la conexión...", "Checking the connection..."))
+            is CloudState.Choosing -> {
+                Body(tr("En tu nube hay otra partida:", "There is another game in your cloud:"))
+                Body(summary(model.engine, now.found))
+                MainButton(tr("Traer la de la nube", "Bring the cloud one")) { model.takeCloud(now.found) }
+                if (hasGame) {
+                    SideButton(tr("Quedarme con la de este teléfono", "Keep the one on this phone")) { model.keepMine() }
+                    Muted(tr("La que no elijas deja de usarse. Si traes la de la nube, puedes volver a la de este teléfono; si te quedas con la del teléfono, la de la nube se sustituye.", "The one you don't choose is no longer used. If you bring the cloud one, you can go back to the one on this phone; if you keep the phone's, the cloud one is replaced."))
+                }
+                LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
+            }
+            is CloudState.Connected -> {
+                now.problem?.let { Problem(problemText(it)) }
+                Body(now.savedAt?.let { tr("Última copia: ${dateText(it)}.", "Last copy: ${dateText(it)}.") } ?: tr("Conectada. Aún no hay copia de esta partida.", "Connected. There is no copy of this game yet."))
+                Muted(tr("Se guarda sola al abrir el juego y cada media hora mientras lo tienes abierto.", "It saves by itself when you open the game and every half hour while it is open."))
+                if (hasGame) SideButton(tr("Guardar ahora", "Save now")) { model.saveToCloud() }
+                LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CloudForm(model: GameViewModel, hasGame: Boolean, problem: CloudProblem?) {
+    var address by rememberSaveable { mutableStateOf("") }
+    var user by rememberSaveable { mutableStateOf("") }
+    // La contraseña no se guarda con el estado de la pantalla, que Android escribe fuera del juego.
+    var password by remember { mutableStateOf("") }
+    problem?.let { Problem(if (it == CloudProblem.NOT_FOUND && !hasGame) tr("No hay ninguna partida guardada en esa dirección.", "There is no saved game at that address.") else problemText(it)) }
+    Body(tr("Con Nextcloud basta la dirección de su web. Con otro servidor WebDAV, pon la de la carpeta.", "With Nextcloud, the address of its website is enough. With another WebDAV server, enter the folder's address."))
+    Field(address, tr("Dirección", "Address"), KeyboardType.Uri) { address = it }
+    Field(user, tr("Usuario", "User"), KeyboardType.Email) { user = it }
+    Field(password, tr("Contraseña de aplicación", "App password"), KeyboardType.Password) { password = it }
+    MainButton(tr("Conectar la nube", "Connect the cloud"), enabled = address.isNotBlank() && user.isNotBlank() && password.isNotBlank()) { model.connectCloud(address, user, password) }
+    Muted(tr("En Nextcloud, la contraseña de aplicación se crea en Ajustes, Seguridad. La copia lleva la partida entera, también tus totales diarios de salud del último mes, y va directa a tu servidor.", "In Nextcloud, app passwords are created in Settings, Security. The copy holds the whole game, including your daily health totals from the last month, and goes straight to your server."))
+}
+
+@Composable
+private fun Field(value: String, label: String, type: KeyboardType, onChange: (String) -> Unit) = OutlinedTextField(
+    value, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, shape = pixelCorners,
+    visualTransformation = if (type == KeyboardType.Password) PasswordVisualTransformation() else VisualTransformation.None,
+    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = type),
+)
+
+@Composable
+private fun Problem(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium, color = Palette.clay)
+
+private fun tooNew() = tr("Esa partida es de una versión más nueva del juego. Actualiza este teléfono primero.", "That game comes from a newer version of Andanza. Update this phone first.")
+
+private fun problemText(p: CloudProblem) = when (p) {
+    CloudProblem.OFFLINE -> tr("No hay conexión con tu servidor. Se probará más tarde y no se pierde nada.", "Can't reach your server. It will try again later and nothing is lost.")
+    CloudProblem.INSECURE -> tr("La dirección tiene que empezar por https. Sin cifrar, cualquiera en tu red vería la contraseña.", "The address has to start with https. Without encryption, anyone on your network could see the password.")
+    CloudProblem.BAD_ADDRESS -> tr("Esa dirección no está bien escrita.", "That address isn't written correctly.")
+    CloudProblem.BAD_KEY -> tr("El servidor no acepta ese usuario y contraseña.", "The server doesn't accept that user and password.")
+    CloudProblem.NOT_FOUND -> tr("Ahí no se puede guardar. Revisa la dirección: tiene que ser una carpeta que ya exista.", "It can't be saved there. Check the address: it has to be a folder that already exists.")
+    CloudProblem.FULL -> tr("En tu nube no queda sitio.", "Your cloud is full.")
+    CloudProblem.TOO_NEW -> tooNew()
+    CloudProblem.LATER -> tr("Tu servidor no puede contestar ahora. Se probará más tarde.", "Your server can't answer right now. It will try again later.")
+    CloudProblem.LOST_KEY -> tr("Este teléfono ya no puede leer la contraseña guardada. Desconecta y conecta otra vez.", "This phone can no longer read the saved password. Disconnect and connect again.")
+}

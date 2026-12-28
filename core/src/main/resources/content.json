@@ -432,7 +432,7 @@
   ],
   "buildings": [
     {"id": "huerto", "name": "Huerto", "text": "Provisiones para el camino: come cuando se queda sin energía.", "stat": "PROVISIONS", "perLevel": 0.4},
-    {"id": "fragua", "name": "Fragua", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04},
+    {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04},
     {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06},
     {"id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05},
     {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},

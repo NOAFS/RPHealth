@@ -10,6 +10,8 @@ después de publicar en una tienda.
 
 - **Héroes:** ocho. Deciden el aspecto y por dónde se empieza, nada más. El nombre lo pone quien juega, y también puede cambiar el de aliados y familiares.
 - **Idiomas:** español e inglés. Se pregunta al empezar y se cambia en Ajustes.
+- **Copia de la partida:** en un archivo, o en Nextcloud u otro WebDAV. Se recupera desde Ajustes o al empezar.
+- **Temas:** claro, oscuro, el del sistema, AMOLED y tinta electrónica, con o sin animaciones.
 - **Mapa de talentos:** ocho zonas sin clases cerradas. Cada zona tiene su nivel, sus diez talentos y el tipo de actividad que le
   rinde más. Se puede entrenar en cualquiera sin perder lo aprendido, y todas siguen subiendo con mejoras cada vez menores.
 - **Combinaciones:** aprender no tiene límite; llevar talentos al combate, sí. El héroe elige solo o se guardan mezclas propias.
@@ -55,9 +57,14 @@ La versión de pruebas es otra app para Android, así que se empareja aparte.
 
 ## Lectura con Hardcover
 
-Las páginas leídas enseñan hechizos y cada libro terminado da uno especial. `reading/Hardcover.kt` es lo único que usa internet:
+Las páginas leídas enseñan hechizos y cada libro terminado da uno especial. `reading/Hardcover.kt`
 entra con el código de dispositivo de [Hardcover](https://docs.hardcover.app/api/oauth) o con una clave personal, y solo lee.
 El identificador del juego en Hardcover es `HARDCOVER_CLIENT_ID`, en `app/build.gradle.kts`. Al conectar no cuenta lo ya leído.
+
+## Copia en la nube
+
+`backup/Cloud.kt` guarda un solo archivo, `andanza-partida.json`, en la carpeta WebDAV que diga la persona. Si allí hay una
+partida que no subió este teléfono, pregunta cuál se queda. Junto con Hardcover, es lo único que usa internet.
 
 ## Compilar
 
@@ -72,7 +79,8 @@ La versión de pruebas se instala aparte (`.pruebas`) y trae en Ajustes herramie
 
 ## Privacidad y licencia
 
-Los datos de salud no salen del teléfono. Internet solo se usa si se conecta Hardcover. Ver [PRIVACY.md](PRIVACY.md).
+Los datos de salud no salen del teléfono, salvo en la copia de la partida que guarde la persona. Internet solo se usa si se conecta
+Hardcover o la nube propia. Ver [PRIVACY.md](PRIVACY.md).
 
 GPL-3.0 o posterior. Ver [LICENSE](LICENSE). Las letras son [Press Start 2P](licencias/PressStart2P-OFL.txt) y
 [VT323](licencias/VT323-OFL.txt), con licencia SIL OFL 1.1. Los dibujos son propios y están en `ui/Sprites.kt`.

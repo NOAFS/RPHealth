@@ -183,7 +183,7 @@ private fun TalentTree(engine: Engine, s: GameState, r: Region, picked: String?,
                     .semantics { contentDescription = "${t.name}, $state" },
                 shape = pixelCorners,
                 color = if (t.id in active) Palette.moss else Palette.card,
-                contentColor = if (t.id in active) Palette.ink else if (t.id in known) Palette.parchment else Palette.muted,
+                contentColor = if (t.id in active) Palette.onAccent else if (t.id in known) Palette.parchment else Palette.muted,
             ) {
                 Box(Modifier.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                     Text(t.name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
