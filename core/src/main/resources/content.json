@@ -6,7 +6,7 @@
     "restMinutes": 120,
     "healBetweenFights": 0.25,
     "energyPerFight": 3,
-    "baseDailyEnergy": 22,
+    "baseDailyEnergy": 32,
     "energyDaysStored": 3,
     "energyDaysBack": 3,
     "initialHistoryDays": 7,

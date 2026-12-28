@@ -28,7 +28,7 @@ class BalanceTest {
 
     @Test
     fun `la historia dura de tres meses a un ano, y nadie pasa dos semanas parado`() {
-        val profiles = listOf(restless to 90..170, active to 95..190, average to 125..240, little to 240..400)
+        val profiles = listOf(restless to 90..170, active to 95..190, average to 125..240, little to 220..365)
         for (hero in Content.default.heroes) for ((day, expected) in profiles) {
             val stages = play(day, hero.id, expected.last)
             val end = stages.indexOfFirst { it >= storyLength } + 1
