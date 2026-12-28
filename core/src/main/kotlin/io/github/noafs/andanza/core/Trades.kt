@@ -10,8 +10,8 @@ class Trades(private val content: Content) {
     /** El peso de ropa que lleva: el que pide la persona o el de su personaje. */
     fun wears(s: GameState): Weight = s.wears ?: content.hero(s.heroId).wears
 
-    /** Algunos edificios esperan a que llegue quien sabe llevarlos. */
-    fun canBuild(s: GameState, b: Building): Boolean = !b.waits || content.neighbors.any { it.home == b.id && it.id in s.neighbors }
+    /** Algunos edificios se descubren al avanzar por el camino. */
+    fun canBuild(s: GameState, b: Building): Boolean = b.stage <= s.bestStage || built(s, b) > 0
 
     private fun built(s: GameState, b: Building) = s.village.levels[b.id] ?: 0
 
@@ -26,6 +26,9 @@ class Trades(private val content: Content) {
         for (b in open) if (b.id !in found) take(b, free.maxByOrNull { s.neighbors.getValue(it.id)[b.id] ?: 0.0 })
         return open.filter { it.id in found }.associateWith { found.getValue(it.id) }
     }
+
+    /** Los edificios construidos en los que podría trabajar alguien y no hay nadie. */
+    fun vacant(s: GameState): List<Building> = workers(s).keys.let { busy -> content.buildings.filter { it.trade != null && built(s, it) > 0 && it !in busy } }
 
     fun level(s: GameState, n: Neighbor, b: Building): Int = level(s.neighbors[n.id]?.get(b.id) ?: 0.0)
     private fun level(practice: Double): Int = 1 + ((practice / rules.tradeCurveBase).pow(1 / rules.tradeCurvePower) + 1e-9).toInt()

@@ -67,7 +67,7 @@ class GameRepository(
     fun now(): Long = clock() + (mutableSave.value?.clockOffset ?: 0)
     fun today(): LocalDate = engine.dateOf(now())
 
-    suspend fun start(heroId: String, name: String? = null) = change { it.copy(game = engine.newGame(heroId, now(), name = name)) }
+    suspend fun start(heroId: String, name: String? = null) = change { it.copy(game = now().let { t -> engine.advance(engine.hurry(engine.newGame(heroId, t, name = name), t), t) }) }
 
     suspend fun restart() {
         change { Save() }

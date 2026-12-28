@@ -2,6 +2,7 @@ package io.github.noafs.andanza.core
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.time.ZoneId
 import kotlin.math.max
 import kotlin.math.min
@@ -80,18 +81,14 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return placed.copy(weapons = s.weapons.values.map { it.fitted() }.groupBy { it.region ?: home }.mapValues { (_, arms) -> arms.maxBy { weaponPower(placed, it) } })
     }
 
-    /** Hasta la 0.10.0 la ropa no pesaba y en el poblado no vivía nadie. Lo que lleva pasa a ser del peso de su personaje. */
+    /** Hasta la 0.10.0 la ropa no pesaba y el poblado no trabajaba. Lo que lleva pasa a ser del peso de su personaje. */
     private fun settle(old: GameState): GameState {
         val weight = trades.wears(old)
         fun Item.weighed(): Item = copy(weight = if (slot == Slot.ARMADURA || slot == Slot.BOTAS) weight else null, covers = covers?.weighed())
-        val s = old.copy(
+        return old.copy(
             gear = old.gear.mapValues { it.value.weighed() }, unknown = old.unknown.map { it.weighed() },
             days = old.days.mapValues { (_, d) -> d.copy(worked = d.villageGrowth) },
         )
-        val met = content.neighbors.filter { it.stage <= s.bestStage && it.id !in s.neighbors }
-        if (met.isEmpty()) return s
-        return s.copy(neighbors = s.neighbors + met.associate { it.id to emptyMap() })
-            .log(s.lastTick, EventKind.NEIGHBOR, met.joinToString("; ") { neighborName(s, it) }.let { tr("Gente que conoció por el camino se instala en el poblado: $it.", "People met along the road settle in the village: $it.") })
     }
 
     fun dateOf(time: Long): LocalDate = Instant.ofEpochMilli(time).atZone(zoneId).toLocalDate()
@@ -317,11 +314,23 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         )
     }
 
+    /** Mientras no pasa de etapa le va cogiendo los trucos al tramo: cada día, sus enemigos pueden un poco menos. */
+    fun opponent(s: GameState): Fighter {
+        val m = monsterFighter(s.stage)
+        val ease = 1 - lesson(s)
+        return m.copy(maxHp = m.maxHp * ease, attack = m.attack * ease)
+    }
+
+    fun lesson(s: GameState): Double {
+        val since = s.bestSince ?: s.lastDate
+        return min(rules.lessonMax, rules.lesson * max(0, ChronoUnit.DAYS.between(LocalDate.parse(since), LocalDate.parse(s.lastDate))))
+    }
+
     /** Probabilidad aproximada de ganar el próximo combate, calculada con combates de prueba. */
     fun winChance(s: GameState, samples: Int = 60): Double {
         val rng = Rng(s.rng xor 0x5DEECE66DL)
         val hero = heroFighter(s, monsterAt(s.stage).style)
-        val monster = monsterFighter(s.stage)
+        val monster = opponent(s)
         val hp = hero.maxHp * if (s.status == HeroStatus.RESTING) 1.0 else s.hpFraction
         return (1..samples).count { Combat.fight(hero, hp, monster, rng).won } / samples.toDouble()
     }
@@ -723,6 +732,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return advance(creditTasks(creditHealth(s, health, now), tasks, now), now)
     }
 
+    /** Para no empezar mirando un camino vacío: el próximo combate toca ya. */
+    fun hurry(s: GameState, now: Long): GameState = if (s.status == HeroStatus.RESTING) s else s.copy(lastTick = min(s.lastTick, now - tickMillis))
+
     /** Juega todos los combates que caben entre la última vez y [now]. */
     fun advance(state: GameState, now: Long): GameState {
         var s = state
@@ -748,7 +760,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             date = date.plusDays(1)
             val key = date.toString()
             s = s.copy(
-                lastDate = key,
+                lastDate = key, bestSince = s.bestSince ?: s.lastDate,
                 days = if (key in s.days) s.days else s.days + (key to DayLedger()),
                 energy = min(max(s.energy, energyCap(s)), s.energy + baseEnergy(s)),
                 provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + provisionsPerDay(s)),
@@ -788,7 +800,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val style = monsterAt(s.stage).style
         val hero = heroFighter(s, style)
         if (s.arrows > 0 && usesArrows(weaponFor(s, style))) s = s.copy(arrows = s.arrows - 1)
-        val monster = monsterFighter(s.stage)
+        val monster = opponent(s)
         val turns = mutableListOf<Turn>()
         val hp = hero.maxHp * s.hpFraction
         val result = Combat.fight(hero, hp, monster, rng, turns)
@@ -830,16 +842,12 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
         val next = stage + 1
         val firstTime = next > s.bestStage
-        if (firstTime) s = s.copy(bestStage = next)
+        if (firstTime) s = s.copy(bestStage = next, bestSince = dateOf(time).toString())
         // Se mira lo ya recorrido para que las partidas empezadas antes también los encuentren.
         for (a in content.allies) if (a.stage <= s.bestStage && a.id !in s.allies) {
             s = s.copy(allies = s.allies + (a.id to 0.0)).log(time, EventKind.ALLY, tr("${allyName(s, a)} se une al grupo. ${a.text}", "${allyName(s, a)} joins the group. ${a.text}"))
         }
-        for (n in content.neighbors) if (n.stage <= s.bestStage && n.id !in s.neighbors) {
-            val home = content.buildings.first { it.id == n.home }
-            val end = if (home.waits) tr(" Ya se puede construir: ${home.name.lowercase()}.", " A new building is possible: ${home.name.lowercase()}.") else ""
-            s = s.copy(neighbors = s.neighbors + (n.id to emptyMap())).log(time, EventKind.NEIGHBOR, tr("${neighborName(s, n)} se queda a vivir en el poblado. ${n.text}$end", "${neighborName(s, n)} settles in the village. ${n.text}$end"))
-        }
+        s = welcome(s, time, rng)
         if (next % rules.checkpointEvery == 0 && next > s.checkpoint) s = s.copy(checkpoint = next)
 
         if (here.isBoss && firstTime) {
@@ -853,6 +861,19 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             s = s.log(time, EventKind.STORY, if (entered.lap == 0) "${entered.zone.name}. ${entered.zone.intro}" else tr("El camino vuelve a ${zoneName(next)}, más peligroso que antes.", "The road returns to ${zoneName(next)}, more dangerous than before."))
         }
         return s
+    }
+
+    /** Si hay un edificio sin nadie, puede que llegue alguien. Es raro, pero cada victoria sin nadie lo acerca. */
+    private fun welcome(s: GameState, time: Long, rng: Rng): GameState {
+        val homes = trades.vacant(s)
+        val coming = content.neighbors.filter { it.id !in s.neighbors }
+        if (homes.isEmpty() || coming.isEmpty()) return s.copy(vacancy = 0)
+        if (rng.nextDouble() >= rules.arrivalChance + rules.arrivalGrowth * s.vacancy) return s.copy(vacancy = s.vacancy + 1)
+        val home = homes[rng.nextInt(homes.size)]
+        val n = coming.firstOrNull { it.home == home.id } ?: coming[rng.nextInt(coming.size)]
+        val place = home.name.lowercase()
+        return s.copy(neighbors = s.neighbors + (n.id to emptyMap()), vacancy = 0)
+            .log(time, EventKind.NEIGHBOR, tr("${neighborName(s, n)} llega al poblado y se queda a trabajar donde no había nadie: $place. ${n.text}", "${neighborName(s, n)} comes to the village and stays to work where nobody did: $place. ${n.text}"))
     }
 
     /** Quien sabe hacerlo levanta a los que vence. A un jefe, siempre, y queda como capitán con otro nombre. */

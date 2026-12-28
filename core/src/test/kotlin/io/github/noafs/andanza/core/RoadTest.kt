@@ -48,7 +48,7 @@ class RoadTest {
 
     @Test
     fun `los aliados se unen por el camino y ayudan, tambien en partidas ya empezadas`() {
-        val s = engine.advance(strong().copy(stage = 40, checkpoint = 40, bestStage = 40), start + 600_000 * 3)
+        val s = engine.advance(strong().copy(stage = 48, checkpoint = 45, bestStage = 48), start + 600_000 * 3)
         assertEquals(setOf("lia", "bruno", "nela"), s.allies.keys)
         val alone = s.copy(allies = emptyMap())
         val nela = s.copy(allyChoice = "nela")

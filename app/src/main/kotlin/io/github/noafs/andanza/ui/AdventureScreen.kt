@@ -109,7 +109,8 @@ private fun FightCard(model: GameViewModel, s: GameState, battle: Battle) {
             battle.playback != null -> Muted(tr("Viendo el último combate.", "Watching the last fight."))
             s.status == HeroStatus.FIGHTING -> {
                 val left = ((s.lastTick - model.now()) / 60_000).toInt() + engine.content.rules.minutesPerFight
-                Muted(if (left <= 1) tr("El próximo combate está a punto de empezar.", "The next fight is about to start.") else tr("Próximo combate en $left minutos.", "Next fight in $left minutes."))
+                val monster = engine.monsterAt(s.stage).name
+                Muted(if (left <= 1) tr("De camino. Está a punto de encontrarse con: $monster.", "On the road. About to meet: $monster.") else tr("De camino. En $left minutos le espera: $monster.", "On the road. In $left minutes, up next: $monster."))
             }
         }
         if (battle.playback == null) {
@@ -126,7 +127,7 @@ private fun NowCard(engine: Engine, s: GameState) {
     val hero = engine.heroName(s)
     Card(
         when (s.status) {
-            HeroStatus.FIGHTING -> tr("Frente a: $monster", "Facing: $monster")
+            HeroStatus.FIGHTING -> tr("Le espera: $monster", "Up next: $monster")
             HeroStatus.RESTING -> tr("$hero recupera fuerzas", "$hero is recovering")
             HeroStatus.CAMPING -> tr("$hero ha acampado", "$hero has made camp")
         },
@@ -136,6 +137,8 @@ private fun NowCard(engine: Engine, s: GameState) {
             val edge = engine.edge(s, engine.weaponFor(s, style), style)
             Muted(tr("Enemigo de ${style.label(language).lowercase()}. ", "${style.label(language).replaceFirstChar { it.uppercase() }} enemy. ") + if (edge > 1) tr("Llevas ventaja de estilo.", "You have the style advantage.") else if (edge < 1) tr("Tu estilo está en desventaja.", "Your style is at a disadvantage.") else tr("Estilos igualados.", "Styles are even."))
         }
+        val ease = (engine.lesson(s) * 100).roundToInt()
+        if (ease > 0) Muted(tr("Lleva unos días en este tramo y ya les coge los trucos: los enemigos pueden un $ease$percentSign menos.", "After a few days on this stretch, the hero is learning their tricks: enemies are $ease$percentSign weaker."))
         when (s.status) {
             HeroStatus.FIGHTING -> Body(
                 when {

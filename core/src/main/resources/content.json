@@ -6,7 +6,7 @@
     "restMinutes": 120,
     "healBetweenFights": 0.25,
     "energyPerFight": 3,
-    "baseDailyEnergy": 20,
+    "baseDailyEnergy": 22,
     "energyDaysStored": 3,
     "energyDaysBack": 3,
     "initialHistoryDays": 7,
@@ -14,7 +14,7 @@
     "attributeCurveBase": 20,
     "attributeCurvePower": 1.5,
     "xpBase": 10,
-    "xpPerStage": 0.5,
+    "xpPerStage": 0.2,
     "xpBoss": 3,
     "levelCurveBase": 12,
     "levelCurvePower": 2.3,
@@ -33,9 +33,13 @@
     "monsterHp": 55,
     "monsterAttack": 9,
     "monsterDefense": 6,
-    "monsterGrowth": 1.8,
-    "bossHp": 1.8,
+    "monsterGrowth": 1.9,
+    "bossHp": 1.6,
     "bossAttack": 1.25,
+    "lesson": 0.06,
+    "lessonMax": 0.6,
+    "arrivalChance": 0.002,
+    "arrivalGrowth": 0.00004,
     "temperBonus": 0.04,
     "dropChance": 0.12,
     "dungeonMaxFloors": 25,
@@ -194,7 +198,7 @@
       "text": "Cuanto peor está, más fuerte pega.",
       "style": "MELEE", "weight": "HEAVY",
       "main": "FUERZA",
-      "weapons": ["Garrote", "Hacha de leña", "Hacha de cantera", "Maza de ceniza", "Partemontes"],
+      "weapons": ["Garrote", "Hacha de leña", "Hacha de cantera", "Hacha de roble", "Badajo de campana", "Maza de ceniza", "Hacha de espejo", "Rompemurallas", "Partemontes"],
       "talents": [
         {"id": "barbaro-0", "name": "Pura rabia", "text": "Pega hasta un 30 % más cuanto menos vida le queda.", "special": {"type": "RAGE", "value": 0.3}},
         {"id": "barbaro-1", "name": "Brazo de leñador", "requires": ["barbaro-0"], "effects": {"ATTACK": 0.06}},
@@ -214,7 +218,7 @@
       "text": "Un arma enorme y ni un golpe de más.",
       "style": "MELEE", "weight": "HEAVY",
       "main": "FUERZA", "second": "AGILIDAD",
-      "weapons": ["Espadón mellado", "Montante", "Montante de cantera", "Mandoble de ceniza", "Última palabra"],
+      "weapons": ["Espadón mellado", "Montante", "Montante de cantera", "Montante de sal", "Mandoble de bronce", "Mandoble de ceniza", "Mandoble de espejo", "Penúltima palabra", "Última palabra"],
       "talents": [
         {
           "id": "duelista-0",
@@ -239,7 +243,7 @@
       "text": "Aguanta lo que le echen y se cura mientras pelea.",
       "style": "MELEE", "weight": "MEDIUM",
       "main": "FUERZA", "second": "INTELIGENCIA",
-      "weapons": ["Maza de fresno", "Espada corta", "Espada de cantera", "Espada templada", "Juramento del confín"],
+      "weapons": ["Maza de fresno", "Espada corta", "Espada de cantera", "Maza de campana", "Espada de bronce", "Espada templada", "Espada de espejo", "Juramento escrito", "Juramento del confín"],
       "talents": [
         {
           "id": "paladin-0",
@@ -264,7 +268,7 @@
       "text": "Cuando llegan a su lado, ya es tarde.",
       "style": "RANGED", "weight": "HEAVY", "arrows": true,
       "main": "AGILIDAD", "second": "FUERZA",
-      "weapons": ["Arco de fresno", "Arco de tejo", "Arco largo", "Arco de ceniza", "Arco del confín"],
+      "weapons": ["Arco de fresno", "Arco de tejo", "Arco largo", "Arco de roble", "Arco de campanario", "Arco de ceniza", "Arco de hebra tensa", "Arco de niebla", "Arco del confín"],
       "talents": [
         {
           "id": "arquero-0",
@@ -290,7 +294,7 @@
       "text": "Golpea antes de que le vean.",
       "style": "MELEE", "weight": "LIGHT",
       "main": "AGILIDAD",
-      "weapons": ["Navaja", "Hoz afilada", "Dagas gemelas", "Estilete de ceniza", "Colmillos del confín"],
+      "weapons": ["Navaja", "Hoz afilada", "Dagas gemelas", "Dagas de sal", "Garfios de campanario", "Estilete de ceniza", "Tijeras de los telares", "Abrecartas", "Colmillos del confín"],
       "talents": [
         {
           "id": "picaro-0",
@@ -315,7 +319,7 @@
       "text": "Se recompone cuando parece vencido.",
       "style": "MELEE", "weight": "MEDIUM",
       "main": "AGILIDAD", "second": "INTELIGENCIA",
-      "weapons": ["Bastón de paseo", "Bastón de roble", "Puños de cuero", "Bastón de ceniza", "Bastón del alba"],
+      "weapons": ["Bastón de paseo", "Bastón de roble", "Puños de cuero", "Bastón de salinero", "Mazo de campanero", "Bastón de ceniza", "Puños de hilo", "Bastón de silencio", "Bastón del alba"],
       "talents": [
         {
           "id": "monje-0",
@@ -340,7 +344,7 @@
       "text": "Lo que vence se levanta y le sigue.",
       "style": "MAGIC", "weight": "MEDIUM",
       "main": "INTELIGENCIA", "second": "FUERZA",
-      "weapons": ["Hueso tallado", "Cayado de tumba", "Cetro de cantera", "Bastón de penumbra", "Bastón del olvido"],
+      "weapons": ["Espada de hueso", "Espada de tumba", "Hoja de cantera", "Filo de sal negra", "Hoja de vísperas", "Filo de penumbra", "Hoja del reverso", "Filo sin nombre", "Filo del olvido"],
       "talents": [
         {
           "id": "umbrio-0",
@@ -365,7 +369,7 @@
       "text": "Pelea a zarpazos cuando los árboles se cansan de hablar.",
       "style": "MAGIC", "weight": "LIGHT",
       "main": "INTELIGENCIA", "second": "AGILIDAD",
-      "weapons": ["Rama verde", "Cayado nudoso", "Garras de lince", "Cayado de ceniza", "Raíz del confín"],
+      "weapons": ["Rama verde", "Cayado nudoso", "Garras de lince", "Cayado de roble", "Garras de tejón", "Cayado de ceniza", "Cayado de nenúfar", "Raíz de tinta", "Raíz del confín"],
       "talents": [
         {
           "id": "druida-0",
@@ -390,7 +394,7 @@
       "text": "Lo que piensa, lo convierte en rayos.",
       "style": "MAGIC", "weight": "LIGHT",
       "main": "INTELIGENCIA",
-      "weapons": ["Pluma afilada", "Varita de avellano", "Varita de cristal", "Orbe de ceniza", "Estrella del confín"],
+      "weapons": ["Pluma afilada", "Varita de avellano", "Varita de cristal", "Varita de sal", "Orbe de bronce", "Orbe de ceniza", "Orbe de espejo", "Tomo en blanco", "Estrella del confín"],
       "talents": [
         {
           "id": "arcanista-0",
@@ -422,7 +426,9 @@
       "monsters": [
         {"name": "Babosa de musgo", "sprite": "slime", "hp": 1.1, "attack": 0.85, "style": "MAGIC"},
         {"name": "Cuervo ladrón", "sprite": "bird", "hp": 0.8, "attack": 1.1, "style": "RANGED"},
-        {"name": "Zarzal andante", "sprite": "plant", "defense": 1.4, "style": "RANGED"}
+        {"name": "Zarzal andante", "sprite": "plant", "defense": 1.4, "style": "RANGED"},
+        {"name": "Seta gruñona", "sprite": "mushroom", "defense": 1.1, "style": "MAGIC"},
+        {"name": "Jabalí de zarza", "sprite": "beast", "hp": 1.1, "style": "MELEE"}
       ],
       "captain": "Raigambre",
       "boss": {"name": "El Tocón Viejo", "sprite": "golem", "style": "MELEE"}
@@ -438,10 +444,30 @@
       "monsters": [
         {"name": "Rata harinera", "sprite": "beast", "hp": 0.85, "attack": 1.05, "style": "MELEE"},
         {"name": "Espantapájaros", "sprite": "ghost", "hp": 1.0, "attack": 1.0, "style": "MAGIC"},
-        {"name": "Polvareda", "sprite": "slime", "hp": 0.9, "attack": 1.1, "defense": 0.7, "style": "MAGIC"}
+        {"name": "Polvareda", "sprite": "slime", "hp": 0.9, "attack": 1.1, "defense": 0.7, "style": "MAGIC"},
+        {"name": "Araña del engranaje", "sprite": "spider", "attack": 1.1, "hp": 0.85, "style": "RANGED"},
+        {"name": "Saco viviente", "sprite": "golem", "hp": 1.15, "attack": 0.9, "style": "MELEE"}
       ],
       "captain": "Tolva",
       "boss": {"name": "La Molinera Hueca", "sprite": "ghost", "style": "MAGIC"}
+    },
+    {
+      "id": "robledal",
+      "name": "Robledal Hondo",
+      "intro": "Los robles crecen mirando hacia dentro. Alguien marcó una senda con cintas rojas.",
+      "outro": "Las cintas eran de la Molinera: marcaba el camino para poder volver.",
+      "sky": "#9CC48A",
+      "ground": "#3F6238",
+      "familiar": "ardilla",
+      "monsters": [
+        {"name": "Bellota rabiosa", "sprite": "slime", "hp": 0.85, "attack": 1.1, "style": "MELEE"},
+        {"name": "Seta campana", "sprite": "mushroom", "style": "MAGIC"},
+        {"name": "Arrendajo chismoso", "sprite": "bird", "hp": 0.8, "attack": 1.15, "style": "RANGED"},
+        {"name": "Tejedora de musgo", "sprite": "spider", "attack": 1.05, "style": "RANGED"},
+        {"name": "Tejón enfadado", "sprite": "beast", "hp": 1.1, "defense": 1.2, "style": "MELEE"}
+      ],
+      "captain": "Cinta Roja",
+      "boss": {"name": "El Roble que Escucha", "sprite": "plant", "style": "RANGED"}
     },
     {
       "id": "turbera",
@@ -454,10 +480,30 @@
       "monsters": [
         {"name": "Fuego fatuo", "sprite": "ghost", "hp": 0.75, "attack": 1.2, "style": "MAGIC"},
         {"name": "Sanguijuela", "sprite": "slime", "hp": 1.2, "attack": 0.9, "style": "MAGIC"},
-        {"name": "Junco voraz", "sprite": "plant", "defense": 1.3, "style": "RANGED"}
+        {"name": "Junco voraz", "sprite": "plant", "defense": 1.3, "style": "RANGED"},
+        {"name": "Culebra de turba", "sprite": "snake", "attack": 1.1, "hp": 0.9, "style": "MELEE"},
+        {"name": "Barbo de fango", "sprite": "fish", "hp": 1.05, "style": "RANGED"}
       ],
       "captain": "Ciénaga",
       "boss": {"name": "La Madre del Cieno", "sprite": "slime", "style": "MAGIC"}
+    },
+    {
+      "id": "salinas",
+      "name": "Las Salinas",
+      "intro": "Un mar entero se fue de aquí en una noche y dejó la mesa puesta.",
+      "outro": "La sal guarda lo que el agua olvida: las huellas de dos personas. Solo una vuelve.",
+      "sky": "#E6D3D8",
+      "ground": "#C9BDB8",
+      "familiar": "cangrejo",
+      "monsters": [
+        {"name": "Cangrejo de sal", "sprite": "crab", "defense": 1.5, "attack": 0.9, "style": "MELEE"},
+        {"name": "Pez seco", "sprite": "fish", "hp": 0.85, "attack": 1.1, "style": "RANGED"},
+        {"name": "Gaviota cobradora", "sprite": "bird", "hp": 0.85, "attack": 1.15, "style": "RANGED"},
+        {"name": "Espejismo", "sprite": "ghost", "hp": 0.8, "attack": 1.2, "style": "MAGIC"},
+        {"name": "Costra andante", "sprite": "golem", "defense": 1.6, "style": "MELEE"}
+      ],
+      "captain": "Salobre",
+      "boss": {"name": "La Marea que se Fue", "sprite": "fish", "style": "MAGIC"}
     },
     {
       "id": "cantera",
@@ -470,10 +516,30 @@
       "monsters": [
         {"name": "Guijarro vivo", "sprite": "golem", "hp": 1.0, "attack": 0.9, "defense": 1.8, "style": "MELEE"},
         {"name": "Murciélago de cal", "sprite": "bird", "hp": 0.8, "attack": 1.15, "style": "RANGED"},
-        {"name": "Escorpión de grava", "sprite": "beast", "defense": 1.3, "style": "MELEE"}
+        {"name": "Escorpión de grava", "sprite": "beast", "defense": 1.3, "style": "MELEE"},
+        {"name": "Araña de pizarra", "sprite": "spider", "defense": 1.3, "hp": 0.9, "style": "RANGED"},
+        {"name": "Polvo de talla", "sprite": "ghost", "hp": 0.85, "attack": 1.15, "style": "MAGIC"}
       ],
       "captain": "Buril",
       "boss": {"name": "El Último Cantero", "sprite": "knight", "style": "MELEE"}
+    },
+    {
+      "id": "campanas",
+      "name": "Valle de las Campanas",
+      "intro": "Hay una campana por cada aldea y ninguna aldea. Siguen tocando a la hora de cenar.",
+      "outro": "Calla la campana mayor. Dentro está grabado el nombre de los mojones, y es el de una persona.",
+      "sky": "#D9B56C",
+      "ground": "#7A7A45",
+      "familiar": "gato",
+      "monsters": [
+        {"name": "Badajo suelto", "sprite": "snake", "attack": 1.1, "style": "MELEE"},
+        {"name": "Monaguillo hueco", "sprite": "ghost", "style": "MAGIC"},
+        {"name": "Cigüeña de bronce", "sprite": "bird", "defense": 1.4, "style": "RANGED"},
+        {"name": "Carcoma mayor", "sprite": "spider", "hp": 0.9, "attack": 1.1, "style": "RANGED"},
+        {"name": "Buey de ronda", "sprite": "beast", "hp": 1.2, "attack": 0.95, "style": "MELEE"}
+      ],
+      "captain": "Tañido",
+      "boss": {"name": "El Campanero Sordo", "sprite": "knight", "style": "MELEE"}
     },
     {
       "id": "pinar",
@@ -486,10 +552,29 @@
       "monsters": [
         {"name": "Lobo de ceniza", "sprite": "beast", "attack": 1.1, "style": "MELEE"},
         {"name": "Ascua errante", "sprite": "ghost", "hp": 0.8, "attack": 1.25, "style": "MAGIC"},
-        {"name": "Pino quemado", "sprite": "plant", "hp": 1.2, "defense": 1.3, "style": "RANGED"}
+        {"name": "Pino quemado", "sprite": "plant", "hp": 1.2, "defense": 1.3, "style": "RANGED"},
+        {"name": "Seta de humo", "sprite": "mushroom", "attack": 1.1, "style": "MAGIC"},
+        {"name": "Víbora de brasa", "sprite": "snake", "hp": 0.85, "attack": 1.2, "style": "MELEE"}
       ],
       "captain": "Pavesa",
       "boss": {"name": "El Rescoldo", "sprite": "dragon", "style": "RANGED"}
+    },
+    {
+      "id": "acueducto",
+      "name": "El Acueducto",
+      "intro": "Cien arcos llevan agua a ninguna parte. El agua sube.",
+      "outro": "El agua vuelve a bajar. En el último arco alguien apuntó, día a día, cuánto había caminado.",
+      "sky": "#8FB4C8",
+      "ground": "#9A8F78",
+      "monsters": [
+        {"name": "Anguila de piedra", "sprite": "snake", "defense": 1.4, "style": "MELEE"},
+        {"name": "Cangrejo de aljibe", "sprite": "crab", "defense": 1.5, "hp": 0.95, "style": "MELEE"},
+        {"name": "Gotera con dientes", "sprite": "slime", "hp": 1.1, "style": "MAGIC"},
+        {"name": "Golondrina de plomo", "sprite": "bird", "attack": 1.1, "style": "RANGED"},
+        {"name": "Carpa que sube", "sprite": "fish", "hp": 1.1, "style": "RANGED"}
+      ],
+      "captain": "Sillar",
+      "boss": {"name": "La Fontanera del Cielo", "sprite": "spider", "style": "RANGED"}
     },
     {
       "id": "puerto",
@@ -501,10 +586,46 @@
       "monsters": [
         {"name": "Águila de hielo", "sprite": "bird", "hp": 0.9, "attack": 1.2, "style": "RANGED"},
         {"name": "Cabra furiosa", "sprite": "beast", "hp": 1.1, "style": "MELEE"},
-        {"name": "Bloque errante", "sprite": "golem", "attack": 0.95, "defense": 1.7, "style": "MELEE"}
+        {"name": "Bloque errante", "sprite": "golem", "attack": 0.95, "defense": 1.7, "style": "MELEE"},
+        {"name": "Carámbano con patas", "sprite": "spider", "defense": 1.2, "style": "RANGED"},
+        {"name": "Ventisca pequeña", "sprite": "ghost", "hp": 0.8, "attack": 1.2, "style": "MAGIC"}
       ],
       "captain": "Cellisca",
       "boss": {"name": "La Dama del Puerto", "sprite": "knight", "style": "MELEE"}
+    },
+    {
+      "id": "lago",
+      "name": "Lago del Revés",
+      "intro": "El lago refleja otras estrellas, y a alguien que camina justo debajo de ti.",
+      "outro": "Tu reflejo se para, saluda y se va por un camino que no estaba en el lago.",
+      "sky": "#5E8FB8",
+      "ground": "#3C5F78",
+      "monsters": [
+        {"name": "Lucio de espejo", "sprite": "fish", "attack": 1.1, "style": "RANGED"},
+        {"name": "Libélula de vidrio", "sprite": "bird", "hp": 0.8, "attack": 1.25, "style": "RANGED"},
+        {"name": "Nenúfar con hambre", "sprite": "plant", "defense": 1.2, "style": "MAGIC"},
+        {"name": "Ondina aburrida", "sprite": "ghost", "attack": 1.1, "style": "MAGIC"},
+        {"name": "Cangrejo del revés", "sprite": "crab", "defense": 1.6, "style": "MELEE"}
+      ],
+      "captain": "Remanso",
+      "boss": {"name": "Quien Camina Debajo", "sprite": "knight", "style": "MELEE"}
+    },
+    {
+      "id": "telares",
+      "name": "Los Telares",
+      "intro": "Hay hilo tendido entre las torres. Cada hebra es un camino que alguien dejó a medias.",
+      "outro": "Cortas el nudo y todas las hebras se aflojan. Una sigue tirante: la tuya.",
+      "sky": "#C79AA8",
+      "ground": "#6B4A5A",
+      "monsters": [
+        {"name": "Araña hilandera", "sprite": "spider", "attack": 1.1, "style": "RANGED"},
+        {"name": "Ovillo desbocado", "sprite": "slime", "hp": 1.15, "style": "MELEE"},
+        {"name": "Polilla capitana", "sprite": "bird", "hp": 0.85, "attack": 1.2, "style": "MAGIC"},
+        {"name": "Tijera viva", "sprite": "crab", "attack": 1.15, "hp": 0.9, "style": "MELEE"},
+        {"name": "Maniquí", "sprite": "knight", "defense": 1.3, "style": "MELEE"}
+      ],
+      "captain": "Hebra",
+      "boss": {"name": "La Tejedora de Atajos", "sprite": "spider", "style": "MAGIC"}
     },
     {
       "id": "ciudad",
@@ -516,10 +637,47 @@
       "monsters": [
         {"name": "Centinela vacío", "sprite": "knight", "defense": 1.4, "style": "MELEE"},
         {"name": "Gárgola", "sprite": "dragon", "hp": 0.95, "attack": 1.15, "style": "RANGED"},
-        {"name": "Eco", "sprite": "ghost", "hp": 0.8, "attack": 1.2, "style": "MAGIC"}
+        {"name": "Eco", "sprite": "ghost", "hp": 0.8, "attack": 1.2, "style": "MAGIC"},
+        {"name": "Edicto olvidado", "sprite": "book", "attack": 1.1, "style": "MAGIC"},
+        {"name": "Rata de alcantarilla", "sprite": "beast", "hp": 0.9, "attack": 1.1, "style": "MELEE"}
       ],
       "captain": "Aldaba",
       "boss": {"name": "El Portero", "sprite": "golem", "style": "MELEE"}
+    },
+    {
+      "id": "biblioteca",
+      "name": "Biblioteca Hundida",
+      "intro": "Cuarenta plantas hacia abajo. Los libros están en blanco y pesan como si no lo estuvieran.",
+      "outro": "Una página se escribe sola. Cuenta cómo has llegado hasta aquí y se para antes del final.",
+      "sky": "#6B7A5E",
+      "ground": "#4A4334",
+      "familiar": "corneja",
+      "monsters": [
+        {"name": "Tomo hambriento", "sprite": "book", "attack": 1.1, "style": "MAGIC"},
+        {"name": "Pez de papel", "sprite": "fish", "hp": 0.8, "attack": 1.2, "style": "RANGED"},
+        {"name": "Seta de margen", "sprite": "mushroom", "defense": 1.2, "style": "MAGIC"},
+        {"name": "Ujier de piedra", "sprite": "golem", "defense": 1.6, "style": "MELEE"},
+        {"name": "Marcapáginas", "sprite": "snake", "hp": 0.9, "attack": 1.15, "style": "MELEE"}
+      ],
+      "captain": "Colofón",
+      "boss": {"name": "El Índice", "sprite": "book", "style": "MAGIC"}
+    },
+    {
+      "id": "niebla",
+      "name": "Mar de Niebla",
+      "intro": "No hay suelo, pero aguanta si no lo piensas.",
+      "outro": "La niebla se abre. Al otro lado solo queda un camino, y alguien ha dejado una luz.",
+      "sky": "#A9B4C4",
+      "ground": "#7C8798",
+      "monsters": [
+        {"name": "Barquero sin barca", "sprite": "knight", "defense": 1.2, "style": "MELEE"},
+        {"name": "Medusa de vaho", "sprite": "ghost", "attack": 1.15, "style": "MAGIC"},
+        {"name": "Ballena pequeña", "sprite": "fish", "hp": 1.25, "attack": 0.95, "style": "RANGED"},
+        {"name": "Dragón de bruma", "sprite": "dragon", "hp": 0.95, "attack": 1.15, "style": "RANGED"},
+        {"name": "Cangrejo farolero", "sprite": "crab", "defense": 1.5, "style": "MELEE"}
+      ],
+      "captain": "Bruma",
+      "boss": {"name": "El Faro Apagado", "sprite": "golem", "style": "MAGIC"}
     },
     {
       "id": "confin",
@@ -531,7 +689,9 @@
       "monsters": [
         {"name": "Espectro de caminante", "sprite": "knight", "attack": 1.1, "style": "MELEE"},
         {"name": "Estrella caída", "sprite": "slime", "hp": 1.1, "attack": 1.1, "style": "MAGIC"},
-        {"name": "Serpiente del borde", "sprite": "dragon", "attack": 1.1, "defense": 1.2, "style": "RANGED"}
+        {"name": "Serpiente del borde", "sprite": "dragon", "attack": 1.1, "defense": 1.2, "style": "RANGED"},
+        {"name": "Página en blanco", "sprite": "book", "hp": 0.9, "attack": 1.2, "style": "MAGIC"},
+        {"name": "Raíz espectral", "sprite": "plant", "defense": 1.4, "style": "RANGED"}
       ],
       "captain": "Nadie",
       "boss": {"name": "El Olvido", "sprite": "dragon", "style": "RANGED"}
@@ -542,7 +702,11 @@
     {"id": "lechuza", "name": "Lechuza Nana", "text": "Vela mientras duermes y cura mejor.", "stat": "HEAL", "perLevel": 0.05},
     {"id": "sapo", "name": "Sapo Doblón", "text": "Encuentra monedas donde nadie mira.", "stat": "GOLD", "perLevel": 0.05},
     {"id": "topo", "name": "Topo Candil", "text": "Escarba y saca más botín.", "stat": "LOOT", "perLevel": 0.05},
-    {"id": "zorro", "name": "Zorro Brasa", "text": "Muerde primero y pregunta después.", "stat": "ATTACK", "perLevel": 0.015}
+    {"id": "zorro", "name": "Zorro Brasa", "text": "Muerde primero y pregunta después.", "stat": "ATTACK", "perLevel": 0.015},
+    {"id": "ardilla", "name": "Ardilla Trueno", "text": "Tira bellotas donde más duele.", "stat": "CRIT", "perLevel": 0.04},
+    {"id": "cangrejo", "name": "Cangrejo Remiendo", "text": "Camina de lado y nunca se rinde.", "stat": "HP", "perLevel": 0.015},
+    {"id": "gato", "name": "Gato Vísperas", "text": "Ve trampas a oscuras. Avisa si le apetece.", "stat": "PERCEPTION", "perLevel": 0.05},
+    {"id": "corneja", "name": "Corneja Tinta", "text": "Se sabe todos los golpes de memoria.", "stat": "DODGE", "perLevel": 0.02}
   ],
   "buildings": [
     {"id": "huerto", "name": "Huerto", "text": "Provisiones para el camino: come cuando se queda sin energía.", "stat": "PROVISIONS", "perLevel": 0.4,
@@ -550,7 +714,7 @@
     {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04,
       "trade": {"name": "Herrero", "text": "Hace armaduras y botas de metal, espadas, hachas y dagas.", "recipes": [
         {"makes": "ARMOR", "weight": "HEAVY", "work": 8, "cost": {"mineral": 8, "madera": 2}},
-        {"makes": "WEAPON", "regions": ["barbaro", "duelista", "paladin", "picaro"], "work": 8, "cost": {"mineral": 6, "madera": 3}}
+        {"makes": "WEAPON", "regions": ["barbaro", "duelista", "paladin", "picaro", "umbrio"], "work": 8, "cost": {"mineral": 6, "madera": 3}}
       ]}},
     {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06,
       "trade": {"name": "Cocinero", "text": "Con pescado y grano prepara provisiones.", "recipes": [
@@ -563,32 +727,32 @@
     {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},
     {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015},
     {"id": "altar", "name": "Altar", "text": "Deshace las maldiciones, y cada nivel lo hace antes. Sin altar no se van.", "stat": "CURSE", "perLevel": 0.5},
-    {"id": "aserradero", "name": "Aserradero", "text": "Madera para las armas y las flechas.", "waits": true,
+    {"id": "aserradero", "name": "Aserradero", "text": "Madera para las armas y las flechas.", "stage": 5,
       "trade": {"name": "Leñador", "text": "Trae madera.", "gathers": {"madera": 1.0}}},
-    {"id": "mina", "name": "Mina", "text": "Mineral para la forja y, con suerte, gemas.", "waits": true,
+    {"id": "mina", "name": "Mina", "text": "Mineral para la forja y, con suerte, gemas.", "stage": 10,
       "trade": {"name": "Minero", "text": "Saca mineral y alguna gema.", "gathers": {"mineral": 1.2, "gemas": 0.06}}},
-    {"id": "establo", "name": "Establo", "text": "Pieles para el cuero y plumas para las flechas.", "waits": true,
+    {"id": "establo", "name": "Establo", "text": "Pieles para el cuero y plumas para las flechas.", "stage": 16,
       "trade": {"name": "Ganadero", "text": "Da pieles y plumas.", "gathers": {"pieles": 1.0, "plumas": 0.6}}},
-    {"id": "sastreria", "name": "Sastrería", "text": "Ropa de tela, la que mejor deja moverse.", "waits": true,
+    {"id": "sastreria", "name": "Sastrería", "text": "Ropa de tela, la que mejor deja moverse.", "stage": 22,
       "trade": {"name": "Sastre", "text": "Con lino hace armaduras y botas de tela.", "recipes": [
         {"makes": "ARMOR", "weight": "LIGHT", "work": 8, "cost": {"lino": 8}}
       ]}},
-    {"id": "peleteria", "name": "Peletería", "text": "Ropa de cuero, el término medio.", "waits": true,
+    {"id": "peleteria", "name": "Peletería", "text": "Ropa de cuero, el término medio.", "stage": 28,
       "trade": {"name": "Peletero", "text": "Con pieles hace armaduras y botas de cuero.", "recipes": [
         {"makes": "ARMOR", "weight": "MEDIUM", "work": 8, "cost": {"pieles": 8}}
       ]}},
-    {"id": "flecheria", "name": "Flechería", "text": "Arcos, flechas, bastones y varitas.", "waits": true,
+    {"id": "flecheria", "name": "Flechería", "text": "Arcos, flechas, bastones y varitas.", "stage": 34,
       "trade": {"name": "Flechero", "text": "Talla arcos, bastones y varitas. Sus flechas hacen que los arcos peguen más.", "recipes": [
-        {"makes": "WEAPON", "regions": ["arquero", "monje", "umbrio", "druida", "arcanista"], "work": 8, "cost": {"madera": 8}},
+        {"makes": "WEAPON", "regions": ["arquero", "monje", "druida", "arcanista"], "work": 8, "cost": {"madera": 8}},
         {"makes": "ARROWS", "work": 4, "cost": {"madera": 2, "plumas": 2, "mineral": 1}}
       ]}},
-    {"id": "embarcadero", "name": "Embarcadero", "text": "Pescado para la posada.", "waits": true,
+    {"id": "embarcadero", "name": "Embarcadero", "text": "Pescado para la posada.", "stage": 42,
       "trade": {"name": "Pescador", "text": "Trae pescado.", "gathers": {"pescado": 0.8}}},
-    {"id": "joyeria", "name": "Joyería", "text": "Los mejores amuletos.", "waits": true,
+    {"id": "joyeria", "name": "Joyería", "text": "Los mejores amuletos.", "stage": 95,
       "trade": {"name": "Joyero", "text": "Con gemas hace amuletos.", "recipes": [
         {"makes": "AMULET", "work": 12, "cost": {"gemas": 3, "mineral": 4}}
       ]}},
-    {"id": "torre", "name": "Torre de encantar", "text": "Magia que se queda en el equipo.", "waits": true,
+    {"id": "torre", "name": "Torre de encantar", "text": "Magia que se queda en el equipo.", "stage": 115,
       "trade": {"name": "Encantador", "text": "Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto.", "recipes": [
         {"makes": "ENCHANT", "work": 20, "cost": {"gemas": 2, "hierbas": 8}}
       ]}}
@@ -599,19 +763,19 @@
     {"id": "pieles", "name": "Pieles"}, {"id": "plumas", "name": "Plumas"}, {"id": "pescado", "name": "Pescado"}
   ],
   "neighbors": [
-    {"id": "casilda", "name": "Casilda, la labradora", "text": "Dice que la tierra de aquí solo estaba aburrida.", "stage": 3, "home": "huerto"},
-    {"id": "fermin", "name": "Fermín, el leñador", "text": "Pide permiso a cada árbol antes de talarlo.", "stage": 6, "home": "aserradero"},
-    {"id": "telmo", "name": "Telmo, el minero", "text": "Prefiere el suelo encima que debajo.", "stage": 9, "home": "mina"},
-    {"id": "jacinta", "name": "Jacinta, la herrera", "text": "Golpea primero y mide después. Le sale bien.", "stage": 12, "home": "fragua"},
-    {"id": "anselmo", "name": "Anselmo, el ganadero", "text": "Llega con dos cabras. Ellas mandan.", "stage": 15, "home": "establo"},
-    {"id": "ramiro", "name": "Ramiro, el sastre", "text": "Mira tu capa y suspira.", "stage": 18, "home": "sastreria"},
-    {"id": "petra", "name": "Petra, la peletera", "text": "Huele a cuero y a buen negocio.", "stage": 21, "home": "peleteria"},
-    {"id": "iria", "name": "Iria, la flechera", "text": "Cuenta las flechas al salir y al volver.", "stage": 25, "home": "flecheria"},
-    {"id": "breogan", "name": "Breogán, el pescador", "text": "Tiene paciencia para dar y vender.", "stage": 29, "home": "embarcadero"},
-    {"id": "olalla", "name": "Olalla, la cocinera", "text": "Nadie se va de su mesa con hambre ni con quejas.", "stage": 33, "home": "posada"},
-    {"id": "benita", "name": "Benita, la alquimista", "text": "Le faltan las cejas. No quiere hablar de ello.", "stage": 38, "home": "botica"},
-    {"id": "gaspar", "name": "Gaspar, el joyero", "text": "Ve una gema a cien pasos y a una persona a dos.", "stage": 62, "home": "joyeria"},
-    {"id": "elvira", "name": "Elvira, la encantadora", "text": "Habla con las botas hasta que le hacen caso.", "stage": 70, "home": "torre"}
+    {"id": "casilda", "name": "Casilda, la labradora", "text": "Dice que la tierra de aquí solo estaba aburrida.", "home": "huerto"},
+    {"id": "fermin", "name": "Fermín, el leñador", "text": "Pide permiso a cada árbol antes de talarlo.", "home": "aserradero"},
+    {"id": "telmo", "name": "Telmo, el minero", "text": "Prefiere el suelo encima que debajo.", "home": "mina"},
+    {"id": "jacinta", "name": "Jacinta, la herrera", "text": "Golpea primero y mide después. Le sale bien.", "home": "fragua"},
+    {"id": "anselmo", "name": "Anselmo, el ganadero", "text": "Llega con dos cabras. Ellas mandan.", "home": "establo"},
+    {"id": "ramiro", "name": "Ramiro, el sastre", "text": "Mira tu capa y suspira.", "home": "sastreria"},
+    {"id": "petra", "name": "Petra, la peletera", "text": "Huele a cuero y a buen negocio.", "home": "peleteria"},
+    {"id": "iria", "name": "Iria, la flechera", "text": "Cuenta las flechas al salir y al volver.", "home": "flecheria"},
+    {"id": "breogan", "name": "Breogán, el pescador", "text": "Tiene paciencia para dar y vender.", "home": "embarcadero"},
+    {"id": "olalla", "name": "Olalla, la cocinera", "text": "Nadie se va de su mesa con hambre ni con quejas.", "home": "posada"},
+    {"id": "benita", "name": "Benita, la alquimista", "text": "Le faltan las cejas. No quiere hablar de ello.", "home": "botica"},
+    {"id": "gaspar", "name": "Gaspar, el joyero", "text": "Ve una gema a cien pasos y a una persona a dos.", "home": "joyeria"},
+    {"id": "elvira", "name": "Elvira, la encantadora", "text": "Habla con las botas hasta que le hacen caso.", "home": "torre"}
   ],
   "missions": [
     {"id": "pasos5", "text": "camina 5.000 pasos", "metric": "STEPS", "target": 5000, "gold": 20, "iron": 3},
@@ -629,20 +793,20 @@
     {"name": "Legendario", "multiplier": 2.0, "weight": 0.7, "iron": 30}
   ],
   "gearNames": {
-    "AMULETO": ["Cordel con nudo", "Diente de molino", "Farol pequeño", "Copo eterno", "Estrella del confín"]
+    "AMULETO": ["Cordel con nudo", "Diente de molino", "Farol pequeño", "Colgante de sal", "Campanilla muda", "Copo eterno", "Lágrima del lago", "Punto de lectura", "Estrella del confín"]
   },
   "armorNames": {
     "LIGHT": {
-      "ARMADURA": ["Capa de lana", "Túnica de lino", "Túnica de molino", "Hábito de ceniza", "Manto del confín"],
-      "BOTAS": ["Alpargatas", "Sandalias de camino", "Zapatillas de fieltro", "Botines de ceniza", "Pasos del confín"]
+      "ARMADURA": ["Capa de lana", "Túnica de lino", "Túnica de molino", "Túnica de sal", "Hábito de campanero", "Hábito de ceniza", "Velo del lago", "Toga de archivo", "Manto del confín"],
+      "BOTAS": ["Alpargatas", "Sandalias de camino", "Zapatillas de fieltro", "Sandalias de salina", "Zapatos de ronda", "Botines de ceniza", "Babuchas de hilo", "Zapatos de silencio", "Pasos del confín"]
     },
     "MEDIUM": {
-      "ARMADURA": ["Zamarra vieja", "Peto de cuero", "Coleto de cantera", "Pelliza de ceniza", "Piel del confín"],
-      "BOTAS": ["Abarcas", "Botas de barro", "Botas de montar", "Botas de nieve", "Huellas del confín"]
+      "ARMADURA": ["Zamarra vieja", "Peto de cuero", "Coleto de cantera", "Cuero curtido en sal", "Coleto de badana", "Pelliza de ceniza", "Piel de anguila", "Coleto cosido con hebra", "Piel del confín"],
+      "BOTAS": ["Abarcas", "Botas de barro", "Botas de montar", "Botas de salinero", "Botas de senda", "Botas de nieve", "Botas de orilla", "Botas de niebla", "Huellas del confín"]
     },
     "HEAVY": {
-      "ARMADURA": ["Peto abollado", "Cota de malla", "Cota de pizarra", "Coraza templada", "Coraza del confín"],
-      "BOTAS": ["Zuecos con clavos", "Botas herradas", "Grebas de cantera", "Grebas templadas", "Grebas del confín"]
+      "ARMADURA": ["Peto abollado", "Cota de malla", "Cota de pizarra", "Coraza de sillar", "Coraza de bronce", "Coraza templada", "Coraza de espejo", "Coraza sin puertas", "Coraza del confín"],
+      "BOTAS": ["Zuecos con clavos", "Botas herradas", "Grebas de cantera", "Grebas de sillar", "Grebas de bronce", "Grebas templadas", "Grebas de espejo", "Grebas de muralla", "Grebas del confín"]
     }
   },
   "armor": {
@@ -681,11 +845,13 @@
   ],
   "allies": [
     {"id": "lia", "name": "Lía, la molinera", "text": "Lleva pan y muy mala leche.", "stage": 12, "blow": 0.05, "stat": "HEAL", "perLevel": 0.01},
-    {"id": "bruno", "name": "Bruno, el caminero", "text": "Conoce cada piedra, sobre todo las que se mueven.", "stage": 24, "blow": 0.05, "stat": "PERCEPTION", "perLevel": 0.02},
-    {"id": "nela", "name": "Nela, la cantera", "text": "Escudo ancho y pocas palabras.", "stage": 36, "blow": 0.04, "stat": "DEFENSE", "perLevel": 0.01},
-    {"id": "iker", "name": "Íker, el pregonero", "text": "Convence a cualquiera de pagar un poco más.", "stage": 48, "blow": 0.05, "stat": "GOLD", "perLevel": 0.02},
-    {"id": "sabela", "name": "Sabela, la arquera", "text": "No falla. Tampoco presume.", "stage": 60, "blow": 0.09, "stat": "CRIT", "perLevel": 0.01},
-    {"id": "tomas", "name": "Tomás, el del faro", "text": "Ha visto el confín y ha vuelto.", "stage": 72, "blow": 0.07, "stat": "HP", "perLevel": 0.008}
+    {"id": "bruno", "name": "Bruno, el caminero", "text": "Conoce cada piedra, sobre todo las que se mueven.", "stage": 26, "blow": 0.05, "stat": "PERCEPTION", "perLevel": 0.02},
+    {"id": "nela", "name": "Nela, la cantera", "text": "Escudo ancho y pocas palabras.", "stage": 46, "blow": 0.04, "stat": "DEFENSE", "perLevel": 0.01},
+    {"id": "iker", "name": "Íker, el pregonero", "text": "Convence a cualquiera de pagar un poco más.", "stage": 66, "blow": 0.05, "stat": "GOLD", "perLevel": 0.02},
+    {"id": "sabela", "name": "Sabela, la arquera", "text": "No falla. Tampoco presume.", "stage": 86, "blow": 0.09, "stat": "CRIT", "perLevel": 0.01},
+    {"id": "tomas", "name": "Tomás, el del faro", "text": "Ha visto el confín y ha vuelto.", "stage": 106, "blow": 0.07, "stat": "HP", "perLevel": 0.008},
+    {"id": "olmo", "name": "Olmo, el campanero", "text": "Oye fatal, pero se le oye muy bien.", "stage": 124, "blow": 0.08, "stat": "ATTACK", "perLevel": 0.008},
+    {"id": "vera", "name": "Vera, la bibliotecaria", "text": "Pide silencio una sola vez.", "stage": 142, "blow": 0.07, "stat": "LOOT", "perLevel": 0.02}
   ],
   "traps": ["una losa que se hunde", "un cepo entre las hojas", "un hilo a la altura del tobillo", "un foso tapado con ramas", "unos dardos en la pared"],
   "secrets": ["una pared que sonaba a hueco", "una trampilla bajo la paja", "un cofre dentro de un tronco", "un nicho detrás de la hiedra", "una llave colgada donde nadie mira"]

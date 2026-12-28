@@ -19,17 +19,18 @@ después de publicar en una tienda.
 - **Tres stats:** Fuerza sube con el ejercicio que elijas, Agilidad corriendo e Inteligencia meditando. Nunca bajan y tienen tope diario.
 - **Experiencia:** solo sale de combatir. Cada nivel da un punto, que va a la stat de la clase si no se reparte.
 - **Cada día:** los pasos dan energía, que se gasta en combatir; sin ella, el héroe acampa y no pierde nada. Lo que duermes decide cuánta vida tiene ese día.
-- **Camino:** ocho zonas de diez etapas con un jefe al final. Al perder, vuelve al último punto de control.
+- **Camino:** dieciséis zonas de diez etapas con un jefe al final. Al perder, vuelve al último punto de control, y cada día sin pasar de etapa
+  les coge un poco los trucos a los enemigos del tramo. La historia dura unos cuatro meses si te mueves mucho, unos seis a un ritmo normal y cerca de un año si te mueves poco.
 - **Solo:** equipo, forja, familiares, encargos y la bajada diaria a la Sima se resuelven sin tocar nada.
 - **Recursos:** furia, resistencia, fe, concentración, espíritu o maná según el personaje, y una habilidad propia que lo gasta. Los magos lanzan también con él los hechizos aprendidos.
 - **Libros:** cada libro terminado enseña un hechizo o una técnica de clase, a elegir, y hace más fácil identificar objetos.
 - **Objetos extraños:** parte del botín sale sin identificar. El héroe lo estudia solo, muy despacio al principio; puede salir bendito o maldito. Cada maldición tiene su efecto y dura hasta que el altar la deshace.
-- **Combate a la vista:** el último combate se ve turno a turno, y la crónica resume cada uno.
+- **Combate a la vista:** entre pelea y pelea el héroe camina. Cada combate se ve turno a turno, y la crónica los resume.
 - **Peso:** armadura y botas de tela, cuero o metal, y armas ligeras, medias o pesadas. Cualquiera puede llevar cualquier peso: la tela deja lanzar más hechizos, el metal protege más y cansa.
-- **Camino con sorpresas:** trampas y secretos según su percepción, provisiones del huerto para no acampar y seis aliados que se unen al avanzar.
+- **Camino con sorpresas:** trampas y secretos según su percepción, provisiones del huerto para no acampar y ocho aliados que se unen al avanzar.
 - **Oficios:** suben con las etiquetas de tareas de Urdimbre (meditar, leer, tocar un instrumento...).
 - **Poblado:** crece con tu actividad o, si lo activas, con tus tareas. Sus edificios ayudan al héroe.
-- **Profesiones:** trece, cada una en su edificio. La gente que las lleva se encuentra por el camino, trabaja sola y sube de nivel. Recogen materiales y hacen equipo, provisiones, pociones, flechas y encantos.
+- **Profesiones:** trece, cada una en su edificio. Los edificios se descubren al avanzar. Cuando hay uno sin nadie, puede llegar alguien, rara vez, que trabaja solo y sube de nivel. Recogen materiales y hacen equipo, provisiones, pociones, flechas y encantos.
 
 ## Cambiar el juego
 
@@ -44,7 +45,7 @@ Los textos de `content.json` se traducen en [`content-en.json`](core/src/main/re
 frase en español con la suya en inglés. Los de las pantallas y la crónica se escriben juntos: `tr("Camino", "Road")`.
 `LanguageTest` avisa si falta alguno.
 
-`BalanceTest` juega meses enteros con varios perfiles y avisa si el ritmo se rompe.
+`BalanceTest` juega hasta un año con varios perfiles y avisa si la historia dura menos de tres meses, más de un año o se atasca.
 
 ## Partes
 
@@ -84,7 +85,7 @@ Hace falta JDK 21 y el SDK de Android 37.1.
 ```
 
 La versión de pruebas se instala aparte (`.pruebas`) y trae en Ajustes herramientas para inventar datos y adelantar el reloj.
-`app/pruebas.keystore` es una clave pública solo para esa versión.
+`app/pruebas.keystore` es una clave pública solo para esa versión. La de publicar se firma en GitHub: ver [docs/firma.md](docs/firma.md).
 
 ## Privacidad y licencia
 

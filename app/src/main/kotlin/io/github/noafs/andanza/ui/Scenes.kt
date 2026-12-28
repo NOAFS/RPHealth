@@ -7,12 +7,17 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.rememberTextMeasurer
 import io.github.noafs.andanza.core.SpellEffect
@@ -49,7 +54,8 @@ private val ember = Color(0xFFF8B800)
 /** El mismo tamaño de píxel para todo lo que hay en una escena. */
 private fun DrawScope.scenePixel() = floor(4.dp.toPx())
 
-private fun DrawScope.landscape(sky: Color, ground: Color, horizon: Float, seed: Int) {
+/** [walked] es lo andado, en píxeles de la escena: lo lejano se mueve menos. */
+private fun DrawScope.landscape(sky: Color, ground: Color, horizon: Float, seed: Int, walked: Int = 0) {
     val step = scenePixel()
     // El cielo va en franjas planas, y entre franja y franja hay un tramado de puntos.
     val bands = 4
@@ -71,8 +77,9 @@ private fun DrawScope.landscape(sky: Color, ground: Color, horizon: Float, seed:
         val color = lerp(ground, sky, 0.6f - layer * 0.3f)
         val rise = size.height * (0.24f - layer * 0.1f)
         var x = 0f
+        val gone = (walked * (0.25f + 0.25f * layer)).toInt() * step
         while (x < size.width) {
-            val t = x / size.width * 6.28f
+            val t = (x + gone) / size.width * 6.28f
             val h = rise * (0.55f + 0.3f * sin(t * (1.3f + layer) + seed) + 0.15f * sin(t * (3.1f + layer) + seed * 2))
             val top = floor((horizon - h) / step) * step
             drawRect(color, Offset(x, top), Size(step + 1, horizon - top + 1))
@@ -83,7 +90,7 @@ private fun DrawScope.landscape(sky: Color, ground: Color, horizon: Float, seed:
     drawRect(lerp(ground, Color.White, 0.18f), Offset(0f, horizon), Size(size.width, step))
     val dark = lerp(ground, Color.Black, 0.18f)
     for (i in 0..14) {
-        val px = (i * 73 + seed * 31) % 100 / 100f * size.width
+        val px = ((i * 73 + seed * 31) % 100 / 100f * size.width - walked * step).mod(size.width)
         val py = horizon + step + (i * 47 + seed * 17) % 100 / 100f * (size.height - horizon - 2 * step)
         drawRect(dark, Offset(floor(px / step) * step, floor(py / step) * step), Size(step * (1 + i % 3), step))
     }
@@ -98,14 +105,32 @@ private fun beat(): Float {
     return beat
 }
 
-/** El camino. Con [playback], el último combate; si no, lo que está pasando ahora. */
+/** Lo andado, que solo sube mientras [moving]: al parar o seguir, el paisaje no da saltos. */
+@Composable
+private fun walked(moving: Boolean): Int {
+    var steps by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(moving) {
+        if (!moving) return@LaunchedEffect
+        val from = steps
+        val start = withInfiniteAnimationFrameMillis { it }
+        while (true) steps = from + withInfiniteAnimationFrameMillis { ((it - start) / STEP_MILLIS).toInt() }
+    }
+    return steps
+}
+
+private const val STEP_MILLIS = 80
+
+/** El camino. Con [playback], el último combate; si no, el héroe anda hacia el siguiente, acampa o descansa. */
 @Composable
 fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, modifier: Modifier = Modifier) {
     val stage = playback?.fight?.stage ?: s.stage
     val place = engine.place(stage)
     val monster = engine.monsterAt(stage)
-    val fighting = playback != null || s.status == HeroStatus.FIGHTING
+    val fighting = playback != null
+    val walking = !fighting && s.status == HeroStatus.FIGHTING
     val beat = if (LocalAnimations.current) beat() else 0f
+    val moving = walking && LocalAnimations.current
+    val walked = walked(moving)
     val hero = engine.heroName(s)
     val type = engine.content.hero(s.heroId)
     val heroStyle = engine.talents.region(type.region).style
@@ -118,6 +143,7 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
     val group = listOfNotNull(hero, engine.activeAlly(s)?.let { engine.allyName(s, it).substringBefore(',') }).joinToString(tr(" y ", " and "))
     val description = when {
         fighting -> tr("$group frente a ${monster.name} en ${place.zone.name}", "$group facing ${monster.name} in ${place.zone.name}")
+        walking -> tr("$group en camino por ${place.zone.name}", "$group on the road through ${place.zone.name}")
         s.status == HeroStatus.RESTING -> tr("$hero se recupera junto al fuego en ${place.zone.name}", "$hero recovers by the fire in ${place.zone.name}")
         else -> tr("$hero acampa en ${place.zone.name} a la espera de energía", "$hero camps in ${place.zone.name}, waiting for energy")
     }
@@ -132,7 +158,8 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         val ground = hex(place.zone.ground)
         // La tinta electrónica deja rastro donde hay mucho negro.
         val dusk = if (Palette.isGray) 0.15f else 0.5f
-        landscape(if (fighting) sky else lerp(sky, night, dusk), if (fighting) ground else lerp(ground, night, dusk), horizon, place.zone.id.length + stage / 10)
+        val awake = fighting || walking
+        landscape(if (awake) sky else lerp(sky, night, dusk), if (awake) ground else lerp(ground, night, dusk), horizon, place.zone.id.length + stage / 10, walked)
         val pixel = scenePixel()
         val feet = size.height * 0.88f
         // Dos fotogramas, como en un juego de píxeles.
@@ -149,10 +176,11 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         val scale = if (place.isBoss) pixel * 2 else pixel
         val monsterX = size.width * (if (place.isBoss) 0.94f else 0.84f) - m.width * scale
 
-        val heroSprite = heroSprites[s.heroId] ?: heroSprites.values.first()
+        fun Sprite.pace(left: Boolean) = if (moving) stepping(left) else this
+        val heroSprite = (heroSprites[s.heroId] ?: heroSprites.values.first()).pace(beat > 0.5f)
         val heroTint = heroTints[s.heroId] ?: heroTints.values.first()
         val ally = engine.activeAlly(s)
-        val homeX = if (fighting) size.width * (if (ally == null) 0.2f else 0.36f) else size.width * (if (ally == null) 0.28f else 0.36f)
+        val homeX = if (walking) size.width * (if (ally == null) 0.4f else 0.48f) else if (fighting) size.width * (if (ally == null) 0.2f else 0.36f) else size.width * (if (ally == null) 0.28f else 0.36f)
         val reach = (monsterX - homeX - heroSprite.width * pixel).coerceAtLeast(4 * pixel)
         fun step(x: Float) = floor(x / pixel) * pixel
         val heroStep = if (heroTurn) lunge(phase) * if (heroStyle == Style.MELEE) reach else 2 * pixel else 0f
@@ -161,15 +189,15 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         val heroAlpha = if (heroFalls) 1f - farewell else if (enemyTurn) blink(phase, play!!.taken) else 1f
         // Un paso por detrás, el último de los que ha levantado.
         engine.follower(s)?.let { f ->
-            monsterSprites[f.sprite]?.let { sprite(it, risenTint, Offset(homeX - 7 * pixel, feet - (it.height + 9) * pixel - if (fighting) pixel - hop else 0f), pixel, flip = true, alpha = 0.8f) }
+            monsterSprites[f.sprite]?.let { sprite(it, risenTint, Offset(homeX - 7 * pixel, feet - (it.height + 9) * pixel - if (awake) pixel - hop else 0f), pixel, flip = true, alpha = 0.8f) }
         }
-        sprite(heroSprite, heroTint, Offset(heroX, heroTop - (if (fighting) hop else 0f) + if (heroFalls) step(farewell * 6 * pixel) else 0f), pixel, alpha = heroAlpha)
-        val allySprite = ally?.let { allySprites[it.id] }
+        sprite(heroSprite, heroTint, Offset(heroX, heroTop - (if (awake) hop else 0f) + if (heroFalls) step(farewell * 6 * pixel) else 0f), pixel, alpha = heroAlpha)
+        val allySprite = ally?.let { allySprites[it.id] }?.pace(beat <= 0.5f)
         // El aliado salta a contratiempo para que no parezcan uno solo.
         val allyX = homeX - (allySprite?.let { it.width + 1 } ?: 0) * pixel
-        if (allySprite != null) sprite(allySprite, allyTints.getValue(ally.id), Offset(allyX + if (heroTurn) step(lunge(phase) * 3 * pixel) else 0f, feet - allySprite.height * pixel - if (fighting) pixel - hop else 0f), pixel)
+        if (allySprite != null) sprite(allySprite, allyTints.getValue(ally.id), Offset(allyX + if (heroTurn) step(lunge(phase) * 3 * pixel) else 0f, feet - allySprite.height * pixel - if (awake) pixel - hop else 0f), pixel)
         engine.activeFamiliar(s)?.let { f ->
-            familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(allyX - (it.width + 1) * pixel, feet - it.height * pixel + pixel * 2), pixel, flip = true) }
+            familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(allyX - (it.width + 1) * pixel, feet - it.height * pixel + pixel * 2 - if (walking) hop else 0f), pixel, flip = true) }
         }
         if (fighting) {
             val top = feet - m.height * scale
@@ -200,7 +228,7 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
                 }
             }
             if (enemyFalls || heroFalls) caption(measurer, if (enemyFalls) won else lost, numbers, if (enemyFalls) ember else Color(0xFFF88868), Offset(size.width / 2, size.height * 0.22f))
-        } else {
+        } else if (!walking) {
             val fireX = size.width * if (ally == null) 0.64f else 0.76f
             glow(Offset(fireX, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)
             sprite(campfire, plainTint, Offset(fireX - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
@@ -219,7 +247,7 @@ private fun DrawScope.glow(center: Offset, radius: Int, pixel: Float) {
 @Composable
 fun VillageScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) {
     val content = engine.content
-    // Los que esperan a alguien no salen hasta que llega.
+    // Los que aún no se conocen no salen.
     val known = content.buildings.filter { engine.trades.canBuild(s, it) }
     val built = content.buildings.filter { (s.village.levels[it.id] ?: 0) > 0 }
     val description = if (built.isEmpty()) tr("Un claro vacío", "An empty clearing") else tr("Poblado con ", "Village with ") + built.joinToString { it.name.lowercase() }

@@ -146,6 +146,8 @@ data class GameState(
     val stage: Int = 0,
     val checkpoint: Int = 0,
     val bestStage: Int = 0,
+    /** Día en que llegó a [bestStage]. */
+    val bestSince: String? = null,
     val gold: Long = 0,
     val iron: Long = 0,
     /** Zona del mapa en la que se entrena ahora, y talento al que se quiere llegar. */
@@ -190,6 +192,8 @@ data class GameState(
     val spare: List<Item> = emptyList(),
     /** Quién vive en el poblado y cuánto ha trabajado en cada edificio. */
     val neighbors: Map<String, Map<String, Double>> = emptyMap(),
+    /** Victorias desde que hay un edificio libre y no ha llegado nadie. */
+    val vacancy: Int = 0,
     /** Quién trabaja en cada edificio, si lo ha elegido la persona. Los demás se reparten solos. */
     val posts: Map<String, String> = emptyMap(),
     /** Trabajo hecho de la pieza que hay a medias en cada edificio. */

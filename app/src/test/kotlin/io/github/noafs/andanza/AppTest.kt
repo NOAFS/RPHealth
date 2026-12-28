@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -76,8 +77,11 @@ class AppTest {
         shot("1-elegir")
         rule.onNodeWithText("Empezar").performClick()
         waitText("La Linde")
+        assertEquals("el primer combate no se hace esperar", 1, model.save.value!!.game!!.fights.size)
         rule.onNodeWithText("Este teléfono no tiene Health Connect", substring = true).performScrollTo().assertIsDisplayed()
         shot("2-camino-inicio")
+        rule.waitUntil(30_000) { rule.onAllNodes(hasContentDescription("Maite en camino por La Linde")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("le espera: Cuervo ladrón", substring = true).assertExists()
 
         model.setMadeUpHealth(true)
         rule.waitUntil(10_000) { model.save.value!!.madeUpHealth }
@@ -92,7 +96,10 @@ class AppTest {
         rule.onNodeWithText("Ver el último combate").performClick()
         for (n in 1..9) { rule.mainClock.advanceTimeBy(430); shot("c-$n") }
         rule.mainClock.advanceTimeBy(17_000)
+        rule.onNodeWithContentDescription("frente a", substring = true).assertDoesNotExist()
         shot("c-fin")
+        rule.mainClock.advanceTimeBy(1_000)
+        shot("c-anda")
         rule.mainClock.autoAdvance = true
         rule.onNodeWithText("Encargos").performScrollTo()
         shot("4-camino-hoy")
@@ -173,6 +180,8 @@ class AppTest {
 
         rule.onNodeWithText("Poblado").performClick()
         shot("7-poblado")
+        val people = model.engine.content.neighbors.filter { it.home in model.save.value!!.game!!.village.levels }
+        model.manage { s -> s.copy(neighbors = (people.map { it.id } + "fermin").associateWith { s.neighbors[it].orEmpty() }, store = mapOf("madera" to 12.0, "mineral" to 5.0)) }
         rule.onNodeWithText("Profesiones").performScrollTo()
         shot("7a-profesiones")
         rule.onNodeWithContentDescription("Cambiar quién trabaja: huerto").performScrollTo().performClick()

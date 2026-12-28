@@ -66,7 +66,12 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             else LinkButton(tr("Cambiar nombre", "Rename")) { renaming = "" }
             LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de personaje", "Change character")) { choosing = !choosing }
             if (choosing) content.heroes.forEach { h ->
-                HeroOption(content, h, h.id == s.heroId) { model.manage { chooseHero(it, h.id) }; choosing = false }
+                HeroOption(content, h, h.id == s.heroId) {
+                    // Con el personaje nuevo se pelea ya, sin esperar a que toque.
+                    val now = model.now()
+                    if (h.id != s.heroId) model.manage { advance(hurry(chooseHero(it, h.id), now), now) }
+                    choosing = false
+                }
             }
         }
         StatsCard(model, s)

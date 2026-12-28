@@ -109,14 +109,14 @@ fun resourceColor(id: String?): Color = when (id) {
     else -> Palette.sky
 }
 
-/** Las barras de los dos, una frente a otra. */
+/** La barra del héroe y, mientras pelea, la del enemigo enfrente. */
 @Composable
 fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
     val fighter = remember(s) { engine.heroFighter(s) }
     val resource = fighter.resource
     // Solo se rehace al cambiar un número, no en cada fotograma.
     val hero by remember(playback, s) { derivedStateOf { playback?.hero ?: (fighter.maxHp * s.hpFraction).roundToInt() } }
-    val enemy by remember(playback, s) { derivedStateOf { playback?.enemy } }
+    val enemy by remember(playback, s) { derivedStateOf { playback?.enemy ?: 0 } }
     val power by remember(playback, s) { derivedStateOf { playback?.power ?: resource?.start?.roundToInt() ?: 0 } }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -125,11 +125,9 @@ fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
             Gauge(tr("Vida", "Health"), hero, max, Palette.clay)
             if (resource != null && (playback != null || s.status == HeroStatus.FIGHTING)) Gauge(resource.name, power, 100, resourceColor(resource.id))
         }
-        if (playback != null || s.status == HeroStatus.FIGHTING) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val stage = playback?.fight?.stage ?: s.stage
-            val max = playback?.fight?.enemyMax ?: remember(s.stage) { engine.monsterFighter(s.stage).maxHp.roundToInt() }
-            FighterName(engine.monsterAt(stage).name)
-            Gauge(tr("Vida", "Health"), enemy ?: max, max, Palette.clay)
+        if (playback != null) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FighterName(engine.monsterAt(playback.fight.stage).name)
+            Gauge(tr("Vida", "Health"), enemy, playback.fight.enemyMax, Palette.clay)
         }
     }
 }

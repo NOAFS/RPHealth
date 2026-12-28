@@ -1,0 +1,79 @@
+name: Firmar una versión
+# Compila la versión de publicar y la firma con la clave del juego, que solo está en los secretos de GitHub. Ver docs/firma.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleRelease :app:bundleRelease
+      - name: Poner la versión en los nombres
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          test -n "$version"
+          mkdir sin-firmar
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "sin-firmar/juego-$version.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "sin-firmar/juego-$version.aab"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sin-firmar
+          path: sin-firmar
+          retention-days: 1
+
+  # Aparte, y sin ejecutar nada del repositorio, para que nada más vea la clave.
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: sin-firmar
+          path: sin-firmar
+      - env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          umask 077
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::error::Faltan los secretos SIGNING_KEY y SIGNING_PASSWORD. Ver docs/firma.md."; exit 1
+          fi
+          key="$RUNNER_TEMP/juego.p12"
+          trap 'rm -f "$key"' EXIT
+          printf %s "$SIGNING_KEY" | base64 -d > "$key" ||
+            { echo "::error::SIGNING_KEY no es el texto exacto de for-github.txt. Cópialo otra vez desde un editor de texto."; exit 1; }
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir firmado
+          for apk in sin-firmar/*.apk; do
+            # Sin mover nada, para que F-Droid pueda compararlo con lo que compile.
+            "$tools/apksigner" sign --alignment-preserved --ks "$key" --ks-type PKCS12 --ks-key-alias juego \
+              --ks-pass env:SIGNING_PASSWORD --out "firmado/$(basename "$apk")" "$apk"
+            "$tools/apksigner" verify --print-certs "firmado/$(basename "$apk")"
+          done
+          for aab in sin-firmar/*.aab; do
+            jarsigner -keystore "$key" -storetype PKCS12 -storepass:env SIGNING_PASSWORD \
+              -signedjar "firmado/$(basename "$aab")" "$aab" juego > /dev/null
+            jarsigner -verify "firmado/$(basename "$aab")"
+          done
+          rm -f firmado/*.idsig
+      # Sueltos y sin comprimir: el APK para instalar y F-Droid, el AAB para Google Play.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: firmado/*.apk
+          archive: false
+      - uses: actions/upload-artifact@v7
+        with:
+          path: firmado/*.aab
+          archive: false

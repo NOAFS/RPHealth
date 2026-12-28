@@ -38,8 +38,10 @@ fun TradesCard(model: GameViewModel, s: GameState) {
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
     var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     Card(tr("Profesiones", "Professions")) {
+        val vacant = trades.vacant(s).joinToString(", ") { it.name.lowercase() }
+        if (vacant.isNotEmpty()) Body(tr("Sin nadie que trabaje: $vacant. Puede que llegue alguien. Tarda, y cada victoria del héroe lo acerca.", "Nobody working at: $vacant. Someone may come. It takes a while, and each victory brings it closer."))
         if (people.isEmpty()) {
-            Body(tr("Aún no vive nadie en el poblado. El héroe irá encontrando gente por el camino.", "No one lives in the village yet. The hero will meet people along the road."))
+            if (vacant.isEmpty()) Body(tr("Aún no vive nadie en el poblado. Para que venga alguien hace falta un edificio donde trabajar.", "No one lives in the village yet. For someone to come, there must be a building to work in."))
             return@Card
         }
         Muted(tr("Cada cual trabaja solo y aprende su profesión. Cuanto más crece el poblado en un día, más cunde.", "Everyone works on their own and learns their profession. The more the village grows in a day, the more gets done."))

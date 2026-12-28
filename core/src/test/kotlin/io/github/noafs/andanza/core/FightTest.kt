@@ -53,4 +53,27 @@ class FightTest {
         assertEquals(last.won, replay.turns.last().enemy == 0)
         assertEquals(last.lost.toDouble(), (replay.heroStart - replay.turns.last().hero).toDouble(), 1.0)
     }
+
+    @Test
+    fun `el primer combate empieza enseguida`() {
+        val now = 1_800_000_000_000
+        val new = engine.newGame("egida", now, seed = 3)
+        assertTrue(engine.advance(new, now).fights.isEmpty())
+        val s = engine.advance(engine.hurry(new, now), now)
+        assertEquals(listOf(now), s.fights.map { it.time })
+        assertEquals("quien descansa sigue descansando", s.copy(status = HeroStatus.RESTING), engine.hurry(s.copy(status = HeroStatus.RESTING), now))
+    }
+
+    @Test
+    fun `cada dia sin pasar de etapa se le cogen los trucos`() {
+        val s = engine.newGame("egida", 1_800_000_000_000, seed = 3).copy(stage = 25, bestStage = 25, checkpoint = 25, energy = 1e6)
+        val beaten = engine.advance(s, s.lastTick + 86_400_000)
+        assertEquals(25, beaten.bestStage)
+        assertTrue(engine.opponent(beaten).attack < engine.monsterFighter(25).attack)
+        assertTrue("también los del tramo", engine.opponent(beaten.copy(stage = 24)).attack < engine.monsterFighter(24).attack)
+        assertEquals("hay un límite", 1 - engine.content.rules.lessonMax, engine.opponent(s.copy(bestSince = "2020-01-01")).maxHp / engine.monsterFighter(25).maxHp, 1e-9)
+        val won = engine.advance(beaten.copy(xp = 1e6, hpFraction = 1.0, restTicks = 0, status = HeroStatus.FIGHTING), beaten.lastTick + 600_000)
+        assertEquals(26, won.bestStage)
+        assertEquals(0.0, engine.lesson(won), 0.0)
+    }
 }

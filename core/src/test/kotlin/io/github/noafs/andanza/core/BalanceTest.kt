@@ -16,6 +16,8 @@ class BalanceTest {
         Metric.STEPS to 13000.0, Metric.SLEEP_MIN to 460.0,
         Metric.RUN_MIN to 35.0, Metric.EXERCISE_MIN to 20.0, Metric.CALM_MIN to 8.0,
     )
+    /** Quien llega a todos los topes. */
+    private val restless = mapOf(Metric.STEPS to 20000.0, Metric.SLEEP_MIN to 480.0, Metric.RUN_MIN to 60.0, Metric.EXERCISE_MIN to 60.0, Metric.CALM_MIN to 30.0)
     private val storyLength = Content.default.zones.size * Content.default.rules.stagesPerZone
 
     @Test
@@ -25,11 +27,14 @@ class BalanceTest {
     }
 
     @Test
-    fun `una persona con actividad media termina la historia entre dos y seis meses con cualquier heroe`() {
-        for (hero in Content.default.heroes) {
-            val stages = play(average, hero.id, 180)
-            val day = stages.indexOfFirst { it >= storyLength } + 1
-            assertTrue("${hero.id} termina el día $day", day in 60..180)
+    fun `la historia dura de tres meses a un ano, y nadie pasa dos semanas parado`() {
+        val profiles = listOf(restless to 90..170, active to 95..190, average to 125..240, little to 240..400)
+        for (hero in Content.default.heroes) for ((day, expected) in profiles) {
+            val stages = play(day, hero.id, expected.last)
+            val end = stages.indexOfFirst { it >= storyLength } + 1
+            assertTrue("${hero.id}, ${day[Metric.STEPS]} pasos: termina el día $end", end in expected)
+            val stuck = stages.take(end).groupingBy { it }.eachCount().maxBy { it.value }
+            assertTrue("${hero.id}, ${day[Metric.STEPS]} pasos: ${stuck.value} días en la etapa ${stuck.key}", stuck.value <= 14)
         }
     }
 
@@ -72,7 +77,7 @@ class BalanceTest {
             s = engine.advance(engine.creditHealth(s, listOf(DayHealth(date, day)), at(d, 21)), at(d, 21))
             s.bestStage
         }
-        val marks = listOf(1, 3, 7, 14, 30, 60, 90, 180).filter { it <= days }.joinToString { "día $it: ${stages[it - 1]}" }
+        val marks = listOf(1, 3, 7, 14, 30, 60, 90, 180, 240, 365).filter { it <= days }.joinToString { "día $it: ${stages[it - 1]}" }
         println("${day[Metric.STEPS]?.toInt() ?: 0} pasos, $hero: $marks | nivel ${engine.heroLevel(s)}, energía ${s.energy.toInt()}, derrotas ${s.totals.defeats}, poblado ${s.village.levels}, ropa ${wears ?: "suya"} ${s.gear.mapValues { "${it.value.rarity}/${it.value.level}" }}, profesiones ${engine.trades.workers(s).map { (b, n) -> "${b.id} ${engine.trades.level(s, n, b)}" }}, almacén ${s.store.mapValues { it.value.toInt() }}, pociones ${s.potions}, flechas ${s.arrows}, encantos ${s.enchants}")
         return stages
     }
