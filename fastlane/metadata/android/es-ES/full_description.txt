@@ -1,7 +1,7 @@
 Tu héroe avanza solo. Tú vives tu día: caminar le da energía, dormir le da vida y entrenar, correr o meditar lo hacen más fuerte.
 
 - Nueve clases, tres stats y un mapa de talentos para mezclarlas
-- Ocho zonas con jefes, equipo, forja, familiares y aliados
+- Dieciséis zonas con jefes, equipo, forja, familiares y aliados
 - Un poblado que crece y ayuda en la aventura
 - Cada libro que terminas enseña un hechizo o una técnica
 - Las stats nunca bajan: un mal día solo frena

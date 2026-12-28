@@ -76,7 +76,7 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
                 }
             }
             val waiting = content.buildings.count { !engine.trades.canBuild(s, it) }
-            if (waiting > 0) Muted(if (waiting == 1) tr("Queda uno por descubrir: hace falta alguien que se encuentra por el camino.", "One left to discover: it needs someone met along the road.") else tr("Quedan $waiting por descubrir: hace falta gente que se encuentra por el camino.", "$waiting left to discover: they need people met along the road."))
+            if (waiting > 0) Muted(if (waiting == 1) tr("Queda uno por descubrir más adelante en el camino.", "One left to discover further along the road.") else tr("Quedan $waiting por descubrir más adelante en el camino.", "$waiting left to discover further along the road."))
         }
         TradesCard(model, s)
         StoreCard(model, s)

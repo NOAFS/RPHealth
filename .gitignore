@@ -7,3 +7,5 @@ local.properties
 *.jks
 *.keystore
 !app/pruebas.keystore
+*.p12
+for-github.txt

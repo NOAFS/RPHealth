@@ -26,18 +26,32 @@ class TradesTest {
     private fun move(s: GameState, steps: Double, now: Long = start) = engine.creditHealth(s, listOf(DayHealth(engine.dateOf(now).toString(), mapOf(Metric.STEPS to steps))), now).copy(energy = 0.0)
 
     @Test
-    fun `quien vive en el poblado se encuentra por el camino y trae su edificio`() {
+    fun `los edificios se descubren por el camino`() {
         val new = engine.newGame("egida", start, seed = 7)
-        assertTrue(new.neighbors.isEmpty())
+        assertTrue(engine.trades.canBuild(new, building("fragua")))
         assertFalse(engine.trades.canBuild(new, building("mina")))
-        assertTrue("los de siempre se construyen sin esperar a nadie", engine.trades.canBuild(new, building("fragua")))
-        val strong = new.copy(xp = 100_000.0, energy = 100_000.0)
-        val s = engine.advance(strong, start + 2 * 3_600_000)
-        assertTrue(s.bestStage in 9..14)
-        assertEquals(content.neighbors.filter { it.stage <= s.bestStage }.map { it.id }.toSet(), s.neighbors.keys)
-        assertTrue(engine.trades.canBuild(s, building("mina")))
-        assertFalse(engine.trades.canBuild(s, building("torre")))
-        assertTrue(s.chronicle.any { it.kind == EventKind.NEIGHBOR && "Ya se puede construir: mina." in it.text })
+        assertTrue(engine.trades.canBuild(new.copy(bestStage = building("mina").stage), building("mina")))
+        assertTrue("lo ya construido no se esconde", engine.trades.canBuild(new.copy(village = Village(levels = mapOf("mina" to 1))), building("mina")))
+    }
+
+    @Test
+    fun `sin edificio libre no aparece nadie, y con uno tarda`() {
+        val busy = engine.newGame("egida", start, seed = 7).copy(xp = 100_000.0, energy = 1e6)
+        val empty = engine.advance(busy, start + 10 * 86_400_000L)
+        assertTrue(empty.neighbors.isEmpty() && empty.chronicle.none { it.kind == EventKind.NEIGHBOR })
+        assertEquals(0, empty.vacancy)
+
+        val waits = (1L..12L).map { seed ->
+            var s = busy.copy(rng = seed * 977, village = Village(levels = mapOf("ermita" to 1, "mina" to 1)))
+            while (s.neighbors.isEmpty()) s = engine.advance(s, s.lastTick + 600_000L)
+            val wins = s.totals.victories
+            assertEquals("llega quien sabe del edificio libre", setOf("telmo"), s.neighbors.keys)
+            assertEquals(1, s.chronicle.count { it.kind == EventKind.NEIGHBOR })
+            val later = engine.advance(s, s.lastTick + 5 * 86_400_000L)
+            assertEquals("no hay más sitio", 1, later.neighbors.size)
+            wins
+        }
+        assertTrue("$waits", waits.average() in 60.0..350.0)
     }
 
     @Test
@@ -106,12 +120,14 @@ class TradesTest {
 
     @Test
     fun `cada personaje lleva su peso y la persona puede pedir otro`() {
-        fun dressed(hero: String): GameState {
-            var s = town(hero)
+        fun dressed(hero: String, seed: Long = 7): GameState {
+            var s = town(hero).copy(rng = seed)
             for (d in 0L..20L) s = move(engine.advance(s, start + d * day), 9_000.0, start + d * day)
             return s
         }
-        assertEquals(Weight.HEAVY, dressed("yunque").gear.getValue(Slot.ARMADURA).weight)
+        // Alguna vez encuentra una pieza de otro peso tan buena que se la queda.
+        val metalheads = (1L..9L).count { dressed("yunque", it * 977).gear.getValue(Slot.ARMADURA).weight == Weight.HEAVY }
+        assertTrue("$metalheads de 9", metalheads >= 6)
         val mage = dressed("tinta")
         assertEquals(Weight.LIGHT, mage.gear.getValue(Slot.ARMADURA).weight)
         val metal = Item(Slot.ARMADURA, 0, 5, weight = Weight.HEAVY)
@@ -165,13 +181,12 @@ class TradesTest {
     }
 
     @Test
-    fun `una partida de antes conserva todo y la gente ya conocida se instala`() {
+    fun `una partida de antes conserva todo`() {
         val boots = Item(Slot.BOTAS, 2, 20)
         val old = engine.newGame("tinta", start, seed = 7).copy(version = 3, bestStage = 20, gear = mapOf(Slot.BOTAS to boots, Slot.AMULETO to Item(Slot.AMULETO, 1, 9)), days = mapOf("2026-03-02" to DayLedger(villageGrowth = 5.0)))
         val s = engine.migrate(old)
         assertEquals(boots.copy(weight = Weight.LIGHT), s.gear[Slot.BOTAS])
         assertNull(s.gear.getValue(Slot.AMULETO).weight)
-        assertEquals(content.neighbors.filter { it.stage <= 20 }.map { it.id }.toSet(), s.neighbors.keys)
         assertEquals(5.0, s.days.getValue("2026-03-02").worked, 0.0)
         assertEquals(s, engine.migrate(s))
     }

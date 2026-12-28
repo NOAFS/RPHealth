@@ -199,11 +199,11 @@ data class Familiar(val id: String, val name: String, val text: String, val stat
 
 /**
  * [perLevel] se suma por nivel; en DAILY_ENERGY y PROVISIONS es cantidad al día, en el resto fracción del multiplicador.
- * Si tiene [trade], puede trabajar alguien dentro. Con [waits] no se construye hasta que llega quien sabe llevarlo.
+ * Si tiene [trade], puede trabajar alguien dentro. No se construye hasta llegar por primera vez a [stage].
  */
 @Serializable
 data class Building(
-    val id: String, val name: String, val text: String, val stat: Stat? = null, val perLevel: Double = 0.0, val trade: Trade? = null, val waits: Boolean = false,
+    val id: String, val name: String, val text: String, val stat: Stat? = null, val perLevel: Double = 0.0, val trade: Trade? = null, val stage: Int = 0,
 )
 
 /** Una profesión: lo que recoge con cada jornada de trabajo y lo que sabe hacer con lo que hay en el almacén. */
@@ -220,9 +220,9 @@ data class Recipe(val makes: Product, val work: Double, val cost: Map<String, Do
 @Serializable
 data class Material(val id: String, val name: String)
 
-/** Alguien que se queda a vivir en el poblado al llegar por primera vez a [stage]. Aprende más deprisa la profesión de [home], un edificio. */
+/** Alguien que puede llegar al poblado si hay un edificio sin nadie. Aprende más deprisa la profesión de [home], un edificio. */
 @Serializable
-data class Neighbor(val id: String, val name: String, val text: String, val stage: Int, val home: String)
+data class Neighbor(val id: String, val name: String, val text: String, val home: String)
 
 /**
  * Un oficio, que sube con las etiquetas de tareas que se le asignen. Si tiene [metric], lo hecho cuenta como esa medida del día;
@@ -296,6 +296,12 @@ data class Rules(
     val monsterGrowth: Double,
     val bossHp: Double,
     val bossAttack: Double,
+    /** Lo que aflojan los enemigos con cada día sin pasar de etapa, y hasta cuánto. */
+    val lesson: Double,
+    val lessonMax: Double,
+    /** Probabilidad de que llegue alguien al poblado con cada victoria si hay un edificio libre, y lo que sube con cada una que pasa sin nadie. */
+    val arrivalChance: Double,
+    val arrivalGrowth: Double,
     val temperBonus: Double,
     val dropChance: Double,
     val dungeonMaxFloors: Int,
