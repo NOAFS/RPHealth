@@ -1,22 +1,21 @@
 package io.github.noafs.andanza.backup
 
 import android.util.Log
-import io.github.noafs.andanza.BuildConfig
 import io.github.noafs.andanza.data.Save
 import io.github.noafs.andanza.link.Vault
+import io.github.noafs.andanza.net.Diary
+import io.github.noafs.andanza.net.http
+import io.github.noafs.andanza.net.request
 import io.github.noafs.andanza.reading.Answer
 import io.github.noafs.andanza.reading.RealWeb
 import io.github.noafs.andanza.reading.Web
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
-import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URISyntaxException
-import java.net.URL
 import java.net.URLEncoder
 import java.security.GeneralSecurityException
-import java.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,53 +27,31 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import okhttp3.Credentials
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 interface Dav {
     /** Lee (sin [body]) o escribe un archivo de un servidor WebDAV. */
     @Throws(IOException::class)
     fun call(url: String, user: String, password: String, body: String?): Answer
 
-    /** Pide a Nextcloud que olvide [password], que es la que dio al juego. [url] es la de su página para eso. */
+    /** Lo demás: crear carpetas, mover a [destination] sin pisar nada o borrar. */
     @Throws(IOException::class)
-    fun revoke(url: String, user: String, password: String): Answer
+    fun send(method: String, url: String, user: String, password: String, destination: String? = null): Answer
 }
 
 object RealDav : Dav {
-    private const val TIMEOUT = 20_000
-
-    override fun call(url: String, user: String, password: String, body: String?) = open(url, user, password) { http ->
-        if (body != null) {
-            val bytes = body.encodeToByteArray()
-            http.requestMethod = "PUT"
-            http.doOutput = true
-            http.setFixedLengthStreamingMode(bytes.size)
-            http.setRequestProperty("Content-Type", "application/json")
-            http.outputStream.use { it.write(bytes) }
-        }
-        val code = http.responseCode
-        Answer(code, if (body == null && code == 200) http.inputStream.use(::readLimited) else "")
+    override fun call(url: String, user: String, password: String, body: String?): Answer {
+        val request = request(url).header("Authorization", Credentials.basic(user, password, Charsets.UTF_8))
+        if (body != null) request.put(body.encodeToByteArray().toRequestBody("application/json".toMediaType()))
+        return http.newCall(request.build()).execute().use { Answer(it.code, if (body == null && it.code == 200) it.body.byteStream().use(::readLimited) else "") }
     }
 
-    override fun revoke(url: String, user: String, password: String) = open(url, user, password) { http ->
-        http.requestMethod = "DELETE"
-        http.setRequestProperty("OCS-APIRequest", "true")
-        Answer(http.responseCode, "")
-    }
-
-    private fun open(url: String, user: String, password: String, use: (HttpURLConnection) -> Answer): Answer {
-        val http = URL(url).openConnection() as HttpURLConnection
-        try {
-            http.connectTimeout = TIMEOUT
-            http.readTimeout = TIMEOUT
-            http.useCaches = false
-            // Una redirección se llevaría la contraseña a otro sitio.
-            http.instanceFollowRedirects = false
-            http.setRequestProperty("User-Agent", "Andanza/${BuildConfig.VERSION_NAME}")
-            http.setRequestProperty("Authorization", "Basic " + Base64.getEncoder().encodeToString("$user:$password".encodeToByteArray()))
-            return use(http)
-        } finally {
-            http.disconnect()
-        }
+    override fun send(method: String, url: String, user: String, password: String, destination: String?): Answer {
+        val request = request(url).header("Authorization", Credentials.basic(user, password, Charsets.UTF_8)).header("OCS-APIRequest", "true").method(method, null)
+        if (destination != null) request.header("Destination", destination).header("Overwrite", "F")
+        return http.newCall(request.build()).execute().use { Answer(it.code, "") }
     }
 }
 
@@ -90,7 +67,7 @@ fun readLimited(from: InputStream): String {
     }
 }
 
-enum class CloudProblem { OFFLINE, INSECURE, BAD_ADDRESS, BAD_KEY, NOT_FOUND, FULL, TOO_NEW, LATER, LOST_KEY, NOT_NEXTCLOUD, EXPIRED }
+enum class CloudProblem { OFFLINE, INSECURE, BAD_ADDRESS, BAD_KEY, NOT_FOUND, FULL, TOO_NEW, LATER, LOST_KEY, NOT_NEXTCLOUD, EXPIRED, BAD_FOLDER }
 
 sealed interface CloudState {
     data class Off(val problem: CloudProblem? = null) : CloudState
@@ -102,11 +79,11 @@ sealed interface CloudState {
     /** En la nube hay una partida que no subió este teléfono: decide la persona cuál se queda. */
     data class Choosing(val found: Backup) : CloudState
 
-    /** [savedAt] es null mientras no se haya guardado nada. */
-    data class Connected(val savedAt: Long?, val problem: CloudProblem? = null) : CloudState
+    /** [savedAt] es null mientras no se haya guardado nada. [folder] vacía es la raíz. */
+    data class Connected(val savedAt: Long?, val problem: CloudProblem? = null, val folder: String = "") : CloudState
 }
 
-/** La copia en Nextcloud o en cualquier WebDAV: un solo archivo, [FILE], en la carpeta de la dirección. */
+/** La copia en Nextcloud o en cualquier WebDAV: un solo archivo, [FILE], en la carpeta que se elija. */
 class Cloud(
     private val vault: Vault,
     private val dav: Dav = RealDav,
@@ -116,14 +93,20 @@ class Cloud(
     private val read: (String) -> BackupReading,
     private val clock: () -> Long = System::currentTimeMillis,
     private val pause: suspend (Long) -> Unit = { delay(it) },
+    /** Apunta cada paso en el registro de pruebas. Nunca direcciones, claves ni nada de la partida. */
+    private val note: (String) -> Unit = {},
 ) {
     /** [server] solo está si la contraseña la dio Nextcloud al juego: sirve para devolverla. */
     @Serializable
-    private data class Account(val base: String, val user: String, val password: String, val lastId: String? = null, val savedAt: Long? = null, val server: String? = null)
+    private data class Account(val base: String, val user: String, val password: String, val lastId: String? = null, val savedAt: Long? = null, val server: String? = null, val folder: String = "") {
+        val file get() = fileIn(folder)
+        fun fileIn(folder: String) = "${folderAt(folder)}/$FILE"
+        fun folderAt(folder: String) = (listOf(base) + folder.split('/').filter { it.isNotEmpty() }.map { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }).joinToString("/")
+    }
 
     /** Un permiso pedido en el navegador. Se guarda porque Android puede cerrar el juego mientras tanto. */
     @Serializable
-    private data class Login(val server: String, val page: String, val poll: String, val token: String, val since: Long)
+    private data class Login(val server: String, val page: String, val poll: String, val token: String, val since: Long, val folder: String = "")
 
     /** Lo que hay en [vault]. La cuenta va suelta, como antes de que hubiera permisos. */
     @Serializable
@@ -151,19 +134,22 @@ class Cloud(
         if (mutableState.value != CloudState.Off()) return@locked
         val login = pending()
         if (login != null) mutableState.value = CloudState.Waiting(login.page)
-        else load()?.let { mutableState.value = CloudState.Connected(it.savedAt) }
+        else load()?.let { mutableState.value = connected(it) }
     }
 
-    /** Pide permiso al Nextcloud de [address]. La persona lo da en el navegador, y [awaitPermission] lo recoge. */
-    suspend fun askNextcloud(address: String) = locked {
+    private fun connected(a: Account, problem: CloudProblem? = null) = CloudState.Connected(a.savedAt, problem, a.folder)
+
+    /** Pide permiso al Nextcloud de [address], para guardar en [folder]. La persona lo da en el navegador, y [awaitPermission] lo recoge. */
+    suspend fun askNextcloud(address: String, folder: String) = locked {
         mutableState.value = CloudState.Busy
         try {
             val server = serverOf(address)
-            val answer = web.post("$server/index.php/login/v2", FORM, "", null)
+            val clean = folderOf(folder)
+            val answer = insist("pedir permiso") { web.post("$server/index.php/login/v2", FORM, "", null) }
             if (answer.code == 429 || answer.code >= 500) throw Failure(CloudProblem.LATER)
             if (answer.code != 200) throw Failure(CloudProblem.NOT_NEXTCLOUD)
             val start = parse(Start.serializer(), answer.body)
-            val login = Login(server, onServer(server, start.login), onServer(server, start.poll.endpoint), start.poll.token, clock())
+            val login = Login(server, onServer(server, start.login), onServer(server, start.poll.endpoint), start.poll.token, clock(), clean)
             vault.save(json.encodeToString(Pending.serializer(), Pending(login)))
             mutableState.value = CloudState.Waiting(login.page)
         } catch (e: Exception) {
@@ -189,7 +175,7 @@ class Cloud(
         try {
             val login = pending() ?: throw Failure(CloudProblem.LOST_KEY)
             val answer = try {
-                web.post(login.poll, FORM, "token=${URLEncoder.encode(login.token, "UTF-8")}", null)
+                traced("mirar permiso", quiet = 404) { web.post(login.poll, FORM, "token=${URLEncoder.encode(login.token, "UTF-8")}", null) }
             } catch (_: IOException) {
                 // Con el navegador delante, Android puede cortar la red un momento.
                 null
@@ -199,7 +185,7 @@ class Cloud(
                 return
             }
             val granted = parse(Granted.serializer(), answer.body)
-            val account = Account("${login.server}/remote.php/webdav", granted.loginName, granted.appPassword, server = login.server)
+            val account = Account("${login.server}/remote.php/webdav", granted.loginName, granted.appPassword, server = login.server, folder = login.folder)
             if (mutableState.value !== waiting) return giveBack(account)
             // Nextcloud solo la da una vez, así que se guarda antes de usarla.
             save(account)
@@ -223,7 +209,7 @@ class Cloud(
                 mutableState.value = CloudState.Off(CloudProblem.NOT_FOUND)
             }
         } catch (e: Exception) {
-            mutableState.value = CloudState.Connected(null, problemOf(e))
+            mutableState.value = connected(account, problemOf(e))
         }
     }
 
@@ -236,7 +222,7 @@ class Cloud(
     /** Si no hay red, la persona puede retirarla en los ajustes de su Nextcloud. */
     private fun giveBack(account: Account) {
         val server = account.server ?: return
-        try { dav.revoke("$server/ocs/v2.php/core/apppassword", account.user, account.password) } catch (_: IOException) { }
+        try { traced("devolver permiso") { dav.send("DELETE", "$server/ocs/v2.php/core/apppassword", account.user, account.password) } } catch (_: IOException) { }
     }
 
     /** Prueba la dirección y, si va, guarda allí la partida. Si ya hay una, pregunta. */
@@ -286,7 +272,8 @@ class Cloud(
             upload(load() ?: throw Failure(CloudProblem.LOST_KEY))
         } catch (e: Exception) {
             // Se vuelve a preguntar en el próximo intento, porque la de la nube sigue siendo otra.
-            mutableState.value = CloudState.Connected(load()?.savedAt ?: before.found.savedAt, problemOf(e))
+            val account = load()
+            mutableState.value = CloudState.Connected(account?.savedAt ?: before.found.savedAt, problemOf(e), account?.folder.orEmpty())
         }
     }
 
@@ -294,13 +281,56 @@ class Cloud(
     suspend fun took(found: Backup) = locked {
         val account = load()?.copy(lastId = found.id, savedAt = found.savedAt) ?: return@locked
         save(account)
-        mutableState.value = CloudState.Connected(found.savedAt)
+        mutableState.value = connected(account)
     }
 
     /** Aquí ha cambiado la partida entera. Antes de pisar la de la nube habrá que preguntar. */
     suspend fun forgetCopy() = locked {
         load()?.let { save(it.copy(lastId = null, savedAt = null)) }
-        if (mutableState.value is CloudState.Connected) mutableState.value = CloudState.Connected(null)
+        (mutableState.value as? CloudState.Connected)?.let { mutableState.value = it.copy(savedAt = null, problem = null) }
+    }
+
+    /** Guarda desde ahora en [folder] y lleva allí la copia que haya. Si en [folder] ya hay otra, pregunta cuál se queda. */
+    suspend fun moveTo(folder: String) = locked {
+        val before = mutableState.value as? CloudState.Connected ?: return@locked
+        mutableState.value = CloudState.Busy
+        try {
+            val account = load() ?: throw Failure(CloudProblem.LOST_KEY)
+            val moved = account.copy(folder = folderOf(folder))
+            val there = if (moved.folder == account.folder) null else download(moved)
+            when {
+                moved.folder == account.folder -> mutableState.value = before
+                there != null -> { save(moved.copy(lastId = null)); mutableState.value = CloudState.Choosing(there) }
+                download(account) == null -> { makeFolders(moved); save(moved); if (current()?.game != null) upload(moved) else mutableState.value = connected(moved) }
+                else -> {
+                    makeFolders(moved)
+                    val code = traced("mover") { dav.send("MOVE", account.file, account.user, account.password, moved.file) }.code
+                    if (code !in 200..204) throw Failure(folderProblem(code))
+                    save(moved)
+                    mutableState.value = connected(moved)
+                }
+            }
+        } catch (e: Exception) {
+            mutableState.value = runCatching { load() }.getOrNull()?.let { connected(it, problemOf(e)) } ?: before.copy(problem = problemOf(e))
+        }
+    }
+
+    /** Una carpeta que ya existe contesta 405. */
+    private suspend fun makeFolders(a: Account) {
+        val names = a.folder.split('/').filter { it.isNotEmpty() }
+        for (n in 1..names.size) {
+            val code = insist("crear carpeta") { dav.send("MKCOL", a.folderAt(names.take(n).joinToString("/")) + "/", a.user, a.password) }.code
+            if (code !in 200..299 && code != 405) throw Failure(folderProblem(code))
+        }
+    }
+
+    private fun folderProblem(code: Int) = if (code == 403) CloudProblem.BAD_FOLDER else problemOf(code)
+
+    /** «/Juegos/Andanza/» es lo mismo que «Juegos/Andanza». */
+    private fun folderOf(typed: String): String {
+        val names = typed.split('/').map { it.trim() }.filter { it.isNotEmpty() }
+        if (names.any { name -> name == "." || name == ".." || name.any { it < ' ' || it in "\\:*?\"<>|" } }) throw Failure(CloudProblem.BAD_FOLDER)
+        return names.joinToString("/")
     }
 
     /** Olvida la cuenta. Lo guardado en la nube se queda allí. */
@@ -308,6 +338,24 @@ class Cloud(
         runCatching { load() }.getOrNull()?.let(::giveBack)
         vault.clear()
         mutableState.value = CloudState.Off()
+    }
+
+    /** Un servidor casero o un teléfono que acaba de despertar la red pueden fallar una vez y contestar a la siguiente. */
+    private suspend fun insist(step: String, block: () -> Answer): Answer {
+        for (wait in RETRIES) try { return traced(step, block = block) } catch (_: IOException) { pause(wait) }
+        return traced(step, block = block)
+    }
+
+    /** [quiet]: el código que se repite cada poco y llenaría el registro. */
+    private fun traced(step: String, quiet: Int? = null, block: () -> Answer): Answer {
+        val start = System.nanoTime()
+        fun millis() = (System.nanoTime() - start) / 1_000_000
+        return try {
+            block().also { if (it.code != quiet) note("$step: ${it.code} en ${millis()} ms") }
+        } catch (e: IOException) {
+            note("$step: ${Diary.describe(e)} en ${millis()} ms")
+            throw e
+        }
     }
 
     private suspend fun locked(block: suspend () -> Unit) = withContext(Dispatchers.IO) { mutex.withLock { block() } }
@@ -345,8 +393,8 @@ class Cloud(
     private fun <T> parse(kind: KSerializer<T>, body: String): T = try { json.decodeFromString(kind, body) } catch (_: SerializationException) { throw Failure(CloudProblem.NOT_NEXTCLOUD) }
 
     /** La copia que haya, o null si no hay ninguna. */
-    private fun download(a: Account): Backup? {
-        val answer = dav.call("${a.base}/$FILE", a.user, a.password, null)
+    private suspend fun download(a: Account): Backup? {
+        val answer = insist("leer copia") { dav.call(a.file, a.user, a.password, null) }
         return when (answer.code) {
             200 -> when (val r = read(answer.body)) {
                 is BackupReading.Ready -> r.backup
@@ -361,11 +409,16 @@ class Cloud(
     /** Guarda y vuelve a leer: hay servidores que contestan que sí a cualquier cosa. */
     private suspend fun upload(a: Account) {
         val backup = Backup.of(current()?.takeIf { it.game != null } ?: return, clock())
-        val code = dav.call("${a.base}/$FILE", a.user, a.password, backup.write()).code
+        val text = backup.write()
+        fun put() = dav.call(a.file, a.user, a.password, text)
+        var code = insist("guardar copia", ::put).code
+        // Falta la carpeta: es la primera vez, o alguien la ha borrado.
+        if ((code == 404 || code == 409) && a.folder.isNotEmpty()) { makeFolders(a); code = insist("guardar copia", ::put).code }
         if (code !in 200..204) throw Failure(problemOf(code))
         if (download(a)?.id != backup.id) throw Failure(CloudProblem.NOT_FOUND)
-        save(a.copy(lastId = backup.id, savedAt = backup.savedAt))
-        mutableState.value = CloudState.Connected(backup.savedAt)
+        val saved = a.copy(lastId = backup.id, savedAt = backup.savedAt)
+        save(saved)
+        mutableState.value = connected(saved)
     }
 
     private fun problemOf(code: Int) = when (code) {
@@ -381,7 +434,9 @@ class Cloud(
 
     private fun problemOf(e: Exception): CloudProblem {
         // Sin el mensaje, que podría llevar la dirección.
-        Log.w("Andanza", "Nube: ${(e as? Failure)?.problem ?: e.javaClass.simpleName}")
+        val short = (e as? Failure)?.problem?.name ?: e.javaClass.simpleName
+        Log.w("Andanza", "Nube: $short")
+        note("problema: $short")
         return when (e) {
             is Failure -> e.problem
             is IOException -> CloudProblem.OFFLINE
@@ -392,6 +447,8 @@ class Cloud(
 
     companion object {
         const val FILE = "andanza-partida.json"
+        const val FOLDER = "Andanza"
+        private val RETRIES = listOf(500L, 2_000L)
         private const val EVERY_MILLIS = 30 * 60_000L
         private const val FORM = "application/x-www-form-urlencoded"
         private const val ASK_MILLIS = 2_000L

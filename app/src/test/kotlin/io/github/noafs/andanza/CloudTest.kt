@@ -35,13 +35,14 @@ class FakeNextcloud : Web {
     /** Cuántas veces dice que aún no. */
     var pending = 1
     var offline = false
+    var hiccups = 0
     val asked = mutableListOf<String>()
 
-    fun reset() { pending = 1; offline = false; asked.clear() }
+    fun reset() { pending = 1; offline = false; hiccups = 0; asked.clear() }
 
     override fun post(url: String, type: String, body: String, token: String?): Answer {
         asked += "$url $body".trim()
-        if (offline) throw IOException("sin red")
+        if (offline || hiccups-- > 0) throw IOException("sin red")
         return when {
             url.endsWith("/index.php/login/v2") -> Answer(200, """{"poll":{"token":"a&b","endpoint":"http://interno/login/v2/poll"},"login":"http://interno/login/v2/flow/xyz?x=1"}""")
             pending-- > 0 -> Answer(404, "[]")
@@ -53,26 +54,43 @@ class FakeNextcloud : Web {
 /** Una carpeta de WebDAV en [root]. Fuera de ella contesta como una web cualquiera. */
 class FakeCloud : Dav {
     var root = ""
-    var file: String? = null
+    val files = mutableMapOf<String, String>()
+    val folders = mutableSetOf<String>()
+    val file get() = files.values.singleOrNull()
     var offline = false
+
+    /** Cuántas llamadas fallan antes de volver a contestar. */
+    var hiccups = 0
     var writes = 0
     val revoked = mutableListOf<String>()
 
-    fun reset(at: String) { root = at; file = null; offline = false; writes = 0; revoked.clear() }
+    fun reset(at: String) { root = at; files.clear(); folders.clear(); offline = false; hiccups = 0; writes = 0; revoked.clear() }
 
-    override fun revoke(url: String, user: String, password: String): Answer {
-        if (offline) throw IOException("sin red")
-        revoked += "$url $user $password"
-        return Answer(200, "")
+    private fun fail() { if (offline || hiccups-- > 0) throw IOException("sin red") }
+    private fun hasFolderOf(url: String) = url.substringBeforeLast('/').let { it + "/" == root || it in folders }
+
+    override fun send(method: String, url: String, user: String, password: String, destination: String?): Answer {
+        fail()
+        return Answer(when (method) {
+            "DELETE" -> { revoked += "$url $user $password"; 200 }
+            "MKCOL" -> url.trimEnd('/').let { if (!it.startsWith(root)) 403 else if (!hasFolderOf(it)) 409 else if (folders.add(it)) 201 else 405 }
+            else -> when {
+                url !in files -> 404
+                destination!! in files -> 412
+                !hasFolderOf(destination) -> 409
+                else -> { files[destination] = files.remove(url)!!; 201 }
+            }
+        }, "")
     }
 
     override fun call(url: String, user: String, password: String, body: String?): Answer {
-        if (offline) throw IOException("sin red")
-        if (url != root + Cloud.FILE) return if (body == null) Answer(200, "<html>Hola</html>") else Answer(405, "")
+        fail()
+        if (!url.startsWith(root)) return if (body == null) Answer(200, "<html>Hola</html>") else Answer(405, "")
         if (password != "secreta") return Answer(401, "")
-        if (body == null) return file?.let { Answer(200, it) } ?: Answer(404, "")
+        if (body == null) return files[url]?.let { Answer(200, it) } ?: Answer(404, "")
+        if (!hasFolderOf(url)) return Answer(409, "")
         writes++
-        file = body
+        files[url] = body
         return Answer(204, "")
     }
 }
@@ -114,7 +132,7 @@ class CloudTest {
     fun `con Nextcloud basta la direccion y el permiso del navegador`() = runBlocking {
         server.reset("https://casa.example/nube/remote.php/webdav/")
         val phone = Phone("Ana")
-        phone.cloud.askNextcloud(" casa.example/nube/index.php/apps/files/?dir=/ ")
+        phone.cloud.askNextcloud(" casa.example/nube/index.php/apps/files/?dir=/ ", "Andanza")
         assertEquals("del servidor solo vale el camino", CloudState.Waiting("https://casa.example/login/v2/flow/xyz?x=1"), phone.state)
         // Android cierra el juego mientras la persona está en el navegador.
         phone.cloud = phone.newCloud()
@@ -124,12 +142,12 @@ class CloudTest {
         launch { delay(20); phone.nextcloud.offline = false }
         phone.cloud = phone.newCloud(pause = { delay(5) }).also { it.open() }
         phone.cloud.awaitPermission()
-        assertEquals(CloudState.Connected(now), phone.state)
+        assertEquals(CloudState.Connected(now, folder = "Andanza"), phone.state)
         assertEquals("Ana", stored())
         assertEquals("https://casa.example/nube/index.php/login/v2", phone.nextcloud.asked.first())
         assertEquals("https://casa.example/login/v2/poll token=a%26b", phone.nextcloud.asked.last())
         phone.cloud = phone.newCloud().also { it.open() }
-        assertEquals("sigue conectada otro día", CloudState.Connected(now), phone.state)
+        assertEquals("sigue conectada otro día", CloudState.Connected(now, folder = "Andanza"), phone.state)
         phone.cloud.disconnect()
         assertEquals(listOf("https://casa.example/nube/ocs/v2.php/core/apppassword ana secreta"), server.revoked)
         assertNull(phone.vault.load())
@@ -139,31 +157,31 @@ class CloudTest {
     fun `el permiso puede caducar, cancelarse o pedirse donde no hay Nextcloud`() = runBlocking {
         server.reset("https://casa.example/remote.php/webdav/")
         val late = Phone("Ana").also { it.nextcloud.pending = Int.MAX_VALUE }
-        late.cloud.askNextcloud("casa.example")
+        late.cloud.askNextcloud("casa.example", "Andanza")
         late.cloud.awaitPermission()
         assertEquals(CloudState.Off(CloudProblem.EXPIRED), late.state)
         assertNull(late.vault.load())
 
         val cancelled = Phone("Ana")
-        cancelled.cloud.askNextcloud("casa.example")
+        cancelled.cloud.askNextcloud("casa.example", "Andanza")
         cancelled.cloud.cancelPermission()
         cancelled.cloud.awaitPermission()
         assertEquals(CloudState.Off(), cancelled.state)
         assertNull(cancelled.vault.load())
 
         val empty = Phone(null)
-        empty.cloud.askNextcloud("casa.example")
+        empty.cloud.askNextcloud("casa.example", "Andanza")
         empty.cloud.awaitPermission()
         assertEquals("sin partida ni copia no se queda con el permiso", CloudState.Off(CloudProblem.NOT_FOUND), empty.state)
         assertEquals(1, server.revoked.size)
 
         for ((address, problem) in listOf("http://casa.example" to CloudProblem.INSECURE, "una casa" to CloudProblem.BAD_ADDRESS)) {
-            val other = Phone("Ana").also { it.cloud.askNextcloud(address) }
+            val other = Phone("Ana").also { it.cloud.askNextcloud(address, "Andanza") }
             assertEquals(address, CloudState.Off(problem), other.state)
         }
         for ((answer, problem) in listOf(Answer(200, "<html>") to CloudProblem.NOT_NEXTCLOUD, Answer(404, "") to CloudProblem.NOT_NEXTCLOUD, Answer(503, "") to CloudProblem.LATER)) {
             val cloud = Cloud(MemoryVault(), server, { _, _, _, _ -> answer }, { null }, { Backup.read(it, engine) })
-            cloud.askNextcloud("casa.example")
+            cloud.askNextcloud("casa.example", "Andanza")
             assertEquals(CloudState.Off(problem), cloud.state.value)
         }
     }
@@ -172,13 +190,67 @@ class CloudTest {
     fun `si falla la primera copia no se pierde el permiso`() = runBlocking {
         server.reset("https://casa.example/remote.php/webdav/")
         val phone = Phone("Ana")
-        phone.cloud.askNextcloud("casa.example")
+        phone.cloud.askNextcloud("casa.example", "Andanza")
         server.offline = true
         phone.cloud.awaitPermission()
-        assertEquals(CloudState.Connected(null, CloudProblem.OFFLINE), phone.state)
+        assertEquals(CloudState.Connected(null, CloudProblem.OFFLINE, "Andanza"), phone.state)
         server.offline = false
         phone.cloud.sync()
-        assertEquals(CloudState.Connected(now), phone.state)
+        assertEquals(CloudState.Connected(now, folder = "Andanza"), phone.state)
+    }
+
+    @Test
+    fun `un tropiezo de la red no estropea la conexion, y al fallar del todo se apunta sin direcciones`() = runBlocking {
+        server.reset("https://casa.example/remote.php/webdav/")
+        val phone = Phone("Ana")
+        phone.nextcloud.hiccups = 2
+        phone.cloud.askNextcloud("casa.example", "Andanza")
+        assertTrue(phone.state is CloudState.Waiting)
+        server.hiccups = 1
+        phone.cloud.awaitPermission()
+        assertEquals(CloudState.Connected(stamp(phone), folder = "Andanza"), phone.state)
+
+        val notes = mutableListOf<String>()
+        val lost = Cloud(MemoryVault(), server, { _, _, _, _ -> throw IOException("Failed to connect to casa.example/192.168.1.20:443", java.net.ConnectException("fe80::1:2:3:4 no contesta")) }, { null }, { Backup.read(it, engine) }, pause = {}, note = { notes += it })
+        lost.askNextcloud("casa.example", "Andanza")
+        assertEquals(CloudState.Off(CloudProblem.OFFLINE), lost.state.value)
+        assertEquals("tres intentos y el resultado", 4, notes.size)
+        assertTrue(notes[0], "ConnectException" in notes[0])
+        assertTrue(notes[0], notes.none { "casa" in it || "192" in it || "fe80" in it })
+    }
+
+    private fun stamp(phone: Phone) = (phone.state as CloudState.Connected).savedAt
+
+    @Test
+    fun `la copia cambia de carpeta sin dejar nada en la de antes`() = runBlocking {
+        val root = "https://casa.example/remote.php/webdav/"
+        server.reset(root)
+        val phone = Phone("Ana").also { it.connect() }
+        assertEquals("con otro WebDAV va donde diga la dirección", setOf(root + Cloud.FILE), server.files.keys)
+        val saved = stamp(phone)
+        phone.cloud.moveTo(" /Mis juegos/Año 1/ ")
+        assertEquals(CloudState.Connected(saved, folder = "Mis juegos/Año 1"), phone.state)
+        assertEquals(setOf(root + "Mis%20juegos/A%C3%B1o%201/" + Cloud.FILE), server.files.keys)
+        now += 3_600_000
+        phone.cloud.sync()
+        assertEquals("sigue siendo la suya", CloudState.Connected(now, folder = "Mis juegos/Año 1"), phone.state)
+        phone.cloud.moveTo("../fuera")
+        assertEquals(CloudState.Connected(now, CloudProblem.BAD_FOLDER, "Mis juegos/Año 1"), phone.state)
+        phone.cloud.moveTo("")
+        assertEquals(setOf(root + Cloud.FILE), server.files.keys)
+
+        // Otro teléfono ya guarda en la carpeta nueva: se pregunta y no se pisa ninguna.
+        val other = Phone("Berta")
+        other.cloud.askNextcloud("casa.example", "Andanza")
+        other.cloud.awaitPermission()
+        phone.cloud.moveTo("Andanza")
+        assertEquals("Berta", (phone.state as CloudState.Choosing).found.save.game!!.heroName)
+        assertEquals(2, server.files.size)
+
+        // Alguien borra la carpeta desde fuera.
+        server.files.clear(); server.folders.clear()
+        other.cloud.sync(force = true)
+        assertEquals(setOf(root + "Andanza/" + Cloud.FILE), server.files.keys)
     }
 
     @Test
@@ -282,7 +354,8 @@ class CloudTest {
             assertEquals(201, RealDav.call(url, "ana", "señal", "{\"ñ\":1}").code)
             assertEquals("{\"ñ\":1}", RealDav.call(url, "ana", "señal", null).body)
             assertEquals(401, RealDav.call(url, "ana", "otra", null).code)
-            assertEquals("DELETE", http.let { RealDav.revoke(url, "ana", "señal"); last })
+            assertEquals("DELETE", http.let { RealDav.send("DELETE", url, "ana", "señal"); last })
+            for (method in listOf("MKCOL", "MOVE")) assertEquals(method, http.let { RealDav.send(method, url, "ana", "señal", "$url.2"); last })
             assertEquals("no sigue redirecciones con la contraseña", 302, RealDav.call(url.replace("partida.json", "otra"), "ana", "señal", null).code)
         } finally {
             http.stop(0)
