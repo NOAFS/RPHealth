@@ -30,6 +30,7 @@ import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.core.Weight
 import io.github.noafs.andanza.reading.Web
 import java.io.File
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -103,6 +104,10 @@ class AppTest {
         rule.mainClock.autoAdvance = true
         rule.onNodeWithText("Encargos").performScrollTo()
         shot("4-camino-hoy")
+        model.manage { s -> s.copy(bestSince = LocalDate.parse(s.lastDate).minusDays(5).toString()) }
+        waitText("Lleva 5 días sin llegar más lejos")
+        rule.onNodeWithText("Lleva 5 días sin llegar más lejos", substring = true).performScrollTo()
+        shot("4b-atascado")
 
         rule.onNodeWithText("Héroe").performClick()
         shot("5-heroe")

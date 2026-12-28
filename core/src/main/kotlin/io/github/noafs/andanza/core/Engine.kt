@@ -2,7 +2,6 @@ package io.github.noafs.andanza.core
 
 import java.time.Instant
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import java.time.ZoneId
 import kotlin.math.max
 import kotlin.math.min
@@ -25,6 +24,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     val spells = Spells(content)
     val relics = Relics(content, stats)
     val trades = Trades(content)
+    val coach = Coach(this)
     private val tickMillis = rules.minutesPerFight * 60_000L
 
     fun newGame(heroId: String, now: Long, seed: Long = now, name: String? = null): GameState {
@@ -33,7 +33,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val first = content.zones.first()
         return GameState(
             startDate = today, lastTick = now, lastDate = today, rng = seed, heroId = hero.id, heroName = name?.let(::cleanName),
-            energy = rules.baseDailyEnergy,
+            energy = rules.startEnergy,
             provisions = 1.0,
             days = mapOf(today to DayLedger()),
         ).let { talents.goTo(it, hero.region).first }.let { it.log(now, EventKind.STORY, tr("${heroName(it)} se pone en camino. ${first.intro}", "${heroName(it)} sets out. ${first.intro}")) }
@@ -314,23 +314,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         )
     }
 
-    /** Mientras no pasa de etapa le va cogiendo los trucos al tramo: cada día, sus enemigos pueden un poco menos. */
-    fun opponent(s: GameState): Fighter {
-        val m = monsterFighter(s.stage)
-        val ease = 1 - lesson(s)
-        return m.copy(maxHp = m.maxHp * ease, attack = m.attack * ease)
-    }
-
-    fun lesson(s: GameState): Double {
-        val since = s.bestSince ?: s.lastDate
-        return min(rules.lessonMax, rules.lesson * max(0, ChronoUnit.DAYS.between(LocalDate.parse(since), LocalDate.parse(s.lastDate))))
-    }
-
     /** Probabilidad aproximada de ganar el próximo combate, calculada con combates de prueba. */
     fun winChance(s: GameState, samples: Int = 60): Double {
         val rng = Rng(s.rng xor 0x5DEECE66DL)
         val hero = heroFighter(s, monsterAt(s.stage).style)
-        val monster = opponent(s)
+        val monster = monsterFighter(s.stage)
         val hp = hero.maxHp * if (s.status == HeroStatus.RESTING) 1.0 else s.hpFraction
         return (1..samples).count { Combat.fight(hero, hp, monster, rng).won } / samples.toDouble()
     }
@@ -757,14 +745,16 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         var date = maxOf(LocalDate.parse(s.lastDate), today.minusDays(rules.maxOfflineDays.toLong()))
         if (!date.isBefore(today)) return s
         while (date.isBefore(today)) {
+            // El poblado trabaja al día siguiente si la persona hizo lo suyo. Con medio día basta.
+            val lived = min(1.0, (s.days[date.toString()]?.villageGrowth ?: 0.0) / (rules.villageFromActivity / 2))
             date = date.plusDays(1)
             val key = date.toString()
             s = s.copy(
                 lastDate = key, bestSince = s.bestSince ?: s.lastDate,
                 days = if (key in s.days) s.days else s.days + (key to DayLedger()),
                 energy = min(max(s.energy, energyCap(s)), s.energy + baseEnergy(s)),
-                provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + provisionsPerDay(s)),
-            ).let { work(it, rules.dailyWork, now) }
+                provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + lived * provisionsPerDay(s)),
+            ).let { work(it, lived * rules.dailyWork, now) }
         }
         val keep = today.minusDays(KEEP_DAYS).toString()
         return s.copy(days = s.days.filterKeys { it >= keep })
@@ -800,7 +790,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val style = monsterAt(s.stage).style
         val hero = heroFighter(s, style)
         if (s.arrows > 0 && usesArrows(weaponFor(s, style))) s = s.copy(arrows = s.arrows - 1)
-        val monster = opponent(s)
+        val monster = monsterFighter(s.stage)
         val turns = mutableListOf<Turn>()
         val hp = hero.maxHp * s.hpFraction
         val result = Combat.fight(hero, hp, monster, rng, turns)

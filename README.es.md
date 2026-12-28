@@ -36,7 +36,7 @@ Tu héroe recorre solo un camino largo, pelea cada diez minutos y se hace más f
 
 ## Qué trae
 
-- **Una historia de meses, no de días.** Dieciséis zonas, 160 etapas y un jefe al final de cada zona. En nuestras simulaciones dura unos cuatro meses si te mueves mucho, y cerca de un año si te mueves poco.
+- **Una historia de meses, no de días.** Dieciséis zonas, 160 etapas y un jefe al final de cada zona. En nuestras simulaciones dura unos cuatro meses si te mueves mucho, y alrededor de un año si te mueves poco. Si te paras, el héroe también.
 - **Nueve clases sin muros.** La clase es solo el punto de partida. Todas comparten un mapa de 90 talentos, y los mezclas como quieras.
 - **Combates por turnos que puedes ver**, o leer después en la crónica.
 - **Botín con secretos.** Objetos extraños que identificar, bendiciones y maldiciones que solo deshace un altar.

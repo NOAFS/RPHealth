@@ -4,12 +4,12 @@
 
 ### Mi héroe no se mueve
 
-- **Acampa:** no hay energía. Vuelve con tus pasos y con las 32 de cada día.
+- **Acampa:** no hay energía. Vuelve con tus pasos y con las 9 de cada día.
 - **Recupera fuerzas:** ha perdido y descansa dos horas, menos con una Posada mejor.
 
 ### Pierde siempre contra el mismo enemigo
 
-Es parte del juego. Cada día sin avanzar, los enemigos de ese tramo aflojan un 6 %. Entrenar, dormir bien y los talentos lo aceleran.
+Es parte del juego. Los enemigos no se ablandan con el tiempo: el héroe los pasa cuando le ayudas. *Camino* dice qué le vendría mejor ahora mismo.
 
 ### No aparecen mis pasos o mi entrenamiento
 

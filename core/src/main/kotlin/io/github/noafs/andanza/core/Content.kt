@@ -260,6 +260,8 @@ data class Rules(
     val restMinutes: Int,
     val healBetweenFights: Double,
     val energyPerFight: Double,
+    /** Con la que sale de casa, y la que tiene cada día sin que nadie ande. */
+    val startEnergy: Double,
     val baseDailyEnergy: Double,
     val energyDaysStored: Double,
     val energyDaysBack: Int,
@@ -296,9 +298,9 @@ data class Rules(
     val monsterGrowth: Double,
     val bossHp: Double,
     val bossAttack: Double,
-    /** Lo que aflojan los enemigos con cada día sin pasar de etapa, y hasta cuánto. */
-    val lesson: Double,
-    val lessonMax: Double,
+    /** Días sin llegar más lejos para darle un consejo a la persona, y pasos al día por debajo de los que lo primero es andar. */
+    val stuckDays: Int,
+    val fewSteps: Double,
     /** Probabilidad de que llegue alguien al poblado con cada victoria si hay un edificio libre, y lo que sube con cada una que pasa sin nadie. */
     val arrivalChance: Double,
     val arrivalGrowth: Double,

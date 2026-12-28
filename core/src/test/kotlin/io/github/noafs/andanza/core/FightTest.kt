@@ -2,6 +2,7 @@ package io.github.noafs.andanza.core
 
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,15 +66,10 @@ class FightTest {
     }
 
     @Test
-    fun `cada dia sin pasar de etapa se le cogen los trucos`() {
-        val s = engine.newGame("egida", 1_800_000_000_000, seed = 3).copy(stage = 25, bestStage = 25, checkpoint = 25, energy = 1e6)
-        val beaten = engine.advance(s, s.lastTick + 86_400_000)
-        assertEquals(25, beaten.bestStage)
-        assertTrue(engine.opponent(beaten).attack < engine.monsterFighter(25).attack)
-        assertTrue("también los del tramo", engine.opponent(beaten.copy(stage = 24)).attack < engine.monsterFighter(24).attack)
-        assertEquals("hay un límite", 1 - engine.content.rules.lessonMax, engine.opponent(s.copy(bestSince = "2020-01-01")).maxHp / engine.monsterFighter(25).maxHp, 1e-9)
-        val won = engine.advance(beaten.copy(xp = 1e6, hpFraction = 1.0, restTicks = 0, status = HeroStatus.FIGHTING), beaten.lastTick + 600_000)
-        assertEquals(26, won.bestStage)
-        assertEquals(0.0, engine.lesson(won), 0.0)
+    fun `por muchos dias que pasen el enemigo es el mismo`() {
+        val s = engine.newGame("egida", 1_800_000_000_000, seed = 3).copy(stage = 25, bestStage = 25, checkpoint = 25)
+        val later = engine.advance(s.copy(energy = 1e6), s.lastTick + 10 * 86_400_000L)
+        assertEquals(25, later.bestStage)
+        assertEquals(engine.monsterFighter(25).maxHp.roundToInt(), later.replay!!.enemyMax)
     }
 }
