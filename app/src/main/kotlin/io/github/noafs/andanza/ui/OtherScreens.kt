@@ -45,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.Event
 import io.github.noafs.andanza.core.EventKind
+import io.github.noafs.andanza.core.Exercise
 import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.data.HealthConnectSource
 import io.github.noafs.andanza.data.HealthStatus
@@ -60,7 +61,7 @@ private fun stamp() = DateTimeFormatter.ofPattern(tr("EEE d MMM, H:mm", "EEE, MM
 fun dateText(time: Long): String = stamp().format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()))
 
 private fun eventColor(kind: EventKind): Color = when (kind) {
-    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR -> Palette.ochre
+    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.LEVEL -> Palette.ochre
     EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR, EventKind.CRAFT, EventKind.WORK -> Palette.moss
     EventKind.DEFEAT, EventKind.TRAP, EventKind.CURSE -> Palette.clay
     EventKind.VILLAGE, EventKind.DUNGEON, EventKind.CAMP -> Palette.sky
@@ -101,7 +102,7 @@ fun HealthCard(status: HealthStatus, onChange: () -> Unit) {
     fun open(intent: Intent) = try { context.startActivity(intent) } catch (_: ActivityNotFoundException) { }
     Card(tr("Datos de salud", "Health data")) {
         when (status) {
-            HealthStatus.READY -> Body(tr("Conectado. Se leen pasos, pisos, entrenamientos y sueño.", "Connected. Steps, floors, workouts and sleep are read."))
+            HealthStatus.READY -> Body(tr("Conectado. Se leen pasos, entrenamientos y sueño.", "Connected. Steps, workouts and sleep are read."))
             HealthStatus.PARTIAL -> Body(tr("Conectado, pero sin todos los permisos. El juego usa lo que has permitido.", "Connected, but without every permission. The game uses what you have allowed."))
             HealthStatus.NEEDS_PERMISSION -> Body(tr("Para que el héroe se haga fuerte con lo que caminas, entrenas y duermes, necesita leerlo de Health Connect. Esos datos no salen del teléfono.", "To make your hero stronger with your walking, training and sleep, the game needs to read them from Health Connect. That data never leaves the phone."))
             HealthStatus.NEEDS_UPDATE -> Body(tr("Hay que instalar o actualizar Health Connect.", "Health Connect has to be installed or updated."))
@@ -135,6 +136,18 @@ private fun LookCard(model: GameViewModel) {
     }
 }
 
+/** Qué cuenta como ejercicio, que es lo que sube la fuerza. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExerciseCard(model: GameViewModel, s: GameState) {
+    Card(tr("Tu ejercicio", "Your exercise")) {
+        Muted(tr("Lo que marques sube la fuerza. Correr sube siempre la agilidad, y los ejercicios de respiración, la inteligencia. Los pasos dan energía aunque no marques caminatas.", "Whatever you tick raises strength. Running always raises agility, and breathing exercises, intelligence. Steps give energy even if walks are not ticked."))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Exercise.entries.forEach { e -> Choice(e.label(language), e in s.exercise) { model.toggleExercise(e) } }
+        }
+    }
+}
+
 @Composable
 fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
     val status by model.healthStatus.collectAsStateWithLifecycle()
@@ -144,6 +157,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Language.entries.forEach { l -> Choice(l.label, l == language) { model.speak(l) } } }
             Muted(tr("Lo que ya está escrito en la crónica se queda como está.", "What is already written in the log stays as it is."))
         }
+        save.game?.let { ExerciseCard(model, it) }
         LookCard(model)
         SaveCards(model, hasGame = true)
         status?.let { HealthCard(it, model::refreshSoon) }
@@ -193,11 +207,10 @@ private fun DiaryPart(diary: Diary) {
 @Composable
 fun PrivacyText(modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Body(tr("Andanza lee cuatro datos de Health Connect y los usa solo para el juego:", "Andanza reads four kinds of data from Health Connect and uses them only for the game:"))
-        Body(tr("Pasos: suben los atributos y dan energía al héroe.", "Steps: they raise attributes and give the hero energy."))
-        Body(tr("Pisos subidos: suben la fuerza.", "Floors climbed: they raise strength."))
-        Body(tr("Entrenamientos (tipo y duración): suben atributos y dan energía.", "Workouts (type and duration): they raise attributes and give energy."))
-        Body(tr("Sueño (duración): da energía.", "Sleep (duration): it gives energy."))
+        Body(tr("Andanza lee tres datos de Health Connect y los usa solo para el juego:", "Andanza reads three kinds of data from Health Connect and uses them only for the game:"))
+        Body(tr("Pasos: dan energía al héroe, que la gasta en combatir.", "Steps: they give the hero energy, spent on fighting."))
+        Body(tr("Entrenamientos (tipo y duración): correr sube la agilidad, los ejercicios de respiración la inteligencia, y el ejercicio que elijas, la fuerza.", "Workouts (type and duration): running raises agility, breathing exercises raise intelligence, and the exercise you choose raises strength."))
+        Body(tr("Sueño (duración): decide la vida que tiene el héroe ese día.", "Sleep (duration): it decides how much health the hero has that day."))
         Body(tr("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.", "If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is encrypted and never leaves the phone."))
         Body(tr("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.", "If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. It asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it."))
         Body(tr("Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada por el camino (https), y la contraseña se guarda cifrada en el teléfono. Con Nextcloud, el juego no ve la tuya: tu servidor le da una propia, que se devuelve al desconectar. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.", "If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted on the way (https), and the password is kept encrypted on the phone. With Nextcloud, the game never sees yours: your server gives it one of its own, which is handed back when you disconnect. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it."))

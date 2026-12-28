@@ -1,11 +1,12 @@
 package io.github.noafs.andanza.ui
 
-import io.github.noafs.andanza.tr
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,23 +36,31 @@ import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.reading.Hardcover
 import io.github.noafs.andanza.reading.ReadingProblem
 import io.github.noafs.andanza.reading.ReadingState
+import io.github.noafs.andanza.tr
 import kotlin.math.roundToInt
 
-/** Los libros: lo que se está leyendo, los grimorios y los hechizos que salen de ellos. */
+/** Los libros: lo que se está leyendo, los terminados y lo que se saca de ellos. */
 @Composable
 fun BooksScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
     val state by model.reading.collectAsStateWithLifecycle()
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state is ReadingState.Connected) NowReadingCard(model, s) else if (s.library.loose > 0) LooseCard(model, s)
+        TechniquesCard(model, s)
         SpellsCard(model, s)
-        GrimoiresCard(model, s)
+        FinishedCard(model, s)
         ReadingCard(model)
     }
 }
 
-private fun nextSpell(model: GameViewModel, s: GameState) =
-    model.engine.spells.next(s)?.let { tr("El próximo libro que termines enseñará ${it.name}. ", "The next book you finish will teach ${it.name}. ") + spellText(it) }
-        ?: tr("Ya sabe todos los hechizos comunes. Cada libro que termines dará uno propio con su nombre.", "Knows every common spell. Each book you finish will give one of its own, named after it.")
+private fun nextBook(model: GameViewModel, s: GameState): String {
+    val spells = model.engine.spells
+    val hero = model.engine.content.hero(s.heroId)
+    val next = spells.next(s)
+    val technique = hero.techniques.getOrNull(spells.techniqueBooks(s))
+    val spell = next?.let { tr("el hechizo ${it.name}", "the spell ${it.name}") } ?: tr("un hechizo con su nombre", "a spell named after it")
+    val skill = technique?.let { tr("la técnica ${it.name}", "the technique ${it.name}") } ?: tr("mejores técnicas", "better techniques")
+    return tr("Del próximo libro que termines puede sacar $spell o $skill. Elige él, y tú puedes cambiarlo.", "From the next book you finish they can take $spell or $skill. The hero chooses, and you can change it.")
+}
 
 @Composable
 private fun NowReadingCard(model: GameViewModel, s: GameState) {
@@ -62,7 +71,7 @@ private fun NowReadingCard(model: GameViewModel, s: GameState) {
             if (b.pages > 0) Bar(b.title, "${(b.read / b.pages * 100).roundToInt().coerceIn(0, 100)}$percentSign", b.read / b.pages, Palette.sky, tr("Página ${number(b.read)} de ${number(b.pages)}", "Page ${number(b.read)} of ${number(b.pages)}"))
             else { Body(b.title); Muted(tr("Página ${number(b.read)}", "Page ${number(b.read)}")) }
         }
-        Muted(nextSpell(model, s))
+        Muted(nextBook(model, s))
     }
 }
 
@@ -71,24 +80,49 @@ private fun NowReadingCard(model: GameViewModel, s: GameState) {
 private fun LooseCard(model: GameViewModel, s: GameState) {
     val full = model.engine.content.rules.looseBookPages
     Card(tr("Lectura de tus tareas", "Reading from your tasks")) {
-        Bar(tr("Próximo grimorio", "Next grimoire"), tr("${number(s.library.loose)} de ${number(full)} páginas", "${number(s.library.loose)} of ${number(full)} pages"), s.library.loose / full, Palette.sky)
-        Muted(nextSpell(model, s))
+        Bar(tr("Próximo libro", "Next book"), tr("${number(s.library.loose)} de ${number(full)} páginas", "${number(s.library.loose)} of ${number(full)} pages"), s.library.loose / full, Palette.sky)
+        Muted(nextBook(model, s))
+    }
+}
+
+/** De cada libro terminado se saca un hechizo o una técnica, y se puede cambiar cuando se quiera. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FinishedCard(model: GameViewModel, s: GameState) {
+    val books = s.library.books
+    if (books.isEmpty()) return
+    val content = model.engine.content
+    fun className(heroId: String) = content.hero(heroId).region.let { id -> content.regions.first { it.id == id }.name }
+    val mine = content.hero(s.heroId).id
+    Card(tr("Libros terminados", "Finished books")) {
+        Muted(tr("Cada uno enseña un hechizo o una técnica de clase, y hace más fácil identificar objetos para siempre.", "Each one teaches a spell or a class technique, and makes identifying items easier for good."))
+        books.reversed().forEach { b ->
+            val title = b.title.ifEmpty { tr("Libro sin título", "Untitled book") }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Body(title)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val spell = b.spell?.let { id -> content.spells.firstOrNull { it.id == id }?.name } ?: tr("su eco", "its echo")
+                    Choice(tr("Hechizo: $spell", "Spell: $spell"), b.technique == null, Modifier.semantics { contentDescription = tr("Hechizo de $title", "Spell from $title") }) { model.manage { studyBook(it, b.bookId, technique = false) } }
+                    b.technique?.takeIf { it != mine }?.let { Choice(tr("Técnica de ${className(it)}", "${className(it)} technique"), true) { } }
+                    Choice(tr("Técnica de ${className(mine)}", "${className(mine)} technique"), b.technique == mine, Modifier.semantics { contentDescription = tr("Técnica de $title", "Technique from $title") }) { model.manage { studyBook(it, b.bookId, technique = true) } }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun GrimoiresCard(model: GameViewModel, s: GameState) {
-    val books = s.library.books
-    if (books.isEmpty()) return
-    val known = model.engine.spells.known(s).associateBy { it.id }
-    Card(tr("Grimorios", "Grimoires")) {
-        Muted(tr("Cada libro terminado enseña un hechizo.", "Every finished book teaches a spell."))
-        books.reversed().forEach { b ->
-            Column {
-                Body(b.title.ifEmpty { tr("Libro sin título", "Untitled book") })
-                Muted(b.spell?.let { tr("Enseñó ${known[it]?.name.orEmpty()}.", "Taught ${known[it]?.name.orEmpty()}.") } ?: tr("Dejó su propio eco.", "Left its own echo."))
-            }
-        }
+private fun TechniquesCard(model: GameViewModel, s: GameState) {
+    val spells = model.engine.spells
+    val known = spells.techniques(s)
+    if (known.isEmpty()) return
+    val content = model.engine.content
+    val hero = content.hero(s.heroId)
+    val extra = spells.techniqueBooks(s) - hero.techniques.size
+    Card(tr("Técnicas de ${model.engine.stats.calling(s).name}", "${model.engine.stats.calling(s).name} techniques")) {
+        Muted(tr("Las alterna con ${hero.skill.name}, gastando ${content.resource(hero).name.lowercase()}. No ocupan sitio.", "Alternated with ${hero.skill.name}, spending ${content.resource(hero).name.lowercase()}. They take up no slots."))
+        known.forEach { t -> Column { Text(t.name, style = MaterialTheme.typography.bodyMedium, color = Palette.ochre); Muted(techniqueText(content, hero, t)) } }
+        if (extra >= 0) Muted(tr("Las sabe todas. Cada libro de más las hace un ${(content.rules.techniqueRank * 100).roundToInt()}$percentSign mejores.", "Knows them all. Every further book makes them ${(content.rules.techniqueRank * 100).roundToInt()}$percentSign better."))
     }
 }
 
@@ -142,7 +176,7 @@ fun ReadingCard(model: GameViewModel) {
             var typing by remember { mutableStateOf(!model.canSignInToHardcover) }
             var key by remember { mutableStateOf("") }
             now.problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
-            Body(tr("Cada libro que termines es un grimorio y enseña un hechizo. El progreso se lee de tu cuenta de Hardcover.", "Every book you finish is a grimoire and teaches a spell. Progress is read from your Hardcover account."))
+            Body(tr("Cada libro que termines enseña un hechizo o una técnica, y ayuda a identificar objetos. El progreso se lee de tu cuenta de Hardcover.", "Every book you finish teaches a spell or a technique, and helps to identify items. Progress is read from your Hardcover account."))
             Muted(tr("El juego se lo pregunta a Hardcover por internet y no le envía nada de tu salud ni de tu partida.", "The game asks Hardcover over the internet and sends it nothing about your health or your game."))
             if (model.canSignInToHardcover) MainButton(tr("Conectar con Hardcover", "Connect to Hardcover"), onClick = model::connectHardcover)
             if (typing) {

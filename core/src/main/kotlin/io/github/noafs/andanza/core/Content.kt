@@ -7,18 +7,22 @@ import kotlinx.serialization.json.Json
 /** Atributos permanentes: solo suben, nunca bajan. */
 @Serializable
 enum class Attribute(private val es: String, private val en: String) {
-    VIGOR("Vigor", "Vigor"), FUERZA("Fuerza", "Strength"), DESTREZA("Destreza", "Dexterity"), TEMPLE("Temple", "Poise");
+    FUERZA("Fuerza", "Strength"), AGILIDAD("Agilidad", "Agility"), INTELIGENCIA("Inteligencia", "Intelligence");
 
     fun label(t: Language) = t(es, en)
 }
 
 /** Medidas diarias que llegan de los datos de salud. Los minutos y pasos son totales del día. */
 @Serializable
-enum class Metric {
-    STEPS, FLOORS, CARDIO_MIN, STRENGTH_MIN, CALM_MIN, SLEEP_MIN, READING_PAGES,
+enum class Metric { STEPS, EXERCISE_MIN, RUN_MIN, CALM_MIN, SLEEP_MIN, READING_PAGES }
 
-    /** Las dos siguientes las calcula el motor: cuántas clases de actividad hubo ese día y cuántos días seguidos van. */
-    VARIETY, STREAK,
+/** Clases de ejercicio. La persona elige cuáles suben la fuerza. */
+@Serializable
+enum class Exercise(private val es: String, private val en: String) {
+    STRENGTH("Pesas y fuerza", "Strength training"), YOGA("Yoga y estiramientos", "Yoga and stretching"), WALKING("Caminatas", "Walks and hikes"),
+    CYCLING("Bici", "Cycling"), SWIMMING("Natación", "Swimming"), OTHER("Otros deportes", "Other sports");
+
+    fun label(t: Language) = t(es, en)
 }
 
 /** Valores sobre los que pueden actuar héroes, familiares, edificios y posturas. */
@@ -39,8 +43,14 @@ enum class Stat {
 /** Talentos con efecto propio en combate. value es su fuerza. */
 @Serializable
 enum class SpecialType {
-    /** Con menos de media vida recibe menos daño (value = fracción que se resta). */
-    THICK_SKIN,
+    /** Se cura value de cada punto de daño que hace. */
+    LIFESTEAL,
+
+    /** Desvía value de los golpes. Cuando desvía o esquiva, contesta con medio golpe. */
+    COUNTER,
+
+    /** El enemigo no llega a pegar en los primeros value turnos. */
+    DISTANCE,
 
     /** El primer golpe de cada combate se multiplica por value. */
     FIRST_BLOW,
@@ -54,7 +64,7 @@ enum class SpecialType {
     /** Cada tres turnos, un golpe extra de value veces el ataque que ignora la defensa. */
     BOLT,
 
-    /** Cada turno, un golpe extra de value veces el ataque. */
+    /** Levanta a los que vence. Cada turno dan un golpe extra de value veces el ataque, y más cuantos más sean. */
     MINION,
 
     /** Siempre tiene ventaja de estilo. */
@@ -107,9 +117,9 @@ data class WeaponRule(val text: String, val speed: Double, val pierce: Double = 
 @Serializable
 data class Conversion(val metric: Metric, val attribute: Attribute, val per: Double, val points: Double, val dailyCap: Double)
 
-/** Mantenimiento: llegar a [full] da [energy]. Dentro de un mismo [group] cuenta solo la mejor medida. */
+/** Quien duerme [minutes] tiene ese día [life] de su vida. Entre un punto y otro va en línea recta. */
 @Serializable
-data class Upkeep(val group: String, val metric: Metric, val full: Double, val energy: Double)
+data class SleepPoint(val minutes: Double, val life: Double)
 
 /** Lo que gasta un personaje al pelear, de 0 a [FULL]. Empieza cada combate en [start]. */
 @Serializable
@@ -131,9 +141,9 @@ data class Resource(
     }
 }
 
-/** Un personaje: su aspecto, con qué recurso pelea, en qué lo gasta y en qué zona del mapa empieza. El nombre lo pone la persona. */
+/** Un personaje: su aspecto, con qué recurso pelea, en qué lo gasta y en qué zona del mapa empieza. Las [techniques] las aprende leyendo, por orden. El nombre lo pone la persona. */
 @Serializable
-data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight)
+data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight, val techniques: List<Spell>)
 
 @Serializable
 data class Special(val type: SpecialType, val value: Double)
@@ -149,11 +159,7 @@ data class Talent(
     val special: Special? = null,
 )
 
-/** Cada [per] unidades de [metric] dan [points] puntos de zona, hasta [dailyCap] unidades al día. */
-@Serializable
-data class RegionGain(val metric: Metric, val per: Double, val points: Double, val dailyCap: Double)
-
-/** Una zona del mapa de talentos. [gains] se suma a lo que dan todas las zonas; [weapons] va de peor a mejor. */
+/** Una zona del mapa de talentos, que es también una clase. Sus armas pegan según [main] y, si la tiene, [second]. [weapons] va de peor a mejor. */
 @Serializable
 data class Region(
     val id: String,
@@ -161,10 +167,10 @@ data class Region(
     val text: String,
     val style: Style,
     val weight: Weight,
-    val trains: String,
-    val gains: List<RegionGain>,
+    val main: Attribute,
     val weapons: List<String>,
     val talents: List<Talent>,
+    val second: Attribute? = null,
     /** Sus armas gastan flechas, si las hay. */
     val arrows: Boolean = false,
 )
@@ -182,6 +188,8 @@ data class Zone(
     val ground: String,
     val monsters: List<Monster>,
     val boss: Monster,
+    /** El nombre que recibe el jefe cuando se levanta y sigue a quien lo venció. */
+    val captain: String,
     val familiar: String? = null,
 )
 
@@ -259,6 +267,29 @@ data class Rules(
     val maxOfflineDays: Int,
     val attributeCurveBase: Double,
     val attributeCurvePower: Double,
+    /** Experiencia de cada combate ganado: la fija, lo que suma cada etapa y por cuánto se multiplica la de un jefe. */
+    val xpBase: Double,
+    val xpPerStage: Double,
+    val xpBoss: Double,
+    val levelCurveBase: Double,
+    val levelCurvePower: Double,
+    /** Lo que se aprende de una zona, y lo que aprende el familiar, con cada victoria. */
+    val practicePerWin: Double,
+    /** Cuánto cuentan las stats en el daño de una clase de una sola stat y en el de una de dos. */
+    val purePower: Double,
+    val mixedPower: Double,
+    val stepsPerEnergy: Double,
+    val stepsCap: Double,
+    val sleep: List<SleepPoint>,
+    val noSleepLife: Double,
+    /** Un día completo de movimiento para el poblado, si no crece con tareas. Basta con uno. */
+    val activeDay: Map<Metric, Double>,
+    /** Probabilidad de que se levante un vencido que no es jefe, y el golpe extra que da cada uno y cada capitán. */
+    val raiseChance: Double,
+    val raisedBlow: Double,
+    val captainBlow: Double,
+    /** Lo que mejoran las técnicas con cada libro de más, cuando ya se saben todas. */
+    val techniqueRank: Double,
     val monsterHp: Double,
     val monsterAttack: Double,
     val monsterDefense: Double,
@@ -298,18 +329,21 @@ data class Rules(
     val unknownMax: Int,
     /** Tandas de diez minutos para identificar, según la rareza. */
     val appraisalWork: List<Double>,
-    val appraisalPerPage: Double,
-    val appraisalPerSleepHour: Double,
+    /** Lo que se avanza por tanda sin haber leído nada, y lo que suman cada libro terminado y cada nivel de tasación. */
+    val appraisalPace: Double,
+    val appraisalPerBook: Double,
+    val appraisalPerSkill: Double,
     val blessedChance: Double,
     val cursedChance: Double,
     val blessedPower: Double,
     val cursedPower: Double,
     /** Días que tarda en irse una maldición, que baja con cada nivel del altar. Sin altar no se va. */
     val curseDays: Double,
-    /** Probabilidad de que lo maldito se le pegue al estudiarlo, y lo que baja con cada nivel de tasación. */
+    /** Probabilidad de que lo maldito se le pegue al estudiarlo, y lo que baja con cada nivel de tasación y cada libro. */
     val curseSticks: Double,
     val curseSticksPerSkill: Double,
-    /** Páginas que hacen un grimorio si solo se cuentan por etiquetas, sin saber de qué libro son. */
+    val curseSticksPerBook: Double,
+    /** Páginas que hacen un libro si solo se cuentan por etiquetas, sin saber de qué libro son. */
     val looseBookPages: Double,
     val booksPerSpellSlot: Int,
     /** Energía que da cada provisión, y cuántas caben sin huerto y por cada nivel del huerto. */
@@ -353,8 +387,6 @@ data class Rules(
 data class Content(
     val rules: Rules,
     val conversions: List<Conversion>,
-    val upkeep: List<Upkeep>,
-    val regionGains: List<RegionGain>,
     val resources: List<Resource>,
     val heroes: List<HeroType>,
     val regions: List<Region>,

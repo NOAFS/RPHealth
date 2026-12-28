@@ -8,21 +8,22 @@ después de publicar en una tienda.
 
 ## Cómo funciona
 
-- **Héroes:** ocho. Deciden el aspecto y por dónde se empieza, nada más. El nombre lo pone quien juega, y también puede cambiar el de aliados y familiares.
+- **Héroes:** nueve, tres por cada stat principal. Deciden el aspecto y por dónde se empieza, nada más. El nombre lo pone quien juega, y también puede cambiar el de aliados y familiares.
 - **Idiomas:** español e inglés. Se pregunta al empezar y se cambia en Ajustes.
 - **Copia de la partida:** en un archivo, o en Nextcloud u otro WebDAV. Se recupera desde Ajustes o al empezar.
 - **Temas:** claro, oscuro, el del sistema, AMOLED y tinta electrónica, con o sin animaciones.
-- **Mapa de talentos:** ocho zonas sin clases cerradas. Cada zona tiene su nivel, sus diez talentos y el tipo de actividad que le
-  rinde más. Se puede entrenar en cualquiera sin perder lo aprendido, y todas siguen subiendo con mejoras cada vez menores.
+- **Mapa de talentos:** nueve zonas sin clases cerradas. Cada zona tiene su nivel, que sube ganando combates, sus diez talentos y las stats
+  con las que pega. Se puede entrenar en cualquiera sin perder lo aprendido, y todas siguen subiendo con mejoras cada vez menores.
 - **Combinaciones:** aprender no tiene límite; llevar talentos al combate, sí. El héroe elige solo o se guardan mezclas propias.
 - **Armas:** una por zona, limitada por el nivel de esa zona. Con dos zonas entrenadas aparecen armas híbridas.
-- **Subidas permanentes:** pasos, pisos y entrenamientos suben vigor, fuerza, destreza y temple. Nunca bajan y tienen tope diario.
-- **Mantenimiento:** el sueño y el movimiento del día dan energía. Cada combate gasta. Sin energía, el héroe acampa y no pierde nada.
+- **Tres stats:** Fuerza sube con el ejercicio que elijas, Agilidad corriendo e Inteligencia meditando. Nunca bajan y tienen tope diario.
+- **Experiencia:** solo sale de combatir. Cada nivel da un punto, que va a la stat de la clase si no se reparte.
+- **Cada día:** los pasos dan energía, que se gasta en combatir; sin ella, el héroe acampa y no pierde nada. Lo que duermes decide cuánta vida tiene ese día.
 - **Camino:** ocho zonas de diez etapas con un jefe al final. Al perder, vuelve al último punto de control.
 - **Solo:** equipo, forja, familiares, encargos y la bajada diaria a la Sima se resuelven sin tocar nada.
-- **Recursos:** furia, resistencia, concentración, espíritu o maná según el personaje, y una habilidad propia que lo gasta. Los magos lanzan también con él los hechizos aprendidos.
-- **Hechizos:** cada libro terminado es un grimorio y enseña uno. Los usa cualquier héroe. Lleva pocos a la vez; elige solo o se le fijan.
-- **Objetos extraños:** parte del botín sale sin identificar. El héroe lo estudia solo; puede salir bendito o maldito. Cada maldición tiene su efecto y dura hasta que el altar la deshace.
+- **Recursos:** furia, resistencia, fe, concentración, espíritu o maná según el personaje, y una habilidad propia que lo gasta. Los magos lanzan también con él los hechizos aprendidos.
+- **Libros:** cada libro terminado enseña un hechizo o una técnica de clase, a elegir, y hace más fácil identificar objetos.
+- **Objetos extraños:** parte del botín sale sin identificar. El héroe lo estudia solo, muy despacio al principio; puede salir bendito o maldito. Cada maldición tiene su efecto y dura hasta que el altar la deshace.
 - **Combate a la vista:** el último combate se ve turno a turno, y la crónica resume cada uno.
 - **Peso:** armadura y botas de tela, cuero o metal, y armas ligeras, medias o pesadas. Cualquiera puede llevar cualquier peso: la tela deja lanzar más hechizos, el metal protege más y cansa.
 - **Camino con sorpresas:** trampas y secretos según su percepción, provisiones del huerto para no acampar y seis aliados que se unen al avanzar.
@@ -61,7 +62,7 @@ La versión de pruebas es otra app para Android, así que se empareja aparte.
 
 ## Lectura con Hardcover
 
-Cada libro terminado enseña un hechizo, y las páginas entrenan la zona de Arcanista. `reading/Hardcover.kt`
+Cada libro terminado enseña un hechizo o una técnica y facilita identificar objetos. `reading/Hardcover.kt`
 entra con el código de dispositivo de [Hardcover](https://docs.hardcover.app/api/oauth) o con una clave personal, y solo lee.
 El identificador del juego en Hardcover es `HARDCOVER_CLIENT_ID`, en `app/build.gradle.kts`. Al conectar no cuenta lo ya leído.
 

@@ -56,7 +56,7 @@ object Urdimbre {
             State.serializer(),
             State(
                 updated = Instant.ofEpochMilli(s.lastTick).toString(),
-                hero = Hero(s.heroName, engine.heroLevel(s), engine.heroProgress(s)),
+                hero = Hero(s.heroName, engine.heroLevel(s), engine.stats.progress(s)),
                 village = Village(level = levels.sum(), buildings = levels.count { it > 0 }),
             ),
         )

@@ -89,9 +89,9 @@ private fun PixelButton(text: String, modifier: Modifier, enabled: Boolean, fill
 
 /** Una opción de una lista corta. */
 @Composable
-fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
+fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
-        Modifier.minimumInteractiveComponentSize().border(2.dp, if (selected) Palette.ochre else Palette.line, pixelCorners)
+        modifier.minimumInteractiveComponentSize().border(2.dp, if (selected) Palette.ochre else Palette.line, pixelCorners)
             .selectable(selected, role = Role.RadioButton, onClick = onClick),
         shape = pixelCorners, color = if (selected) Palette.cardHigh else Palette.card, contentColor = if (selected) Palette.ochre else Palette.parchment,
     ) { Text(text, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge) }

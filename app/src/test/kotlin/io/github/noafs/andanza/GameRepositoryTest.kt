@@ -2,6 +2,7 @@ package io.github.noafs.andanza
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import io.github.noafs.andanza.core.DayHealth
+import io.github.noafs.andanza.core.Exercise
 import io.github.noafs.andanza.core.Metric
 import io.github.noafs.andanza.data.GameRepository
 import io.github.noafs.andanza.data.HealthConnectSource
@@ -28,7 +29,7 @@ class GameRepositoryTest {
     private var time = 1_800_000_000_000L
     private var failing = false
     private val health = object : HealthSource {
-        override suspend fun read(from: LocalDate, to: LocalDate): List<DayHealth> {
+        override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth> {
             if (failing) throw SecurityException("sin permiso")
             return listOf(DayHealth(to.toString(), mapOf(Metric.STEPS to 8000.0)))
         }
@@ -38,17 +39,17 @@ class GameRepositoryTest {
 
     @Test
     fun `la partida sobrevive a cerrar la app`() = runBlocking {
-        repository().run { start("roble"); sync(); time += 5 * 3_600_000; assertNotNull(sync()) }
+        repository().run { start("egida"); sync(); time += 5 * 3_600_000; assertNotNull(sync()) }
         val saved = repository().also { it.ensureLoaded() }.save.value!!.game!!
-        assertEquals("roble", saved.heroId)
+        assertEquals("egida", saved.heroId)
         assertTrue(saved.totals.victories > 0)
-        assertTrue(saved.attributePoints.values.sum() > 0)
+        assertTrue(saved.xp > 0)
     }
 
     @Test
     fun `si falla la lectura no se juega el tiempo y luego se recupera`() = runBlocking {
         val r = repository()
-        r.start("roble")
+        r.start("egida")
         val before = r.save.value
         failing = true
         time += 10 * 3_600_000
@@ -63,7 +64,7 @@ class GameRepositoryTest {
     fun `sin noticias de las tareas el poblado vuelve a crecer con la actividad`() = runBlocking {
         var reading: Reading = Reading.Days(emptyList())
         val r = GameRepository(file, health, tasks = { reading }, clock = { time })
-        r.start("roble", "Ana")
+        r.start("egida", "Ana")
         r.sync()
         assertEquals(0.0, r.save.value!!.game!!.village.growth, 0.0)
         reading = Reading.Later
@@ -85,9 +86,23 @@ class GameRepositoryTest {
     }
 
     @Test
-    fun `caminar no cuenta dos veces`() {
-        assertNull(HealthConnectSource.exerciseMetric(ExerciseSessionRecord.EXERCISE_TYPE_WALKING))
-        assertEquals(Metric.CARDIO_MIN, HealthConnectSource.exerciseMetric(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING))
-        assertEquals(Metric.CALM_MIN, HealthConnectSource.exerciseMetric(ExerciseSessionRecord.EXERCISE_TYPE_YOGA))
+    fun `solo cuenta como ejercicio lo que se ha elegido`() {
+        fun of(type: Int, vararg e: Exercise) = HealthConnectSource.metricOf(type, e.toSet())
+        assertNull(of(ExerciseSessionRecord.EXERCISE_TYPE_WALKING, Exercise.STRENGTH))
+        assertEquals(Metric.EXERCISE_MIN, of(ExerciseSessionRecord.EXERCISE_TYPE_WALKING, Exercise.WALKING))
+        assertEquals(Metric.EXERCISE_MIN, of(ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING, Exercise.STRENGTH))
+        assertEquals(Metric.RUN_MIN, of(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING))
+        assertEquals(Metric.CALM_MIN, of(ExerciseSessionRecord.EXERCISE_TYPE_GUIDED_BREATHING))
+    }
+
+    @Test
+    fun `una partida de la version anterior se abre sin perder nada`() = runBlocking {
+        val old = File("../core/src/test/resources/partida-5.json").readText()
+        file.writeText("""{"game":$old}""")
+        val r = repository()
+        r.ensureLoaded()
+        val game = r.save.value!!.game!!
+        assertEquals(6, game.version)
+        assertTrue(game.xp > 0 && game.totals.victories > 0)
     }
 }

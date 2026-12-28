@@ -4,7 +4,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,9 +14,9 @@ class EngineTest {
     private val hour = 3_600_000L
     private val start = day0.atTime(8, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
     private fun date(offset: Int) = day0.plusDays(offset.toLong()).toString()
-    private fun game(hero: String = "roble") = engine.newGame(hero, start, seed = 7)
+    private fun game(hero: String = "egida") = engine.newGame(hero, start, seed = 7)
     private fun health(offset: Int, vararg m: Pair<Metric, Double>) = listOf(DayHealth(date(offset), mapOf(*m)))
-    private val fullDay = arrayOf(Metric.STEPS to 9000.0, Metric.SLEEP_MIN to 480.0, Metric.FLOORS to 10.0)
+    private val fullDay = arrayOf(Metric.STEPS to 9000.0, Metric.EXERCISE_MIN to 30.0, Metric.RUN_MIN to 10.0, Metric.SLEEP_MIN to 480.0)
 
     private val levels = mapOf("esencial" to LevelRule(6, true), "importante" to LevelRule(3, false), "opcional" to LevelRule(1, false))
     private fun tasks(offset: Int, essential: Int, important: Int = 0, updated: Long = 1, rest: Boolean = false) = listOf(
@@ -48,15 +47,17 @@ class EngineTest {
 
     @Test
     fun `hay techo diario`() {
-        val a = engine.creditHealth(game(), health(0, Metric.STEPS to 15000.0), start)
-        val b = engine.creditHealth(game(), health(0, Metric.STEPS to 60000.0), start)
+        fun day(steps: Double, minutes: Double) = engine.creditHealth(game(), health(0, Metric.STEPS to steps, Metric.EXERCISE_MIN to minutes), start)
+        val a = day(15_000.0, 90.0)
+        val b = day(60_000.0, 600.0)
         assertEquals(a.attributePoints, b.attributePoints)
+        assertEquals(a.energy, b.energy, 0.0)
     }
 
     @Test
-    fun `los dias anteriores a la partida dan atributos pero no energia, y los muy antiguos o futuros nada`() {
+    fun `los dias anteriores a la partida dan stats pero no energia, y los muy antiguos o futuros nada`() {
         val before = engine.creditHealth(game(), health(-3, *fullDay), start)
-        assertTrue(before.attributePoints.getValue(Attribute.VIGOR) > 0)
+        assertTrue(before.attributePoints.getValue(Attribute.FUERZA) > 0)
         assertEquals(game().energy, before.energy, 0.0)
         assertEquals(game(), engine.creditHealth(game(), health(-20, *fullDay), start))
         assertEquals(game(), engine.creditHealth(game(), health(1, *fullDay), start))
@@ -219,12 +220,55 @@ class EngineTest {
     }
 
     @Test
-    fun `el progreso del heroe va de cero a uno y sube hasta el nivel siguiente`() {
+    fun `los pasos son energia y nada mas`() {
+        val s = engine.creditHealth(game(), health(0, Metric.STEPS to 8000.0), start)
+        assertEquals(game().energy + 80, s.energy, 1e-9)
+        assertEquals(0.0, s.attributePoints.values.sum(), 0.0)
+        assertEquals("dormir no da energía", game().energy, engine.creditHealth(game(), health(0, Metric.SLEEP_MIN to 480.0), start).energy, 0.0)
+    }
+
+    @Test
+    fun `cada actividad sube su stat`() {
+        fun ups(m: Metric) = engine.creditHealth(game(), health(0, m to 30.0), start).attributePoints.filterValues { it > 0 }.keys
+        assertEquals(setOf(Attribute.FUERZA), ups(Metric.EXERCISE_MIN))
+        assertEquals(setOf(Attribute.AGILIDAD), ups(Metric.RUN_MIN))
+        assertEquals(setOf(Attribute.INTELIGENCIA), ups(Metric.CALM_MIN))
+        assertEquals(emptySet<Attribute>(), ups(Metric.READING_PAGES))
+    }
+
+    @Test
+    fun `lo dormido es el tope de vida de ese dia`() {
+        val full = engine.heroFighter(engine.creditHealth(game(), health(0, Metric.SLEEP_MIN to 450.0), start)).maxHp
+        fun life(minutes: Double, day: Int = 0) = engine.heroFighter(engine.creditHealth(game(), health(day, Metric.SLEEP_MIN to minutes), start)).maxHp / full
+        for ((minutes, part) in listOf(600.0 to 1.0, 405.0 to 0.9, 360.0 to 0.8, 300.0 to 0.65, 240.0 to 0.5, 60.0 to 0.5)) assertEquals("$minutes", part, life(minutes), 1e-9)
+        assertEquals("sin datos", 0.8, engine.heroFighter(game()).maxHp / full, 1e-9)
+        assertEquals("hasta que llega lo de hoy vale lo de ayer", 0.5, life(200.0, day = -1), 1e-9)
+    }
+
+    @Test
+    fun `la experiencia sale solo de los combates y cada nivel da un punto`() {
+        assertEquals(0.0, engine.creditHealth(game(), health(0, *fullDay), start).xp, 0.0)
+        val played = engine.advance(game(), start + 3 * hour)
+        assertTrue(played.xp > 0)
+        assertEquals(played.fights.sumOf { it.xp }.toDouble(), played.xp, played.fights.size / 2.0)
+        assertTrue(played.chronicle.any { it.kind == EventKind.LEVEL })
+        val s = game().copy(xp = 900.0)
+        val level = engine.heroLevel(s)
+        assertEquals("sin tocar nada van a la de su clase", level - 1, engine.stats.of(s, Attribute.FUERZA))
+        val given = engine.stats.give(s, Attribute.INTELIGENCIA, 2)
+        assertEquals(listOf(level - 3, 0, 2), Attribute.entries.map { engine.stats.of(given, it) })
+        assertEquals("no se puede repartir lo que no hay", level - 1, engine.stats.of(engine.stats.give(s, Attribute.AGILIDAD, 99), Attribute.AGILIDAD))
+        assertEquals("quitar lo devuelve", s, engine.stats.give(given, Attribute.INTELIGENCIA, 0))
+        assertEquals("y siguen a su personaje", level - 1, engine.stats.of(engine.chooseHero(s, "tinta"), Attribute.INTELIGENCIA))
+    }
+
+    @Test
+    fun `el progreso del nivel va de cero a uno`() {
         var last = 1 to 0.0
-        for (points in 0..4000 step 5) {
-            val s = game().copy(attributePoints = Attribute.entries.associateWith { points / 4.0 + it.ordinal * 7 })
-            val now = engine.heroLevel(s) to engine.heroProgress(s)
-            assertTrue("$last $now", now.second in 0.0..1.0 && now.first >= last.first)
+        for (xp in 0..9000 step 7) {
+            val s = game().copy(xp = xp.toDouble())
+            val now = engine.heroLevel(s) to engine.stats.progress(s)
+            assertTrue("$last $now", now.second in 0.0..1.0 && (now.first > last.first || now.first == last.first && now.second >= last.second))
             last = now
         }
     }
@@ -247,6 +291,8 @@ class EngineTest {
         assertEquals("todo lo que se gasta se recoge y al revés", trades.flatMap { it.gathers.keys }.toSet(), trades.flatMap { t -> t.recipes.flatMap { it.cost.keys } }.toSet())
         assertEquals(c.materials.map { it.id }.toSet(), trades.flatMap { it.gathers.keys }.toSet())
         assertEquals("cada atributo se puede entrenar", Attribute.entries.toSet(), c.conversions.map { it.attribute }.toSet())
-        assertFalse(c.upkeep.none { it.group == Engine.ACTIVITY_GROUP } || c.upkeep.none { it.group == Engine.REST_GROUP })
+        for (a in Attribute.entries) assertEquals("tres clases de ${a.name}, una pura", listOf(false, true, true), c.regions.filter { it.main == a }.map { it.second != null }.sorted())
+        assertTrue(c.regions.none { it.second == it.main })
+        assertEquals("todas las armas las hace alguien", c.regions.map { it.id }.toSet(), trades.flatMap { t -> t.recipes.flatMap { it.regions } }.toSet())
     }
 }

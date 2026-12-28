@@ -105,6 +105,7 @@ fun resourceColor(id: String?): Color = when (id) {
     "resistencia" -> Palette.moss
     "concentracion" -> Palette.parchment
     "espiritu" -> Palette.violet
+    "fe" -> Palette.ochre
     else -> Palette.sky
 }
 

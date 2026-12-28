@@ -30,6 +30,7 @@ import io.github.noafs.andanza.core.Aura
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
+import io.github.noafs.andanza.core.HeroStatus
 import io.github.noafs.andanza.core.Item
 import io.github.noafs.andanza.core.Metric
 import io.github.noafs.andanza.core.Stat
@@ -62,13 +63,19 @@ fun AuraNote(engine: Engine, s: GameState, item: Item) {
     }
 }
 
+/** Cuánto más deprisa va que quien no ha leído nada: «×2,4». */
+private fun pace(engine: Engine, s: GameState): String {
+    val times = engine.relics.pace(s.copy(status = HeroStatus.FIGHTING)) / engine.content.rules.appraisalPace
+    return "×" + String.format(java.util.Locale.forLanguageTag(tr("es-ES", "en-US")), "%.1f", times)
+}
+
 @Composable
 fun UnknownCard(model: GameViewModel, s: GameState) {
     if (s.unknown.isEmpty() && s.appraisal.practice == 0.0) return
     val engine = model.engine
     var risk by remember { mutableStateOf<Item?>(null) }
     Card(tr("Sin identificar", "Unidentified")) {
-        Muted(tr("Tasación, nivel ${engine.relics.skill(s)}. Los estudia de uno en uno; leer, dormir y sentarse junto al fuego lo aceleran. Si algo está maldito, puede pegársele: ahora, ${(engine.relics.sticks(s) * 10).roundToInt()} de cada 10 veces.", "Appraisal, level ${engine.relics.skill(s)}. Studied one at a time; reading, sleeping and sitting by the fire speed it up. If something is cursed it may latch on: right now, ${(engine.relics.sticks(s) * 10).roundToInt()} out of 10 times."))
+        Muted(tr("Tasación, nivel ${engine.relics.skill(s)}. Los estudia de uno en uno; cada libro que terminas lo hace más fácil para siempre, y junto al fuego cunde el doble. Ahora va a ${pace(engine, s)} del ritmo con que empezó. Si algo está maldito, puede pegársele: ahora, ${(engine.relics.sticks(s) * 10).roundToInt()} de cada 10 veces.", "Appraisal, level ${engine.relics.skill(s)}. Studied one at a time; every book you finish makes it easier for good, and it goes twice as fast by the fire. The pace is now ${pace(engine, s)} what it was at the start. If something is cursed it may latch on: right now, ${(engine.relics.sticks(s) * 10).roundToInt()} out of 10 times."))
         if (s.unknown.isEmpty()) Body(tr("Ahora no tiene nada que estudiar.", "Nothing to study right now."))
         s.unknown.forEachIndexed { i, item ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

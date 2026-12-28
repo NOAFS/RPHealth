@@ -24,7 +24,7 @@ data class Item(
 data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY, CURSE, NEIGHBOR, WORK }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY, CURSE, NEIGHBOR, WORK, LEVEL }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
@@ -32,7 +32,7 @@ data class Event(val time: Long, val kind: EventKind, val text: String, val coun
 
 /** Un combate acabado, para la crónica. El texto se escribe al enseñarlo. */
 @Serializable
-data class Fight(val time: Long, val stage: Int, val won: Boolean, val lost: Int, val gold: Long = 0, val iron: Long = 0)
+data class Fight(val time: Long, val stage: Int, val won: Boolean, val lost: Int, val gold: Long = 0, val iron: Long = 0, val xp: Int = 0)
 
 /** El último combate, turno a turno, para poder verlo. */
 @Serializable
@@ -92,7 +92,7 @@ data class DayHealth(val date: String, val metrics: Map<Metric, Double>)
 data class DayLedger(
     val metrics: Map<Metric, Double> = emptyMap(),
     val attributePoints: Map<Attribute, Double> = emptyMap(),
-    val upkeepEnergy: Double = 0.0,
+    val energy: Double = 0.0,
     val villageGrowth: Double = 0.0,
     /** La parte ganada moviéndose. Las tareas no la quitan: ese día cuenta lo que más haya aportado. */
     val activityGrowth: Double = 0.0,
@@ -132,7 +132,13 @@ data class GameState(
     val heroName: String? = null,
     /** Nombres cambiados de aliados y familiares, por su id. */
     val names: Map<String, String> = emptyMap(),
+    /** Lo que se ha ganado entrenando. */
     val attributePoints: Map<Attribute, Double> = emptyMap(),
+    val xp: Double = 0.0,
+    /** Puntos de nivel repartidos a mano. Los demás van a la stat de su clase. */
+    val given: Map<Attribute, Int> = emptyMap(),
+    /** Qué ejercicio sube la fuerza. */
+    val exercise: Set<Exercise> = setOf(Exercise.STRENGTH),
     val energy: Double,
     val hpFraction: Double = 1.0,
     val restTicks: Int = 0,
@@ -172,6 +178,8 @@ data class GameState(
     val unknown: List<Item> = emptyList(),
     val appraisal: Appraisal = Appraisal(),
     val provisions: Double = 0.0,
+    /** Los vencidos que se han levantado para seguirle, como «linde/0». */
+    val raised: Set<String> = emptySet(),
     /** Combates ganados junto a cada aliado reclutado. */
     val allies: Map<String, Double> = emptyMap(),
     /** null: va el que tenga más nivel. */
@@ -200,6 +208,6 @@ data class GameState(
     fun build(): Build? = activeBuild?.let(builds::getOrNull)
 
     companion object {
-        const val VERSION = 5
+        const val VERSION = 6
     }
 }

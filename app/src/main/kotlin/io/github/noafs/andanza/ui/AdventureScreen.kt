@@ -146,7 +146,7 @@ private fun NowCard(engine: Engine, s: GameState) {
                 } + tr(" Gana unas ${(chance * 10).roundToInt()} de cada 10 veces.", " Wins about ${(chance * 10).roundToInt()} out of 10 times."),
             )
             HeroStatus.RESTING -> Body(tr("Vuelve al camino en ${s.restTicks * engine.content.rules.minutesPerFight} minutos.", "Back on the road in ${s.restTicks * engine.content.rules.minutesPerFight} minutes."))
-            HeroStatus.CAMPING -> Body(tr("Se ha quedado sin energía. Dormir y moverte la recargan, y cada día trae un poco.", "Out of energy. Sleeping and moving recharge it, and every day brings a little."))
+            HeroStatus.CAMPING -> Body(tr("Se ha quedado sin energía. Tus pasos la recargan, y cada día trae un poco.", "Out of energy. Your steps recharge it, and every day brings a little."))
         }
         engine.relics.curses(s).forEach { c -> Text(tr("Maldición: ", "Curse: ") + "${c.label(language)}. ${c.text(language)}", style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
         val cap = engine.energyCap(s)
@@ -161,16 +161,20 @@ private fun NowCard(engine: Engine, s: GameState) {
 
 @Composable
 private fun TodayCard(engine: Engine, s: GameState, day: DayLedger, date: String) {
-    val upkeep = engine.upkeepEnergy(day.metrics)
+    val stats = engine.stats
     fun metric(m: Metric) = day.metrics[m] ?: 0.0
     Card(tr("Hoy", "Today")) {
-        val rest = engine.upkeepMax(Engine.REST_GROUP)
-        val move = engine.upkeepMax(Engine.ACTIVITY_GROUP)
-        Bar(tr("Descanso", "Rest"), sleepText(metric(Metric.SLEEP_MIN)), (upkeep[Engine.REST_GROUP] ?: 0.0) / rest, Palette.sky, tr("+${number(upkeep[Engine.REST_GROUP] ?: 0.0)} de ${number(rest)} de energía", "+${number(upkeep[Engine.REST_GROUP] ?: 0.0)} of ${number(rest)} energy"))
-        Bar(tr("Movimiento", "Movement"), tr("${number(metric(Metric.STEPS))} pasos", "${number(metric(Metric.STEPS))} steps"), (upkeep[Engine.ACTIVITY_GROUP] ?: 0.0) / move, Palette.moss, tr("+${number(upkeep[Engine.ACTIVITY_GROUP] ?: 0.0)} de ${number(move)} de energía", "+${number(upkeep[Engine.ACTIVITY_GROUP] ?: 0.0)} of ${number(move)} energy"))
-        val points = day.attributePoints.values.sum()
-        if (points > 0) Muted(tr("Hoy has ganado ${number(points)} puntos de atributo, para siempre.", "You have earned ${number(points)} attribute points today, for good."))
-        Text(tr("Encargos", "Errands"), style = MaterialTheme.typography.titleMedium)
+        val sleep = metric(Metric.SLEEP_MIN)
+        val life = stats.life(sleep)
+        val share = "${(life * 100).roundToInt()}$percentSign"
+        Bar(tr("Sueño", "Sleep"), sleepText(sleep), if (sleep > 0) life else 0.0, Palette.sky, if (sleep > 0) tr("Hoy tiene el $share de su vida.", "Today they have $share of their health.") else tr("Hasta que llegue, vale lo de anoche. Sin datos, tiene el $share de su vida.", "Until it arrives, last night's counts. With no data, they have $share of their health."))
+        val energy = stats.stepEnergy(day.metrics)
+        Bar(tr("Pasos", "Steps"), number(metric(Metric.STEPS)), energy / stats.stepEnergyMax, Palette.moss, tr("+${number(energy)} de ${number(stats.stepEnergyMax)} de energía", "+${number(energy)} of ${number(stats.stepEnergyMax)} energy"))
+        val trained = day.attributePoints.filterValues { it >= 1 }.keys.joinToString(tr(" y ", " and ")) { it.label(language).lowercase() }
+        if (trained.isNotEmpty()) Muted(tr("Lo entrenado hoy sube $trained, para siempre.", "Today's training raises $trained, for good."))
+        // Otro guiño, solo para el Umbrío.
+        val isUmbral = engine.stats.calling(s).id == "umbrio"
+        Text(if (isUmbral) tr("Encargos para dejar de ser débil", "Errands to stop being weak") else tr("Encargos", "Errands"), style = MaterialTheme.typography.titleMedium)
         Muted(tr("Se cobran solos al cumplirlos.", "Rewards are collected automatically."))
         engine.missionsFor(date).forEach { MissionRow(it, it.id in day.missionsDone, metric(it.metric)) }
     }

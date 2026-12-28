@@ -29,6 +29,8 @@ data class Fighter(
     val specials: Map<SpecialType, Double> = emptyMap(),
     /** Por la ventaja o desventaja de estilo. */
     val edge: Double = 1.0,
+    /** Golpe extra de los que ha levantado, en veces su ataque. */
+    val retinue: Double = 0.0,
     /** Golpe extra del aliado cada turno, en veces el ataque del héroe. */
     val ally: Double = 0.0,
     /** Se lanzan por turno, uno cada [spellEvery] rondas. */
@@ -73,6 +75,7 @@ object Combat {
         val resource = hero.resource
         var power = resource?.start ?: 0.0
         var used = 0
+        var answer = 0.0
         // Cualquier arma golpea en el primer turno.
         var swing = 1 - hero.speed
         var strikes = 0
@@ -86,7 +89,7 @@ object Combat {
             repeat(strikes) { blow += hit(hero, monster, rng) / hero.speed }
             if (round == 1) specials[SpecialType.FIRST_BLOW]?.let { blow *= it }
             specials[SpecialType.RAGE]?.let { blow *= 1 + it * (1 - (hp / hero.maxHp).coerceIn(0.0, 1.0)) }
-            specials[SpecialType.MINION]?.let { blow += hero.attack * hero.edge * it * 100 / (100 + monster.defense) }
+            blow += hero.attack * hero.edge * hero.retinue * 100 / (100 + monster.defense)
             blow += hero.attack * hero.ally * 100 / (100 + monster.defense)
             if (round % BOLT_EVERY == 0) specials[SpecialType.BOLT]?.let { blow += hero.attack * hero.edge * it }
             var shield = 1.0
@@ -112,15 +115,23 @@ object Combat {
                 if (cast == null) cast = spell
             }
             if (resource != null && strikes > 0 && blow > 0) power = min(Resource.FULL, power + resource.perHit * strikes / hero.speed)
+            // La respuesta al golpe que paró en el turno anterior.
+            blow += answer
+            answer = 0.0
             enemy -= blow
+            specials[SpecialType.LIFESTEAL]?.let { hp = min(hero.maxHp, hp + blow * it * hero.healing) }
             if (enemy <= 0) {
                 note(cast)
                 return FightResult(true, hp, round)
             }
 
             var taken = hit(monster, hero, rng) * shield * weakened * hero.brittle
+            specials[SpecialType.COUNTER]?.let {
+                if (rng.nextDouble() < it) taken = 0.0
+                if (taken == 0.0) answer = hero.attack * hero.edge / 2 * 100 / (100 + monster.defense)
+            }
+            specials[SpecialType.DISTANCE]?.let { if (round <= it) taken = 0.0 }
             if (resource != null && taken > 0) power = (power + resource.perWound).coerceIn(0.0, Resource.FULL)
-            specials[SpecialType.THICK_SKIN]?.let { if (hp < hero.maxHp / 2) taken *= 1 - it }
             hp -= taken + hero.maxHp * hero.bleed
             if (!windUsed && hp > 0 && hp < hero.maxHp / 4) specials[SpecialType.SECOND_WIND]?.let {
                 heal(it)

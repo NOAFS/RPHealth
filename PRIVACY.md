@@ -1,13 +1,12 @@
 # Política de privacidad de Andanza
 
-Andanza lee cuatro datos de Health Connect y los usa solo para el juego:
+Andanza lee tres datos de Health Connect y los usa solo para el juego:
 
 | Dato | Para qué se usa |
 | --- | --- |
-| Pasos | Suben los atributos y dan energía al héroe |
-| Pisos subidos | Suben la fuerza |
-| Entrenamientos (tipo y duración) | Suben atributos y dan energía |
-| Sueño (duración) | Da energía |
+| Pasos | Dan energía al héroe |
+| Entrenamientos (tipo y duración) | Correr sube la agilidad, los ejercicios de respiración la inteligencia, y el ejercicio que elijas, la fuerza |
+| Sueño (duración) | Decide la vida que tiene el héroe ese día |
 
 Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas.
 Nunca sus nombres. Si en Urdimbre eliges compartir alguna
@@ -29,14 +28,13 @@ Si guardas una copia de la partida en un archivo o la conectas con tu nube (Next
 
 # Andanza privacy policy
 
-Andanza reads four kinds of data from Health Connect and uses them only for the game:
+Andanza reads three kinds of data from Health Connect and uses them only for the game:
 
 | Data | What it is used for |
 | --- | --- |
-| Steps | They raise attributes and give the hero energy |
-| Floors climbed | They raise strength |
-| Workouts (type and duration) | They raise attributes and give energy |
-| Sleep (duration) | It gives energy |
+| Steps | They give the hero energy |
+| Workouts (type and duration) | Running raises agility, breathing exercises raise intelligence, and the exercise you choose raises strength |
+| Sleep (duration) | It decides how much health the hero has that day |
 
 If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is off until you connect it, it is encrypted and it never leaves the phone.
 

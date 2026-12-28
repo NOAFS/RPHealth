@@ -10,17 +10,17 @@ import org.junit.Test
  * Con `./gradlew :core:test --tests '*BalanceTest*' -i` se ve el progreso de cada perfil.
  */
 class BalanceTest {
-    private val little = mapOf(Metric.STEPS to 3000.0, Metric.SLEEP_MIN to 360.0, Metric.FLOORS to 2.0)
-    private val average = mapOf(Metric.STEPS to 8000.0, Metric.SLEEP_MIN to 430.0, Metric.FLOORS to 8.0, Metric.CARDIO_MIN to 12.0)
+    private val little = mapOf(Metric.STEPS to 3000.0, Metric.SLEEP_MIN to 360.0)
+    private val average = mapOf(Metric.STEPS to 8000.0, Metric.SLEEP_MIN to 430.0, Metric.EXERCISE_MIN to 8.0, Metric.RUN_MIN to 6.0, Metric.CALM_MIN to 4.0)
     private val active = mapOf(
-        Metric.STEPS to 13000.0, Metric.SLEEP_MIN to 460.0, Metric.FLOORS to 20.0,
-        Metric.CARDIO_MIN to 35.0, Metric.STRENGTH_MIN to 20.0, Metric.CALM_MIN to 8.0,
+        Metric.STEPS to 13000.0, Metric.SLEEP_MIN to 460.0,
+        Metric.RUN_MIN to 35.0, Metric.EXERCISE_MIN to 20.0, Metric.CALM_MIN to 8.0,
     )
     private val storyLength = Content.default.zones.size * Content.default.rules.stagesPerZone
 
     @Test
     fun `mas actividad llega mas lejos`() {
-        val reached = listOf(emptyMap(), little, average, active).map { play(it, "roble", 90).last() }
+        val reached = listOf(emptyMap(), little, average, active).map { play(it, "egida", 90).last() }
         assertTrue("$reached", reached.zipWithNext().all { (a, b) -> a < b })
     }
 
@@ -39,9 +39,22 @@ class BalanceTest {
     }
 
     @Test
+    fun `entrenar lo suyo se nota en cada clase`() {
+        val sports = mapOf(Attribute.FUERZA to Metric.EXERCISE_MIN, Attribute.AGILIDAD to Metric.RUN_MIN, Attribute.INTELIGENCIA to Metric.CALM_MIN)
+        val walks = mapOf(Metric.STEPS to 8000.0, Metric.SLEEP_MIN to 430.0)
+        for (hero in Content.default.heroes) {
+            val region = Content.default.regions.first { it.id == hero.region }
+            fun far(more: Map<Metric, Double>) = (1..3).map { play(walks + more, hero.id, 60, seed = it * 977L).takeLast(30).average() }.average()
+            val trained = far(mapOf(sports.getValue(region.main) to 30.0))
+            val idle = far(emptyMap())
+            assertTrue("${hero.id}: entrenando $trained, solo andando $idle", trained > idle * 1.1)
+        }
+    }
+
+    @Test
     fun `ningun peso deja atras a un personaje`() {
         for (hero in Content.default.heroes) {
-            val reached = Weight.entries.associateWith { w -> (1..3).map { play(average, hero.id, 60, w, it * 977L).last() }.average() }
+            val reached = Weight.entries.associateWith { w -> (1..4).map { play(average, hero.id, 60, w, it * 977L).takeLast(30).average() }.average() }
             assertTrue("${hero.id}: $reached", reached.values.min() >= reached.values.max() * 0.8)
         }
     }

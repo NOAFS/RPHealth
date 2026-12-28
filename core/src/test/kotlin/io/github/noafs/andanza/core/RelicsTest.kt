@@ -11,14 +11,14 @@ class RelicsTest {
     private val day0 = LocalDate.of(2027, 1, 10)
     private val start = day0.atTime(8, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
     private val hour = 3_600_000L
-    private fun game() = engine.newGame("roble", start, seed = 7).copy(energy = 0.0, provisions = 0.0)
+    private fun game() = engine.newGame("egida", start, seed = 7).copy(energy = 0.0, provisions = 0.0)
     private fun boots(aura: Aura, level: Int = 20) = Item(Slot.BOTAS, 0, level, aura = aura)
 
     @Test
     fun `identifica solo y se pone lo que merece la pena`() {
         val s = game().copy(unknown = listOf(boots(Aura.BLESSED)))
         assertEquals("mientras no se sepa, no se lo pone", null, engine.advance(s, start + hour / 2).gear[Slot.BOTAS])
-        val after = engine.advance(s, start + 4 * hour)
+        val after = engine.advance(s, start + 5 * hour)
         assertEquals(boots(Aura.BLESSED), after.gear[Slot.BOTAS])
         assertTrue(after.unknown.isEmpty() && after.appraisal.practice > 0)
         assertTrue(after.chronicle.any { it.kind == EventKind.RELIC && "bendito" in it.text })
@@ -28,13 +28,13 @@ class RelicsTest {
     fun `lo maldito a veces se pega y a veces se deshace a tiempo`() {
         fun stuck(practice: Double) = (1L..300L).count { seed ->
             val s = game().copy(rng = seed, unknown = listOf(boots(Aura.CURSED)), gear = mapOf(Slot.BOTAS to boots(Aura.NORMAL, 30)), appraisal = Appraisal(practice = practice))
-            val after = engine.advance(s, start + 4 * hour)
+            val after = engine.advance(s, start + 5 * hour)
             val boots = after.gear.getValue(Slot.BOTAS)
             if (boots.aura == Aura.CURSED) assertEquals("no pierde lo que llevaba", boots(Aura.NORMAL, 30), boots.covers) else assertTrue(after.iron > 0)
             boots.aura == Aura.CURSED
         }
-        assertTrue("${stuck(0.0)}", stuck(0.0) in 140..220)
-        assertTrue("con práctica, menos: ${stuck(300.0)}", stuck(300.0) in 10..60)
+        assertTrue("${stuck(0.0)}", stuck(0.0) in 195..255)
+        assertTrue("con práctica, menos: ${stuck(300.0)}", stuck(300.0) in 45..105)
     }
 
     @Test
@@ -75,11 +75,15 @@ class RelicsTest {
     }
 
     @Test
-    fun `leer y dormir aceleran`() {
+    fun `sin leer cuesta identificar y cada libro lo hace mas facil para siempre`() {
         val s = game().copy(unknown = listOf(boots(Aura.NORMAL).copy(rarity = 4)))
+        fun read(n: Int) = s.copy(library = s.library.copy(books = List(n) { BookSpell("$it", "", "2027-01-01", SpellEffect.BOLT, 0.3) }))
+        fun days(x: GameState) = (1..60).first { d -> engine.advance(x, start + d * 24 * hour).unknown.isEmpty() }
+        assertTrue("${days(s)}", days(s) in 3..8)
+        assertTrue("${days(read(6))}", days(read(6)) * 2 <= days(s))
+        assertTrue(engine.relics.sticks(read(6)) < engine.relics.sticks(s))
         val rested = engine.creditHealth(s, listOf(DayHealth(day0.toString(), mapOf(Metric.SLEEP_MIN to 480.0, Metric.READING_PAGES to 30.0))), start)
-        assertEquals(16.0 + 30.0, rested.appraisal.work, 1e-9)
-        assertEquals("repetir no suma", rested.appraisal, engine.creditHealth(rested, listOf(DayHealth(day0.toString(), mapOf(Metric.SLEEP_MIN to 480.0))), start).appraisal)
+        assertEquals("dormir o empezar un libro no cuenta", s.appraisal, rested.appraisal)
     }
 
     @Test
@@ -107,7 +111,7 @@ class RelicsTest {
         assertEquals(20.0, metrics[Metric.CALM_MIN])
         assertEquals(10.0, metrics[Metric.READING_PAGES])
         assertEquals(10.0, s.library.pages, 1e-9)
-        assertTrue((s.attributePoints[Attribute.TEMPLE] ?: 0.0) >= 60)
+        assertTrue((s.attributePoints[Attribute.INTELIGENCIA] ?: 0.0) >= 60)
         assertEquals("el poblado no crece sin lo imprescindible", 0.0, s.village.growth, 0.0)
         assertEquals("repetir no suma", s, engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 2, 2), TaskTag("b", "Leer un rato", 1, 1)), start))
     }
@@ -119,7 +123,7 @@ class RelicsTest {
         s = engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 1, 1)), start)
         repeat(2) { s = engine.creditHealth(s, health, start) }
         assertEquals(25.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
-        assertEquals(75.0, s.attributePoints.getValue(Attribute.TEMPLE), 1e-9)
+        assertEquals(100.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
     }
 
     @Test

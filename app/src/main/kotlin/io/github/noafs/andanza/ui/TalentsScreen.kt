@@ -34,9 +34,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.noafs.andanza.GameViewModel
+import io.github.noafs.andanza.core.Attribute
 import io.github.noafs.andanza.core.Content
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
@@ -44,9 +44,6 @@ import io.github.noafs.andanza.core.Region
 import io.github.noafs.andanza.core.Stat
 import io.github.noafs.andanza.core.Style
 import io.github.noafs.andanza.core.Talent
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 private const val BUILDS = 3
 
@@ -76,48 +73,29 @@ private fun guidance(engine: Engine, s: GameState): String {
     }
 }
 
-/** Las ocho zonas en círculo. Todas están comunicadas: se puede ir de una a cualquier otra. */
+/** Las nueve zonas: cada fila, una stat principal. Se puede ir de una a cualquier otra. */
 @Composable
 private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (String) -> Unit) {
     val content = engine.content
-    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-        val side = minOf(maxWidth, 400.dp)
-        val tileWidth = 94.dp
-        val tileHeight = 92.dp
-        val radius = (side - tileWidth) / 2
-        fun center(i: Int): Pair<Dp, Dp> {
-            val angle = 2 * PI * i / content.regions.size - PI / 2
-            return side / 2 + radius * cos(angle).toFloat() to side / 2 + radius * sin(angle).toFloat()
-        }
-        Box(Modifier.size(side)) {
-            Canvas(Modifier.size(side)) {
-                content.regions.indices.forEach { a ->
-                    for (b in a + 1 until content.regions.size) {
-                        val (ax, ay) = center(a)
-                        val (bx, by) = center(b)
-                        val known = content.regions[a].id in s.regions && content.regions[b].id in s.regions
-                        val neighbours = b - a == 1 || b - a == content.regions.size - 1
-                        if (known || neighbours) pixelLine(if (known) Palette.moss else Palette.line, Offset(ax.toPx(), ay.toPx()), Offset(bx.toPx(), by.toPx()), 3.dp.toPx())
-                    }
-                }
-            }
-            content.regions.forEachIndexed { i, r ->
-                val (x, y) = center(i)
-                val level = engine.talents.level(s, r.id)
-                val border = when (r.id) { shown -> Palette.parchment; s.region -> Palette.ochre; else -> Palette.line }
-                Surface(
-                    Modifier.offset(x - tileWidth / 2, y - tileHeight / 2).size(tileWidth, tileHeight)
-                        .border(2.dp, border, pixelCorners)
-                        .selectable(r.id == shown, role = Role.Tab) { onPick(r.id) },
-                    shape = pixelCorners, color = Palette.card,
-                ) {
-                    Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Portrait(iconOf(content, r), Modifier.size(48.dp, 44.dp))
-                        Text(r.name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                        Text(
-                            if (level == 0) tr("Sin pisar", "Unvisited") else tr("Nivel $level", "Level $level"),
-                            style = MaterialTheme.typography.labelSmall, color = if (r.id == s.region) Palette.ochre else Palette.muted,
-                        )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Attribute.entries.forEach { main ->
+            Text(main.label(language), style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                content.regions.filter { it.main == main }.forEach { r ->
+                    val level = engine.talents.level(s, r.id)
+                    val border = when (r.id) { shown -> Palette.parchment; s.region -> Palette.ochre; else -> Palette.line }
+                    Surface(
+                        Modifier.weight(1f).border(2.dp, border, pixelCorners).selectable(r.id == shown, role = Role.Tab) { onPick(r.id) },
+                        shape = pixelCorners, color = Palette.card,
+                    ) {
+                        Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Portrait(iconOf(content, r), Modifier.size(48.dp, 44.dp))
+                            Text(r.name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                            Text(
+                                if (level == 0) tr("Sin pisar", "Unvisited") else tr("Nivel $level", "Level $level"),
+                                style = MaterialTheme.typography.labelSmall, color = if (r.id == s.region) Palette.ochre else Palette.muted,
+                            )
+                        }
                     }
                 }
             }
@@ -134,7 +112,7 @@ private fun RegionCard(model: GameViewModel, s: GameState, r: Region, picked: St
     val level = talents.level(s, r.id)
     Card(r.name) {
         Body(r.text)
-        Muted(tr("${r.style.label(language)}: ventaja contra ${beaten(r)}. Le rinde más: ${r.trains}.", "${r.style.label(language)}: advantage against ${beaten(r)}. Gains most from: ${r.trains}."))
+        Muted(tr("${r.style.label(language)}: ventaja contra ${beaten(r)}. Pega con ${callingText(r)}.", "${r.style.label(language)}: advantage against ${beaten(r)}. Hits with ${callingText(r)}."))
         if (progress != null) {
             val from = talents.pointsForLevel(level)
             Bar(tr("Nivel $level", "Level $level"), tr("${progress.learned.size} de ${r.talents.size} talentos", "${progress.learned.size} of ${r.talents.size} talents"), (progress.points - from) / (talents.pointsForLevel(level + 1) - from), Palette.moss)
@@ -142,6 +120,7 @@ private fun RegionCard(model: GameViewModel, s: GameState, r: Region, picked: St
         TalentTree(model.engine, s, r, picked, onPick)
         val t = picked?.let(talents::talent) ?: talents.next(s, r) ?: r.talents.first()
         TalentDetail(model, s, r, t)
+        Muted(tr("Sube ganando combates mientras entrena aquí.", "Rises by winning fights while training here."))
         if (r.id == s.region) {
             Text(tr("Entrenando aquí", "Training here"), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
         } else {
@@ -234,9 +213,9 @@ private fun BuildCard(model: GameViewModel, s: GameState) {
     Card(tr("Lo que lleva al combate", "Carried into combat")) {
         Muted(tr("Sabe ${engine.talents.learned(s).size} talentos y puede llevar $slots a la vez. El límite crece con su nivel. Cambiar es gratis.", "Knows ${engine.talents.learned(s).size} talents and can carry $slots at once. The limit grows with level. Changing is free."))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice(tr("Elige el héroe", "Hero's choice"), s.activeBuild == null, { model.manage { useBuild(it, null) } })
+            Choice(tr("Elige el héroe", "Hero's choice"), s.activeBuild == null) { model.manage { useBuild(it, null) } }
             repeat(BUILDS) { i ->
-                Choice(mixName(i), s.activeBuild == i, { model.manage { useBuild(it, i) } })
+                Choice(mixName(i), s.activeBuild == i) { model.manage { useBuild(it, i) } }
             }
         }
         if (s.activeBuild != null) Muted(tr("Toca un talento aprendido del mapa para fijarlo aquí. Los huecos libres los llena el héroe.", "Tap a learned talent on the map to pin it here. The hero fills the free slots."))

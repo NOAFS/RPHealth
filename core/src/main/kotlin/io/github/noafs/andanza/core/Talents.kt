@@ -13,7 +13,7 @@ data class RegionProgress(val points: Double = 0.0, val learned: List<String> = 
 class Loadout(val talents: List<Talent>, val effects: Map<Stat, Double>, val specials: Map<SpecialType, Double>)
 
 /**
- * El mapa de talentos: ocho zonas abiertas a cualquier héroe. Cada nivel de una zona enseña un talento.
+ * El mapa de talentos: nueve zonas abiertas a cualquier héroe. Cada nivel de una zona enseña un talento.
  * Aprender no tiene límite; llevar talentos al combate, sí.
  */
 class Talents(private val content: Content) {
@@ -38,9 +38,6 @@ class Talents(private val content: Content) {
     fun slots(heroLevel: Int): Int = min(rules.maxTalentSlots, rules.talentSlots + heroLevel / rules.heroLevelsPerSlot)
 
     // ---------- Aprender ----------
-
-    /** Puntos que dan estas medidas entrenando en [r]. */
-    fun points(r: Region, metrics: Map<Metric, Double>): Double = (content.regionGains + r.gains).sumOf { min(metrics[it.metric] ?: 0.0, it.dailyCap) / it.per * it.points }
 
     /** El siguiente talento de la zona: hacia la meta si está aquí y, si no, el primero al que se llegue. */
     fun next(s: GameState, r: Region): Talent? {
