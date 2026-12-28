@@ -17,8 +17,8 @@ Todas describen la versión 0.15.0, donde ya están aplicadas salvo que se diga 
 | --- | --- | --- |
 | [Crítica](#crítica) | No se puede deshacer después de publicar, o afecta a datos de salud, a la firma o a lo legal | 6 |
 | [Alta](#alta) | Cambia cómo se vive el juego entero, puede hacer perder datos o deja a gente fuera | 18 |
-| [Media](#media) | Reglas y números de una parte del juego. Se cambian en una versión | 22 |
-| [Baja](#baja) | Detalles de aspecto, nombres y herramientas | 11 |
+| [Media](#media) | Reglas y números de una parte del juego. Se cambian en una versión | 23 |
+| [Baja](#baja) | Detalles de aspecto, nombres y herramientas | 12 |
 
 ## Tomadas por Claude, por revisar
 
@@ -156,6 +156,10 @@ Conviene revisarlas antes de publicar en una tienda.
 
 **D-46 · Qué cuenta como ejercicio.** Se elige entre pesas y fuerza (marcado de serie), yoga y estiramientos, caminatas, bici, natación y otros deportes. Correr va siempre a Agilidad. Dos registros que se pisan cuentan una sola vez.
 
+**D-58 · La wiki se escribe en el repositorio.** Está en `wiki/` y se copia sola a la wiki de GitHub cuando cambia en `main`. Llega con la [PR 16](https://github.com/NOAFS/healthConnect-game/pull/16).
+- Por qué: así se revisa igual que el código y sus tablas salen de `content.json`.
+- Ojo: lo que se edite a mano en la wiki de GitHub se sobrescribe, y el flujo que la copia tiene permiso para escribir en el repositorio.
+
 ### Baja
 
 **D-47 · Nombre inglés del Umbrío:** «Umbral».
@@ -179,6 +183,8 @@ Conviene revisarlas antes de publicar en una tienda.
 **D-56 · Cómo se comprueba cada versión.** Con pruebas del motor, meses de juego simulados y teléfonos virtuales con Android 11 y 14.
 
 **D-57 · OkHttp para internet.** El cliente de Android no permite crear carpetas ni mover archivos en WebDAV.
+
+**D-59 · La guía cuenta la historia y los jefes.** Avisa antes de que la destripa. También llega con la PR 16.
 
 ## Aceptadas
 
