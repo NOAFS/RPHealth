@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
@@ -26,14 +25,38 @@ import io.github.noafs.andanza.core.Content
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.core.HeroStatus
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.sin
 
-private fun hex(s: String) = Color(android.graphics.Color.parseColor(s))
+/** Los colores del contenido, más vivos. */
+private fun hex(s: String): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(android.graphics.Color.parseColor(s), hsv)
+    return Color.hsv(hsv[0], (hsv[1] * 1.7f).coerceAtMost(0.8f), hsv[2])
+}
+
+/** El mismo tamaño de píxel para todo lo que hay en una escena. */
+private fun DrawScope.scenePixel() = floor(4.dp.toPx())
 
 private fun DrawScope.landscape(sky: Color, ground: Color, horizon: Float, seed: Int) {
-    drawRect(Brush.verticalGradient(listOf(lerp(sky, Color.Black, 0.25f), lerp(sky, Color.White, 0.18f)), endY = horizon))
-    val step = 6.dp.toPx()
+    val step = scenePixel()
+    // El cielo va en franjas planas, y entre franja y franja hay un tramado de puntos.
+    val bands = 4
+    fun band(i: Int) = lerp(lerp(sky, Color.Black, 0.35f), lerp(sky, Color.White, 0.2f), i / (bands - 1f))
+    val tall = floor(horizon / bands / step) * step
+    for (i in 0 until bands) {
+        val top = i * tall
+        drawRect(band(i), Offset(0f, top), Size(size.width, if (i == bands - 1) horizon - top + 1 else tall + 1))
+        if (i == 0) continue
+        for (row in 0..1) {
+            var x = row * step
+            while (x < size.width) {
+                drawRect(band(i - 1), Offset(x, top + row * 2 * step), Size(step, step))
+                x += step * 2 * (row + 1)
+            }
+        }
+    }
     for (layer in 0..1) {
         val color = lerp(ground, sky, 0.6f - layer * 0.3f)
         val rise = size.height * (0.24f - layer * 0.1f)
@@ -47,12 +70,12 @@ private fun DrawScope.landscape(sky: Color, ground: Color, horizon: Float, seed:
         }
     }
     drawRect(ground, Offset(0f, horizon), Size(size.width, size.height - horizon))
-    drawRect(lerp(ground, Color.White, 0.18f), Offset(0f, horizon), Size(size.width, step / 2))
+    drawRect(lerp(ground, Color.White, 0.18f), Offset(0f, horizon), Size(size.width, step))
     val dark = lerp(ground, Color.Black, 0.18f)
     for (i in 0..14) {
         val px = (i * 73 + seed * 31) % 100 / 100f * size.width
         val py = horizon + step + (i * 47 + seed * 17) % 100 / 100f * (size.height - horizon - 2 * step)
-        drawRect(dark, Offset(floor(px / step) * step, floor(py / step) * step), Size(step * (1 + i % 3), step / 2))
+        drawRect(dark, Offset(floor(px / step) * step, floor(py / step) * step), Size(step * (1 + i % 3), step))
     }
 }
 
@@ -71,47 +94,55 @@ fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) 
         HeroStatus.CAMPING -> "$hero acampa en ${place.zone.name} a la espera de energía"
     }
     Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().semantics { contentDescription = description }) {
-        val horizon = size.height * 0.66f
+        val horizon = floor(size.height * 0.66f / scenePixel()) * scenePixel()
         val sky = hex(place.zone.sky)
         val ground = hex(place.zone.ground)
         landscape(if (fighting) sky else lerp(sky, Palette.ink, 0.55f), if (fighting) ground else lerp(ground, Palette.ink, 0.4f), horizon, place.zone.id.length + s.stage / 10)
-        val pixel = floor(5.dp.toPx())
+        val pixel = scenePixel()
         val feet = size.height * 0.82f
         // Dos fotogramas, como en un juego de píxeles.
         val hop = if (beat > 0.5f) pixel else 0f
         val heroSprite = heroSprites[s.heroId] ?: heroSprites.values.first()
         val heroTint = heroTints[s.heroId] ?: heroTints.values.first()
-        val heroX = if (fighting) size.width * 0.16f else size.width * 0.28f
+        val heroX = if (fighting) size.width * 0.2f else size.width * 0.28f
         sprite(heroSprite, heroTint, Offset(heroX, feet - heroSprite.height * pixel - if (fighting) hop else 0f), pixel)
         engine.activeFamiliar(s)?.let { f ->
-            familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(heroX - it.width * pixel * 0.7f, feet - it.height * pixel * 0.7f + pixel * 2), pixel * 0.7f, flip = true) }
+            familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(heroX - (it.width + 1) * pixel, feet - it.height * pixel + pixel * 2), pixel, flip = true) }
         }
         if (fighting) {
             val m = monsterSprites[monster.sprite] ?: monsterSprites.values.first()
-            val scale = if (place.isBoss) pixel * 1.4f else pixel
-            sprite(m, monsterTints[(s.stage / 10 + s.stage % 10) % monsterTints.size], Offset(size.width * 0.84f - m.width * scale, feet - m.height * scale - (pixel - hop)), scale)
+            val scale = if (place.isBoss) pixel * 2 else pixel
+            sprite(m, monsterTints[(s.stage / 10 + s.stage % 10) % monsterTints.size], Offset(size.width * (if (place.isBoss) 0.94f else 0.84f) - m.width * scale, feet - m.height * scale - (pixel - hop)), scale)
         } else {
-            drawCircle(Palette.ochre, pixel * (13 + beat * 2), Offset(size.width * 0.64f, feet - pixel * 3), alpha = 0.16f)
+            glow(Offset(size.width * 0.64f, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)
             sprite(campfire, plainTint, Offset(size.width * 0.64f - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
         }
     }
 }
 
-/** El poblado: cada edificio aparece al construirlo y crece un poco con los niveles. */
+/** Resplandor del fuego: puntos alternos dentro de un rombo. */
+private fun DrawScope.glow(center: Offset, radius: Int, pixel: Float) {
+    for (y in -radius..radius) for (x in -radius..radius) {
+        if (abs(x) + abs(y) <= radius && (x + y) % 2 == 0) drawRect(Palette.ochre, Offset(floor(center.x) + x * pixel, floor(center.y) + y * pixel), Size(pixel, pixel), alpha = 0.35f)
+    }
+}
+
+/** El poblado: cada edificio aparece al construirlo y enciende un punto por nivel. */
 @Composable
 fun VillageScene(content: Content, s: GameState, modifier: Modifier = Modifier) {
     val built = content.buildings.filter { (s.village.levels[it.id] ?: 0) > 0 }
     val description = if (built.isEmpty()) "Un claro vacío" else "Poblado con " + built.joinToString { it.name.lowercase() }
-    Canvas(modifier.fillMaxWidth().height(230.dp).semantics { contentDescription = description }) {
-        landscape(Color(0xFFA9CBD0), Color(0xFF6C9455), size.height * 0.38f, 3)
+    Canvas(modifier.fillMaxWidth().height(250.dp).semantics { contentDescription = description }) {
+        landscape(Color(0xFF78C8F0), Color(0xFF58A840), floor(size.height * 0.38f / scenePixel()) * scenePixel(), 3)
         val columns = 3
         content.buildings.forEachIndexed { i, b ->
             val level = s.village.levels[b.id] ?: 0
             val cx = size.width * (0.18f + 0.32f * (i % columns))
-            val bottom = size.height * if (i < columns) 0.60f else 0.95f
+            val bottom = size.height * if (i < columns) 0.55f else 0.94f
             val art = buildingSprites[b.id] ?: return@forEachIndexed
-            val pixel = 3.dp.toPx() * (1f + level * 0.045f)
+            val pixel = floor(4.dp.toPx())
             if (level > 0) {
+                for (k in 0 until level) drawRect(Palette.ochre, Offset(cx + (k - level / 2f) * pixel * 2, bottom + pixel), Size(pixel, pixel))
                 sprite(art, plainTint, Offset(cx - art.width * pixel / 2, bottom - art.height * pixel), pixel)
             } else {
                 val w = 16 * 3.dp.toPx()

@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -102,7 +100,7 @@ private fun ConnectCard(model: GameViewModel, problem: LinkProblem?) {
         problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
         Body("Ahora el poblado crece cuando te mueves. Si usas Urdimbre, puede crecer con las tareas que completas cada día.")
         Muted("Primero, en Urdimbre: Ajustes, Funciones, «Conexión con un juego» y «Conectar un juego». Después vuelve aquí. No hace falta internet.")
-        Button(onClick = model::pair) { Text("Conectar con Urdimbre") }
+        MainButton("Conectar con Urdimbre", onClick = model::pair)
         val open = remember { context.packageManager.getLaunchIntentForPackage(UrdimbreLink.PACKAGE) }
         if (open != null) LinkButton("Abrir Urdimbre") { context.startActivity(open) }
         if (BuildConfig.DEBUG) LinkButton("Probar con tareas a mano") { model.setSampleMode(true) }
@@ -115,7 +113,7 @@ private fun CompareCard(model: GameViewModel, state: LinkState.Comparing) {
         Body("Comprueba que Urdimbre enseña este mismo código y acéptalo en las dos apps:")
         Text(state.code.chunked(3).joinToString(" "), style = MaterialTheme.typography.displaySmall, color = Palette.ochre)
         if (state.acceptedHere) Body("Aceptado aquí. Falta aceptarlo en Urdimbre.")
-        else Button(onClick = { model.acceptCode(state.code) }) { Text("Es el mismo, conectar") }
+        else MainButton("Es el mismo, conectar") { model.acceptCode(state.code) }
         LinkButton(if (state.acceptedHere) "Cancelar" else "No es el mismo, cancelar", model::cancelPairing)
     }
 }
@@ -177,7 +175,7 @@ private fun SampleCard(model: GameViewModel, save: Save, s: GameState) {
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Body("Día de descanso"); Muted("El poblado se queda como está.") }
-            Switch(day.rest, onCheckedChange = { model.setSampleTasks(day.copy(rest = it)) }, Modifier.semantics { contentDescription = "Día de descanso" })
+            Toggle(day.rest, onChange = { model.setSampleTasks(day.copy(rest = it)) }, Modifier.semantics { contentDescription = "Día de descanso" })
         }
         LevelRules(model, s, day)
         LinkButton("Dejar de usar tareas") { model.setSampleMode(false) }
@@ -196,7 +194,7 @@ private fun LevelRules(model: GameViewModel, s: GameState, day: DayTasks) {
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Muted("Imprescindible: si queda alguna sin hacer, ese día no crece", Modifier.weight(1f).padding(end = 12.dp))
-            Switch(rule.required, onCheckedChange = { set(rule.copy(required = it)) }, Modifier.semantics { contentDescription = "${level.name} es imprescindible" })
+            Toggle(rule.required, onChange = { set(rule.copy(required = it)) }, Modifier.semantics { contentDescription = "${level.name} es imprescindible" })
         }
     }
 }
@@ -204,8 +202,8 @@ private fun LevelRules(model: GameViewModel, s: GameState, day: DayTasks) {
 @Composable
 private fun Stepper(what: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        FilledTonalIconButton(onClick = { onChange(value - 1) }, enabled = value > range.first, modifier = Modifier.semantics { contentDescription = "Quitar en $what" }) { Text("−") }
+        FilledTonalIconButton(onClick = { onChange(value - 1) }, shape = pixelCorners, enabled = value > range.first, modifier = Modifier.semantics { contentDescription = "Quitar en $what" }) { Text("−") }
         Body("$value", Modifier.padding(horizontal = 4.dp))
-        FilledTonalIconButton(onClick = { onChange(value + 1) }, enabled = value < range.last, modifier = Modifier.semantics { contentDescription = "Añadir en $what" }) { Text("+") }
+        FilledTonalIconButton(onClick = { onChange(value + 1) }, shape = pixelCorners, enabled = value < range.last, modifier = Modifier.semantics { contentDescription = "Añadir en $what" }) { Text("+") }
     }
 }

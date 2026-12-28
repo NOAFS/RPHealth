@@ -18,10 +18,10 @@ class Sprite(vararg val rows: String) {
 }
 
 private val base = mapOf(
-    'k' to Color(0xFF1D1A24), 'w' to Color(0xFFF7F1E3), 's' to Color(0xFFE3B08A), 'm' to Color(0xFFC3CBD6),
-    'n' to Color(0xFF7E8796), 't' to Color(0xFF7A5235), 'u' to Color(0xFF553722), 'y' to Color(0xFFF2C14E),
-    'o' to Color(0xFFE0763A), 'r' to Color(0xFFB8433A), 'g' to Color(0xFF6FA05A), 'h' to Color(0xFF47733F),
-    'p' to Color(0xFFD9C7A3), 'q' to Color(0xFFB39C73),
+    'k' to Color(0xFF0C0C18), 'w' to Color(0xFFF8F8F8), 's' to Color(0xFFF8C090), 'm' to Color(0xFFB8C0D8),
+    'n' to Color(0xFF707890), 't' to Color(0xFFA86020), 'u' to Color(0xFF603008), 'y' to Color(0xFFF8B800),
+    'o' to Color(0xFFF87830), 'r' to Color(0xFFD83020), 'g' to Color(0xFF48B030), 'h' to Color(0xFF187828),
+    'p' to Color(0xFFF0D8A8), 'q' to Color(0xFFC09858),
 )
 
 /** Colores a (principal), b (sombra) y c (detalle). */
@@ -30,10 +30,10 @@ data class Tint(val a: Color, val b: Color, val c: Color) {
 }
 
 val monsterTints = listOf(
-    Tint(Color(0xFF86A94F), Color(0xFF5B7A35), Color(0xFFD5E28C)),
-    Tint(Color(0xFF6D6A9C), Color(0xFF484572), Color(0xFFB7B2E6)),
-    Tint(Color(0xFFB5714B), Color(0xFF824A2E), Color(0xFFF0BE8E)),
-    Tint(Color(0xFFA23F4C), Color(0xFF702735), Color(0xFFF2A48F)),
+    Tint(Color(0xFF68C030), Color(0xFF307818), Color(0xFFD8F878)),
+    Tint(Color(0xFF7868E0), Color(0xFF403898), Color(0xFFC8B8F8)),
+    Tint(Color(0xFFD87838), Color(0xFF904010), Color(0xFFF8C888)),
+    Tint(Color(0xFFD83050), Color(0xFF881830), Color(0xFFF8A890)),
 )
 
 fun DrawScope.sprite(s: Sprite, tint: Tint, topLeft: Offset, pixel: Float, flip: Boolean = false, alpha: Float = 1f) {
@@ -66,13 +66,13 @@ fun SpriteImage(s: Sprite, tint: Tint, modifier: Modifier = Modifier) {
 }
 
 val heroTints = mapOf(
-    "roble" to Tint(Color(0xFF5E8C4A), Color(0xFF3F6232), Color(0xFFA8C97A)),
-    "zarza" to Tint(Color(0xFF7D4B86), Color(0xFF55305E), Color(0xFFC98BCB)),
-    "yunque" to Tint(Color(0xFFB5532F), Color(0xFF7D3620), Color(0xFFF0A45C)),
-    "rocio" to Tint(Color(0xFF4A8FA8), Color(0xFF2F6276), Color(0xFFA9DDE6)),
-    "bellota" to Tint(Color(0xFF7A8F3C), Color(0xFF55652A), Color(0xFFE0B25A)),
-    "tinta" to Tint(Color(0xFF3F55A5), Color(0xFF2B3A75), Color(0xFFF2C14E)),
-    "osario" to Tint(Color(0xFF4A4558), Color(0xFF312D3D), Color(0xFF8FE0B0)),
+    "roble" to Tint(Color(0xFF38A848), Color(0xFF187030), Color(0xFFB8F078)),
+    "zarza" to Tint(Color(0xFF9848C0), Color(0xFF602080), Color(0xFFF098F8)),
+    "yunque" to Tint(Color(0xFFD84818), Color(0xFF902808), Color(0xFFF8B050)),
+    "rocio" to Tint(Color(0xFF3098D8), Color(0xFF1860A0), Color(0xFFA8F0F8)),
+    "bellota" to Tint(Color(0xFF88A828), Color(0xFF586810), Color(0xFFF8B848)),
+    "tinta" to Tint(Color(0xFF3858E0), Color(0xFF203090), Color(0xFFF8C838)),
+    "osario" to Tint(Color(0xFF585078), Color(0xFF302848), Color(0xFF78F8B0)),
     "trocha" to Tint(Color(0xFFC09238), Color(0xFF86621F), Color(0xFFF0D58A)),
 )
 
