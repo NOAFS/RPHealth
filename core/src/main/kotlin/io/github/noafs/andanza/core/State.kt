@@ -15,6 +15,8 @@ data class Item(
     val lifted: Double = 0.0,
     /** Lo que llevaba antes de que este, maldito, se le pegara. Lo recupera al irse la maldición. */
     val covers: Item? = null,
+    /** Solo en la armadura y las botas. */
+    val weight: Weight? = null,
 )
 
 /** Una combinación de talentos guardada por la persona. */
@@ -22,7 +24,7 @@ data class Item(
 data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY, CURSE }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY, CURSE, NEIGHBOR, WORK }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
@@ -100,6 +102,8 @@ data class DayLedger(
     /** La parte de [metrics] que viene de etiquetas y no de los datos de salud. */
     val fromTags: Map<Metric, Double> = emptyMap(),
     val crafts: Map<String, Double> = emptyMap(),
+    /** Lo más que ha crecido el poblado ese día, que ya se ha trabajado. Desmarcar y volver a marcar no da más trabajo. */
+    val worked: Double = 0.0,
 )
 
 @Serializable
@@ -172,6 +176,21 @@ data class GameState(
     val allies: Map<String, Double> = emptyMap(),
     /** null: va el que tenga más nivel. */
     val allyChoice: String? = null,
+    /** El peso que pide la persona. null: el de su personaje. */
+    val wears: Weight? = null,
+    /** Lo mejor que tiene de los otros pesos, guardado. */
+    val spare: List<Item> = emptyList(),
+    /** Quién vive en el poblado y cuánto ha trabajado en cada edificio. */
+    val neighbors: Map<String, Map<String, Double>> = emptyMap(),
+    /** Quién trabaja en cada edificio, si lo ha elegido la persona. Los demás se reparten solos. */
+    val posts: Map<String, String> = emptyMap(),
+    /** Trabajo hecho de la pieza que hay a medias en cada edificio. */
+    val bench: Map<String, Double> = emptyMap(),
+    val store: Map<String, Double> = emptyMap(),
+    val potions: Int = 0,
+    val arrows: Int = 0,
+    /** Como el temple, es del hueco y no del objeto. */
+    val enchants: Map<Slot, Int> = emptyMap(),
     val days: Map<String, DayLedger> = emptyMap(),
     val totals: Totals = Totals(),
     val chronicle: List<Event> = emptyList(),
@@ -181,6 +200,6 @@ data class GameState(
     fun build(): Build? = activeBuild?.let(builds::getOrNull)
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
     }
 }

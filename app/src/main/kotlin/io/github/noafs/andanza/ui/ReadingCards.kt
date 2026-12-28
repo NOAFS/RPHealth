@@ -101,7 +101,7 @@ fun SpellsCard(model: GameViewModel, s: GameState) {
     val slots = spells.slots(s)
     var all by remember { mutableStateOf(false) }
     val resource = model.engine.content.run { resource(hero(s.heroId)) }
-    val how = if (resource.casts) tr(", gastando ${resource.name.lowercase()}", ", spending ${resource.name.lowercase()}") else tr(", uno cada ${model.engine.content.rules.spellEvery} rondas", ", one every ${model.engine.content.rules.spellEvery} rounds")
+    val how = if (resource.casts) tr(", gastando ${resource.name.lowercase()}", ", spending ${resource.name.lowercase()}") else tr(", uno cada ${model.engine.spellEvery(s)} rondas", ", one every ${model.engine.spellEvery(s)} rounds")
     Card(tr("Hechizos", "Spells")) {
         Muted(tr("Sabe ${known.size} y lleva hasta $slots. Los lanza por turno$how. Elige él, salvo que fijes alguno.", "Knows ${known.size} and carries up to $slots. Casts them in turn$how. The hero chooses, unless you pin some."))
         (if (all) active + (known - active.toSet()).reversed() else active).forEach { spell ->

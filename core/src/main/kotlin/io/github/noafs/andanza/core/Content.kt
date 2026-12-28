@@ -78,6 +78,31 @@ enum class Slot(private val es: String, private val en: String) {
     fun label(t: Language) = t(es, en)
 }
 
+/** Lo que pesa una pieza. En la ropa es tela, cuero o metal; en las armas, lo rápido que pegan. */
+@Serializable
+enum class Weight(private val es: String, private val en: String, private val clothEs: String, private val clothEn: String) {
+    LIGHT("Ligera", "Light", "Tela", "Cloth"), MEDIUM("Media", "Medium", "Cuero", "Leather"), HEAVY("Pesada", "Heavy", "Metal", "Metal");
+
+    fun label(t: Language) = t(es, en)
+    fun cloth(t: Language) = t(clothEs, clothEn)
+}
+
+/** Lo que cambia ir vestido de un peso. Todo se reparte entre la armadura y las botas. */
+@Serializable
+data class ArmorRule(
+    val text: String,
+    /** Multiplica la vida y la defensa que da la pieza. */
+    val protection: Double,
+    val dodge: Double,
+    /** Cuánto más cuestan los hechizos de los magos, y cada cuántas rondas más los lanza el resto. */
+    val spellCost: Double,
+    val spellWait: Double,
+    val energy: Double,
+)
+
+@Serializable
+data class WeaponRule(val text: String, val speed: Double, val pierce: Double = 0.0, val crit: Double = 0.0)
+
 /** Subida permanente: cada [per] unidades de [metric] dan [points] puntos, hasta [dailyCap] unidades al día. */
 @Serializable
 data class Conversion(val metric: Metric, val attribute: Attribute, val per: Double, val points: Double, val dailyCap: Double)
@@ -108,7 +133,7 @@ data class Resource(
 
 /** Un personaje: su aspecto, con qué recurso pelea, en qué lo gasta y en qué zona del mapa empieza. El nombre lo pone la persona. */
 @Serializable
-data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell)
+data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight)
 
 @Serializable
 data class Special(val type: SpecialType, val value: Double)
@@ -135,10 +160,13 @@ data class Region(
     val name: String,
     val text: String,
     val style: Style,
+    val weight: Weight,
     val trains: String,
     val gains: List<RegionGain>,
     val weapons: List<String>,
     val talents: List<Talent>,
+    /** Sus armas gastan flechas, si las hay. */
+    val arrows: Boolean = false,
 )
 
 @Serializable
@@ -161,9 +189,32 @@ data class Zone(
 @Serializable
 data class Familiar(val id: String, val name: String, val text: String, val stat: Stat, val perLevel: Double)
 
-/** [perLevel] se suma por nivel; en DAILY_ENERGY y PROVISIONS es cantidad al día, en el resto fracción del multiplicador. */
+/**
+ * [perLevel] se suma por nivel; en DAILY_ENERGY y PROVISIONS es cantidad al día, en el resto fracción del multiplicador.
+ * Si tiene [trade], puede trabajar alguien dentro. Con [waits] no se construye hasta que llega quien sabe llevarlo.
+ */
 @Serializable
-data class Building(val id: String, val name: String, val text: String, val stat: Stat, val perLevel: Double)
+data class Building(
+    val id: String, val name: String, val text: String, val stat: Stat? = null, val perLevel: Double = 0.0, val trade: Trade? = null, val waits: Boolean = false,
+)
+
+/** Una profesión: lo que recoge con cada jornada de trabajo y lo que sabe hacer con lo que hay en el almacén. */
+@Serializable
+data class Trade(val name: String, val text: String, val gathers: Map<String, Double> = emptyMap(), val recipes: List<Recipe> = emptyList())
+
+@Serializable
+enum class Product { ARMOR, WEAPON, AMULET, MEAL, POTION, ARROWS, ENCHANT }
+
+/** Con [work] de trabajo y los materiales de [cost] sale una pieza. [weight] es para la ropa y [regions] para las armas. */
+@Serializable
+data class Recipe(val makes: Product, val work: Double, val cost: Map<String, Double>, val weight: Weight? = null, val regions: List<String> = emptyList())
+
+@Serializable
+data class Material(val id: String, val name: String)
+
+/** Alguien que se queda a vivir en el poblado al llegar por primera vez a [stage]. Aprende más deprisa la profesión de [home], un edificio. */
+@Serializable
+data class Neighbor(val id: String, val name: String, val text: String, val stage: Int, val home: String)
 
 /**
  * Un oficio, que sube con las etiquetas de tareas que se le asignen. Si tiene [metric], lo hecho cuenta como esa medida del día;
@@ -272,6 +323,30 @@ data class Rules(
     val allyCurveBase: Double,
     val allyCurvePower: Double,
     val allyBlowPerLevel: Double,
+    /** Trabajo de cada día aunque el poblado no crezca. Lo que crece se suma. */
+    val dailyWork: Double,
+    val tradeCurveBase: Double,
+    val tradeCurvePower: Double,
+    /** Cuánto más cunde el trabajo con cada nivel de la profesión y del edificio, y cuánto más se aprende con la de uno. */
+    val workPerLevel: Double,
+    val workPerBuilding: Double,
+    val vocation: Double,
+    val storeMax: Double,
+    /** Nivel de objeto que sabe hacer alguien que empieza, y lo que sube con cada nivel suyo. */
+    val madeLevelBase: Int,
+    val madeLevelPerLevel: Int,
+    val levelsPerRarity: Int,
+    val luckyPiece: Double,
+    val potionsMax: Int,
+    val potionBelow: Double,
+    val potionHeal: Double,
+    val arrowsPerBatch: Int,
+    val arrowsMax: Int,
+    val arrowBonus: Double,
+    val enchantBonus: Double,
+    val enchantMax: Int,
+    /** Parte de la ropa que se encuentra que es del peso que lleva el héroe. El resto, de cualquiera. */
+    val ownWeightChance: Double,
 )
 
 @Serializable
@@ -289,6 +364,11 @@ data class Content(
     val missions: List<Mission>,
     val rarities: List<Rarity>,
     val gearNames: Map<Slot, List<String>>,
+    val armorNames: Map<Weight, Map<Slot, List<String>>>,
+    val armor: Map<Weight, ArmorRule>,
+    val arms: Map<Weight, WeaponRule>,
+    val materials: List<Material>,
+    val neighbors: List<Neighbor>,
     val spells: List<Spell>,
     val crafts: List<Craft>,
     val allies: List<Ally>,

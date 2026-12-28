@@ -56,8 +56,8 @@ private fun stamp() = DateTimeFormatter.ofPattern(tr("EEE d MMM, H:mm", "EEE, MM
 fun dateText(time: Long): String = stamp().format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()))
 
 private fun eventColor(kind: EventKind): Color = when (kind) {
-    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY -> Palette.ochre
-    EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR, EventKind.CRAFT -> Palette.moss
+    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR -> Palette.ochre
+    EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR, EventKind.CRAFT, EventKind.WORK -> Palette.moss
     EventKind.DEFEAT, EventKind.TRAP, EventKind.CURSE -> Palette.clay
     EventKind.VILLAGE, EventKind.DUNGEON, EventKind.CAMP -> Palette.sky
 }

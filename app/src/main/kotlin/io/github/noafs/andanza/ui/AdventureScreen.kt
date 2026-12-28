@@ -153,6 +153,8 @@ private fun NowCard(engine: Engine, s: GameState) {
         val fights = floor(s.energy / engine.energyPerFight(s)).toInt()
         Bar(tr("Energía", "Energy"), "${number(s.energy)} / ${number(cap)}", s.energy / cap, Palette.ochre, when (fights) { 0 -> tr("No da para otro combate.", "Not enough for another fight."); 1 -> tr("Da para 1 combate.", "Enough for 1 fight."); else -> tr("Da para $fights combates.", "Enough for $fights fights.") })
         Muted(tr("Provisiones: ${number(s.provisions)} de ${engine.provisionsMax(s)}. Come una, de ${number(engine.content.rules.provisionEnergy)} de energía, antes de tener que acampar.", "Provisions: ${number(s.provisions)} of ${engine.provisionsMax(s)}. Eats one, worth ${number(engine.content.rules.provisionEnergy)} energy, before having to camp."))
+        if (s.potions > 0) Muted(tr("Pociones: ${s.potions}. Bebe una si va a pelear malherido.", "Potions: ${s.potions}. Drinks one before fighting badly hurt."))
+        if (s.arrows > 0) Muted(tr("Flechas: ${s.arrows}. Gasta un puñado en cada combate con arco.", "Arrows: ${s.arrows}. Uses a handful in every fight with a bow."))
         Muted(tr("${number(s.gold)} de oro, ${number(s.iron)} de hierro. Se gastan solos en la forja.", "${number(s.gold)} gold, ${number(s.iron)} iron. Spent on forging automatically."))
     }
 }

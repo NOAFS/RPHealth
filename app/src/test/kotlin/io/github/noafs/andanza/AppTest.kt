@@ -26,6 +26,7 @@ import io.github.noafs.andanza.core.BookSpell
 import io.github.noafs.andanza.core.Item
 import io.github.noafs.andanza.core.Slot
 import io.github.noafs.andanza.core.SpellEffect
+import io.github.noafs.andanza.core.Weight
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,16 +102,20 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
 
-        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED), Item(Slot.ARMA, 2, 20, "sombra")), appraisal = Appraisal(100.0, 20.0)) }
+        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "sombra")), appraisal = Appraisal(100.0, 20.0)) }
         rule.waitUntil(5_000) { model.save.value!!.game!!.unknown.size == 2 }
-        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas").performScrollTo()
+        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performScrollTo()
         shot("5b-extranos")
-        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas").performClick()
+        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performClick()
         rule.onNodeWithText("Ponérselo").performClick()
         waitText("Maldito, no se lo puede quitar")
         rule.onNodeWithText("Armas").performScrollTo()
         shot("5c-maldito")
 
+        rule.onNodeWithText("Peso del equipo").performScrollTo()
+        rule.onNode(hasText("Metal") and isSelectable()).performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.wears == Weight.HEAVY }
+        shot("5f-peso")
         rule.onNodeWithContentDescription("Llevar a Bruno, el caminero").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.allyChoice == "bruno" }
         shot("5d-aliados")
@@ -157,6 +162,21 @@ class AppTest {
 
         rule.onNodeWithText("Poblado").performClick()
         shot("7-poblado")
+        rule.onNodeWithText("Profesiones").performScrollTo()
+        shot("7a-profesiones")
+        rule.onNodeWithContentDescription("Cambiar quién trabaja: huerto").performScrollTo().performClick()
+        rule.onNode(hasText("Fermín", substring = true) and isSelectable()).performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.posts == mapOf("huerto" to "fermin") }
+        rule.onNodeWithText("Almacén").performScrollTo()
+        shot("7b-almacen")
+        model.manage { s -> s.copy(village = s.village.copy(levels = content.buildings.associate { it.id to 3 }), neighbors = content.neighbors.associate { it.id to s.neighbors[it.id].orEmpty() }) }
+        rule.waitUntil(5_000) { model.save.value!!.game!!.neighbors.size == 13 }
+        rule.onNodeWithText("Edificios").performScrollTo()
+        shot("7c-todo")
+        rule.onNodeWithContentDescription("Cambiar quién trabaja: sastrería").performScrollTo()
+        shot("7d-gente")
+        rule.onNodeWithContentDescription("Cambiar quién trabaja: torre de encantar").performScrollTo()
+        shot("7e-gente")
         rule.onNodeWithText("Probar con tareas a mano").performScrollTo().performClick()
         waitText("Tareas de hoy")
         val before = model.save.value!!.game!!.village
@@ -280,7 +300,7 @@ class AppTest {
         val today = model.today()
         model.manage { s ->
             s.copy(
-                unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED)), gear = s.gear + (Slot.AMULETO to Item(Slot.AMULETO, 2, 20, aura = Aura.CURSED)),
+                unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM)), gear = s.gear + (Slot.AMULETO to Item(Slot.AMULETO, 2, 20, aura = Aura.CURSED)),
                 library = s.library.copy(learned = listOf("ascua"), loose = 40.0, books = listOf(BookSpell("5", "Another book", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Test book", today, SpellEffect.WEAKEN, 0.1))), crafts = mapOf("musica" to 9.0),
             )
         }

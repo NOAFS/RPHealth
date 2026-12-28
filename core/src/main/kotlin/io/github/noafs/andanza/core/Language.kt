@@ -20,7 +20,7 @@ enum class Language(val code: String, val label: String) {
 /** Traduce content.json con content-en.json, que lleva cada texto en español y el suyo en inglés. */
 internal object Translation {
     /** Lo que se lee en pantalla. Todo lo demás son identificadores y números. */
-    private val TEXTS = setOf("name", "text", "intro", "outro", "trains", "weapons", "gearNames", "traps", "secrets")
+    private val TEXTS = setOf("name", "text", "intro", "outro", "trains", "weapons", "gearNames", "armorNames", "traps", "secrets")
 
     val english: Map<String, String> by lazy { Json.decodeFromString(resource("/content-en.json")) }
 

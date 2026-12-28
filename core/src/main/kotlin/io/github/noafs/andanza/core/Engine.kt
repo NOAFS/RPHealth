@@ -22,6 +22,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     val talents = Talents(content)
     val spells = Spells(content)
     val relics = Relics(content)
+    val trades = Trades(content)
     private val tickMillis = rules.minutesPerFight * 60_000L
 
     fun newGame(heroId: String, now: Long, seed: Long = now, name: String? = null): GameState {
@@ -39,7 +40,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** Adapta una partida guardada por una versión anterior sin perder nada de lo ganado. */
     fun migrate(old: GameState): GameState {
         if (old.version >= GameState.VERSION) return old
-        var s = old.copy(version = GameState.VERSION)
+        var s = settle(old.copy(version = GameState.VERSION))
+        if (old.version == 3) return s
         // Hasta la 0.9.0 los hechizos comunes se aprendían por páginas.
         s = s.copy(library = s.library.copy(learned = content.spells.filter { it.pages <= s.library.pages }.map { it.id }))
         if (old.version == 2) return s
@@ -49,6 +51,20 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         s = talents.train(s, s.attributePoints.values.sum()).first
         val weapon = s.gear[Slot.ARMA] ?: return s
         return s.copy(gear = s.gear - Slot.ARMA, weapons = mapOf(region to weapon.copy(region = region)))
+    }
+
+    /** Hasta la 0.10.0 la ropa no pesaba y en el poblado no vivía nadie. Lo que lleva pasa a ser del peso de su personaje. */
+    private fun settle(old: GameState): GameState {
+        val weight = trades.wears(old)
+        fun Item.weighed(): Item = copy(weight = if (slot == Slot.ARMADURA || slot == Slot.BOTAS) weight else null, covers = covers?.weighed())
+        val s = old.copy(
+            gear = old.gear.mapValues { it.value.weighed() }, unknown = old.unknown.map { it.weighed() },
+            days = old.days.mapValues { (_, d) -> d.copy(worked = d.villageGrowth) },
+        )
+        val met = content.neighbors.filter { it.stage <= s.bestStage && it.id !in s.neighbors }
+        if (met.isEmpty()) return s
+        return s.copy(neighbors = s.neighbors + met.associate { it.id to emptyMap() })
+            .log(s.lastTick, EventKind.NEIGHBOR, met.joinToString("; ") { neighborName(s, it) }.let { tr("Gente que conoció por el camino se instala en el poblado: $it.", "People met along the road settle in the village: $it.") })
     }
 
     fun dateOf(time: Long): LocalDate = Instant.ofEpochMilli(time).atZone(zoneId).toLocalDate()
@@ -113,7 +129,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     fun nextBuilding(s: GameState): Building? {
         fun level(b: Building) = s.village.levels[b.id] ?: 0
-        val open = content.buildings.filter { level(it) < rules.buildingMaxLevel }
+        val open = content.buildings.filter { level(it) < rules.buildingMaxLevel && trades.canBuild(s, it) }
         return open.firstOrNull { it.id == s.village.nextChoice }
             // Con algo maldito encima, el altar es lo primero.
             ?: open.firstOrNull { it.stat == Stat.CURSE && level(it) == 0 && relics.curses(s).isNotEmpty() }
@@ -159,13 +175,14 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     private fun bonus(amount: Double) = max(0.2, 1 + amount)
 
-    fun gearPower(item: Item?, temper: Int): Double =
-        if (item == null) 0.0 else baseGearPower(item) * (1 + rules.temperBonus * temper)
+    /** Lo que vale un objeto con lo forjado y lo encantado en su hueco. */
+    private fun gearPower(s: GameState, item: Item?): Double =
+        if (item == null) 0.0 else baseGearPower(item) * (1 + rules.temperBonus * (s.temper[item.slot] ?: 0)) * (1 + rules.enchantBonus * (s.enchants[item.slot] ?: 0))
 
     private fun baseGearPower(item: Item) = (2.0 + item.level) * content.rarities[item.rarity].multiplier * relics.factor(item)
 
     fun gearName(item: Item): String {
-        val names = item.region?.let { talents.region(it).weapons } ?: content.gearNames[item.slot] ?: talents.region("").weapons
+        val names = item.region?.let { talents.region(it).weapons } ?: content.gearNames[item.slot] ?: content.armorNames[item.weight ?: Weight.MEDIUM]?.get(item.slot) ?: talents.region("").weapons
         return names[min(item.level / 10, names.lastIndex)]
     }
 
@@ -178,7 +195,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     fun weaponPower(s: GameState, item: Item?): Double {
         if (item == null) return 0.0
         val usable = item.copy(level = min(item.level, weaponCap(s, item)))
-        return gearPower(usable, s.temper[Slot.ARMA] ?: 0) * if (item.second != null) rules.hybridBonus else 1.0
+        return gearPower(s, usable) * if (item.second != null) rules.hybridBonus else 1.0
     }
 
     fun weaponStyles(item: Item?, s: GameState): Set<Style> =
@@ -197,16 +214,28 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     }
 
     /** El arma que más daño hace contra [enemy], o la mejor en general si es null. */
-    fun weaponFor(s: GameState, enemy: Style?): Item? = s.weapons.values.maxByOrNull { attack(s, it) * if (enemy == null) 1.0 else edge(s, it, enemy) }
+    fun weaponFor(s: GameState, enemy: Style?): Item? = s.weapons.values.maxByOrNull { attack(s, it) * arrows(s, it) * if (enemy == null) 1.0 else edge(s, it, enemy) }
 
     private fun attack(s: GameState, weapon: Item?): Double =
         14 + 1.8 * attributeLevel(s, Attribute.FUERZA) + 0.6 * attributeLevel(s, Attribute.DESTREZA) + weaponPower(s, weapon) +
-            0.4 * gearPower(s.gear[Slot.AMULETO], s.temper[Slot.AMULETO] ?: 0)
+            0.4 * gearPower(s, s.gear[Slot.AMULETO])
+
+    fun weaponWeight(s: GameState, item: Item?): Weight = talents.region(item?.region ?: s.region).weight
+
+    private fun usesArrows(item: Item?) = item != null && listOfNotNull(item.region, item.second).any { talents.region(it).arrows }
+
+    /** Con flechas del poblado, los arcos pegan más. Sin ellas se apaña con las suyas. */
+    private fun arrows(s: GameState, item: Item?): Double = if (s.arrows > 0 && usesArrows(item)) 1 + rules.arrowBonus else 1.0
+
+    /** Lo que suma o resta la ropa que lleva, según lo que pese cada pieza. */
+    fun burden(s: GameState, what: (ArmorRule) -> Double): Double =
+        s.gear.values.sumOf { item -> item.weight?.let { what(content.armor.getValue(it)) * if (item.slot == Slot.ARMADURA) 0.7 else 0.3 } ?: 0.0 }
 
     fun heroFighter(s: GameState, enemy: Style? = null): Fighter {
         val weapon = weaponFor(s, enemy)
         fun lvl(a: Attribute) = attributeLevel(s, a).toDouble()
-        fun gear(slot: Slot) = gearPower(s.gear[slot], s.temper[slot] ?: 0)
+        fun gear(slot: Slot) = gearPower(s, s.gear[slot]) * (s.gear[slot]?.weight?.let { content.armor.getValue(it).protection } ?: 1.0)
+        val arm = content.arms.getValue(weaponWeight(s, weapon))
         val hero = content.hero(s.heroId)
         val resource = content.resource(hero)
         val curses = relics.curses(s)
@@ -214,24 +243,29 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return Fighter(
             name = heroName(s),
             maxHp = (110 + 12 * lvl(Attribute.VIGOR) + 5 * gear(Slot.ARMADURA)) * multiplier(s, Stat.HP),
-            attack = attack(s, weapon) * multiplier(s, Stat.ATTACK),
+            attack = attack(s, weapon) * arrows(s, weapon) * multiplier(s, Stat.ATTACK),
             defense = (8 + 2.0 * lvl(Attribute.TEMPLE) + 0.8 * lvl(Attribute.VIGOR) + 0.8 * gear(Slot.ARMADURA) + 0.8 * gear(Slot.BOTAS)) *
                 multiplier(s, Stat.DEFENSE),
-            crit = min(0.5, (0.05 + 0.005 * lvl(Attribute.DESTREZA)) * multiplier(s, Stat.CRIT)),
-            dodge = min(0.35, (0.03 + 0.003 * lvl(Attribute.DESTREZA)) * multiplier(s, Stat.DODGE)),
+            crit = min(0.5, (0.05 + 0.005 * lvl(Attribute.DESTREZA)) * multiplier(s, Stat.CRIT) + arm.crit),
+            dodge = ((0.03 + 0.003 * lvl(Attribute.DESTREZA)) * multiplier(s, Stat.DODGE) + burden(s) { it.dodge }).coerceIn(0.0, 0.4),
             specials = loadout(s).specials,
             edge = if (enemy == null) 1.0 else edge(s, weapon, enemy),
             ally = activeAlly(s)?.let { it.blow + rules.allyBlowPerLevel * (allyLevel(s.allies.getValue(it.id)) - 1) } ?: 0.0,
             spells = if (resource.casts) emptyList() else known,
-            spellEvery = rules.spellEvery,
+            spellEvery = spellEvery(s),
             resource = resource,
             skills = if (resource.casts) listOf(hero.skill) + known else listOf(hero.skill),
             bleed = if (Curse.BLEED in curses) 0.02 else 0.0,
             healing = if (Curse.WITHER in curses) 0.5 else 1.0,
             brittle = if (Curse.BRITTLE in curses) 1.2 else 1.0,
-            clumsy = if (Curse.CLUMSY in curses) 1.6 else 1.0,
+            clumsy = (if (Curse.CLUMSY in curses) 1.6 else 1.0) * if (resource.casts) 1 + burden(s) { it.spellCost } else 1.0,
+            speed = arm.speed,
+            pierce = arm.pierce,
         )
     }
+
+    /** Cada cuántas rondas lanza un hechizo quien no es mago. */
+    fun spellEvery(s: GameState): Int = rules.spellEvery + burden(s) { it.spellWait }.roundToInt()
 
     fun monsterFighter(stage: Int): Fighter {
         val m = monsterAt(stage)
@@ -254,7 +288,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return (1..samples).count { Combat.fight(hero, hp, monster, rng).won } / samples.toDouble()
     }
 
-    fun energyPerFight(s: GameState): Double = rules.energyPerFight * multiplier(s, Stat.ENERGY_COST)
+    fun energyPerFight(s: GameState): Double = rules.energyPerFight * multiplier(s, Stat.ENERGY_COST) * (1 + burden(s) { it.energy })
 
     /** Energía fija de cada día: la base más lo que aporte el poblado. */
     fun baseEnergy(s: GameState): Double = rules.baseDailyEnergy +
@@ -379,8 +413,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
                 val full = upkeepMax(ACTIVITY_GROUP)
                 val ratio = if (full > 0) (upkeepEnergy(metrics)[ACTIVITY_GROUP] ?: 0.0) / full else 0.0
                 val growth = max(ledger.villageGrowth, rules.villageFromActivity * ratio)
-                s = s.grow(growth - ledger.villageGrowth, now)
-                ledger = ledger.copy(villageGrowth = growth, activityGrowth = growth)
+                s = work(s.grow(growth - ledger.villageGrowth, now), growth - ledger.worked, now)
+                ledger = ledger.copy(villageGrowth = growth, activityGrowth = growth, worked = max(ledger.worked, growth))
             }
         }
         s = s.copy(days = s.days + (day.date to ledger))
@@ -454,8 +488,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val guessed = day.tags.filter { it.id !in s.tagRules }.associate { it.id to tagRule(s, it) }
             s = s.copy(levelRules = s.levelRules + unknown, tagRules = s.tagRules + guessed)
             val growth = max(old.activityGrowth, taskGrowth(s, day))
-            s = s.grow(growth - old.villageGrowth, now)
-            s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth)))
+            s = work(s.grow(growth - old.villageGrowth, now), growth - old.worked, now)
+            s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth, worked = max(old.worked, growth))))
             s = creditTags(s, day, date, today, now)
         }
         return s
@@ -576,6 +610,87 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         }
     }
 
+    /**
+     * Todo el que tiene un puesto trabaja [amount]: recoge, hace lo que le haga falta al héroe con lo que haya en el almacén y
+     * aprende. Lo que el héroe no necesita solo se hace si sobran materiales, y se vende.
+     */
+    private fun work(state: GameState, amount: Double, now: Long): GameState {
+        if (amount <= 0) return state
+        val rng = Rng(state.rng)
+        var s = state
+        for ((b, n) in trades.workers(state)) {
+            val trade = b.trade ?: continue
+            val level = trades.level(s, n, b)
+            val done = amount * trades.pace(s, n, b)
+            s = s.copy(store = s.store + trade.gathers.mapValues { (m, each) -> min(rules.storeMax, (s.store[m] ?: 0.0) + each * done) })
+            if (trade.recipes.isNotEmpty()) {
+                var bench = (s.bench[b.id] ?: 0.0) + done
+                while (true) {
+                    val wanted = trade.recipes.filter { trades.canPay(s, it) && it.work <= bench }.mapNotNull { r -> plan(s, r, level)?.let { r to it } }
+                    val spare = if (wanted.isEmpty()) trade.recipes.filter { trades.hasPlenty(s, it) && it.work <= bench } else emptyList()
+                    if (wanted.isEmpty() && spare.isEmpty()) break
+                    val recipe: Recipe
+                    if (wanted.isNotEmpty()) {
+                        val (r, make) = wanted[rng.nextInt(wanted.size)]
+                        recipe = r
+                        s = make(s, n, now, rng)
+                    } else {
+                        recipe = spare[rng.nextInt(spare.size)]
+                        val gold = ((5 + level) * recipe.work / 8 * multiplier(s, Stat.GOLD)).roundToLong()
+                        s = s.copy(gold = s.gold + gold, totals = s.totals.copy(goldEarned = s.totals.goldEarned + gold))
+                    }
+                    bench -= recipe.work
+                    s = s.copy(store = s.store + recipe.cost.mapValues { (m, c) -> (s.store[m] ?: 0.0) - c })
+                }
+                // Esperando materiales no se acumula más de una pieza.
+                s = s.copy(bench = s.bench + (b.id to min(bench, trade.recipes.maxOf { it.work })))
+            }
+            val learned = amount * if (n.home == b.id) rules.vocation else 1.0
+            val known = s.neighbors.getValue(n.id)
+            s = s.copy(neighbors = s.neighbors + (n.id to known + (b.id to (known[b.id] ?: 0.0) + learned)))
+            val next = trades.level(s, n, b)
+            if (next > level) s = s.log(now, EventKind.WORK, tr("${shortName(s, n)} llega al nivel $next de ${trade.name.lowercase()}.", "${shortName(s, n)} reaches level $next as ${trade.name.lowercase()}."))
+        }
+        return s.copy(rng = rng.state)
+    }
+
+    /** Qué haría con [recipe] que le sirva al héroe, o null si ahora no le mejora nada. */
+    private fun plan(s: GameState, recipe: Recipe, level: Int): ((GameState, Neighbor, Long, Rng) -> GameState)? {
+        fun piece(slot: Slot, region: String? = null) = Item(slot, trades.madeRarity(level), min(1 + s.bestStage / 2, trades.madeLevel(level)), region, weight = recipe.weight)
+        /** Solo merece la pena si se nota. */
+        fun best(options: List<Item>): ((GameState, Neighbor, Long, Rng) -> GameState)? {
+            val item = options.filter { worn(s, it)?.aura != Aura.CURSED }.map { it to power(s, it) / (rival(s, it)?.let { r -> power(s, r) } ?: 1.0) }.filter { it.second >= 1.08 }.maxByOrNull { it.second }?.first ?: return null
+            return { g, n, now, rng ->
+                val lucky = item.rarity < content.rarities.lastIndex && rng.nextDouble() < rules.luckyPiece
+                val made = if (lucky) item.copy(rarity = item.rarity + 1) else item
+                put(g, made).log(now, EventKind.WORK, tr("${shortName(g, n)} termina una pieza: ${describe(made)}.", "${shortName(g, n)} finishes a piece: ${describe(made)}."))
+            }
+        }
+        return when (recipe.makes) {
+            Product.ARMOR -> if (recipe.weight != trades.wears(s)) null else best(listOf(piece(Slot.ARMADURA), piece(Slot.BOTAS)))
+            Product.WEAPON -> best(recipe.regions.filter { it in s.regions }.map { piece(Slot.ARMA, it) })
+            Product.AMULET -> best(listOf(piece(Slot.AMULETO)))
+            Product.MEAL -> if (s.provisions + 1 > provisionsMax(s)) null else { g, _, _, _ -> g.copy(provisions = g.provisions + 1) }
+            Product.POTION -> if (s.potions >= rules.potionsMax) null else { g, _, _, _ -> g.copy(potions = g.potions + 1) }
+            Product.ARROWS -> if (s.arrows + rules.arrowsPerBatch > rules.arrowsMax || s.weapons.values.none(::usesArrows)) null else { g, _, _, _ -> g.copy(arrows = g.arrows + rules.arrowsPerBatch) }
+            Product.ENCHANT -> {
+                val slot = Slot.entries.filter { it in s.gear || it == Slot.ARMA && s.weapons.isNotEmpty() }.minByOrNull { s.enchants[it] ?: 0 } ?: return null
+                val now = s.enchants[slot] ?: 0
+                if (now >= trades.enchantCap(level)) null
+                else { g, n, time, _ -> g.copy(enchants = g.enchants + (slot to now + 1)).log(time, EventKind.WORK, tr("${shortName(g, n)} encanta ${slotName(slot)}: +${now + 1}.", "${shortName(g, n)} enchants the ${slot.label(tr).lowercase()}: +${now + 1}.")) }
+            }
+        }
+    }
+
+    private fun slotName(slot: Slot) = when (slot) { Slot.ARMA -> "las armas"; Slot.ARMADURA -> "la armadura"; Slot.BOTAS -> "las botas"; Slot.AMULETO -> "el amuleto" }
+
+    /** Pone a alguien en un edificio, y deja el que tuviera. Con null, que se repartan solos. */
+    fun post(s: GameState, building: String, neighbor: String?): GameState =
+        s.copy(posts = s.posts.filterValues { it != neighbor } - building + listOfNotNull(neighbor?.let { building to it }))
+
+    /** El peso que prefiere la persona. Se cambia en el momento si tiene algo guardado. */
+    fun wear(s: GameState, weight: Weight?): GameState = dress(s.copy(wears = weight))
+
     // ---------- Paso del tiempo ----------
 
     /**
@@ -626,7 +741,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
                 days = if (key in s.days) s.days else s.days + (key to DayLedger()),
                 energy = min(max(s.energy, energyCap(s)), s.energy + baseEnergy(s)),
                 provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + provisionsPerDay(s)),
-            )
+            ).let { work(it, rules.dailyWork, now) }
         }
         val keep = today.minusDays(KEEP_DAYS).toString()
         return s.copy(days = s.days.filterKeys { it >= keep })
@@ -657,7 +772,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             return s.copy(status = HeroStatus.CAMPING, hpFraction = healed)
         }
 
-        val hero = heroFighter(s, monsterAt(s.stage).style)
+        // Una poción antes de pelear malherido.
+        if (s.potions > 0 && s.hpFraction < rules.potionBelow) s = s.copy(potions = s.potions - 1, hpFraction = min(1.0, s.hpFraction + rules.potionHeal * if (Curse.WITHER in relics.curses(s)) 0.5 else 1.0))
+        val style = monsterAt(s.stage).style
+        val hero = heroFighter(s, style)
+        if (s.arrows > 0 && usesArrows(weaponFor(s, style))) s = s.copy(arrows = s.arrows - 1)
         val monster = monsterFighter(s.stage)
         val turns = mutableListOf<Turn>()
         val hp = hero.maxHp * s.hpFraction
@@ -696,6 +815,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         // Se mira lo ya recorrido para que las partidas empezadas antes también los encuentren.
         for (a in content.allies) if (a.stage <= s.bestStage && a.id !in s.allies) {
             s = s.copy(allies = s.allies + (a.id to 0.0)).log(time, EventKind.ALLY, tr("${allyName(s, a)} se une al grupo. ${a.text}", "${allyName(s, a)} joins the group. ${a.text}"))
+        }
+        for (n in content.neighbors) if (n.stage <= s.bestStage && n.id !in s.neighbors) {
+            val home = content.buildings.first { it.id == n.home }
+            val end = if (home.waits) tr(" Ya se puede construir: ${home.name.lowercase()}.", " A new building is possible: ${home.name.lowercase()}.") else ""
+            s = s.copy(neighbors = s.neighbors + (n.id to emptyMap())).log(time, EventKind.NEIGHBOR, tr("${neighborName(s, n)} se queda a vivir en el poblado. ${n.text}$end", "${neighborName(s, n)} settles in the village. ${n.text}$end"))
         }
         if (next % rules.checkpointEvery == 0 && next > s.checkpoint) s = s.copy(checkpoint = next)
 
@@ -763,7 +887,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         var pick = rng.nextDouble() * options.sumOf { it.value.weight }
         val rarity = options.firstOrNull { pick -= it.value.weight; pick < 0 } ?: options.last()
         val slot = Slot.entries[rng.nextInt(Slot.entries.size)]
-        val found = if (slot == Slot.ARMA) weaponFound(state, rarity.index, 1 + stage / 2, rng) else Item(slot, rarity.index, 1 + stage / 2)
+        val found = if (slot == Slot.ARMA) weaponFound(state, rarity.index, 1 + stage / 2, rng) else Item(slot, rarity.index, 1 + stage / 2, weight = if (slot == Slot.AMULETO) null else weightFound(state, rng))
         if (rng.nextDouble() < rules.unknownChance && state.unknown.size < rules.unknownMax) {
             return state.copy(unknown = state.unknown + found.copy(aura = relics.roll(rng)))
         }
@@ -779,31 +903,62 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return Item(Slot.ARMA, rarity, level, region, if (hybrid) skilled[rng.nextInt(skilled.size)] else null)
     }
 
+    private fun weightFound(state: GameState, rng: Rng): Weight =
+        if (rng.nextDouble() < rules.ownWeightChance) trades.wears(state) else Weight.entries[rng.nextInt(Weight.entries.size)]
+
     private fun worn(s: GameState, like: Item): Item? = if (like.slot == Slot.ARMA) s.weapons[like.region] else s.gear[like.slot]
     private fun wear(s: GameState, item: Item) =
         if (item.slot == Slot.ARMA) s.copy(weapons = s.weapons + ((item.region ?: s.region) to item)) else s.copy(gear = s.gear + (item.slot to item))
     private fun power(s: GameState, i: Item) = if (i.slot == Slot.ARMA) weaponPower(s, i) else baseGearPower(i)
     private fun scrap(item: Item?) = item?.let { content.rarities[it.rarity].iron } ?: 0
 
+    /** Con lo que compite: lo que lleva o, en la ropa, lo que tenga de su mismo peso. */
+    private fun rival(s: GameState, item: Item): Item? =
+        if (item.weight == null) worn(s, item) else (listOfNotNull(s.gear[item.slot]) + s.spare).firstOrNull { it.slot == item.slot && it.weight == item.weight }
+
+    /** Se queda con [item] en lugar de con su rival, que se deshace. */
+    private fun put(s: GameState, item: Item): GameState {
+        val old = rival(s, item)
+        val next = if (item.weight == null) wear(s, item) else s.copy(gear = if (s.gear[item.slot] == old) s.gear - item.slot else s.gear, spare = s.spare.filter { it != old } + item)
+        return dress(next.copy(iron = s.iron + scrap(old)))
+    }
+
+    /** Se viste con lo mejor que tiene, dando ventaja al peso que prefiere, y guarda lo mejor de los demás. Lo maldito no se lo puede quitar. */
+    private fun dress(state: GameState): GameState {
+        var s = state
+        val own = trades.wears(s)
+        for (slot in listOf(Slot.ARMADURA, Slot.BOTAS)) {
+            val worn = s.gear[slot]
+            if (worn?.aura == Aura.CURSED) continue
+            val all = listOfNotNull(worn) + s.spare.filter { it.slot == slot }
+            val kept = all.groupBy { it.weight }.map { (_, same) -> same.maxBy { power(s, it) } }
+            val best = kept.maxByOrNull { power(s, it) * if (it.weight != own) 1.0 else if (s.wears == null) 1.35 else 10.0 } ?: continue
+            s = s.copy(gear = s.gear + (slot to best), spare = s.spare.filter { it.slot != slot } + (kept - best), iron = s.iron + (all - kept.toSet()).sumOf { scrap(it) })
+        }
+        return s
+    }
+
     /** El héroe se queda con lo mejor y deshace lo demás. Nunca se pone a sabiendas algo maldito, ni puede quitárselo. */
     private fun offer(state: GameState, item: Item, time: Long): GameState {
-        val current = worn(state, item)
-        if (item.aura == Aura.CURSED || current?.aura == Aura.CURSED || current != null && power(state, current) >= power(state, item)) return state.copy(iron = state.iron + scrap(item))
-        val next = wear(state, item).copy(iron = state.iron + scrap(current))
+        val old = rival(state, item)
+        if (item.aura == Aura.CURSED || worn(state, item)?.aura == Aura.CURSED || old != null && power(state, old) >= power(state, item)) return state.copy(iron = state.iron + scrap(item))
+        val next = put(state, item)
+        // Lo que va directo al arcón no es noticia.
+        if (worn(next, item) != item) return next
         if (item.rarity < 2 && item.second == null && item.aura == Aura.NORMAL) return next
         return next.log(time, EventKind.LOOT, tr("${if (item.slot == Slot.ARMA) "Nueva arma" else "Nuevo equipo"}: ${describe(item)}.", "${if (item.slot == Slot.ARMA) "New weapon" else "New gear"}: ${describe(item)}."))
     }
 
     /** «Botas de barro (raro, bendito)». */
     fun describe(item: Item): String = listOfNotNull(
-        if (item.slot == Slot.ARMA) weaponKind(item) else null, content.rarities[item.rarity].name.lowercase(), item.aura.label(tr).takeIf { item.aura != Aura.NORMAL },
+        if (item.slot == Slot.ARMA) weaponKind(item) else item.weight?.cloth(tr)?.lowercase(), content.rarities[item.rarity].name.lowercase(), item.aura.label(tr).takeIf { item.aura != Aura.NORMAL },
     ).joinToString(", ", "${gearName(item)} (", ")")
 
     /** Lo que se ve de un objeto sin identificar: qué es, pero no cómo de bueno. */
     fun strangeName(item: Item): String = when (item.slot) {
         Slot.ARMA -> tr("Arma extraña de ${weaponKind(item).lowercase()}", "Strange ${weaponKind(item).lowercase()} weapon")
-        Slot.ARMADURA -> tr("Armadura extraña", "Strange armor")
-        Slot.BOTAS -> tr("Botas extrañas", "Strange boots")
+        Slot.ARMADURA -> item.weight?.cloth(tr)?.lowercase().orEmpty().let { tr("Armadura extraña de $it", "Strange $it armor") }
+        Slot.BOTAS -> item.weight?.cloth(tr)?.lowercase().orEmpty().let { tr("Botas extrañas de $it", "Strange $it boots") }
         Slot.AMULETO -> tr("Amuleto extraño", "Strange amulet")
     }
 
@@ -904,7 +1059,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     // ---------- Gestiones opcionales ----------
 
     /** Cambia el aspecto y el recurso con el que pelea: lo aprendido y la zona en la que entrena siguen igual. */
-    fun chooseHero(s: GameState, id: String) = s.copy(heroId = content.hero(id).id)
+    fun chooseHero(s: GameState, id: String) = dress(s.copy(heroId = content.hero(id).id))
 
     fun trainIn(s: GameState, regionId: String, now: Long): GameState {
         val (moved, news) = talents.goTo(s, regionId)
@@ -961,6 +1116,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** El nombre que le puso la persona o, mientras no tenga, el de la zona en la que empezó. */
     fun heroName(s: GameState): String = s.heroName ?: talents.region(content.hero(s.heroId).region).name
     fun allyName(s: GameState, a: Ally): String = s.names[a.id] ?: a.name
+    fun neighborName(s: GameState, n: Neighbor): String = s.names[n.id] ?: n.name
+    /** «Telmo», sin su profesión. */
+    private fun shortName(s: GameState, n: Neighbor): String = neighborName(s, n).substringBefore(',').substringBefore(" the ")
     fun familiarName(s: GameState, f: Familiar): String = s.names[f.id] ?: f.name
 
     fun nameHero(s: GameState, name: String): GameState = cleanName(name)?.let { s.copy(heroName = it) } ?: s
@@ -995,6 +1153,6 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         private const val KEEP_DAYS = 35L
         private const val MAX_EVENTS = 150
         private const val MAX_FIGHTS = 120
-        private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP)
+        private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP, EventKind.WORK)
     }
 }

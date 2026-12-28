@@ -43,11 +43,15 @@ data class Fighter(
     val healing: Double = 1.0,
     val brittle: Double = 1.0,
     val clumsy: Double = 1.0,
+    /** Golpes por turno. Cada uno es más flojo cuantos más da, así que lo que cambia es el ritmo. */
+    val speed: Double = 1.0,
+    /** Parte de la defensa del otro que no cuenta contra sus golpes. */
+    val pierce: Double = 0.0,
 )
 
-/** Cómo queda todo al acabar un turno. [cast] es lo que ha lanzado el héroe. */
+/** Cómo queda todo al acabar un turno. [cast] es lo que ha lanzado el héroe, y [windup], que no ha llegado a golpear porque su arma pesa. */
 @Serializable
-data class Turn(val hero: Int, val enemy: Int, val power: Int = 0, val cast: String? = null)
+data class Turn(val hero: Int, val enemy: Int, val power: Int = 0, val cast: String? = null, val windup: Boolean = false)
 
 data class FightResult(val won: Boolean, val hpLeft: Double, val rounds: Int)
 
@@ -69,10 +73,17 @@ object Combat {
         val resource = hero.resource
         var power = resource?.start ?: 0.0
         var used = 0
-        fun note(cast: Spell?) { turns?.add(Turn(max(0.0, hp).roundToInt(), max(0.0, enemy).roundToInt(), power.roundToInt(), cast?.id)) }
+        // Cualquier arma golpea en el primer turno.
+        var swing = 1 - hero.speed
+        var strikes = 0
+        fun note(cast: Spell?) { turns?.add(Turn(max(0.0, hp).roundToInt(), max(0.0, enemy).roundToInt(), power.roundToInt(), cast?.id, strikes == 0)) }
         fun heal(amount: Double) { hp = min(hero.maxHp, hp + hero.maxHp * amount * hero.healing) }
         for (round in 1..MAX_ROUNDS) {
-            var blow = hit(hero, monster, rng)
+            swing += hero.speed
+            strikes = (swing + 1e-9).toInt()
+            swing -= strikes
+            var blow = 0.0
+            repeat(strikes) { blow += hit(hero, monster, rng) / hero.speed }
             if (round == 1) specials[SpecialType.FIRST_BLOW]?.let { blow *= it }
             specials[SpecialType.RAGE]?.let { blow *= 1 + it * (1 - (hp / hero.maxHp).coerceIn(0.0, 1.0)) }
             specials[SpecialType.MINION]?.let { blow += hero.attack * hero.edge * it * 100 / (100 + monster.defense) }
@@ -100,7 +111,7 @@ object Combat {
                 cast(spell)
                 if (cast == null) cast = spell
             }
-            if (resource != null && blow > 0) power = min(Resource.FULL, power + resource.perHit)
+            if (resource != null && strikes > 0 && blow > 0) power = min(Resource.FULL, power + resource.perHit * strikes / hero.speed)
             enemy -= blow
             if (enemy <= 0) {
                 note(cast)
@@ -124,7 +135,7 @@ object Combat {
     private fun hit(from: Fighter, to: Fighter, rng: Rng): Double {
         val roll = rng.nextInt(20) + 1
         if (rng.nextDouble() < to.dodge) return 0.0
-        var damage = from.attack * from.edge * 100 / (100 + to.defense)
+        var damage = from.attack * from.edge * 100 / (100 + to.defense * (1 - from.pierce))
         damage *= when (roll) {
             1 -> 0.5
             20 -> 1.5

@@ -124,6 +124,8 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
     val won = tr("¡Victoria!", "Victory!")
     val lost = tr("Derrota", "Defeat")
     val missed = tr("Falla", "Miss")
+    // Un arma pesada no golpea todos los turnos.
+    val windup = tr("Coge impulso", "Winding up")
     Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().inked().semantics { contentDescription = description }) {
         val horizon = floor(size.height * 0.66f / scenePixel()) * scenePixel()
         val sky = hex(place.zone.sky)
@@ -182,10 +184,10 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
                 if (heroTurn) {
                     // La habilidad de quien no hace magia es un golpe suyo, no una bola de luz.
                     val orb = effect == SpellEffect.BOLT && (cast != type.skill.id || heroStyle == Style.MAGIC)
-                    if (heroStyle != Style.MELEE || orb) missile(if (orb) Style.MAGIC else heroStyle, if (Palette.isGray) ember else power, heroCenter, monsterCenter, phase, pixel)
+                    if ((heroStyle != Style.MELEE || orb) && !(play.now.windup && cast == null)) missile(if (orb) Style.MAGIC else heroStyle, if (Palette.isGray) ember else power, heroCenter, monsterCenter, phase, pixel)
                     if (effect != null) aura(effect, if (effect == SpellEffect.WEAKEN) monsterCenter else heroCenter, phase, pixel)
                     if (cast != null) caption(measurer, names[cast].orEmpty(), words, ember, above)
-                    if (phase >= Playback.HIT) caption(measurer, if (play.dealt > 0) "−${play.dealt}" else missed, numbers, Color.White, Offset(monsterCenter.x, (top - 2 * pixel).coerceAtLeast(8 * pixel) - (phase - Playback.HIT) * 6 * pixel))
+                    if (phase >= Playback.HIT) caption(measurer, if (play.dealt > 0) "−${play.dealt}" else if (play.now.windup) windup else missed, numbers, Color.White, Offset(monsterCenter.x, (top - 2 * pixel).coerceAtLeast(8 * pixel) - (phase - Playback.HIT) * 6 * pixel))
                 } else {
                     if (monster.style != Style.MELEE) missile(monster.style, Color(0xFFF87830), monsterCenter, heroCenter, phase, pixel)
                     if (effect == SpellEffect.SHIELD) aura(effect, heroCenter, phase, pixel)
@@ -211,21 +213,25 @@ private fun DrawScope.glow(center: Offset, radius: Int, pixel: Float) {
 
 /** El poblado: cada edificio aparece al construirlo y enciende un punto por nivel. */
 @Composable
-fun VillageScene(content: Content, s: GameState, modifier: Modifier = Modifier) {
+fun VillageScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) {
+    val content = engine.content
+    // Los que esperan a alguien no salen hasta que llega.
+    val known = content.buildings.filter { engine.trades.canBuild(s, it) }
     val built = content.buildings.filter { (s.village.levels[it.id] ?: 0) > 0 }
     val description = if (built.isEmpty()) tr("Un claro vacío", "An empty clearing") else tr("Poblado con ", "Village with ") + built.joinToString { it.name.lowercase() }
-    Canvas(modifier.fillMaxWidth().height(250.dp).inked().semantics { contentDescription = description }) {
-        landscape(Color(0xFF78C8F0), Color(0xFF58A840), floor(size.height * 0.38f / scenePixel()) * scenePixel(), 3)
-        val columns = 4
-        content.buildings.forEachIndexed { i, b ->
+    val columns = if (known.size > 8) 5 else 4
+    val rows = (known.size + columns - 1) / columns
+    Canvas(modifier.fillMaxWidth().height(if (columns == 4) 250.dp else (100 + 72 * rows).dp).inked().semantics { contentDescription = description }) {
+        landscape(Color(0xFF78C8F0), Color(0xFF58A840), floor((if (columns == 4) size.height * 0.38f else 70.dp.toPx()) / scenePixel()) * scenePixel(), 3)
+        known.forEachIndexed { i, b ->
             val level = s.village.levels[b.id] ?: 0
-            val cx = size.width * (0.13f + 0.245f * (i % columns))
-            val bottom = size.height * if (i < columns) 0.55f else 0.94f
+            val cx = size.width * if (columns == 4) 0.13f + 0.245f * (i % columns) else 0.1f + 0.2f * (i % columns)
+            val bottom = if (columns == 4) size.height * if (i < columns) 0.55f else 0.94f else (110 + 72 * (i / columns)).dp.toPx()
             val art = buildingSprites[b.id] ?: return@forEachIndexed
-            val pixel = floor(4.dp.toPx())
+            val pixel = floor((if (columns == 4) 4 else 3).dp.toPx())
             if (level > 0) {
                 for (k in 0 until level) drawRect(ember, Offset(cx + (k - level / 2f) * pixel * 2, bottom + pixel), Size(pixel, pixel))
-                sprite(art, plainTint, Offset(cx - art.width * pixel / 2, bottom - art.height * pixel), pixel)
+                sprite(art, buildingTints[b.id] ?: plainTint, Offset(cx - art.width * pixel / 2, bottom - art.height * pixel), pixel)
             } else {
                 val w = 16 * 3.dp.toPx()
                 for (k in 0..3) drawRect(Color(0xFF7A5235), Offset(cx - w / 2 + k * w / 3.2f, bottom - 6.dp.toPx()), Size(3.dp.toPx(), 6.dp.toPx()))

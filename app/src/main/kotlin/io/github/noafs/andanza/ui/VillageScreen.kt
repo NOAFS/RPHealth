@@ -41,7 +41,7 @@ import kotlin.math.ceil
 fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier) {
     val engine = model.engine
     val content = engine.content
-    VillageScene(content, s)
+    VillageScene(engine, s)
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         engine.nextBuilding(s)?.let { next ->
             val cost = engine.buildingCost(s.village.levels[next.id] ?: 0)
@@ -61,12 +61,12 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
         Card(tr("Edificios", "Buildings")) {
             Muted(tr("Se construyen solos, empezando por el más atrasado. Si quieres, elige tú el siguiente.", "They get built automatically, starting with the one furthest behind. If you like, choose the next one."))
             val next = engine.nextBuilding(s)?.id
-            content.buildings.forEach { b ->
+            content.buildings.filter { engine.trades.canBuild(s, it) }.forEach { b ->
                 val level = s.village.levels[b.id] ?: 0
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Body(if (level == 0) tr("${b.name}, sin construir", "${b.name}, not built") else tr("${b.name}, nivel $level", "${b.name}, level $level"))
-                        Muted(b.text + if (level > 0) tr(" Ahora: ${effect(b, level)}.", " Now: ${effect(b, level)}.") else "")
+                        Muted(b.text + if (level > 0 && b.stat != null) tr(" Ahora: ${effect(b, level)}.", " Now: ${effect(b, level)}.") else "")
                     }
                     when {
                         level >= content.rules.buildingMaxLevel -> Muted(tr("Completo", "Complete"))
@@ -75,15 +75,20 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
                     }
                 }
             }
+            val waiting = content.buildings.count { !engine.trades.canBuild(s, it) }
+            if (waiting > 0) Muted(if (waiting == 1) tr("Queda uno por descubrir: hace falta alguien que se encuentra por el camino.", "One left to discover: it needs someone met along the road.") else tr("Quedan $waiting por descubrir: hace falta gente que se encuentra por el camino.", "$waiting left to discover: they need people met along the road."))
         }
+        TradesCard(model, s)
+        StoreCard(model, s)
         TasksCard(model, save, s)
     }
 }
 
 private fun effect(b: Building, level: Int): String {
     val total = b.perLevel * level
+    val stat = b.stat ?: return ""
     if (b.stat == Stat.PROVISIONS) return tr("una provisión cada ${if (total >= 1) "día o menos" else "${ceil(1 / total).toInt()} días"}", "one provision every ${if (total >= 1) "day or less" else "${ceil(1 / total).toInt()} days"}")
-    return if (b.stat == Stat.DAILY_ENERGY) tr("+${number(total)} al día", "+${number(total)} a day") else "${statName(b.stat)} ${percent(total)}"
+    return if (b.stat == Stat.DAILY_ENERGY) tr("+${number(total)} al día", "+${number(total)} a day") else "${statName(stat)} ${percent(total)}"
 }
 
 @Composable

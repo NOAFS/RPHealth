@@ -68,7 +68,27 @@
     "secretChance": 0.04,
     "allyCurveBase": 25,
     "allyCurvePower": 1.5,
-    "allyBlowPerLevel": 0.004
+    "allyBlowPerLevel": 0.004,
+    "dailyWork": 3,
+    "tradeCurveBase": 12,
+    "tradeCurvePower": 1.6,
+    "workPerLevel": 0.08,
+    "workPerBuilding": 0.1,
+    "vocation": 1.5,
+    "storeMax": 100,
+    "madeLevelBase": 4,
+    "madeLevelPerLevel": 3,
+    "levelsPerRarity": 6,
+    "luckyPiece": 0.15,
+    "potionsMax": 5,
+    "potionBelow": 0.5,
+    "potionHeal": 0.4,
+    "arrowsPerBatch": 12,
+    "arrowsMax": 99,
+    "arrowBonus": 0.1,
+    "enchantBonus": 0.03,
+    "enchantMax": 10,
+    "ownWeightChance": 0.5
   },
   "conversions": [
     {"metric": "STEPS", "attribute": "VIGOR", "per": 100, "points": 1.0, "dailyCap": 15000},
@@ -106,28 +126,28 @@
   ],
   "heroes": [
     {"id": "roble", "region": "guardian", "text": "Paciente y difícil de tumbar.", "resource": "resistencia",
-      "skill": {"id": "roble", "name": "Muro", "effect": "SHIELD", "value": 0.5}},
+      "skill": {"id": "roble", "name": "Muro", "effect": "SHIELD", "value": 0.5}, "wears": "HEAVY"},
     {"id": "yunque", "region": "barbaro", "text": "Forja, bebe y discute, en ese orden.", "resource": "furia",
-      "skill": {"id": "yunque", "name": "Golpe brutal", "effect": "BOLT", "value": 0.6}},
+      "skill": {"id": "yunque", "name": "Golpe brutal", "effect": "BOLT", "value": 0.6}, "wears": "HEAVY"},
     {"id": "trocha", "region": "cazador", "text": "Conoce todos los atajos.", "resource": "concentracion",
-      "skill": {"id": "trocha", "name": "Tiro certero", "effect": "BOLT", "value": 0.45}},
+      "skill": {"id": "trocha", "name": "Tiro certero", "effect": "BOLT", "value": 0.45}, "wears": "MEDIUM"},
     {"id": "zarza", "region": "sombra", "text": "Nadie oye sus pasos.", "resource": "concentracion",
-      "skill": {"id": "zarza", "name": "Puñalada", "effect": "BOLT", "value": 0.45}},
+      "skill": {"id": "zarza", "name": "Puñalada", "effect": "BOLT", "value": 0.45}, "wears": "MEDIUM"},
     {"id": "rocio", "region": "monje", "text": "No tiene prisa nunca.", "resource": "espiritu",
-      "skill": {"id": "rocio", "name": "Palma serena", "effect": "HEAL", "value": 0.08}},
+      "skill": {"id": "rocio", "name": "Palma serena", "effect": "HEAL", "value": 0.08}, "wears": "LIGHT"},
     {"id": "bellota", "region": "druida", "text": "Habla con los árboles. Contestan.", "resource": "espiritu",
-      "skill": {"id": "bellota", "name": "Brote", "effect": "HEAL", "value": 0.08}},
+      "skill": {"id": "bellota", "name": "Brote", "effect": "HEAL", "value": 0.08}, "wears": "MEDIUM"},
     {"id": "tinta", "region": "arcanista", "text": "Siempre con un libro a medias.", "resource": "mana",
-      "skill": {"id": "tinta", "name": "Proyectil arcano", "effect": "BOLT", "value": 0.4}},
+      "skill": {"id": "tinta", "name": "Proyectil arcano", "effect": "BOLT", "value": 0.4}, "wears": "LIGHT"},
     {"id": "osario", "region": "nigromante", "text": "Tiene más amigos de los que se ven.", "resource": "mana",
-      "skill": {"id": "osario", "name": "Toque gélido", "effect": "BOLT", "value": 0.4}}
+      "skill": {"id": "osario", "name": "Toque gélido", "effect": "BOLT", "value": 0.4}, "wears": "LIGHT"}
   ],
   "regions": [
     {
       "id": "guardian",
       "name": "Guardián",
       "text": "Aguanta lo que le echen y sigue andando.",
-      "style": "MELEE",
+      "style": "MELEE", "weight": "HEAVY",
       "trains": "pasos",
       "gains": [{"metric": "STEPS", "per": 100, "points": 0.6, "dailyCap": 15000}],
       "weapons": ["Vara de fresno", "Espada corta", "Espada de cantera", "Mandoble templado", "Filo del confín"],
@@ -153,7 +173,7 @@
       "id": "barbaro",
       "name": "Bárbaro",
       "text": "Cuanto peor está, más fuerte pega.",
-      "style": "MELEE",
+      "style": "MELEE", "weight": "HEAVY",
       "trains": "fuerza",
       "gains": [{"metric": "STRENGTH_MIN", "per": 1, "points": 2.5, "dailyCap": 90}],
       "weapons": ["Garrote", "Hacha de leña", "Hacha de cantera", "Maza de ceniza", "Partemontes"],
@@ -174,7 +194,7 @@
       "id": "cazador",
       "name": "Cazador",
       "text": "Nunca viaja solo y siempre encuentra algo.",
-      "style": "RANGED",
+      "style": "RANGED", "weight": "MEDIUM", "arrows": true,
       "trains": "pisos",
       "gains": [{"metric": "FLOORS", "per": 1, "points": 4, "dailyCap": 25}],
       "weapons": ["Honda", "Arco de tejo", "Arco largo", "Ballesta de ceniza", "Arco del confín"],
@@ -195,7 +215,7 @@
       "id": "sombra",
       "name": "Sombra",
       "text": "Golpea antes de que le vean.",
-      "style": "MELEE",
+      "style": "MELEE", "weight": "LIGHT",
       "trains": "cardio",
       "gains": [{"metric": "CARDIO_MIN", "per": 1, "points": 2, "dailyCap": 120}],
       "weapons": ["Navaja", "Hoz afilada", "Dagas gemelas", "Estilete de ceniza", "Colmillos del confín"],
@@ -221,7 +241,7 @@
       "id": "monje",
       "name": "Monje",
       "text": "Se recompone cuando parece vencido.",
-      "style": "MELEE",
+      "style": "MELEE", "weight": "MEDIUM",
       "trains": "sueño y calma",
       "gains": [{"metric": "SLEEP_MIN", "per": 10, "points": 0.9, "dailyCap": 480}, {"metric": "CALM_MIN", "per": 1, "points": 2, "dailyCap": 60}],
       "weapons": ["Bastón de paseo", "Bastón de roble", "Puños de cuero", "Bastón de ceniza", "Bastón del alba"],
@@ -247,7 +267,7 @@
       "id": "druida",
       "name": "Druida",
       "text": "Cambia de forma según lo que tenga delante.",
-      "style": "MAGIC",
+      "style": "MAGIC", "weight": "MEDIUM",
       "trains": "actividad variada",
       "gains": [{"metric": "VARIETY", "per": 1, "points": 15, "dailyCap": 5}],
       "weapons": ["Rama verde", "Cayado nudoso", "Garras de cantera", "Cayado de ceniza", "Raíz del confín"],
@@ -273,7 +293,7 @@
       "id": "arcanista",
       "name": "Arcanista",
       "text": "Lo que lee, lo convierte en rayos.",
-      "style": "MAGIC",
+      "style": "MAGIC", "weight": "LIGHT",
       "trains": "lectura",
       "gains": [{"metric": "READING_PAGES", "per": 1, "points": 2, "dailyCap": 60}],
       "weapons": ["Pluma afilada", "Varita de avellano", "Varita de cristal", "Orbe de ceniza", "Estrella del confín"],
@@ -299,7 +319,7 @@
       "id": "nigromante",
       "name": "Nigromante",
       "text": "Lo que vence, camina a su lado.",
-      "style": "MAGIC",
+      "style": "MAGIC", "weight": "LIGHT",
       "trains": "lectura y constancia",
       "gains": [{"metric": "READING_PAGES", "per": 1, "points": 1, "dailyCap": 60}, {"metric": "STREAK", "per": 1, "points": 8, "dailyCap": 7}],
       "weapons": ["Hueso tallado", "Hoz negra", "Cetro de cantera", "Guadaña de ceniza", "Guadaña del olvido"],
@@ -449,13 +469,73 @@
     {"id": "zorro", "name": "Zorro Brasa", "text": "Muerde primero y pregunta después.", "stat": "ATTACK", "perLevel": 0.015}
   ],
   "buildings": [
-    {"id": "huerto", "name": "Huerto", "text": "Provisiones para el camino: come cuando se queda sin energía.", "stat": "PROVISIONS", "perLevel": 0.4},
-    {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04},
-    {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06},
-    {"id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05},
+    {"id": "huerto", "name": "Huerto", "text": "Provisiones para el camino: come cuando se queda sin energía.", "stat": "PROVISIONS", "perLevel": 0.4,
+      "trade": {"name": "Granjero", "text": "Cultiva grano, lino y hierbas.", "gathers": {"grano": 0.6, "lino": 0.8, "hierbas": 0.5}}},
+    {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04,
+      "trade": {"name": "Herrero", "text": "Hace armaduras y botas de metal, espadas, hachas y dagas.", "recipes": [
+        {"makes": "ARMOR", "weight": "HEAVY", "work": 8, "cost": {"mineral": 8, "madera": 2}},
+        {"makes": "WEAPON", "regions": ["guardian", "barbaro", "sombra"], "work": 8, "cost": {"mineral": 6, "madera": 3}}
+      ]}},
+    {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06,
+      "trade": {"name": "Cocinero", "text": "Con pescado y grano prepara provisiones.", "recipes": [
+        {"makes": "MEAL", "work": 8, "cost": {"pescado": 3, "grano": 3}}
+      ]}},
+    {"id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05,
+      "trade": {"name": "Alquimista", "text": "Con hierbas hace pociones, que el héroe bebe cuando va malherido.", "recipes": [
+        {"makes": "POTION", "work": 8, "cost": {"hierbas": 4}}
+      ]}},
     {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},
     {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015},
-    {"id": "altar", "name": "Altar", "text": "Deshace las maldiciones, y cada nivel lo hace antes. Sin altar no se van.", "stat": "CURSE", "perLevel": 0.5}
+    {"id": "altar", "name": "Altar", "text": "Deshace las maldiciones, y cada nivel lo hace antes. Sin altar no se van.", "stat": "CURSE", "perLevel": 0.5},
+    {"id": "aserradero", "name": "Aserradero", "text": "Madera para las armas y las flechas.", "waits": true,
+      "trade": {"name": "Leñador", "text": "Trae madera.", "gathers": {"madera": 1.0}}},
+    {"id": "mina", "name": "Mina", "text": "Mineral para la forja y, con suerte, gemas.", "waits": true,
+      "trade": {"name": "Minero", "text": "Saca mineral y alguna gema.", "gathers": {"mineral": 1.2, "gemas": 0.06}}},
+    {"id": "establo", "name": "Establo", "text": "Pieles para el cuero y plumas para las flechas.", "waits": true,
+      "trade": {"name": "Ganadero", "text": "Da pieles y plumas.", "gathers": {"pieles": 1.0, "plumas": 0.6}}},
+    {"id": "sastreria", "name": "Sastrería", "text": "Ropa de tela, la que mejor deja moverse.", "waits": true,
+      "trade": {"name": "Sastre", "text": "Con lino hace armaduras y botas de tela.", "recipes": [
+        {"makes": "ARMOR", "weight": "LIGHT", "work": 8, "cost": {"lino": 8}}
+      ]}},
+    {"id": "peleteria", "name": "Peletería", "text": "Ropa de cuero, el término medio.", "waits": true,
+      "trade": {"name": "Peletero", "text": "Con pieles hace armaduras y botas de cuero.", "recipes": [
+        {"makes": "ARMOR", "weight": "MEDIUM", "work": 8, "cost": {"pieles": 8}}
+      ]}},
+    {"id": "flecheria", "name": "Flechería", "text": "Arcos, flechas, bastones y varitas.", "waits": true,
+      "trade": {"name": "Flechero", "text": "Talla arcos, bastones y varitas. Sus flechas hacen que los arcos peguen más.", "recipes": [
+        {"makes": "WEAPON", "regions": ["cazador", "monje", "druida", "arcanista", "nigromante"], "work": 8, "cost": {"madera": 8}},
+        {"makes": "ARROWS", "work": 4, "cost": {"madera": 2, "plumas": 2, "mineral": 1}}
+      ]}},
+    {"id": "embarcadero", "name": "Embarcadero", "text": "Pescado para la posada.", "waits": true,
+      "trade": {"name": "Pescador", "text": "Trae pescado.", "gathers": {"pescado": 0.8}}},
+    {"id": "joyeria", "name": "Joyería", "text": "Los mejores amuletos.", "waits": true,
+      "trade": {"name": "Joyero", "text": "Con gemas hace amuletos.", "recipes": [
+        {"makes": "AMULET", "work": 12, "cost": {"gemas": 3, "mineral": 4}}
+      ]}},
+    {"id": "torre", "name": "Torre de encantar", "text": "Magia que se queda en el equipo.", "waits": true,
+      "trade": {"name": "Encantador", "text": "Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto.", "recipes": [
+        {"makes": "ENCHANT", "work": 20, "cost": {"gemas": 2, "hierbas": 8}}
+      ]}}
+  ],
+  "materials": [
+    {"id": "madera", "name": "Madera"}, {"id": "mineral", "name": "Mineral"}, {"id": "gemas", "name": "Gemas"},
+    {"id": "grano", "name": "Grano"}, {"id": "lino", "name": "Lino"}, {"id": "hierbas", "name": "Hierbas"},
+    {"id": "pieles", "name": "Pieles"}, {"id": "plumas", "name": "Plumas"}, {"id": "pescado", "name": "Pescado"}
+  ],
+  "neighbors": [
+    {"id": "casilda", "name": "Casilda, la labradora", "text": "Dice que la tierra de aquí solo estaba aburrida.", "stage": 3, "home": "huerto"},
+    {"id": "fermin", "name": "Fermín, el leñador", "text": "Pide permiso a cada árbol antes de talarlo.", "stage": 6, "home": "aserradero"},
+    {"id": "telmo", "name": "Telmo, el minero", "text": "Prefiere el suelo encima que debajo.", "stage": 9, "home": "mina"},
+    {"id": "jacinta", "name": "Jacinta, la herrera", "text": "Golpea primero y mide después. Le sale bien.", "stage": 12, "home": "fragua"},
+    {"id": "anselmo", "name": "Anselmo, el ganadero", "text": "Llega con dos cabras. Ellas mandan.", "stage": 15, "home": "establo"},
+    {"id": "ramiro", "name": "Ramiro, el sastre", "text": "Mira tu capa y suspira.", "stage": 18, "home": "sastreria"},
+    {"id": "petra", "name": "Petra, la peletera", "text": "Huele a cuero y a buen negocio.", "stage": 21, "home": "peleteria"},
+    {"id": "iria", "name": "Iria, la flechera", "text": "Cuenta las flechas al salir y al volver.", "stage": 25, "home": "flecheria"},
+    {"id": "breogan", "name": "Breogán, el pescador", "text": "Tiene paciencia para dar y vender.", "stage": 29, "home": "embarcadero"},
+    {"id": "olalla", "name": "Olalla, la cocinera", "text": "Nadie se va de su mesa con hambre ni con quejas.", "stage": 33, "home": "posada"},
+    {"id": "benita", "name": "Benita, la alquimista", "text": "Le faltan las cejas. No quiere hablar de ello.", "stage": 38, "home": "botica"},
+    {"id": "gaspar", "name": "Gaspar, el joyero", "text": "Ve una gema a cien pasos y a una persona a dos.", "stage": 62, "home": "joyeria"},
+    {"id": "elvira", "name": "Elvira, la encantadora", "text": "Habla con las botas hasta que le hacen caso.", "stage": 70, "home": "torre"}
   ],
   "missions": [
     {"id": "pasos5", "text": "camina 5.000 pasos", "metric": "STEPS", "target": 5000, "gold": 20, "iron": 3},
@@ -474,9 +554,31 @@
     {"name": "Legendario", "multiplier": 2.0, "weight": 0.7, "iron": 30}
   ],
   "gearNames": {
-    "ARMADURA": ["Capa de lana", "Peto de cuero", "Cota de pizarra", "Coraza templada", "Manto del confín"],
-    "BOTAS": ["Alpargatas", "Botas de barro", "Botas herradas", "Botas de nieve", "Pasos del confín"],
     "AMULETO": ["Cordel con nudo", "Diente de molino", "Farol pequeño", "Copo eterno", "Estrella del confín"]
+  },
+  "armorNames": {
+    "LIGHT": {
+      "ARMADURA": ["Capa de lana", "Túnica de lino", "Túnica de molino", "Hábito de ceniza", "Manto del confín"],
+      "BOTAS": ["Alpargatas", "Sandalias de camino", "Zapatillas de fieltro", "Botines de ceniza", "Pasos del confín"]
+    },
+    "MEDIUM": {
+      "ARMADURA": ["Zamarra vieja", "Peto de cuero", "Coleto de cantera", "Pelliza de ceniza", "Piel del confín"],
+      "BOTAS": ["Abarcas", "Botas de barro", "Botas de montar", "Botas de nieve", "Huellas del confín"]
+    },
+    "HEAVY": {
+      "ARMADURA": ["Peto abollado", "Cota de malla", "Cota de pizarra", "Coraza templada", "Coraza del confín"],
+      "BOTAS": ["Zuecos con clavos", "Botas herradas", "Grebas de cantera", "Grebas templadas", "Grebas del confín"]
+    }
+  },
+  "armor": {
+    "LIGHT": {"text": "Protege poco, pero deja esquivar y lanzar más hechizos.", "protection": 0.87, "dodge": 0.1, "spellCost": -0.4, "spellWait": -1, "energy": -0.1},
+    "MEDIUM": {"text": "Ni estorba ni destaca.", "protection": 1, "dodge": 0.03, "spellCost": 0, "spellWait": 0, "energy": 0},
+    "HEAVY": {"text": "La que más protege. Cansa, y los hechizos cuestan más.", "protection": 1.14, "dodge": -0.03, "spellCost": 0.45, "spellWait": 1, "energy": 0.12}
+  },
+  "arms": {
+    "LIGHT": {"text": "Pega rápido y flojo, con más críticos.", "speed": 1.5, "crit": 0.04},
+    "MEDIUM": {"text": "Un golpe por turno.", "speed": 1.0},
+    "HEAVY": {"text": "Pega lento y fuerte, y atraviesa parte de la defensa.", "speed": 0.6667, "pierce": 0.2}
   },
   "spells": [
     {"id": "ascua", "name": "Ascua", "pages": 20, "effect": "BOLT", "value": 0.35},
