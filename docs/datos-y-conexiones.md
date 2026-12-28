@@ -1,0 +1,58 @@
+# Datos y conexiones
+
+Sin conectar nada, el juego solo lee Health Connect y no usa internet. Todo lo demás está apagado hasta que se activa. La versión para jugadores es [PRIVACY.md](../PRIVACY.md).
+
+## Health Connect
+
+Tres permisos, solo de lectura. El juego funciona aunque falte alguno.
+
+| Permiso | Qué lee | Qué hace en el juego |
+| --- | --- | --- |
+| Pasos | Total de cada día | Energía |
+| Entrenamientos | Tipo y duración | Correr, Agilidad. Respiración guiada, Inteligencia. El ejercicio elegido, Fuerza |
+| Sueño | Duración | Vida del héroe ese día |
+
+- Cada vez que se abre relee los últimos 20 días, por si el reloj sincronizó tarde.
+- El sueño cuenta para el día en que se despierta.
+- Los totales diarios se borran a los 35 días.
+- No escribe nada en Health Connect.
+
+## Urdimbre
+
+[Urdimbre](https://github.com/NOAFS/gtd-app) es una app de tareas. Las dos se hablan dentro del teléfono, sin internet. El contrato es `docs/game.md` de su repositorio.
+
+- **El juego lee**, por cada día y nivel, cuántas tareas tocaban y cuántas se hicieron, y si era de descanso. De las etiquetas que se compartan, el nombre y las veces. Nunca el título de una tarea.
+- **Urdimbre lee** el nombre, el nivel y el progreso del héroe, y el tamaño del poblado. Nunca datos de salud.
+- **Emparejar.** Las dos apps muestran el mismo código de 6 cifras y se confirma en ambas.
+- **Seguridad.** Las claves se acuerdan con ECDH P-256, con un compromiso previo para que nadie pueda buscar un código que coincida. Los mensajes van con AES-GCM. En cada llamada se comprueban el nombre, la firma y el usuario de Android de la otra app.
+
+## Hardcover
+
+Lee los libros leídos y empezados, la página y la fecha de fin. No envía nada del juego.
+
+- Se entra con una clave personal creada en la web de Hardcover. Entrar con un código está programado, pero apagado mientras `HARDCOVER_CLIENT_ID` esté vacío en `app/build.gradle.kts`.
+- Consulta como mucho cada 15 minutos, al usar la app.
+- Lo leído antes de conectar no cuenta.
+
+## Copia de la partida
+
+En un archivo, o en Nextcloud u otro servidor WebDAV. **Es un texto legible con la partida entera**, los totales de salud del último mes y los títulos de los libros. Quien abra ese archivo puede verlos.
+
+- Un solo archivo, `andanza-partida.json`, en la carpeta `Andanza` o la que se elija. Al cambiarla, se mueve.
+- Se sube al usar la app, como mucho cada 30 minutos, y se relee para comprobar que llegó.
+- Solo `https`, y no sigue redirecciones.
+- Si hay otra partida que no subió este teléfono, pregunta cuál se queda.
+- Con Nextcloud basta la dirección. El permiso se da en el navegador, el juego nunca ve la contraseña y lo devuelve al desconectar.
+- Al recuperar una copia, la partida anterior se guarda para poder volver.
+- El juego no borra la copia del servidor.
+
+La copia de seguridad de Android no incluye la partida. Pasar los datos directamente de un teléfono a otro, sí.
+
+## Permisos de Android
+
+| Permiso | Para qué |
+| --- | --- |
+| `INTERNET` | Hardcover y la nube propia, si se conectan |
+| `health.READ_STEPS`, `READ_EXERCISE`, `READ_SLEEP` | Lo de arriba |
+
+Ni ubicación, ni contactos, ni cámara, ni avisos.
