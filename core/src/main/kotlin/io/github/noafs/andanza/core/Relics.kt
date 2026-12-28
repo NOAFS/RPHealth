@@ -31,7 +31,7 @@ enum class Curse(private val es: String, private val en: String, private val tex
 data class Appraisal(val work: Double = 0.0, val practice: Double = 0.0)
 
 /** Objetos sin identificar. Todo ocurre solo, combate a combate; aquí están las cuentas. */
-class Relics(private val content: Content) {
+class Relics(private val content: Content, private val stats: Stats) {
     private val rules = content.rules
 
     fun skill(s: GameState): Int = 1 + floor(sqrt(s.appraisal.practice / 3)).toInt()
@@ -39,8 +39,11 @@ class Relics(private val content: Content) {
     /** Tandas de diez minutos que pide un objeto. */
     fun workFor(item: Item): Double = rules.appraisalWork[item.rarity]
 
-    /** Trabajo que hace en una tanda. Sentado junto al fuego cunde más. */
-    fun pace(s: GameState): Double = (1 + 0.08 * (skill(s) - 1)) * if (s.status == HeroStatus.FIGHTING) 1.0 else 2.0
+    /** Trabajo que hace en una tanda. Lo que más ayuda es haber leído; la inteligencia, un poco. Sentado junto al fuego cunde el doble. */
+    fun pace(s: GameState): Double {
+        val lore = rules.appraisalPace + rules.appraisalPerBook * s.library.books.size + rules.appraisalPerSkill * (skill(s) - 1)
+        return lore * (1 + 0.01 * stats.of(s, Attribute.INTELIGENCIA)) * if (s.status == HeroStatus.FIGHTING) 1.0 else 2.0
+    }
 
     fun progress(s: GameState): Double = s.unknown.firstOrNull()?.let { (s.appraisal.work / workFor(it)).coerceIn(0.0, 1.0) } ?: 0.0
 
@@ -50,7 +53,7 @@ class Relics(private val content: Content) {
     fun curses(s: GameState): Set<Curse> = (s.gear.values + s.weapons.values).mapNotNull(::curse).toSet()
 
     /** Probabilidad de que lo maldito se le pegue al estudiarlo. */
-    fun sticks(s: GameState): Double = max(0.1, rules.curseSticks - rules.curseSticksPerSkill * (skill(s) - 1))
+    fun sticks(s: GameState): Double = max(0.05, rules.curseSticks - rules.curseSticksPerSkill * (skill(s) - 1) - rules.curseSticksPerBook * s.library.books.size)
 
     fun roll(rng: Rng): Aura = rng.nextDouble().let { if (it < rules.cursedChance) Aura.CURSED else if (it < rules.cursedChance + rules.blessedChance) Aura.BLESSED else Aura.NORMAL }
 

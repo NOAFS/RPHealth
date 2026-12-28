@@ -12,8 +12,8 @@ class RoadTest {
     private val day0 = LocalDate.of(2027, 1, 10)
     private val start = day0.atTime(8, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
     private val day = 86_400_000L
-    private fun game(seed: Long = 7) = engine.newGame("roble", start, seed)
-    private fun strong(seed: Long = 7) = game(seed).copy(attributePoints = Attribute.entries.associateWith { 60_000.0 }, energy = 400.0)
+    private fun game(seed: Long = 7) = engine.newGame("egida", start, seed)
+    private fun strong(seed: Long = 7) = game(seed).copy(xp = 5_000_000.0, energy = 400.0)
 
     @Test
     fun `come del huerto antes de acampar`() {
@@ -33,17 +33,17 @@ class RoadTest {
 
     @Test
     fun `los secretos y las trampas salen de vez en cuando y no tumban a nadie`() {
-        var s = strong().copy(attributePoints = Attribute.entries.associateWith { 2_000.0 }, energy = 100_000.0)
+        var s = strong().copy(xp = 35_000.0, energy = 100_000.0)
         val kinds = mutableListOf<EventKind>()
         for (i in 1..1500) {
             val next = engine.advance(s, start + i * 600_000L)
             if (next.totals.victories > s.totals.victories) assertTrue("una trampa no tumba", next.hpFraction > 0)
-            next.chronicle.lastOrNull()?.takeIf { it.time == next.lastTick }?.let { kinds += it.kind }
+            next.chronicle.filter { it.time == next.lastTick }.mapTo(kinds) { it.kind }
             s = next
         }
         assertTrue(EventKind.TRAP in kinds)
         assertTrue("${s.totals}", s.totals.secrets > 0 && s.totals.traps > 0)
-        assertTrue(engine.perception(strong()) > engine.perception(game()))
+        assertTrue(engine.perception(game().copy(attributePoints = mapOf(Attribute.AGILIDAD to 2_000.0))) > engine.perception(game()))
     }
 
     @Test

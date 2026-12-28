@@ -10,6 +10,7 @@ import io.github.noafs.andanza.backup.BackupReading
 import io.github.noafs.andanza.backup.readLimited
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
+import io.github.noafs.andanza.core.Exercise
 import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.core.Language
 import io.github.noafs.andanza.data.Absence
@@ -73,6 +74,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun start(heroId: String, name: String) = launch { repository.start(heroId, name); refresh() }
     fun restart() = launch { mutableAbsence.value = null; repository.restart(); nube.forgetCopy() }
     fun manage(action: Engine.(GameState) -> GameState) = launch { repository.manage(action) }
+
+    /** Al cambiar qué cuenta como ejercicio se vuelven a leer los últimos días. */
+    fun toggleExercise(e: Exercise) = launch {
+        repository.manage { it.copy(exercise = if (e in it.exercise) it.exercise - e else it.exercise + e) }
+        refresh()
+    }
     fun setSampleTasks(day: DayTasks) = launch { repository.setSampleTasks(day) }
     /** Pide conectar con Urdimbre y espera a que la persona acepte el código en las dos apps. */
     fun pair() = launch {

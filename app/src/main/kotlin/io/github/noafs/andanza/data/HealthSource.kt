@@ -2,10 +2,8 @@ package io.github.noafs.andanza.data
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
-import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -13,6 +11,7 @@ import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import io.github.noafs.andanza.core.DayHealth
+import io.github.noafs.andanza.core.Exercise
 import io.github.noafs.andanza.core.Metric
 import io.github.noafs.andanza.core.Session
 import io.github.noafs.andanza.core.minutesPerDay
@@ -22,9 +21,9 @@ import java.time.ZoneId
 import kotlin.random.Random
 import kotlin.reflect.KClass
 
-/** De dónde salen los datos de salud. Devuelve totales por día, ambos extremos incluidos. */
+/** De dónde salen los datos de salud. Devuelve totales por día, ambos extremos incluidos. [exercise] es lo que cuenta como ejercicio. */
 interface HealthSource {
-    suspend fun read(from: LocalDate, to: LocalDate): List<DayHealth>
+    suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth>
 }
 
 enum class HealthStatus { READY, PARTIAL, NEEDS_PERMISSION, NEEDS_UPDATE, UNAVAILABLE }
@@ -50,22 +49,16 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         client()?.permissionController?.getGrantedPermissions().orEmpty().intersect(PERMISSIONS)
 
     /** Cada permiso es independiente: se lee lo que haya concedido y lo demás se queda a cero. */
-    override suspend fun read(from: LocalDate, to: LocalDate): List<DayHealth> {
+    override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth> {
         val client = client() ?: return emptyList()
         val granted = granted()
         val days = mutableMapOf<LocalDate, MutableMap<Metric, Double>>()
 
-        // Los agregados de Health Connect ya evitan contar dos veces los pasos del reloj y del teléfono.
-        val metrics = buildSet<AggregateMetric<*>> {
-            if (STEPS in granted) add(StepsRecord.COUNT_TOTAL)
-            if (FLOORS in granted) add(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL)
-        }
-        if (metrics.isNotEmpty()) {
+        // El agregado de Health Connect ya evita contar dos veces los pasos del reloj y del teléfono.
+        if (STEPS in granted) {
             val range = TimeRangeFilter.between(from.atStartOfDay(), to.plusDays(1).atStartOfDay())
-            for (group in client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(metrics, range, Period.ofDays(1)))) {
-                val day = days.getOrPut(group.startTime.toLocalDate()) { mutableMapOf() }
-                if (STEPS in granted) group.result[StepsRecord.COUNT_TOTAL]?.let { day[Metric.STEPS] = it.toDouble() }
-                if (FLOORS in granted) group.result[FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL]?.let { day[Metric.FLOORS] = it }
+            for (group in client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(StepsRecord.COUNT_TOTAL), range, Period.ofDays(1)))) {
+                group.result[StepsRecord.COUNT_TOTAL]?.let { days.getOrPut(group.startTime.toLocalDate()) { mutableMapOf() }[Metric.STEPS] = it.toDouble() }
             }
         }
 
@@ -77,7 +70,7 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         }
         if (EXERCISE in granted) {
             readAll(client, ExerciseSessionRecord::class, range).mapNotNullTo(sessions) { r ->
-                exerciseMetric(r.exerciseType)?.let { Session(it, r.startTime, r.endTime) }
+                metricOf(r.exerciseType, exercise)?.let { Session(it, r.startTime, r.endTime) }
             }
         }
         for ((date, minutes) in minutesPerDay(sessions, ZoneId.systemDefault())) {
@@ -97,41 +90,39 @@ class HealthConnectSource(private val context: Context) : HealthSource {
 
     companion object {
         private val STEPS = HealthPermission.getReadPermission(StepsRecord::class)
-        private val FLOORS = HealthPermission.getReadPermission(FloorsClimbedRecord::class)
         private val EXERCISE = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
         private val SLEEP = HealthPermission.getReadPermission(SleepSessionRecord::class)
-        val PERMISSIONS = setOf(STEPS, FLOORS, EXERCISE, SLEEP)
+        val PERMISSIONS = setOf(STEPS, EXERCISE, SLEEP)
 
-        /** Caminar no cuenta como entrenamiento porque ya cuenta en los pasos. */
-        fun exerciseMetric(type: Int): Metric? = when (type) {
-            ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> null
-            ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
-            ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING,
-            ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS,
-            -> Metric.STRENGTH_MIN
-            ExerciseSessionRecord.EXERCISE_TYPE_YOGA,
-            ExerciseSessionRecord.EXERCISE_TYPE_PILATES,
-            ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING,
-            ExerciseSessionRecord.EXERCISE_TYPE_GUIDED_BREATHING,
-            -> Metric.CALM_MIN
-            else -> Metric.CARDIO_MIN
+        /** Correr y respirar van siempre a lo suyo. Lo demás solo cuenta si la persona lo ha elegido como su ejercicio. */
+        fun metricOf(type: Int, exercise: Set<Exercise>): Metric? {
+            val kind = when (type) {
+                ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL -> return Metric.RUN_MIN
+                ExerciseSessionRecord.EXERCISE_TYPE_GUIDED_BREATHING -> return Metric.CALM_MIN
+                ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING, ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING, ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS -> Exercise.STRENGTH
+                ExerciseSessionRecord.EXERCISE_TYPE_YOGA, ExerciseSessionRecord.EXERCISE_TYPE_PILATES, ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING -> Exercise.YOGA
+                ExerciseSessionRecord.EXERCISE_TYPE_WALKING, ExerciseSessionRecord.EXERCISE_TYPE_HIKING -> Exercise.WALKING
+                ExerciseSessionRecord.EXERCISE_TYPE_BIKING, ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY -> Exercise.CYCLING
+                ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL, ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> Exercise.SWIMMING
+                else -> Exercise.OTHER
+            }
+            return Metric.EXERCISE_MIN.takeIf { kind in exercise }
         }
     }
 }
 
 /** Datos inventados, siempre los mismos para cada fecha. Solo se ofrece en las compilaciones de prueba. */
 class MadeUpHealthSource : HealthSource {
-    override suspend fun read(from: LocalDate, to: LocalDate): List<DayHealth> =
+    override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth> =
         generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.map { date ->
             val r = Random(date.toEpochDay())
             DayHealth(
                 date.toString(),
                 buildMap {
                     put(Metric.STEPS, r.nextInt(3000, 13000).toDouble())
-                    put(Metric.FLOORS, r.nextInt(0, 16).toDouble())
                     put(Metric.SLEEP_MIN, r.nextInt(330, 500).toDouble())
-                    if (r.nextInt(3) == 0) put(Metric.CARDIO_MIN, r.nextInt(20, 60).toDouble())
-                    if (r.nextInt(4) == 0) put(Metric.STRENGTH_MIN, r.nextInt(20, 50).toDouble())
+                    if (r.nextInt(3) == 0) put(Metric.RUN_MIN, r.nextInt(20, 60).toDouble())
+                    if (r.nextInt(4) == 0) put(Metric.EXERCISE_MIN, r.nextInt(20, 50).toDouble())
                     if (r.nextInt(5) == 0) put(Metric.CALM_MIN, r.nextInt(10, 30).toDouble())
                 },
             )

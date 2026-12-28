@@ -103,7 +103,7 @@ class CloudTest {
     private var now = 1_800_000_000_000L
 
     private inner class Phone(name: String?) {
-        var save = Save(game = name?.let { engine.newGame("roble", now, seed = 1, name = it) })
+        var save = Save(game = name?.let { engine.newGame("egida", now, seed = 1, name = it) })
         val vault = MemoryVault()
         val nextcloud = FakeNextcloud()
         var cloud = newCloud()

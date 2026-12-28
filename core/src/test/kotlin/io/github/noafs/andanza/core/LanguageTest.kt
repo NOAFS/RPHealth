@@ -27,7 +27,7 @@ class LanguageTest {
         val told = mutableSetOf<Event>()
         for (day in 0L..120L) {
             val date = LocalDate.of(2026, 3, 2).plusDays(day).toString()
-            val health = DayHealth(date, mapOf(Metric.STEPS to 14_000.0, Metric.SLEEP_MIN to 470.0, Metric.CARDIO_MIN to 40.0, Metric.READING_PAGES to 40.0))
+            val health = DayHealth(date, mapOf(Metric.STEPS to 14_000.0, Metric.SLEEP_MIN to 470.0, Metric.RUN_MIN to 40.0, Metric.READING_PAGES to 40.0))
             val tasks = DayTasks(date, listOf(TaskLevel("essential", "Essential", 3, 3)), tags = listOf(TaskTag("g", "Guitar", 1, 1), TaskTag("m", "Meditate", 1, 1)))
             s = engine.catchUp(s, listOf(health), listOf(tasks), start + (day + 1) * 86_400_000 - 36_000_000)
             told += s.chronicle
@@ -42,8 +42,8 @@ class LanguageTest {
         val es = Engine(Content.of(Language.ES), ZoneOffset.UTC)
         val en = Engine(Content.of(Language.EN), ZoneOffset.UTC)
         val later = start + 5 * 86_400_000L
-        val a = es.catchUp(es.newGame("roble", start, seed = 3), emptyList(), emptyList(), later)
-        val b = en.catchUp(en.newGame("roble", start, seed = 3), emptyList(), emptyList(), later)
+        val a = es.catchUp(es.newGame("egida", start, seed = 3), emptyList(), emptyList(), later)
+        val b = en.catchUp(en.newGame("egida", start, seed = 3), emptyList(), emptyList(), later)
         assertEquals(a.copy(chronicle = emptyList()), b.copy(chronicle = emptyList()))
     }
 

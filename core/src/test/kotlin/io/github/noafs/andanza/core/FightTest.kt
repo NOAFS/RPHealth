@@ -41,11 +41,11 @@ class FightTest {
 
     @Test
     fun `cada combate deja un resumen y el ultimo se puede volver a ver`() {
-        val s = engine.advance(engine.newGame("roble", start, seed = 5, name = "Ana"), start + 60 * 60_000)
+        val s = engine.advance(engine.newGame("egida", start, seed = 5, name = "Ana"), start + 60 * 60_000)
         assertEquals(s.totals.victories + s.totals.defeats, s.fights.size)
         val won = s.fights.first { it.won }
         val text = engine.fightText(s, won)
-        assertTrue(text, text.startsWith("Ana vence a ${engine.monsterAt(won.stage).name}: −${won.lost} de vida, +${won.gold} de oro"))
+        assertTrue(text, text.startsWith("Ana vence a ${engine.monsterAt(won.stage).name}: −${won.lost} de vida, +${won.xp} de experiencia, +${won.gold} de oro"))
         assertTrue(engine.fightText(s, won.copy(won = false)).endsWith("Vuelve al punto de control."))
         val replay = s.replay!!
         val last = s.fights.last()

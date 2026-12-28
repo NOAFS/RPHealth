@@ -18,7 +18,7 @@ class TradesTest {
     private fun neighbor(id: String) = content.neighbors.first { it.id == id }
 
     /** Un poblado con todo el mundo y todo construido, sin energía para que el héroe no cambie nada peleando. */
-    private fun town(hero: String = "roble") = engine.newGame(hero, start, seed = 7).copy(
+    private fun town(hero: String = "egida") = engine.newGame(hero, start, seed = 7).copy(
         energy = 0.0, provisions = 0.0, bestStage = 40, village = Village(levels = content.buildings.associate { it.id to 1 }),
         neighbors = content.neighbors.associate { it.id to emptyMap() },
     )
@@ -27,11 +27,11 @@ class TradesTest {
 
     @Test
     fun `quien vive en el poblado se encuentra por el camino y trae su edificio`() {
-        val new = engine.newGame("roble", start, seed = 7)
+        val new = engine.newGame("egida", start, seed = 7)
         assertTrue(new.neighbors.isEmpty())
         assertFalse(engine.trades.canBuild(new, building("mina")))
         assertTrue("los de siempre se construyen sin esperar a nadie", engine.trades.canBuild(new, building("fragua")))
-        val strong = new.copy(attributePoints = Attribute.entries.associateWith { 20_000.0 }, energy = 100_000.0)
+        val strong = new.copy(xp = 100_000.0, energy = 100_000.0)
         val s = engine.advance(strong, start + 2 * 3_600_000)
         assertTrue(s.bestStage in 9..14)
         assertEquals(content.neighbors.filter { it.stage <= s.bestStage }.map { it.id }.toSet(), s.neighbors.keys)
@@ -111,7 +111,7 @@ class TradesTest {
             for (d in 0L..20L) s = move(engine.advance(s, start + d * day), 9_000.0, start + d * day)
             return s
         }
-        assertEquals(Weight.HEAVY, dressed("roble").gear.getValue(Slot.ARMADURA).weight)
+        assertEquals(Weight.HEAVY, dressed("yunque").gear.getValue(Slot.ARMADURA).weight)
         val mage = dressed("tinta")
         assertEquals(Weight.LIGHT, mage.gear.getValue(Slot.ARMADURA).weight)
         val metal = Item(Slot.ARMADURA, 0, 5, weight = Weight.HEAVY)
@@ -135,8 +135,8 @@ class TradesTest {
         assertTrue(cloth.defense < leather.defense && leather.defense < metal.defense)
         assertTrue(cloth.dodge > leather.dodge && leather.dodge > metal.dodge)
         assertTrue(cloth.clumsy < leather.clumsy && leather.clumsy < metal.clumsy)
-        assertEquals("a quien no es mago no le cuesta más su habilidad", 1.0, fighter("roble", Weight.HEAVY).clumsy, 0.0)
-        assertEquals(listOf(3, 4, 5), Weight.entries.map { fighter("roble", it).spellEvery })
+        assertEquals("a quien no es mago no le cuesta más su habilidad", 1.0, fighter("egida", Weight.HEAVY).clumsy, 0.0)
+        assertEquals(listOf(3, 4, 5), Weight.entries.map { fighter("egida", it).spellEvery })
     }
 
     @Test
@@ -156,7 +156,7 @@ class TradesTest {
 
     @Test
     fun `una pocion si va malherido y una flecha por combate`() {
-        val s = town("trocha").copy(energy = 3.5, hpFraction = 0.3, potions = 2, arrows = 5, weapons = mapOf("cazador" to Item(Slot.ARMA, 0, 5, "cazador")))
+        val s = town("tejo").copy(energy = 3.5, hpFraction = 0.3, potions = 2, arrows = 5, weapons = mapOf("arquero" to Item(Slot.ARMA, 0, 5, "arquero")))
         assertTrue(engine.heroFighter(s).attack > engine.heroFighter(s.copy(arrows = 0)).attack)
         val after = engine.advance(s, start + 600_000)
         assertEquals(1, after.potions)

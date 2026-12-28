@@ -26,15 +26,14 @@ class ReadingTest {
     }
 
     @Test
-    fun `las paginas nuevas entrenan la zona y un libro acabado ensena un hechizo`() {
+    fun `las paginas nuevas se cuentan una vez y no suben stats`() {
         val s = game().read(0, book(200.0))
         val after = s.read(1, book(230.0))
         assertEquals(30.0, after.library.pages, 1e-9)
         assertTrue("unas páginas no bastan", engine.spells.known(after).isEmpty())
-        assertTrue(after.regions.getValue("arcanista").points >= 30 * 3.5)
+        assertEquals(s.attributePoints.values.sum(), after.attributePoints.values.sum(), 0.0)
         val same = after.read(1, book(230.0))
         assertEquals("repetir no suma", after.library.pages, same.library.pages, 0.0)
-        assertEquals(after.regions, same.regions)
         assertEquals("corregir hacia atrás no quita ni repite", 30.0, after.read(2, book(210.0)).read(3, book(230.0)).library.pages, 1e-9)
     }
 
@@ -52,10 +51,10 @@ class ReadingTest {
     }
 
     @Test
-    fun `cada libro terminado es un grimorio con un hechizo`() {
+    fun `cada libro terminado ensena un hechizo a un mago`() {
         val s = game().read(0, book(200.0)).read(2, book(200.0, finished = 2))
         assertEquals(listOf("ascua"), engine.spells.known(s).map { it.id })
-        assertTrue(s.chronicle.any { it.kind == EventKind.SPELL && "«Título 1» era un grimorio" in it.text && "Ascua" in it.text })
+        assertTrue(s.chronicle.any { it.kind == EventKind.SPELL && "De «Título 1»" in it.text && "Ascua" in it.text })
         assertEquals(200.0, s.library.pages, 1e-9)
         assertEquals("Título 1", s.library.books.single().title)
         val reread = s.read(9, book(400.0, finished = 2), book(400.0, started = 3, finished = 9).copy(id = "otra"))
@@ -67,7 +66,8 @@ class ReadingTest {
     fun `cuando no quedan hechizos comunes el libro da uno propio`() {
         val all = engine.content.spells.map { it.id }
         val s = game().let { it.copy(library = it.library.copy(learned = all)) }.read(0).read(1, book(400.0, started = 1, finished = 1))
-        assertEquals("Eco de «Título 1»", engine.spells.known(s).last().name)
+        assertEquals("sin hechizos comunes, prefiere una técnica", listOf("tinta-1"), engine.spells.techniques(s).map { it.id })
+        assertEquals("Eco de «Título 1»", engine.spells.known(engine.studyBook(s, "libro1", technique = false)).last().name)
         assertEquals(null, engine.spells.next(s))
     }
 
@@ -118,6 +118,25 @@ class ReadingTest {
         fun wins(spells: List<Spell>) = Rng(5).let { rng -> (1..2000).count { Combat.fight(hero.copy(spells = spells), 100.0, monster, rng).won } }
         val none = wins(emptyList())
         for (spell in engine.content.spells) assertTrue("${spell.name}: ${wins(listOf(spell))} > $none", wins(listOf(spell)) > none)
+    }
+
+    @Test
+    fun `de cada libro se elige hechizo o tecnica, y se puede cambiar`() {
+        val s = game("filo").read(0).read(1, book(400.0, started = 1, finished = 1))
+        assertEquals("quien no es mago aprende una técnica", listOf("filo-1"), engine.spells.techniques(s).map { it.id })
+        assertTrue(engine.spells.known(s).isEmpty())
+        assertTrue("Finta" in s.chronicle.last { it.kind == EventKind.SPELL }.text)
+        assertEquals(listOf("filo", "filo-1"), engine.heroFighter(s).skills.map { it.id })
+        assertTrue("es de su clase", engine.spells.techniques(engine.chooseHero(s, "egida")).isEmpty())
+
+        val spell = engine.studyBook(s, "libro1", technique = false)
+        assertEquals(listOf("ascua"), engine.spells.known(spell).map { it.id })
+        assertTrue(engine.spells.techniques(spell).isEmpty())
+        assertEquals(s, engine.studyBook(spell, "libro1", technique = true))
+
+        val many = s.copy(library = s.library.copy(books = List(8) { BookSpell("$it", "", "2027-01-01", SpellEffect.BOLT, 0.3, technique = "filo") }))
+        assertEquals(3, engine.spells.techniques(many).size)
+        assertTrue("los de más las mejoran", engine.spells.techniques(many).last().value > engine.content.hero("filo").techniques.last().value)
     }
 
     @Test

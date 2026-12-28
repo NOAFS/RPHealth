@@ -1,8 +1,9 @@
-Tu héroe avanza solo. Tú vives tu día: caminar, subir escaleras, entrenar y dormir lo hacen más fuerte y le dan energía para seguir.
+Tu héroe avanza solo. Tú vives tu día: caminar le da energía, dormir le da vida y entrenar, correr o meditar lo hacen más fuerte.
 
-- Cinco héroes con pasivas distintas
-- Ocho zonas con jefes, equipo, forja y familiares
+- Nueve clases, tres stats y un mapa de talentos para mezclarlas
+- Ocho zonas con jefes, equipo, forja, familiares y aliados
 - Un poblado que crece y ayuda en la aventura
-- Los atributos nunca bajan: un mal día solo frena
+- Cada libro que terminas enseña un hechizo o una técnica
+- Las stats nunca bajan: un mal día solo frena
 
-Lee pasos, pisos, entrenamientos y sueño de Health Connect. No tiene permiso de internet, ni cuentas, ni anuncios: nada sale del teléfono.
+Lee pasos, entrenamientos y sueño de Health Connect. Solo usa internet para Hardcover y para tu propia nube, si los conectas. Sin cuentas propias, anuncios ni estadísticas de uso.

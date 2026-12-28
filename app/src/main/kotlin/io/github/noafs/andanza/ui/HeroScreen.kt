@@ -26,28 +26,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.noafs.andanza.GameViewModel
 import io.github.noafs.andanza.core.Attribute
-import io.github.noafs.andanza.core.Content
+import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.ForgeFocus
 import io.github.noafs.andanza.core.GameState
-import io.github.noafs.andanza.core.Metric
+import io.github.noafs.andanza.core.Region
 import io.github.noafs.andanza.core.Slot
 import io.github.noafs.andanza.core.Stance
 import kotlin.math.roundToInt
 
-private fun metricName(m: Metric) = when (m) {
-    Metric.STEPS -> tr("pasos", "steps")
-    Metric.FLOORS -> tr("pisos", "floors")
-    Metric.CARDIO_MIN -> "cardio"
-    Metric.STRENGTH_MIN -> tr("fuerza", "strength")
-    Metric.CALM_MIN -> tr("yoga y estiramientos", "yoga and stretching")
-    Metric.SLEEP_MIN -> tr("sueño", "sleep")
-    Metric.READING_PAGES -> tr("lectura", "reading")
-    Metric.VARIETY -> tr("variedad", "variety")
-    Metric.STREAK -> tr("constancia", "consistency")
+private fun source(a: Attribute, s: GameState) = when (a) {
+    Attribute.FUERZA -> tr("Sube con tu ejercicio: ", "Rises with your exercise: ") + (s.exercise.joinToString { it.label(language).lowercase() }.ifEmpty { tr("ninguno elegido", "none chosen") }) + tr(". Da algo de defensa.", ". Adds some defense.")
+    Attribute.AGILIDAD -> tr("Sube corriendo. Da críticos, esquiva y percepción.", "Rises by running. Adds critical hits, dodge and perception.")
+    Attribute.INTELIGENCIA -> tr("Sube meditando. Cura mejor y ayuda a identificar.", "Rises by meditating. Improves healing and helps to identify.")
 }
 
-private fun sources(c: Content, a: Attribute) =
-    tr("Sube con ", "Rises with ") + c.conversions.filter { it.attribute == a }.map { metricName(it.metric) }.let { if (it.size < 2) it.joinToString() else it.dropLast(1).joinToString() + tr(" y ", " and ") + it.last() } + "."
+/** «Fuerza y Agilidad». */
+fun callingText(r: Region) = listOfNotNull(r.main, r.second).joinToString(tr(" y ", " and ")) { it.label(language) }
 
 @Composable
 fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
@@ -63,9 +57,11 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                 Portrait(hero.id, Modifier.size(88.dp, 104.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(tr("${engine.heroName(s)}, nivel ${engine.heroLevel(s)}", "${engine.heroName(s)}, level ${engine.heroLevel(s)}"), style = MaterialTheme.typography.titleMedium)
+                    Muted("${engine.stats.calling(s).name}: ${callingText(engine.stats.calling(s))}")
                     Body(tr("Entrena en la zona de ${engine.talents.region(s.region).name}.", "Training in the ${engine.talents.region(s.region).name} region."))
                 }
             }
+            Bar(tr("Experiencia", "Experience"), "${(engine.stats.progress(s) * 100).toInt()}$percentSign", engine.stats.progress(s), Palette.ochre, tr("Solo se gana combatiendo.", "Only earned by fighting."))
             if (renaming == "") RenameBox(engine.heroName(s), canBeEmpty = false, onSave = { name -> model.manage { nameHero(it, name) } }) { renaming = null }
             else LinkButton(tr("Cambiar nombre", "Rename")) { renaming = "" }
             LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de personaje", "Change character")) { choosing = !choosing }
@@ -73,23 +69,14 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                 HeroOption(content, h, h.id == s.heroId) { model.manage { chooseHero(it, h.id) }; choosing = false }
             }
         }
-        Card(tr("Atributos", "Attributes")) {
-            Muted(tr("Son permanentes: nunca bajan.", "They are permanent: they never go down."))
-            Attribute.entries.forEach { a ->
-                val points = s.attributePoints[a] ?: 0.0
-                val level = engine.attributeLevel(points)
-                val from = engine.pointsForLevel(level)
-                val to = engine.pointsForLevel(level + 1)
-                Bar(a.label(language), tr("Nivel $level", "Level $level"), (points - from) / (to - from), Palette.moss, sources(content, a))
-            }
-        }
+        StatsCard(model, s)
         Card(tr("En combate", "In combat")) {
             val f = engine.heroFighter(s)
             f.resource?.let {
                 Text(it.name, style = MaterialTheme.typography.bodyMedium, color = resourceColor(it.id))
                 Muted("${it.text} ${skillText(content, hero)}")
             }
-            StatRow(tr("Vida", "Health"), number(f.maxHp))
+            StatRow(tr("Vida de hoy", "Health today"), tr("${number(f.maxHp)}, al ${percentOf(engine.life(s))} por lo dormido", "${number(f.maxHp)}, at ${percentOf(engine.life(s))} from sleep"))
             StatRow(tr("Ataque", "Attack"), number(f.attack))
             StatRow(tr("Defensa", "Defense"), number(f.defense))
             StatRow(tr("Golpe crítico", "Critical hit"), "${(f.crit * 100).roundToInt()}$percentSign")
@@ -131,6 +118,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             }
             Muted(tr("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.", "Equipped and forged automatically. The forging limit is now +${engine.temperCap(s)} and rises with your level."))
         }
+        RetinueCard(engine, s)
         WeightCard(model, s)
         UnknownCard(model, s)
         CraftsCard(model, s)
@@ -175,6 +163,47 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
     }
 }
 
+private fun percentOf(v: Double) = "${(v * 100).roundToInt()}$percentSign"
+
+/** Las tres stats: lo entrenado más los puntos de nivel, que van solos a la de su clase si nadie los reparte. */
+@Composable
+private fun StatsCard(model: GameViewModel, s: GameState) {
+    val stats = model.engine.stats
+    val calling = stats.calling(s)
+    Card("Stats") {
+        Muted(tr("Nunca bajan. Suben entrenando y con un punto por nivel. Los puntos que no repartas van solos a ${calling.main.label(language)}.", "They never go down. They rise with training and with one point per level. Points you don't hand out go to ${calling.main.label(language)}."))
+        Attribute.entries.forEach { a ->
+            val points = s.attributePoints[a] ?: 0.0
+            val level = stats.trained(points)
+            val from = stats.pointsFor(level)
+            val given = (s.given[a] ?: 0) + if (a == calling.main) stats.spare(s) else 0
+            Bar(a.label(language), number(stats.of(s, a)), (points - from) / (stats.pointsFor(level + 1) - from), Palette.moss, tr("$level de entrenar y $given de nivel. ", "$level from training and $given from levels. ") + source(a, s))
+            if (a != calling.main && given + stats.spare(s) > 0) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Muted(tr("Puntos de nivel aquí: $given", "Level points here: $given"), Modifier.weight(1f))
+                Stepper(tr("los puntos de ${a.label(language)}", "the points in ${a.label(language)}"), given, 0..given + stats.spare(s)) { n -> model.manage { it.let { g -> this.stats.give(g, a, n) } } }
+            }
+        }
+    }
+}
+
+/** Los que se levantaron y siguen al Umbrío. */
+@Composable
+private fun RetinueCard(engine: Engine, s: GameState) {
+    if (s.raised.isEmpty()) return
+    val captains = engine.captains(s)
+    val all = engine.content.zones.size
+    Card(tr("Séquito", "Retinue")) {
+        // El guiño: seis rangos, de la E a la S.
+        val rank = "EDCBAS"[captains.size * 5 / all]
+        Body(tr("Rango $rank. Le siguen ${s.raised.size}, y ${captains.size} de $all son capitanes.", "Rank $rank. ${s.raised.size} follow, and ${captains.size} of $all are captains."))
+        captains.forEach { z -> Muted(tr("${z.captain}, que fue ${z.boss.name}", "${z.captain}, once ${z.boss.name}")) }
+        Muted(
+            if (engine.follower(s) == null) tr("Ahora esperan: solo pelean si lleva el talento Séquito.", "They are waiting: they only fight if the Retinue talent is in use.")
+            else tr("Cada uno que se levanta suma un poco a su golpe, y los capitanes bastante más.", "Each one that rises adds a little to their blow, and captains a good deal more."),
+        )
+    }
+}
+
 @Composable
 private fun CompanionButtons(name: String, active: Boolean, onRename: () -> Unit, onBring: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -192,6 +221,6 @@ private fun StatRow(label: String, value: String) {
 @Composable
 private fun <T> Choices(options: List<T>, selected: T, label: (T) -> String, onPick: (T) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { Choice(label(it), it == selected, { onPick(it) }) }
+        options.forEach { Choice(label(it), it == selected) { onPick(it) } }
     }
 }

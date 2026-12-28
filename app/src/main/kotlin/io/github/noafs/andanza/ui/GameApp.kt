@@ -50,6 +50,7 @@ import io.github.noafs.andanza.GameViewModel
 import io.github.noafs.andanza.core.Content
 import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.core.HeroType
+import io.github.noafs.andanza.core.Spell
 import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.core.Stat
 import io.github.noafs.andanza.data.Save
@@ -158,7 +159,7 @@ private fun ChooseHero(model: GameViewModel, start: (String, String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(tr("¿Quién se pone en camino?", "Who is setting out?"), style = MaterialTheme.typography.headlineSmall)
-            Body(tr("Tu héroe avanza solo. Lo que caminas, entrenas y duermes lo hace más fuerte y le da energía para seguir.", "Your hero travels alone. Walking, training and sleeping make them stronger and give them the energy to go on."))
+            Body(tr("Tu héroe avanza solo. Caminar le da energía, dormir le da vida, y entrenar, correr o meditar lo hacen más fuerte.", "Your hero travels alone. Walking gives them energy, sleeping gives them health, and training, running or meditating make them stronger."))
             LinkButton(tr("Ya tengo una partida guardada", "I already have a saved game")) { restoring = true }
             content.heroes.forEach { hero -> HeroOption(content, hero, hero.id == chosen) { chosen = hero.id } }
             Muted(tr("Esto decide el aspecto, el recurso con el que pelea y por dónde empieza. Después podrá aprender de todas las zonas.", "This decides the look, the resource they fight with and the starting region. Later they can learn from every region."))
@@ -223,7 +224,7 @@ fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: ()
                 Body(hero.text)
                 Muted("${first.name}: ${talentText(first)}")
                 Muted(resourceText(content, hero))
-                Muted(tr("Le rinde más: ${region.trains}.", "Gains most from: ${region.trains}."))
+                Muted(callingText(region))
             }
             PickMark(selected)
         }
@@ -231,11 +232,13 @@ fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: ()
 }
 
 /** «Golpe brutal: un golpe extra...» */
-fun skillText(content: Content, hero: HeroType): String {
-    val much = "${(hero.skill.value * 100).roundToInt()}$percentSign"
-    val text = if (hero.skill.effect == SpellEffect.BOLT && !content.resource(hero).casts) tr("un golpe extra del $much de su ataque que ignora la defensa.", "an extra blow worth $much of their attack that ignores defense.")
-    else spellText(hero.skill).replaceFirstChar { it.lowercase() }
-    return "${hero.skill.name}: $text"
+fun skillText(content: Content, hero: HeroType): String = "${hero.skill.name}: ${techniqueText(content, hero, hero.skill).replaceFirstChar { it.lowercase() }}"
+
+/** Quien no hace magia no lanza rayos: da golpes. */
+fun techniqueText(content: Content, hero: HeroType, t: Spell): String {
+    val much = "${(t.value * 100).roundToInt()}$percentSign"
+    return if (t.effect == SpellEffect.BOLT && !content.resource(hero).casts) tr("Un golpe extra del $much de su ataque que ignora la defensa.", "An extra blow worth $much of their attack that ignores defense.")
+    else spellText(t)
 }
 
 fun resourceText(content: Content, hero: HeroType) = "${content.resource(hero).name}. ${skillText(content, hero)}"

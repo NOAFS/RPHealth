@@ -6,6 +6,7 @@ import io.github.noafs.andanza.core.BookRead
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
+import io.github.noafs.andanza.core.OldSaves
 import io.github.noafs.andanza.core.Urdimbre
 import io.github.noafs.andanza.link.Reading
 import java.io.File
@@ -24,7 +25,7 @@ import kotlinx.serialization.json.Json
 /** Todo lo que se guarda en el teléfono. */
 @Serializable
 data class Save(
-    val game: GameState? = null,
+    @Serializable(OldSaves::class) val game: GameState? = null,
     /** Lo siguiente es solo para compilaciones de prueba: tareas a mano, datos de salud inventados y reloj adelantado. */
     val sampleMode: Boolean = false,
     val sampleTasks: List<DayTasks> = emptyList(),
@@ -95,7 +96,7 @@ class GameRepository(
         val from = maxOf(LocalDate.parse(game.startDate).minusDays(engine.content.rules.initialHistoryDays.toLong()), today.minusDays(READ_DAYS))
         val source = if (current.madeUpHealth) MadeUpHealthSource() else realHealth
         val health = try {
-            source.read(from, today).also { healthError.value = false }
+            source.read(from, today, game.exercise).also { healthError.value = false }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

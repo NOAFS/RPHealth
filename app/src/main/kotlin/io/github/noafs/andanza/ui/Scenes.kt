@@ -114,7 +114,7 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
     val numbers = MaterialTheme.typography.titleMedium
     val words = MaterialTheme.typography.labelLarge
     val names = remember(playback) { playback?.fight?.turns.orEmpty().mapNotNull { it.cast }.distinct().associateWith { engine.spells.name(s, it).orEmpty() } }
-    val effects = remember(playback) { (engine.spells.known(s) + type.skill).associate { it.id to it.effect } }
+    val effects = remember(playback) { (engine.spells.known(s) + type.skill + type.techniques).associate { it.id to it.effect } }
     val group = listOfNotNull(hero, engine.activeAlly(s)?.let { engine.allyName(s, it).substringBefore(',') }).joinToString(tr(" y ", " and "))
     val description = when {
         fighting -> tr("$group frente a ${monster.name} en ${place.zone.name}", "$group facing ${monster.name} in ${place.zone.name}")
@@ -159,6 +159,10 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         val heroX = homeX + step(heroStep)
         val heroTop = feet - heroSprite.height * pixel
         val heroAlpha = if (heroFalls) 1f - farewell else if (enemyTurn) blink(phase, play!!.taken) else 1f
+        // Un paso por detrás, el último de los que ha levantado.
+        engine.follower(s)?.let { f ->
+            monsterSprites[f.sprite]?.let { sprite(it, risenTint, Offset(homeX - 7 * pixel, feet - (it.height + 9) * pixel - if (fighting) pixel - hop else 0f), pixel, flip = true, alpha = 0.8f) }
+        }
         sprite(heroSprite, heroTint, Offset(heroX, heroTop - (if (fighting) hop else 0f) + if (heroFalls) step(farewell * 6 * pixel) else 0f), pixel, alpha = heroAlpha)
         val allySprite = ally?.let { allySprites[it.id] }
         // El aliado salta a contratiempo para que no parezcan uno solo.
@@ -183,7 +187,7 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
                 val above = Offset(heroCenter.x, heroTop - 5 * pixel)
                 if (heroTurn) {
                     // La habilidad de quien no hace magia es un golpe suyo, no una bola de luz.
-                    val orb = effect == SpellEffect.BOLT && (cast != type.skill.id || heroStyle == Style.MAGIC)
+                    val orb = effect == SpellEffect.BOLT && (cast != type.skill.id && type.techniques.none { it.id == cast } || heroStyle == Style.MAGIC)
                     if ((heroStyle != Style.MELEE || orb) && !(play.now.windup && cast == null)) missile(if (orb) Style.MAGIC else heroStyle, if (Palette.isGray) ember else power, heroCenter, monsterCenter, phase, pixel)
                     if (effect != null) aura(effect, if (effect == SpellEffect.WEAKEN) monsterCenter else heroCenter, phase, pixel)
                     if (cast != null) caption(measurer, names[cast].orEmpty(), words, ember, above)

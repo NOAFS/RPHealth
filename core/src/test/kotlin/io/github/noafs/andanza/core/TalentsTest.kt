@@ -14,7 +14,7 @@ class TalentsTest {
     private val content = engine.content
     private val day0 = LocalDate.of(2027, 1, 10)
     private val start = day0.atTime(20, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
-    private fun game(hero: String = "roble") = engine.newGame(hero, start, seed = 7)
+    private fun game(hero: String = "egida") = engine.newGame(hero, start, seed = 7)
     private fun day(vararg m: Pair<Metric, Double>, back: Long = 0) = listOf(DayHealth(day0.minusDays(back).toString(), mapOf(*m)))
     private fun GameState.train(levels: Int) = talents.train(this, talents.pointsForLevel(levels) + 1).first
 
@@ -32,12 +32,12 @@ class TalentsTest {
     fun `irse a otra zona empieza de cero alli y no pierde nada`() {
         val s = game().train(5)
         val moved = engine.trainIn(s, "monje", start)
-        assertEquals(5, talents.level(moved, "guardian"))
+        assertEquals(5, talents.level(moved, "paladin"))
         assertEquals(1, talents.level(moved, "monje"))
         assertEquals(6, talents.learned(moved).size)
-        val back = engine.trainIn(moved, "guardian", start)
-        assertEquals(s.regions["guardian"], back.regions["guardian"])
-        assertEquals("solo cambia el aspecto", s.regions, engine.chooseHero(s, "tinta").regions)
+        val back = engine.trainIn(moved, "paladin", start)
+        assertEquals(s.regions["paladin"], back.regions["paladin"])
+        assertEquals("no pierde ramas", s.regions, engine.chooseHero(s, "tinta").regions)
     }
 
     @Test
@@ -54,8 +54,8 @@ class TalentsTest {
     @Test
     fun `al completar una zona sigue solo por la siguiente`() {
         val s = game().train(10)
-        assertTrue(talents.isComplete(s, talents.region("guardian")))
-        assertEquals("barbaro", s.region)
+        assertTrue(talents.isComplete(s, talents.region("paladin")))
+        assertEquals("arquero", s.region)
     }
 
     @Test
@@ -63,9 +63,9 @@ class TalentsTest {
         var s = game()
         for (r in content.regions) s = engine.trainIn(s, r.id, start).train(40)
         assertEquals(content.regions.sumOf { it.talents.size }, talents.learned(s).size)
-        val strong = s.copy(attributePoints = Attribute.entries.associateWith { 1e6 })
+        val strong = s.copy(xp = 1e7)
         assertEquals(content.rules.maxTalentSlots, engine.loadout(strong).talents.size)
-        assertTrue(talents.mastery(s, "guardian") > 1)
+        assertTrue(talents.mastery(s, "paladin") > 1)
     }
 
     @Test
@@ -85,32 +85,23 @@ class TalentsTest {
     }
 
     @Test
-    fun `cada zona rinde mas con lo suyo`() {
-        val best = mapOf(
-            "guardian" to Metric.STEPS, "barbaro" to Metric.STRENGTH_MIN, "cazador" to Metric.FLOORS, "picaro" to Metric.CARDIO_MIN,
-            "monje" to Metric.SLEEP_MIN, "druida" to Metric.VARIETY, "arcanista" to Metric.READING_PAGES, "nigromante" to Metric.STREAK,
-        )
-        for ((id, metric) in best) {
-            val points = content.regions.associateWith { talents.points(it, mapOf(metric to 1000.0)) }
-            assertEquals(id, points.maxByOrNull { it.value }!!.key.id)
-        }
-    }
-
-    @Test
-    fun `sincronizar dos veces no entrena doble y la constancia cuenta dias seguidos`() {
-        var s = game()
-        for (back in 3L downTo 0L) s = engine.creditHealth(s, day(Metric.STEPS to 9000.0, back = back), start)
-        assertEquals(4.0, s.days.getValue(day0.toString()).metrics.getValue(Metric.STREAK), 0.0)
-        assertEquals(s, engine.creditHealth(s, day(Metric.STEPS to 9000.0), start))
+    fun `una rama sube peleando con ella y no con los datos de salud`() {
+        val s = game()
+        assertEquals(s.regions, engine.creditHealth(s, day(Metric.STEPS to 9000.0, Metric.EXERCISE_MIN to 60.0), start).regions)
+        val moved = engine.trainIn(s, "monje", start).copy(energy = 60.0)
+        val after = engine.advance(moved, start + 3 * 3_600_000L)
+        assertTrue(after.totals.victories > 0)
+        assertEquals(after.totals.victories * content.rules.practicePerWin, after.regions.getValue("monje").points, 1e-9)
+        assertEquals(s.regions["paladin"], after.regions["paladin"])
     }
 
     @Test
     fun `los estilos se ganan en circulo y el arma se elige segun el enemigo`() {
         assertTrue(Style.MELEE.beats(Style.RANGED) && Style.RANGED.beats(Style.MAGIC) && Style.MAGIC.beats(Style.MELEE))
         var s = engine.trainIn(game(), "arcanista", start)
-        val sword = Item(Slot.ARMA, 0, 5, "guardian")
+        val sword = Item(Slot.ARMA, 0, 5, "paladin")
         val wand = Item(Slot.ARMA, 0, 5, "arcanista")
-        s = s.copy(weapons = mapOf("guardian" to sword, "arcanista" to wand))
+        s = s.copy(weapons = mapOf("paladin" to sword, "arcanista" to wand))
         assertEquals(sword, engine.weaponFor(s, Style.RANGED))
         assertEquals(wand, engine.weaponFor(s, Style.MELEE))
         assertEquals(1.15, engine.edge(s, sword.copy(second = "arcanista"), Style.MELEE), 1e-9)
@@ -118,7 +109,7 @@ class TalentsTest {
 
     @Test
     fun `hace falta subir la zona para aprovechar un arma buena`() {
-        val great = Item(Slot.ARMA, 0, 60, "guardian")
+        val great = Item(Slot.ARMA, 0, 60, "paladin")
         val beginner = engine.weaponPower(game(), great)
         assertTrue(engine.weaponPower(game().train(8), great) > beginner * 2)
         val hybrid = great.copy(second = "monje")
@@ -130,13 +121,14 @@ class TalentsTest {
         val old = """{"version":1,"startDate":"2027-01-01","lastTick":$start,"lastDate":"2027-01-10","rng":5,"heroId":"zarza","energy":30.0,
             "attributePoints":{"VIGOR":900.0,"FUERZA":300.0},"stage":12,"checkpoint":10,"bestStage":14,"gold":50,
             "gear":{"ARMA":{"slot":"ARMA","rarity":3,"level":7},"BOTAS":{"slot":"BOTAS","rarity":1,"level":4}},"temper":{"ARMA":4}}"""
-        val s = engine.migrate(Json.decodeFromString(GameState.serializer(), old))
+        val s = engine.migrate(Json.decodeFromString(OldSaves, old))
         assertEquals("picaro", s.region)
         assertTrue(talents.level(s, "picaro") > 1)
         assertEquals(talents.level(s, "picaro"), s.regions.getValue("picaro").learned.size)
         assertEquals(Item(Slot.ARMA, 3, 7, "picaro"), s.weapons["picaro"])
         assertEquals(setOf(Slot.BOTAS), s.gear.keys)
         assertEquals(12, s.stage)
+        assertEquals("sigue en el nivel que le daban sus atributos", 1 + (9 + 4) / 2, engine.heroLevel(s))
         assertEquals(s, engine.migrate(s))
         engine.advance(s, start + 86_400_000)
     }
@@ -161,8 +153,8 @@ class TalentsTest {
         assertEquals(now, engine.migrate(now))
         engine.advance(now, start + 86_400_000)
         // Quien nunca pisó esa zona no nota nada.
-        val other = engine.newGame("roble", start, seed = 1).train(4).copy(version = 4)
-        assertEquals(other.copy(version = GameState.VERSION), engine.migrate(other))
+        val other = engine.newGame("egida", start, seed = 1).train(4).copy(version = 4)
+        assertEquals(other.copy(version = GameState.VERSION), engine.migrate(other).copy(days = other.days))
     }
 
     @Test

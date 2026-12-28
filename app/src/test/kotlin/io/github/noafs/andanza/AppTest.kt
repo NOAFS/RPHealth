@@ -118,6 +118,10 @@ class AppTest {
         rule.onNode(hasText("Metal") and isSelectable()).performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.wears == Weight.HEAVY }
         shot("5f-peso")
+        model.manage { it.copy(allies = it.allies + ("bruno" to 0.0), raised = setOf("linde/0", "linde/jefe")) }
+        waitText("Séquito")
+        rule.onNodeWithText("Séquito").performScrollTo()
+        shot("5g-sequito")
         rule.onNodeWithContentDescription("Llevar a Bruno, el caminero").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.allyChoice == "bruno" }
         shot("5d-aliados")
@@ -137,6 +141,11 @@ class AppTest {
         assertEquals(0.0, model.save.value!!.game!!.library.pages, 0.0)
         val today = model.today()
         model.manage { it.copy(library = it.library.copy(learned = listOf("ascua", "centella"), books = listOf(BookSpell("5", "El nombre del viento", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Libro de prueba", today, SpellEffect.WEAKEN, 0.1)))) }
+        waitText("Eco de «Libro de prueba»")
+        rule.onNodeWithContentDescription("Técnica de Libro de prueba").performScrollTo().performClick()
+        waitText("Técnicas de Pícaro")
+        shot("6a-tecnicas")
+        rule.onNodeWithContentDescription("Hechizo de Libro de prueba").performScrollTo().performClick()
         waitText("Eco de «Libro de prueba»")
         rule.onNodeWithText("Página 100 de 320").performScrollTo().assertIsDisplayed()
         shot("6a-libros")
@@ -320,6 +329,7 @@ class AppTest {
         val today = model.today()
         model.manage { s ->
             s.copy(
+                heroId = "osario", region = "umbrio", raised = setOf("linde/0", "linde/jefe"),
                 unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM)), gear = s.gear + (Slot.AMULETO to Item(Slot.AMULETO, 2, 20, aura = Aura.CURSED)),
                 library = s.library.copy(learned = listOf("ascua"), loose = 40.0, books = listOf(BookSpell("5", "Another book", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Test book", today, SpellEffect.WEAKEN, 0.1))), crafts = mapOf("musica" to 9.0),
             )
