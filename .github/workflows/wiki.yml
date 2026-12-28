@@ -1,0 +1,38 @@
+name: Publicar la wiki
+# Copia wiki/ en la wiki de GitHub. Los textos se escriben aquí; lo que se cambie allí a mano se sobrescribe.
+on:
+  push:
+    branches: [main]
+    paths: ['wiki/**', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$RUNNER_TEMP/wiki" || {
+            echo "::error::La wiki aún no existe. Crea su primera página en https://github.com/$GITHUB_REPOSITORY/wiki y repite este flujo."; exit 1; }
+          rsync -a --delete --exclude=.git wiki/ "$RUNNER_TEMP/wiki/"
+          cd "$RUNNER_TEMP/wiki"
+          # En la wiki los enlaces entre páginas van sin «.md», y las imágenes se cogen del repositorio.
+          sed -i -E \
+            -e 's/\]\(([A-Za-z_-]+)\.md(#[^)]*)?\)/](\1\2)/g' \
+            -e "s|\.\./docs/img/|https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/img/|g" ./*.md
+          git add -A
+          git diff --cached --quiet && { echo "Sin cambios."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Wiki de $(echo "$GITHUB_SHA" | cut -c1-7)"
+          git push
