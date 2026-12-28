@@ -29,13 +29,13 @@ class BalanceTest {
         for (hero in Content.default.heroes) {
             val stages = play(average, hero.id, 180)
             val day = stages.indexOfFirst { it >= storyLength } + 1
-            assertTrue("${hero.name} termina el día $day", day in 60..180)
+            assertTrue("${hero.id} termina el día $day", day in 60..180)
         }
     }
 
     @Test
     fun `la primera semana se conoce la segunda zona`() {
-        for (hero in Content.default.heroes) assertTrue(hero.name, play(average, hero.id, 7).last() >= Content.default.rules.stagesPerZone)
+        for (hero in Content.default.heroes) assertTrue(hero.id, play(average, hero.id, 7).last() >= Content.default.rules.stagesPerZone)
     }
 
     /** Etapa más lejana al acabar cada día. */

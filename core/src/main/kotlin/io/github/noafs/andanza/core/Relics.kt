@@ -6,7 +6,11 @@ import kotlinx.serialization.Serializable
 
 /** Lo que un objeto trae de más o de menos. No se sabe hasta identificarlo. */
 @Serializable
-enum class Aura(val label: String) { NORMAL("normal"), BLESSED("bendito"), CURSED("maldito") }
+enum class Aura(private val es: String, private val en: String) {
+    NORMAL("normal", "normal"), BLESSED("bendito", "blessed"), CURSED("maldito", "cursed");
+
+    fun label(t: Language) = t(es, en)
+}
 
 /** El trabajo de identificar: cuánto lleva con el primero de la lista y cuánta práctica tiene. */
 @Serializable

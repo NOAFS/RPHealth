@@ -8,7 +8,8 @@ después de publicar en una tienda.
 
 ## Cómo funciona
 
-- **Héroes:** ocho. Deciden el aspecto y por dónde se empieza, nada más.
+- **Héroes:** ocho. Deciden el aspecto y por dónde se empieza, nada más. El nombre lo pone quien juega, y también puede cambiar el de aliados y familiares.
+- **Idiomas:** español e inglés. Se pregunta al empezar y se cambia en Ajustes.
 - **Mapa de talentos:** ocho zonas sin clases cerradas. Cada zona tiene su nivel, sus diez talentos y el tipo de actividad que le
   rinde más. Se puede entrenar en cualquiera sin perder lo aprendido, y todas siguen subiendo con mejoras cada vez menores.
 - **Combinaciones:** aprender no tiene límite; llevar talentos al combate, sí. El héroe elige solo o se guardan mezclas propias.
@@ -31,6 +32,10 @@ Héroes, talentos, armas, zonas, monstruos, conversiones, edificios y números e
 ```
 ./gradlew :core:test
 ```
+
+Los textos de `content.json` se traducen en [`content-en.json`](core/src/main/resources/content-en.json), que empareja cada
+frase en español con la suya en inglés. Los de las pantallas y la crónica se escriben juntos: `tr("Camino", "Road")`.
+`LanguageTest` avisa si falta alguno.
 
 `BalanceTest` juega meses enteros con varios perfiles y avisa si el ritmo se rompe.
 

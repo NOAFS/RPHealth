@@ -1,12 +1,15 @@
 package io.github.noafs.andanza.core
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 
 /** Atributos permanentes: solo suben, nunca bajan. */
 @Serializable
-enum class Attribute(val label: String) {
-    VIGOR("Vigor"), FUERZA("Fuerza"), DESTREZA("Destreza"), TEMPLE("Temple")
+enum class Attribute(private val es: String, private val en: String) {
+    VIGOR("Vigor", "Vigor"), FUERZA("Fuerza", "Strength"), DESTREZA("Destreza", "Dexterity"), TEMPLE("Temple", "Poise");
+
+    fun label(t: Language) = t(es, en)
 }
 
 /** Medidas diarias que llegan de los datos de salud. Los minutos y pasos son totales del día. */
@@ -60,14 +63,20 @@ enum class SpecialType {
 
 /** Cada estilo gana al siguiente y el último al primero. */
 @Serializable
-enum class Style(val label: String) {
-    MELEE("Cuerpo a cuerpo"), RANGED("Distancia"), MAGIC("Magia");
+enum class Style(private val es: String, private val en: String) {
+    MELEE("Cuerpo a cuerpo", "Melee"), RANGED("Distancia", "Ranged"), MAGIC("Magia", "Magic");
+
+    fun label(t: Language) = t(es, en)
 
     fun beats(other: Style) = other.ordinal == (ordinal + 1) % entries.size
 }
 
 @Serializable
-enum class Slot(val label: String) { ARMA("Arma"), ARMADURA("Armadura"), BOTAS("Botas"), AMULETO("Amuleto") }
+enum class Slot(private val es: String, private val en: String) {
+    ARMA("Arma", "Weapon"), ARMADURA("Armadura", "Armor"), BOTAS("Botas", "Boots"), AMULETO("Amuleto", "Amulet");
+
+    fun label(t: Language) = t(es, en)
+}
 
 /** Subida permanente: cada [per] unidades de [metric] dan [points] puntos, hasta [dailyCap] unidades al día. */
 @Serializable
@@ -77,9 +86,9 @@ data class Conversion(val metric: Metric, val attribute: Attribute, val per: Dou
 @Serializable
 data class Upkeep(val group: String, val metric: Metric, val full: Double, val energy: Double)
 
-/** Un personaje. Solo decide el aspecto y la zona del mapa en la que empieza. */
+/** Un personaje. Solo decide el aspecto y la zona del mapa en la que empieza. El nombre lo pone la persona. */
 @Serializable
-data class HeroType(val id: String, val name: String, val region: String, val text: String)
+data class HeroType(val id: String, val region: String, val text: String)
 
 @Serializable
 data class Special(val type: SpecialType, val value: Double)
@@ -259,14 +268,18 @@ data class Content(
     val allies: List<Ally>,
     val traps: List<String>,
     val secrets: List<String>,
+    @Transient val language: Language = Language.ES,
 ) {
     fun hero(id: String) = heroes.firstOrNull { it.id == id } ?: heroes.first()
 
     companion object {
         /** El contenido del juego vive en content.json para poder cambiarlo sin tocar el motor. */
-        val default: Content by lazy {
-            val text = Content::class.java.getResourceAsStream("/content.json")!!.use { it.readBytes().decodeToString() }
-            Json.decodeFromString(serializer(), text)
+        val default: Content by lazy { Json.decodeFromString(serializer(), Translation.resource("/content.json")) }
+
+        private val english by lazy {
+            Json.decodeFromJsonElement(serializer(), Translation.translate(Json.parseToJsonElement(Translation.resource("/content.json")))).copy(language = Language.EN)
         }
+
+        fun of(language: Language): Content = if (language == Language.EN) english else default
     }
 }

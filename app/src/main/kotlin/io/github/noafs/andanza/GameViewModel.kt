@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
+import io.github.noafs.andanza.core.Language
 import io.github.noafs.andanza.data.Absence
 import io.github.noafs.andanza.data.HealthStatus
 import io.github.noafs.andanza.link.LinkState
@@ -46,7 +47,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshSoon() = launch { refresh() }
     fun dismissAbsence() { mutableAbsence.value = null }
-    fun start(heroId: String) = launch { repository.start(heroId); refresh() }
+    fun speak(language: Language) = getApplication<AndanzaApp>().speak(language)
+    fun start(heroId: String, name: String) = launch { repository.start(heroId, name); refresh() }
     fun restart() = launch { mutableAbsence.value = null; repository.restart() }
     fun manage(action: Engine.(GameState) -> GameState) = launch { repository.manage(action) }
     fun setSampleTasks(day: DayTasks) = launch { repository.setSampleTasks(day) }

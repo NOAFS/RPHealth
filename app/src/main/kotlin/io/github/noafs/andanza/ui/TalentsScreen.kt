@@ -1,5 +1,7 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.language
+import io.github.noafs.andanza.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -68,9 +70,9 @@ private fun guidance(engine: Engine, s: GameState): String {
     val goal = s.goal?.let(engine.talents::talent)
     val next = engine.talents.next(s, here)
     return when {
-        goal != null -> "Entrena en la zona de ${here.name}, camino de ${goal.name}."
-        next != null -> "Entrena en la zona de ${here.name}. Lo próximo que aprenderá es ${next.name}."
-        else -> "Sigue perfeccionando la zona de ${here.name}."
+        goal != null -> tr("Entrena en la zona de ${here.name}, camino de ${goal.name}.", "Training in the ${here.name} region, on the way to ${goal.name}.")
+        next != null -> tr("Entrena en la zona de ${here.name}. Lo próximo que aprenderá es ${next.name}.", "Training in the ${here.name} region. Next to learn: ${next.name}.")
+        else -> tr("Sigue perfeccionando la zona de ${here.name}.", "Still perfecting the ${here.name} region.")
     }
 }
 
@@ -113,7 +115,7 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
                         Portrait(iconOf(content, r), Modifier.size(48.dp, 44.dp))
                         Text(r.name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         Text(
-                            if (level == 0) "Sin pisar" else "Nivel $level",
+                            if (level == 0) tr("Sin pisar", "Unvisited") else tr("Nivel $level", "Level $level"),
                             style = MaterialTheme.typography.labelSmall, color = if (r.id == s.region) Palette.ochre else Palette.muted,
                         )
                     }
@@ -132,24 +134,24 @@ private fun RegionCard(model: GameViewModel, s: GameState, r: Region, picked: St
     val level = talents.level(s, r.id)
     Card(r.name) {
         Body(r.text)
-        Muted("${r.style.label}: ventaja contra ${beaten(r)}. Le rinde más: ${r.trains}.")
+        Muted(tr("${r.style.label(language)}: ventaja contra ${beaten(r)}. Le rinde más: ${r.trains}.", "${r.style.label(language)}: advantage against ${beaten(r)}. Gains most from: ${r.trains}."))
         if (progress != null) {
             val from = talents.pointsForLevel(level)
-            Bar("Nivel $level", "${progress.learned.size} de ${r.talents.size} talentos", (progress.points - from) / (talents.pointsForLevel(level + 1) - from), Palette.moss)
+            Bar(tr("Nivel $level", "Level $level"), tr("${progress.learned.size} de ${r.talents.size} talentos", "${progress.learned.size} of ${r.talents.size} talents"), (progress.points - from) / (talents.pointsForLevel(level + 1) - from), Palette.moss)
         }
         TalentTree(model.engine, s, r, picked, onPick)
         val t = picked?.let(talents::talent) ?: talents.next(s, r) ?: r.talents.first()
         TalentDetail(model, s, r, t)
         if (r.id == s.region) {
-            Text("Entrenando aquí", color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
+            Text(tr("Entrenando aquí", "Training here"), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
         } else {
-            MainButton("Entrenar aquí") { val now = model.now(); model.manage { trainIn(it, r.id, now) } }
-            if (progress == null) Muted("Empieza de cero en esta zona y conserva todo lo demás.")
+            MainButton(tr("Entrenar aquí", "Train here")) { val now = model.now(); model.manage { trainIn(it, r.id, now) } }
+            if (progress == null) Muted(tr("Empieza de cero en esta zona y conserva todo lo demás.", "Starts from scratch in this region and keeps everything else."))
         }
     }
 }
 
-private fun beaten(r: Region) = Style.entries.first { r.style.beats(it) }.label.lowercase()
+private fun beaten(r: Region) = Style.entries.first { r.style.beats(it) }.label(language).lowercase()
 
 private fun depth(r: Region, t: Talent): Int = if (t.requires.isEmpty()) 0 else 1 + t.requires.minOf { id -> depth(r, r.talents.first { it.id == id }) }
 
@@ -172,7 +174,7 @@ private fun TalentTree(engine: Engine, s: GameState, r: Region, picked: String?,
         }
         for (t in r.talents) {
             val (x, y) = centers.getValue(t.id)
-            val state = when (t.id) { in active -> "activo"; in known -> "aprendido"; s.goal -> "meta"; else -> "sin aprender" }
+            val state = when (t.id) { in active -> tr("activo", "active"); in known -> tr("aprendido", "learned"); s.goal -> tr("meta", "goal"); else -> tr("sin aprender", "not learned") }
             val border = when { t.id == picked -> Palette.parchment; t.id == s.goal -> Palette.ochre; t.id in known -> Palette.moss; else -> Palette.line }
             Surface(
                 Modifier.offset(x - nodeWidth / 2, y - nodeHeight / 2).width(nodeWidth).height(nodeHeight)
@@ -189,7 +191,7 @@ private fun TalentTree(engine: Engine, s: GameState, r: Region, picked: String?,
             }
         }
     }
-    Muted("En verde, los que lleva al combate. Con borde verde, los que sabe.")
+    Muted(tr("En verde, los que lleva al combate. Con borde verde, los que sabe.", "In green, the ones carried into combat. With a green border, the ones known."))
 }
 
 @Composable
@@ -197,23 +199,26 @@ private fun TalentDetail(model: GameViewModel, s: GameState, r: Region, t: Talen
     val engine = model.engine
     val isKnown = t.id in s.regions[r.id]?.learned.orEmpty()
     val build = s.build()
+    val buildName = mixName(s.activeBuild ?: 0)
     Text(t.name, style = MaterialTheme.typography.titleMedium)
     Body(talentText(t))
     when {
         !isKnown && t.id == s.goal -> {
             val steps = engine.talents.pathTo(t.id, s.regions[r.id]?.learned.orEmpty().toSet()).size
-            Text(if (steps == 1) "Es la meta. Lo aprende en el próximo nivel." else "Es la meta. Faltan $steps niveles.", color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
+            Text(if (steps == 1) tr("Es la meta. Lo aprende en el próximo nivel.", "This is the goal. Learned at the next level.") else tr("Es la meta. Faltan $steps niveles.", "This is the goal. $steps levels to go."), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
         }
-        !isKnown -> SideButton("Marcar como meta") { val now = model.now(); model.manage { aimFor(it, t.id, now) } }
-        build == null -> Muted(if (t in engine.loadout(s).talents) "Lo lleva puesto." else "Lo sabe, pero ahora prefiere otros.")
-        t.id in build.talents -> SideButton("Quitar de ${build.name}") { model.manage { toggleTalent(it, t.id) } }
+        !isKnown -> SideButton(tr("Marcar como meta", "Set as goal")) { val now = model.now(); model.manage { aimFor(it, t.id, now) } }
+        build == null -> Muted(if (t in engine.loadout(s).talents) tr("Lo lleva puesto.", "In use.") else tr("Lo sabe, pero ahora prefiere otros.", "Known, but others are preferred right now."))
+        t.id in build.talents -> SideButton(tr("Quitar de $buildName", "Remove from $buildName")) { model.manage { toggleTalent(it, t.id) } }
         else -> {
             val isFull = build.talents.size >= engine.talents.slots(engine.heroLevel(s))
-            SideButton("Fijar en ${build.name}", enabled = !isFull) { model.manage { toggleTalent(it, t.id) } }
-            if (isFull) Muted("La mezcla está llena. Quita otro antes.")
+            SideButton(tr("Fijar en $buildName", "Pin to $buildName"), enabled = !isFull) { model.manage { toggleTalent(it, t.id) } }
+            if (isFull) Muted(tr("La mezcla está llena. Quita otro antes.", "The mix is full. Remove another first."))
         }
     }
 }
+
+private fun mixName(i: Int) = tr("Mezcla ${i + 1}", "Mix ${i + 1}")
 
 fun talentText(t: Talent): String {
     val effects = t.effects.map { (stat, v) -> if (stat == Stat.DAILY_ENERGY) "${statName(stat)} +${number(v)}" else "${statName(stat)} ${percent(v)}" }
@@ -226,18 +231,18 @@ private fun BuildCard(model: GameViewModel, s: GameState) {
     val active = engine.loadout(s).talents
     val slots = engine.talents.slots(engine.heroLevel(s))
     val fixed = s.build()?.talents.orEmpty()
-    Card("Lo que lleva al combate") {
-        Muted("Sabe ${engine.talents.learned(s).size} talentos y puede llevar $slots a la vez. El límite crece con su nivel. Cambiar es gratis.")
+    Card(tr("Lo que lleva al combate", "Carried into combat")) {
+        Muted(tr("Sabe ${engine.talents.learned(s).size} talentos y puede llevar $slots a la vez. El límite crece con su nivel. Cambiar es gratis.", "Knows ${engine.talents.learned(s).size} talents and can carry $slots at once. The limit grows with level. Changing is free."))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice("Elige el héroe", s.activeBuild == null, { model.manage { useBuild(it, null) } })
+            Choice(tr("Elige el héroe", "Hero's choice"), s.activeBuild == null, { model.manage { useBuild(it, null) } })
             repeat(BUILDS) { i ->
-                Choice(s.builds.getOrNull(i)?.name ?: "Mezcla ${i + 1}", s.activeBuild == i, { model.manage { useBuild(it, i) } })
+                Choice(mixName(i), s.activeBuild == i, { model.manage { useBuild(it, i) } })
             }
         }
-        if (s.activeBuild != null) Muted("Toca un talento aprendido del mapa para fijarlo aquí. Los huecos libres los llena el héroe.")
+        if (s.activeBuild != null) Muted(tr("Toca un talento aprendido del mapa para fijarlo aquí. Los huecos libres los llena el héroe.", "Tap a learned talent on the map to pin it here. The hero fills the free slots."))
         active.forEach { t ->
             Column {
-                Body("${t.name}, ${engine.talents.regionOf(t.id)?.name}${if (t.id in fixed) " (fijado)" else ""}")
+                Body(tr("${t.name}, ${engine.talents.regionOf(t.id)?.name}${if (t.id in fixed) " (fijado)" else ""}", "${t.name}, ${engine.talents.regionOf(t.id)?.name}${if (t.id in fixed) " (pinned)" else ""}"))
                 Muted(talentText(t))
             }
         }

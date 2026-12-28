@@ -47,7 +47,7 @@ class UrdimbreTest {
     @Test
     fun `escribe el estado con el formato del contrato`() {
         val engine = Engine(zoneId = ZoneOffset.UTC)
-        val s = engine.newGame("zarza", 1_772_736_060_000, seed = 1).copy(village = Village(levels = mapOf("huerto" to 2, "fragua" to 1)))
+        val s = engine.newGame("zarza", 1_772_736_060_000, seed = 1, name = "Zarza").copy(village = Village(levels = mapOf("huerto" to 2, "fragua" to 1)))
         assertEquals(
             """{"format":"urdimbre game state 1","updated":"2026-03-05T18:41:00Z","hero":{"name":"Zarza","level":1,"progress":0.0},"village":{"level":3,"buildings":2}}""",
             Urdimbre.writeState(engine, s),

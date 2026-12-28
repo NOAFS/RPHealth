@@ -63,7 +63,7 @@ class GameRepositoryTest {
     fun `sin noticias de las tareas el poblado vuelve a crecer con la actividad`() = runBlocking {
         var reading: Reading = Reading.Days(emptyList())
         val r = GameRepository(file, health, tasks = { reading }, clock = { time })
-        r.start("roble")
+        r.start("roble", "Ana")
         r.sync()
         assertEquals(0.0, r.save.value!!.game!!.village.growth, 0.0)
         reading = Reading.Later
@@ -72,7 +72,7 @@ class GameRepositoryTest {
         reading = Reading.Gone
         r.sync()
         assertEquals(5.0, r.save.value!!.game!!.village.growth, 0.0)
-        assertTrue(r.stateForUrdimbre()!!.contains("Guardarroble"))
+        assertTrue(r.stateForUrdimbre()!!.contains("Ana"))
     }
 
     @Test

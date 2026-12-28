@@ -56,7 +56,7 @@ object Urdimbre {
             State.serializer(),
             State(
                 updated = Instant.ofEpochMilli(s.lastTick).toString(),
-                hero = Hero(engine.content.hero(s.heroId).name, engine.heroLevel(s), engine.heroProgress(s)),
+                hero = Hero(s.heroName, engine.heroLevel(s), engine.heroProgress(s)),
                 village = Village(level = levels.sum(), buildings = levels.count { it > 0 }),
             ),
         )
@@ -67,6 +67,6 @@ object Urdimbre {
     @Serializable private data class Count(val planned: Int = 0, val done: Int = 0, val minutes: Double? = null)
     @Serializable private data class Day(val day: String, val resting: Boolean = false, val updated: String = "", val counts: Map<String, Count> = emptyMap(), val tagCounts: Map<String, Count> = emptyMap())
     @Serializable private data class State(val format: String = STATE_FORMAT, val updated: String, val hero: Hero, val village: Village)
-    @Serializable private data class Hero(val name: String, val level: Int, val progress: Double)
+    @Serializable private data class Hero(val name: String?, val level: Int, val progress: Double)
     @Serializable private data class Village(val level: Int, val buildings: Int)
 }

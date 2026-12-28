@@ -1,5 +1,7 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.language
+import io.github.noafs.andanza.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,7 +38,7 @@ import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-fun number(v: Number): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-ES")).format(floor(v.toDouble()))
+fun number(v: Number): String = NumberFormat.getIntegerInstance(tr("es-ES", "en-US").let(Locale::forLanguageTag)).format(floor(v.toDouble()))
 
 @Composable
 fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier, openChronicle: () -> Unit) {
@@ -52,12 +54,12 @@ fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Mo
         }
         absence?.let { AbsenceCard(it, model::dismissAbsence) }
         if (!save.madeUpHealth && status != null && status != HealthStatus.READY) HealthCard(status!!, model::refreshSoon)
-        if (healthError) Card("No se han podido leer tus datos") { Body("El héroe espera. Se volverá a intentar en un par de minutos y no se perderá nada.") }
+        if (healthError) Card(tr("No se han podido leer tus datos", "Your data couldn't be read")) { Body(tr("El héroe espera. Se volverá a intentar en un par de minutos y no se perderá nada.", "Your hero is waiting. The game will try again in a couple of minutes and nothing will be lost.")) }
         NowCard(engine, s)
         TodayCard(engine, s, s.days[model.today()] ?: DayLedger(), model.today())
-        Card("Últimas noticias") {
+        Card(tr("Últimas noticias", "Latest news")) {
             s.chronicle.sortedByDescending { it.time }.take(3).forEach { EventRow(it) }
-            LinkButton("Leer la crónica", openChronicle)
+            LinkButton(tr("Leer la crónica", "Read the log"), openChronicle)
         }
     }
 }
@@ -67,7 +69,7 @@ fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Mo
 private fun Trail(engine: Engine, s: GameState) {
     val rules = engine.content.rules
     val step = s.stage % rules.stagesPerZone
-    val text = "Etapa ${step + 1} de ${rules.stagesPerZone}"
+    val text = tr("Etapa ${step + 1} de ${rules.stagesPerZone}", "Stage ${step + 1} of ${rules.stagesPerZone}")
     Canvas(Modifier.fillMaxWidth().height(28.dp).semantics { contentDescription = text }) {
         val gap = size.width / rules.stagesPerZone
         val y = size.height * 0.7f
@@ -92,7 +94,7 @@ private fun Trail(engine: Engine, s: GameState) {
     }
     val place = engine.place(s.stage)
     val back = s.stage - s.checkpoint
-    Muted("$text${if (place.isBoss) ", el jefe de la zona" else ""}. Punto de control: ${if (back == 0) "aquí mismo" else "$back ${if (back == 1) "etapa" else "etapas"} atrás"}.")
+    Muted(tr("$text${if (place.isBoss) ", el jefe de la zona" else ""}. Punto de control: ${if (back == 0) "aquí mismo" else "$back ${if (back == 1) "etapa" else "etapas"} atrás"}.", "$text${if (place.isBoss) ", the zone boss" else ""}. Checkpoint: ${if (back == 0) "right here" else "$back ${if (back == 1) "stage" else "stages"} back"}."))
 }
 
 @Composable
@@ -100,39 +102,39 @@ private fun NowCard(engine: Engine, s: GameState) {
     val fighter = remember(s) { engine.heroFighter(s) }
     val chance = remember(s) { engine.winChance(s) }
     val monster = engine.monsterAt(s.stage).name
-    val hero = engine.content.hero(s.heroId).name
+    val hero = engine.heroName(s)
     Card(
         when (s.status) {
-            HeroStatus.FIGHTING -> "Frente a: $monster"
-            HeroStatus.RESTING -> "$hero recupera fuerzas"
-            HeroStatus.CAMPING -> "$hero ha acampado"
+            HeroStatus.FIGHTING -> tr("Frente a: $monster", "Facing: $monster")
+            HeroStatus.RESTING -> tr("$hero recupera fuerzas", "$hero is recovering")
+            HeroStatus.CAMPING -> tr("$hero ha acampado", "$hero has made camp")
         },
     ) {
         if (s.status == HeroStatus.FIGHTING) {
             val style = engine.monsterAt(s.stage).style
             val edge = engine.edge(s, engine.weaponFor(s, style), style)
-            Muted("Enemigo de ${style.label.lowercase()}. " + if (edge > 1) "Llevas ventaja de estilo." else if (edge < 1) "Tu estilo está en desventaja." else "Estilos igualados.")
+            Muted(tr("Enemigo de ${style.label(language).lowercase()}. ", "${style.label(language).replaceFirstChar { it.uppercase() }} enemy. ") + if (edge > 1) tr("Llevas ventaja de estilo.", "You have the style advantage.") else if (edge < 1) tr("Tu estilo está en desventaja.", "Your style is at a disadvantage.") else tr("Estilos igualados.", "Styles are even."))
         }
         when (s.status) {
             HeroStatus.FIGHTING -> Body(
                 when {
-                    chance >= 0.85 -> "Lo tiene controlado."
-                    chance >= 0.5 -> "Va a estar reñido."
-                    chance >= 0.15 -> "Lo tiene difícil."
-                    else -> "Ahora mismo es demasiado para su nivel. Volverá más fuerte."
-                } + " Gana unas ${(chance * 10).roundToInt()} de cada 10 veces.",
+                    chance >= 0.85 -> tr("Lo tiene controlado.", "Under control.")
+                    chance >= 0.5 -> tr("Va a estar reñido.", "It will be close.")
+                    chance >= 0.15 -> tr("Lo tiene difícil.", "It looks hard.")
+                    else -> tr("Ahora mismo es demasiado para su nivel. Volverá más fuerte.", "Too much for their level right now. They'll come back stronger.")
+                } + tr(" Gana unas ${(chance * 10).roundToInt()} de cada 10 veces.", " Wins about ${(chance * 10).roundToInt()} out of 10 times."),
             )
-            HeroStatus.RESTING -> Body("Vuelve al camino en ${s.restTicks * engine.content.rules.minutesPerFight} minutos.")
-            HeroStatus.CAMPING -> Body("Se ha quedado sin energía. Dormir y moverte la recargan, y cada día trae un poco.")
+            HeroStatus.RESTING -> Body(tr("Vuelve al camino en ${s.restTicks * engine.content.rules.minutesPerFight} minutos.", "Back on the road in ${s.restTicks * engine.content.rules.minutesPerFight} minutes."))
+            HeroStatus.CAMPING -> Body(tr("Se ha quedado sin energía. Dormir y moverte la recargan, y cada día trae un poco.", "Out of energy. Sleeping and moving recharge it, and every day brings a little."))
         }
         if (s.status != HeroStatus.RESTING) {
-            Bar("Vida", "${number(fighter.maxHp * s.hpFraction)} / ${number(fighter.maxHp)}", s.hpFraction, Palette.clay)
+            Bar(tr("Vida", "Health"), "${number(fighter.maxHp * s.hpFraction)} / ${number(fighter.maxHp)}", s.hpFraction, Palette.clay)
         }
         val cap = engine.energyCap(s)
         val fights = floor(s.energy / engine.energyPerFight(s)).toInt()
-        Bar("Energía", "${number(s.energy)} / ${number(cap)}", s.energy / cap, Palette.ochre, when (fights) { 0 -> "No da para otro combate."; 1 -> "Da para 1 combate."; else -> "Da para $fights combates." })
-        Muted("Provisiones: ${number(s.provisions)} de ${engine.provisionsMax(s)}. Come una, de ${number(engine.content.rules.provisionEnergy)} de energía, antes de tener que acampar.")
-        Muted("${number(s.gold)} de oro, ${number(s.iron)} de hierro. Se gastan solos en la forja.")
+        Bar(tr("Energía", "Energy"), "${number(s.energy)} / ${number(cap)}", s.energy / cap, Palette.ochre, when (fights) { 0 -> tr("No da para otro combate.", "Not enough for another fight."); 1 -> tr("Da para 1 combate.", "Enough for 1 fight."); else -> tr("Da para $fights combates.", "Enough for $fights fights.") })
+        Muted(tr("Provisiones: ${number(s.provisions)} de ${engine.provisionsMax(s)}. Come una, de ${number(engine.content.rules.provisionEnergy)} de energía, antes de tener que acampar.", "Provisions: ${number(s.provisions)} of ${engine.provisionsMax(s)}. Eats one, worth ${number(engine.content.rules.provisionEnergy)} energy, before having to camp."))
+        Muted(tr("${number(s.gold)} de oro, ${number(s.iron)} de hierro. Se gastan solos en la forja.", "${number(s.gold)} gold, ${number(s.iron)} iron. Spent on forging automatically."))
     }
 }
 
@@ -140,27 +142,27 @@ private fun NowCard(engine: Engine, s: GameState) {
 private fun TodayCard(engine: Engine, s: GameState, day: DayLedger, date: String) {
     val upkeep = engine.upkeepEnergy(day.metrics)
     fun metric(m: Metric) = day.metrics[m] ?: 0.0
-    Card("Hoy") {
+    Card(tr("Hoy", "Today")) {
         val rest = engine.upkeepMax(Engine.REST_GROUP)
         val move = engine.upkeepMax(Engine.ACTIVITY_GROUP)
-        Bar("Descanso", sleepText(metric(Metric.SLEEP_MIN)), (upkeep[Engine.REST_GROUP] ?: 0.0) / rest, Palette.sky, "+${number(upkeep[Engine.REST_GROUP] ?: 0.0)} de ${number(rest)} de energía")
-        Bar("Movimiento", "${number(metric(Metric.STEPS))} pasos", (upkeep[Engine.ACTIVITY_GROUP] ?: 0.0) / move, Palette.moss, "+${number(upkeep[Engine.ACTIVITY_GROUP] ?: 0.0)} de ${number(move)} de energía")
+        Bar(tr("Descanso", "Rest"), sleepText(metric(Metric.SLEEP_MIN)), (upkeep[Engine.REST_GROUP] ?: 0.0) / rest, Palette.sky, tr("+${number(upkeep[Engine.REST_GROUP] ?: 0.0)} de ${number(rest)} de energía", "+${number(upkeep[Engine.REST_GROUP] ?: 0.0)} of ${number(rest)} energy"))
+        Bar(tr("Movimiento", "Movement"), tr("${number(metric(Metric.STEPS))} pasos", "${number(metric(Metric.STEPS))} steps"), (upkeep[Engine.ACTIVITY_GROUP] ?: 0.0) / move, Palette.moss, tr("+${number(upkeep[Engine.ACTIVITY_GROUP] ?: 0.0)} de ${number(move)} de energía", "+${number(upkeep[Engine.ACTIVITY_GROUP] ?: 0.0)} of ${number(move)} energy"))
         val points = day.attributePoints.values.sum()
-        if (points > 0) Muted("Hoy has ganado ${number(points)} puntos de atributo, para siempre.")
-        Text("Encargos", style = MaterialTheme.typography.titleMedium)
-        Muted("Se cobran solos al cumplirlos.")
+        if (points > 0) Muted(tr("Hoy has ganado ${number(points)} puntos de atributo, para siempre.", "You have earned ${number(points)} attribute points today, for good."))
+        Text(tr("Encargos", "Errands"), style = MaterialTheme.typography.titleMedium)
+        Muted(tr("Se cobran solos al cumplirlos.", "Rewards are collected automatically."))
         engine.missionsFor(date).forEach { MissionRow(it, it.id in day.missionsDone, metric(it.metric)) }
     }
 }
 
-private fun sleepText(minutes: Double): String = if (minutes < 1) "Sin datos" else "${(minutes / 60).toInt()} h ${(minutes % 60).toInt()} min"
+private fun sleepText(minutes: Double): String = if (minutes < 1) tr("Sin datos", "No data") else "${(minutes / 60).toInt()} h ${(minutes % 60).toInt()} min"
 
 @Composable
 private fun MissionRow(m: Mission, done: Boolean, now: Double) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Body(m.text.replaceFirstChar { it.uppercase() }, Modifier.weight(1f).padding(end = 12.dp))
         Text(
-            if (done) "Hecho" else "${number(min(now, m.target))} / ${number(m.target)}${if (m.metric == Metric.SLEEP_MIN) " min" else ""}",
+            if (done) tr("Hecho", "Done") else "${number(min(now, m.target))} / ${number(m.target)}${if (m.metric == Metric.SLEEP_MIN) " min" else ""}",
             style = MaterialTheme.typography.bodyMedium,
             color = if (done) Palette.moss else Palette.muted,
         )
@@ -170,15 +172,15 @@ private fun MissionRow(m: Mission, done: Boolean, now: Double) {
 @Composable
 private fun AbsenceCard(a: Absence, dismiss: () -> Unit) {
     fun plural(n: Int, one: String, many: String) = "${number(n)} ${if (n == 1) one else many}"
-    Card("Mientras no estabas") {
+    Card(tr("Mientras no estabas", "While you were away")) {
         val parts = buildList {
-            add(plural(a.victories, "combate ganado", "combates ganados"))
-            if (a.defeats > 0) add(plural(a.defeats, "derrota", "derrotas"))
-            if (a.stages > 0) add(plural(a.stages, "etapa nueva", "etapas nuevas"))
-            if (a.buildings > 0) add(plural(a.buildings, "mejora en el poblado", "mejoras en el poblado"))
+            add(plural(a.victories, tr("combate ganado", "fight won"), tr("combates ganados", "fights won")))
+            if (a.defeats > 0) add(plural(a.defeats, tr("derrota", "defeat"), tr("derrotas", "defeats")))
+            if (a.stages > 0) add(plural(a.stages, tr("etapa nueva", "new stage"), tr("etapas nuevas", "new stages")))
+            if (a.buildings > 0) add(plural(a.buildings, tr("mejora en el poblado", "village upgrade"), tr("mejoras en el poblado", "village upgrades")))
         }
-        val time = if (a.hours >= 48) "${a.hours / 24} días" else "${a.hours} horas"
-        Body("En $time: ${parts.joinToString(", ")}.")
-        LinkButton("Entendido", dismiss)
+        val time = if (a.hours >= 48) tr("${a.hours / 24} días", "${a.hours / 24} days") else tr("${a.hours} horas", "${a.hours} hours")
+        Body(tr("En $time: ${parts.joinToString(", ")}.", "In $time: ${parts.joinToString(", ")}."))
+        LinkButton(tr("Entendido", "Got it"), dismiss)
     }
 }

@@ -1,5 +1,8 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.core.Language
+import io.github.noafs.andanza.language
+import io.github.noafs.andanza.tr
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -41,7 +44,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val stamp = DateTimeFormatter.ofPattern("EEE d MMM, H:mm", Locale.forLanguageTag("es-ES"))
+private fun stamp() = DateTimeFormatter.ofPattern(tr("EEE d MMM, H:mm", "EEE, MMM d, H:mm"), tr("es-ES", "en-US").let(Locale::forLanguageTag))
 
 private fun eventColor(kind: EventKind): Color = when (kind) {
     EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY -> Palette.ochre
@@ -53,8 +56,8 @@ private fun eventColor(kind: EventKind): Color = when (kind) {
 @Composable
 fun EventRow(e: Event) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        val time = stamp.format(Instant.ofEpochMilli(e.time).atZone(ZoneId.systemDefault()))
-        Text(if (e.count > 1) "$time (${e.count} veces)" else time, style = MaterialTheme.typography.bodySmall, color = eventColor(e.kind))
+        val time = stamp().format(Instant.ofEpochMilli(e.time).atZone(ZoneId.systemDefault()))
+        Text(if (e.count > 1) tr("$time (${e.count} veces)", "$time (${e.count} times)") else time, style = MaterialTheme.typography.bodySmall, color = eventColor(e.kind))
         Body(e.text)
     }
 }
@@ -71,21 +74,21 @@ fun HealthCard(status: HealthStatus, onChange: () -> Unit) {
     val context = LocalContext.current
     val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { onChange() }
     fun open(intent: Intent) = try { context.startActivity(intent) } catch (_: ActivityNotFoundException) { }
-    Card("Datos de salud") {
+    Card(tr("Datos de salud", "Health data")) {
         when (status) {
-            HealthStatus.READY -> Body("Conectado. Se leen pasos, pisos, entrenamientos y sueño.")
-            HealthStatus.PARTIAL -> Body("Conectado, pero sin todos los permisos. El juego usa lo que has permitido.")
-            HealthStatus.NEEDS_PERMISSION -> Body("Para que el héroe se haga fuerte con lo que caminas, entrenas y duermes, necesita leerlo de Health Connect. Esos datos no salen del teléfono.")
-            HealthStatus.NEEDS_UPDATE -> Body("Hay que instalar o actualizar Health Connect.")
-            HealthStatus.UNAVAILABLE -> Body("Este teléfono no tiene Health Connect. El héroe avanzará muy despacio, solo con la energía de cada día.")
+            HealthStatus.READY -> Body(tr("Conectado. Se leen pasos, pisos, entrenamientos y sueño.", "Connected. Steps, floors, workouts and sleep are read."))
+            HealthStatus.PARTIAL -> Body(tr("Conectado, pero sin todos los permisos. El juego usa lo que has permitido.", "Connected, but without every permission. The game uses what you have allowed."))
+            HealthStatus.NEEDS_PERMISSION -> Body(tr("Para que el héroe se haga fuerte con lo que caminas, entrenas y duermes, necesita leerlo de Health Connect. Esos datos no salen del teléfono.", "To make your hero stronger with your walking, training and sleep, the game needs to read them from Health Connect. That data never leaves the phone."))
+            HealthStatus.NEEDS_UPDATE -> Body(tr("Hay que instalar o actualizar Health Connect.", "Health Connect has to be installed or updated."))
+            HealthStatus.UNAVAILABLE -> Body(tr("Este teléfono no tiene Health Connect. El héroe avanzará muy despacio, solo con la energía de cada día.", "This phone doesn't have Health Connect. Your hero will advance very slowly, with just the energy each day brings."))
         }
         when (status) {
-            HealthStatus.NEEDS_PERMISSION, HealthStatus.PARTIAL -> MainButton(if (status == HealthStatus.PARTIAL) "Dar los que faltan" else "Conectar") { ask.launch(HealthConnectSource.PERMISSIONS) }
-            HealthStatus.NEEDS_UPDATE -> MainButton("Abrir la tienda") { open(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))) }
+            HealthStatus.NEEDS_PERMISSION, HealthStatus.PARTIAL -> MainButton(if (status == HealthStatus.PARTIAL) tr("Dar los que faltan", "Grant the missing ones") else tr("Conectar", "Connect")) { ask.launch(HealthConnectSource.PERMISSIONS) }
+            HealthStatus.NEEDS_UPDATE -> MainButton(tr("Abrir la tienda", "Open the store")) { open(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.apps.healthdata"))) }
             HealthStatus.READY, HealthStatus.UNAVAILABLE -> Unit
         }
         if (status == HealthStatus.READY || status == HealthStatus.PARTIAL) {
-            LinkButton("Abrir Health Connect") { open(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) }
+            LinkButton(tr("Abrir Health Connect", "Open Health Connect")) { open(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) }
         }
     }
 }
@@ -95,31 +98,35 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
     val status by model.healthStatus.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf(false) }
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(tr("Idioma", "Language")) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Language.entries.forEach { l -> Choice(l.label, l == language) { model.speak(l) } } }
+            Muted(tr("Lo que ya está escrito en la crónica se queda como está.", "What is already written in the log stays as it is."))
+        }
         status?.let { HealthCard(it, model::refreshSoon) }
-        if (BuildConfig.DEBUG) Card("Herramientas de prueba") {
-            Muted("Solo salen en esta versión de pruebas. Cambian tu partida.")
+        if (BuildConfig.DEBUG) Card(tr("Herramientas de prueba", "Test tools")) {
+            Muted(tr("Solo salen en esta versión de pruebas. Cambian tu partida.", "Only in this test version. They change your game."))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Body("Usar datos de salud inventados", Modifier.weight(1f))
-                Toggle(save.madeUpHealth, onChange = model::setMadeUpHealth, Modifier.semantics { contentDescription = "Usar datos de salud inventados" })
+                Body(tr("Usar datos de salud inventados", "Use made-up health data"), Modifier.weight(1f))
+                Toggle(save.madeUpHealth, onChange = model::setMadeUpHealth, Modifier.semantics { contentDescription = tr("Usar datos de salud inventados", "Use made-up health data") })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SideButton("Adelantar 8 horas") { model.skipHours(8) }
-                SideButton("Una semana") { model.skipHours(24 * 7) }
+                SideButton(tr("Adelantar 8 horas", "Skip 8 hours")) { model.skipHours(8) }
+                SideButton(tr("Una semana", "One week")) { model.skipHours(24 * 7) }
             }
-            if (save.clockOffset > 0) Muted("El reloj del juego va ${save.clockOffset / 3_600_000} horas por delante. Se corrige al empezar de nuevo.")
+            if (save.clockOffset > 0) Muted(tr("El reloj del juego va ${save.clockOffset / 3_600_000} horas por delante. Se corrige al empezar de nuevo.", "The game clock is ${save.clockOffset / 3_600_000} hours ahead. Starting over sets it right."))
         }
-        Card("Privacidad") { PrivacyText() }
-        Card("Partida") {
-            SideButton("Empezar de nuevo") { confirm = true }
-            Muted("Andanza ${BuildConfig.VERSION_NAME}. Software libre con licencia GPL-3.0 o posterior. Letras: Press Start 2P y VT323, con licencia OFL 1.1.")
+        Card(tr("Privacidad", "Privacy")) { PrivacyText() }
+        Card(tr("Partida", "Game")) {
+            SideButton(tr("Empezar de nuevo", "Start over")) { confirm = true }
+            Muted(tr("Andanza ${BuildConfig.VERSION_NAME}. Software libre con licencia GPL-3.0 o posterior. Letras: Press Start 2P y VT323, con licencia OFL 1.1.", "Andanza ${BuildConfig.VERSION_NAME}. Free software under the GPL-3.0 license or later. Fonts: Press Start 2P and VT323, under the OFL 1.1 license."))
         }
     }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
-        title = { Text("¿Empezar de nuevo?") },
-        text = { Text("Se borran el héroe, el poblado y la crónica de este teléfono. No se puede deshacer.") },
-        confirmButton = { TextButton(onClick = { confirm = false; model.restart() }) { Text("Borrar y empezar") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancelar") } },
+        title = { Text(tr("¿Empezar de nuevo?", "Start over?")) },
+        text = { Text(tr("Se borran el héroe, el poblado y la crónica de este teléfono. No se puede deshacer.", "The hero, the village and the log on this phone will be deleted. This can't be undone.")) },
+        confirmButton = { TextButton(onClick = { confirm = false; model.restart() }) { Text(tr("Borrar y empezar", "Delete and start")) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("Cancelar", "Cancel")) } },
     )
 }
 
@@ -127,14 +134,14 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
 @Composable
 fun PrivacyText(modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Body("Andanza lee cuatro datos de Health Connect y los usa solo para el juego:")
-        Body("Pasos: suben los atributos y dan energía al héroe.")
-        Body("Pisos subidos: suben la fuerza.")
-        Body("Entrenamientos (tipo y duración): suben atributos y dan energía.")
-        Body("Sueño (duración): da energía.")
-        Body("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.")
-        Body("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Es lo único para lo que usa internet: pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.")
-        Body("Tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.")
-        Body("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado y Hardcover en Héroe.")
+        Body(tr("Andanza lee cuatro datos de Health Connect y los usa solo para el juego:", "Andanza reads four kinds of data from Health Connect and uses them only for the game:"))
+        Body(tr("Pasos: suben los atributos y dan energía al héroe.", "Steps: they raise attributes and give the hero energy."))
+        Body(tr("Pisos subidos: suben la fuerza.", "Floors climbed: they raise strength."))
+        Body(tr("Entrenamientos (tipo y duración): suben atributos y dan energía.", "Workouts (type and duration): they raise attributes and give energy."))
+        Body(tr("Sueño (duración): da energía.", "Sleep (duration): it gives energy."))
+        Body(tr("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.", "If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is encrypted and never leaves the phone."))
+        Body(tr("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Es lo único para lo que usa internet: pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.", "If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. That is the only thing it uses the internet for: it asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it."))
+        Body(tr("Tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.", "Your health data never leaves the phone. There are no accounts of our own, ads or usage statistics. Nothing is written to Health Connect."))
+        Body(tr("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado y Hardcover en Héroe.", "Daily totals are kept with your game for about 35 days. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect Urdimbre in Village and Hardcover in Hero."))
     }
 }
