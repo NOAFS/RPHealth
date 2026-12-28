@@ -13,7 +13,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import io.github.noafs.andanza.core.Appraisal
+import io.github.noafs.andanza.core.Aura
 import io.github.noafs.andanza.core.BookSpell
+import io.github.noafs.andanza.core.Item
+import io.github.noafs.andanza.core.Slot
 import io.github.noafs.andanza.core.SpellEffect
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -75,6 +79,16 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
 
+        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED), Item(Slot.ARMA, 2, 20, "sombra")), appraisal = Appraisal(100.0, 20.0)) }
+        rule.waitUntil(5_000) { model.save.value!!.game!!.unknown.size == 2 }
+        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas").performScrollTo()
+        shot("5b-extranos")
+        rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas").performClick()
+        rule.onNodeWithText("Ponérselo").performClick()
+        waitText("Maldito: no se lo puede quitar")
+        rule.onNodeWithText("Armas").performScrollTo()
+        shot("5c-maldito")
+
         fakeHardcover.read = 100
         rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
         shot("6a-lectura")
@@ -118,13 +132,17 @@ class AppTest {
         }
         assertTrue("el poblado crece", model.save.value!!.game!!.village != before)
         shot("8-tareas")
+        rule.onNodeWithContentDescription("Añadir en Guitarra").performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.crafts["musica"] == 1.0 }
+        rule.onNodeWithText("Etiquetas").performScrollTo()
+        shot("8a-etiquetas")
 
         rule.onNodeWithText("Dejar de usar tareas").performScrollTo().performClick()
 
         waitText("Conectar con Urdimbre")
         val urdimbre = installUrdimbre()
         urdimbre.call("test_start", null, null)
-        urdimbre.days = daysMessage(model.today(), 3)
+        urdimbre.days = daysMessage(today, 3)
         rule.onNodeWithText("Conectar con Urdimbre").performScrollTo().performClick()
         waitText("¿Es el mismo código?")
         val code = urdimbre.call("test_code", null, null)!!.getString("code")!!
@@ -135,9 +153,10 @@ class AppTest {
         urdimbre.call("test_accept", null, null)
         waitText("Tu día en Urdimbre")
         waitText("3 de 3")
+        // Las tareas de prueba de antes también decían «3 de 3»: hay que esperar a que llegue lo de Urdimbre.
+        rule.waitUntil(5_000) { model.save.value!!.game!!.days.getValue(today).villageGrowth == 7.5 }
         rule.onNodeWithText("Desconectar").performScrollTo()
         shot("8c-conectado")
-        assertEquals(7.5, model.save.value!!.game!!.let { it.days.getValue(model.today()).villageGrowth }, 1e-9)
 
         rule.onNodeWithText("Crónica").performClick()
         shot("9-cronica")

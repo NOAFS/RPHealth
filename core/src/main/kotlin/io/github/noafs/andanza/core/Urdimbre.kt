@@ -5,7 +5,9 @@ import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Los dos mensajes del contrato con Urdimbre (docs/game.md en NOAFS/gtd-app). Aquí solo se leen y se escriben. */
+/**
+ * Los dos mensajes del contrato con Urdimbre (docs/game.md en NOAFS/gtd-app). Aquí solo se leen y se escriben.
+ */
 object Urdimbre {
     const val ESSENTIAL = "essential"
     const val IMPORTANT = "important"
@@ -36,6 +38,11 @@ object Urdimbre {
                     require(count.planned >= 0 && count.done in 0..count.planned) { "Recuento imposible" }
                     TaskLevel(level.id, level.name, due = count.planned, done = count.done)
                 },
+                tags = message.tags.mapNotNull { tag ->
+                    val count = day.tagCounts[tag.id] ?: return@mapNotNull null
+                    require(count.planned >= 0 && count.done in 0..count.planned) { "Recuento imposible" }
+                    TaskTag(tag.id, tag.name, due = count.planned, done = count.done, minutes = count.minutes?.takeIf { it in 0.0..1440.0 })
+                },
                 rest = day.resting,
                 updatedAt = runCatching { Instant.parse(day.updated).toEpochMilli() }.getOrDefault(0),
             )
@@ -55,10 +62,10 @@ object Urdimbre {
         )
     }
 
-    @Serializable private data class Days(val format: String, val levels: List<Level>, val days: List<Day>)
+    @Serializable private data class Days(val format: String, val levels: List<Level>, val tags: List<Level> = emptyList(), val days: List<Day>)
     @Serializable private data class Level(val id: String, val name: String)
-    @Serializable private data class Count(val planned: Int = 0, val done: Int = 0)
-    @Serializable private data class Day(val day: String, val resting: Boolean = false, val updated: String = "", val counts: Map<String, Count> = emptyMap())
+    @Serializable private data class Count(val planned: Int = 0, val done: Int = 0, val minutes: Double? = null)
+    @Serializable private data class Day(val day: String, val resting: Boolean = false, val updated: String = "", val counts: Map<String, Count> = emptyMap(), val tagCounts: Map<String, Count> = emptyMap())
     @Serializable private data class State(val format: String = STATE_FORMAT, val updated: String, val hero: Hero, val village: Village)
     @Serializable private data class Hero(val name: String, val level: Int, val progress: Double)
     @Serializable private data class Village(val level: Int, val buildings: Int)

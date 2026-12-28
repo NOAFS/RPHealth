@@ -18,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.noafs.andanza.GameViewModel
 import io.github.noafs.andanza.core.Attribute
@@ -29,8 +28,6 @@ import io.github.noafs.andanza.core.Metric
 import io.github.noafs.andanza.core.Slot
 import io.github.noafs.andanza.core.Stance
 import kotlin.math.roundToInt
-
-private val rarityColors = listOf(Palette.parchment, Palette.moss, Palette.sky, Color(0xFFC79BE0), Palette.ochre)
 
 private fun metricName(m: Metric) = when (m) {
     Metric.STEPS -> "pasos"
@@ -89,10 +86,12 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             val now = engine.weaponFor(s, engine.monsterAt(s.stage).style)
             if (s.weapons.isEmpty()) Muted("Nada todavía. Las irá encontrando.")
             s.weapons.values.sortedByDescending { engine.weaponPower(s, it) }.forEach { w ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ItemIcon(w)
                     Column(Modifier.weight(1f)) {
                         Text(engine.gearName(w), style = MaterialTheme.typography.bodyMedium, color = rarityColors[w.rarity])
                         Muted("${engine.weaponKind(w)}, ${content.rarities[w.rarity].name.lowercase()}")
+                        AuraNote(engine, s, w)
                         if (engine.weaponCap(s, w) < w.level) Muted("Aún no le saca todo el partido: falta nivel en su zona.")
                     }
                     if (w == now) Text("En uso", color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
@@ -103,18 +102,21 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
         Card("Equipo") {
             Slot.entries.filter { it != Slot.ARMA }.forEach { slot ->
                 val item = s.gear[slot]
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (item != null) ItemIcon(item)
                     Column(Modifier.weight(1f)) {
                         Text(item?.let(engine::gearName) ?: "Nada todavía", style = MaterialTheme.typography.bodyMedium, color = item?.let { rarityColors[it.rarity] } ?: Palette.muted)
                         Muted(item?.let { "${slot.label}, ${content.rarities[it.rarity].name.lowercase()}" } ?: slot.label)
+                        if (item != null) AuraNote(engine, s, item)
                     }
                     if (item != null) Body("+${s.temper[slot] ?: 0}")
                 }
             }
             Muted("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.")
         }
+        UnknownCard(model, s)
         SpellsCard(model, s)
-        ReadingCard(model)
+        CraftsCard(model, s)
         if (s.familiars.isNotEmpty()) Card("Familiares") {
             content.familiars.filter { it.id in s.familiars }.forEach { f ->
                 val active = engine.activeFamiliar(s)?.id == f.id
@@ -130,6 +132,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                 }
             }
         }
+        ReadingCard(model)
         Card("Consejos para el héroe") {
             Muted("Opcional. Si no tocas nada, se apaña.")
             Body("Forma de luchar")

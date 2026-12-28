@@ -20,7 +20,12 @@ enum class Metric {
 
 /** Valores sobre los que pueden actuar héroes, familiares, edificios y posturas. */
 @Serializable
-enum class Stat { HP, ATTACK, DEFENSE, CRIT, DODGE, HEAL, LOOT, GOLD, ENERGY_COST, FORGE_COST, REST, DAILY_ENERGY, FAMILIAR }
+enum class Stat {
+    HP, ATTACK, DEFENSE, CRIT, DODGE, HEAL, LOOT, GOLD, ENERGY_COST, FORGE_COST, REST, DAILY_ENERGY, FAMILIAR,
+
+    /** Lo deprisa que se va una maldición. */
+    CURSE,
+}
 
 /** Talentos con efecto propio en combate. value es su fuerza. */
 @Serializable
@@ -125,6 +130,21 @@ data class Familiar(val id: String, val name: String, val text: String, val stat
 @Serializable
 data class Building(val id: String, val name: String, val text: String, val stat: Stat, val perLevel: Double)
 
+/**
+ * Un oficio, que sube con las etiquetas de tareas que se le asignen. Si tiene [metric], lo hecho cuenta como esa medida del día;
+ * si tiene [stat], cada nivel suma [perLevel]. [hints] son comienzos de palabra para asignar una etiqueta sin preguntar.
+ */
+@Serializable
+data class Craft(
+    val id: String,
+    val name: String,
+    val text: String,
+    val hints: List<String> = emptyList(),
+    val metric: Metric? = null,
+    val stat: Stat? = null,
+    val perLevel: Double = 0.0,
+)
+
 @Serializable
 data class Mission(val id: String, val text: String, val metric: Metric, val target: Double, val gold: Int, val iron: Int)
 
@@ -179,6 +199,21 @@ data class Rules(
     /** Fuerza del hechizo de un libro largo. Uno muy corto da la mitad. */
     val bookSpells: Map<SpellEffect, Double>,
     val bookSpellFullPages: Double,
+    val craftCurveBase: Double,
+    val craftCurvePower: Double,
+    /** Parte del botín que sale sin identificar. */
+    val unknownChance: Double,
+    val unknownMax: Int,
+    /** Tandas de diez minutos para identificar, según la rareza. */
+    val appraisalWork: List<Double>,
+    val appraisalPerPage: Double,
+    val appraisalPerSleepHour: Double,
+    val blessedChance: Double,
+    val cursedChance: Double,
+    val blessedPower: Double,
+    val cursedPower: Double,
+    /** Días que dura una maldición sin altar. */
+    val curseDays: Double,
 )
 
 @Serializable
@@ -196,6 +231,7 @@ data class Content(
     val rarities: List<Rarity>,
     val gearNames: Map<Slot, List<String>>,
     val spells: List<Spell>,
+    val crafts: List<Craft>,
 ) {
     fun hero(id: String) = heroes.firstOrNull { it.id == id } ?: heroes.first()
 

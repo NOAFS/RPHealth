@@ -44,7 +44,19 @@
     "maxSpellSlots": 5,
     "pagesPerDayCap": 200,
     "bookSpells": {"BOLT": 1.0, "HEAL": 0.14, "SHIELD": 0.9, "WEAKEN": 0.1},
-    "bookSpellFullPages": 500
+    "bookSpellFullPages": 500,
+    "craftCurveBase": 2,
+    "craftCurvePower": 1.6,
+    "unknownChance": 0.4,
+    "unknownMax": 8,
+    "appraisalWork": [12, 24, 54, 108, 216],
+    "appraisalPerPage": 1.0,
+    "appraisalPerSleepHour": 2.0,
+    "blessedChance": 0.2,
+    "cursedChance": 0.15,
+    "blessedPower": 1.15,
+    "cursedPower": 0.8,
+    "curseDays": 14
   },
   "conversions": [
     {"metric": "STEPS", "attribute": "VIGOR", "per": 100, "points": 1.0, "dailyCap": 15000},
@@ -415,7 +427,8 @@
     {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06},
     {"id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05},
     {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},
-    {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015}
+    {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015},
+    {"id": "altar", "name": "Altar", "text": "Las maldiciones se van antes.", "stat": "CURSE", "perLevel": 0.5}
   ],
   "missions": [
     {"id": "pasos5", "text": "camina 5.000 pasos", "metric": "STEPS", "target": 5000, "gold": 20, "iron": 3},
@@ -451,5 +464,15 @@
     {"id": "manantial", "name": "Manantial", "pages": 3000, "effect": "HEAL", "value": 0.11},
     {"id": "eclipse", "name": "Eclipse", "pages": 4000, "effect": "WEAKEN", "value": 0.08},
     {"id": "nombre-verdadero", "name": "Nombre verdadero", "pages": 5000, "effect": "BOLT", "value": 1.0}
+  ],
+  "crafts": [
+    {"id": "meditacion", "name": "Meditación", "text": "Calma: sube el temple, entrena como un monje y carga energía.", "hints": ["medit", "respir", "mindful", "yoga", "calma"], "metric": "CALM_MIN", "stat": "REST", "perLevel": -0.01},
+    {"id": "lectura", "name": "Lectura", "text": "Cuenta como páginas leídas y enseña hechizos.", "hints": ["leer", "lectur", "libro", "lee"], "metric": "READING_PAGES"},
+    {"id": "musica", "name": "Música", "text": "Canciones junto al fuego: cura más entre combates.", "hints": ["músic", "music", "guitarr", "piano", "cant", "violín", "violin", "bater"], "stat": "HEAL", "perLevel": 0.02},
+    {"id": "cocina", "name": "Cocina", "text": "Come mejor y gasta menos energía.", "hints": ["cocin", "receta"], "stat": "ENERGY_COST", "perLevel": -0.008},
+    {"id": "idiomas", "name": "Idiomas", "text": "Regatea en cualquier mercado: más oro.", "hints": ["idioma", "inglés", "ingles", "francés", "frances", "alemán", "aleman", "italian", "japon", "catal", "euskera", "galleg"], "stat": "GOLD", "perLevel": 0.03},
+    {"id": "dibujo", "name": "Dibujo", "text": "Hace mapas y encuentra más botín.", "hints": ["dibuj", "pint", "ilustr", "foto"], "stat": "LOOT", "perLevel": 0.03},
+    {"id": "manualidades", "name": "Manualidades", "text": "Manos hábiles: la forja cuesta menos.", "hints": ["manual", "costur", "cerám", "ceram", "madera", "punto", "bricol"], "stat": "FORGE_COST", "perLevel": -0.015},
+    {"id": "estudio", "name": "Estudio", "text": "Conoce los puntos débiles: más críticos.", "hints": ["estud", "program", "curso", "oposic", "anki"], "stat": "CRIT", "perLevel": 0.02}
   ]
 }
