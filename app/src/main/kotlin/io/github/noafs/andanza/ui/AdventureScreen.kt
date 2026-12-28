@@ -108,6 +108,11 @@ private fun NowCard(engine: Engine, s: GameState) {
             HeroStatus.CAMPING -> "$hero ha acampado"
         },
     ) {
+        if (s.status == HeroStatus.FIGHTING) {
+            val style = engine.monsterAt(s.stage).style
+            val edge = engine.edge(s, engine.weaponFor(s, style), style)
+            Muted("Enemigo de ${style.label.lowercase()}. " + if (edge > 1) "Llevas ventaja de estilo." else if (edge < 1) "Tu estilo está en desventaja." else "Estilos igualados.")
+        }
         when (s.status) {
             HeroStatus.FIGHTING -> Body(
                 when {

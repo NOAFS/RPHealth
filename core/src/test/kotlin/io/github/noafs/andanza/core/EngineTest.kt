@@ -84,7 +84,7 @@ class EngineTest {
         assertEquals(s.checkpoint, s.stage)
         assertEquals(0, s.checkpoint % 5)
         assertTrue(s.bestStage >= s.stage)
-        assertTrue(s.gold > 0 || s.temper.isNotEmpty())
+        assertTrue(s.totals.goldEarned > 0)
     }
 
     @Test
@@ -219,13 +219,6 @@ class EngineTest {
     }
 
     @Test
-    fun `cada heroe pelea distinto`() {
-        val fighters = Content.default.heroes.map { engine.heroFighter(game(it.id)) }
-        assertEquals(fighters.size, fighters.map { Triple(it.maxHp, it.attack, it.crit) to it.passive }.toSet().size)
-        assertNotEquals(engine.energyPerFight(game("roble")), engine.energyPerFight(game("trocha")), 0.0)
-    }
-
-    @Test
     fun `el progreso del heroe va de cero a uno y sube hasta el nivel siguiente`() {
         var last = 1 to 0.0
         for (points in 0..4000 step 5) {
@@ -243,7 +236,7 @@ class EngineTest {
         unique(c.heroes.map { it.id }); unique(c.zones.map { it.id }); unique(c.buildings.map { it.id })
         unique(c.familiars.map { it.id }); unique(c.missions.map { it.id })
         c.zones.forEach { z -> z.familiar?.let { f -> assertTrue(f, c.familiars.any { it.id == f }) } }
-        assertEquals(Slot.entries.toSet(), c.gearNames.keys)
+        assertEquals(Slot.entries.toSet() - Slot.ARMA, c.gearNames.keys)
         assertEquals("cada atributo se puede entrenar", Attribute.entries.toSet(), c.conversions.map { it.attribute }.toSet())
         assertFalse(c.upkeep.none { it.group == Engine.ACTIVITY_GROUP } || c.upkeep.none { it.group == Engine.REST_GROUP })
     }

@@ -21,7 +21,9 @@ data class Fighter(
     val defense: Double,
     val crit: Double = 0.05,
     val dodge: Double = 0.0,
-    val passive: Passive? = null,
+    val specials: Map<SpecialType, Double> = emptyMap(),
+    /** Por la ventaja o desventaja de estilo. */
+    val edge: Double = 1.0,
 )
 
 data class FightResult(val won: Boolean, val hpLeft: Double, val rounds: Int)
@@ -29,23 +31,28 @@ data class FightResult(val won: Boolean, val hpLeft: Double, val rounds: Int)
 object Combat {
     const val MAX_ROUNDS = 40
     private const val CRIT_MULTIPLIER = 1.75
+    private const val BOLT_EVERY = 3
 
     /** Combate por turnos sin intervención. El héroe pega primero; agotar los turnos cuenta como derrota. */
     fun fight(hero: Fighter, heroHp: Double, monster: Fighter, rng: Rng): FightResult {
         var hp = heroHp
         var enemy = monster.maxHp
         var windUsed = false
+        val specials = hero.specials
         for (round in 1..MAX_ROUNDS) {
             var blow = hit(hero, monster, rng)
-            if (round == 1 && hero.passive?.type == PassiveType.FIRST_BLOW) blow *= hero.passive.value
+            if (round == 1) specials[SpecialType.FIRST_BLOW]?.let { blow *= it }
+            specials[SpecialType.RAGE]?.let { blow *= 1 + it * (1 - (hp / hero.maxHp).coerceIn(0.0, 1.0)) }
+            specials[SpecialType.MINION]?.let { blow += hero.attack * hero.edge * it * 100 / (100 + monster.defense) }
+            if (round % BOLT_EVERY == 0) specials[SpecialType.BOLT]?.let { blow += hero.attack * hero.edge * it }
             enemy -= blow
             if (enemy <= 0) return FightResult(true, hp, round)
 
             var taken = hit(monster, hero, rng)
-            if (hero.passive?.type == PassiveType.THICK_SKIN && hp < hero.maxHp / 2) taken *= 1 - hero.passive.value
+            specials[SpecialType.THICK_SKIN]?.let { if (hp < hero.maxHp / 2) taken *= 1 - it }
             hp -= taken
-            if (!windUsed && hero.passive?.type == PassiveType.SECOND_WIND && hp > 0 && hp < hero.maxHp / 4) {
-                hp += hero.maxHp * hero.passive.value
+            if (!windUsed && hp > 0 && hp < hero.maxHp / 4) specials[SpecialType.SECOND_WIND]?.let {
+                hp += hero.maxHp * it
                 windUsed = true
             }
             if (hp <= 0) return FightResult(false, 0.0, round)
@@ -56,7 +63,7 @@ object Combat {
     private fun hit(from: Fighter, to: Fighter, rng: Rng): Double {
         val roll = rng.nextInt(20) + 1
         if (rng.nextDouble() < to.dodge) return 0.0
-        var damage = from.attack * 100 / (100 + to.defense)
+        var damage = from.attack * from.edge * 100 / (100 + to.defense)
         damage *= when (roll) {
             1 -> 0.5
             20 -> 1.5

@@ -131,7 +131,7 @@ class GameRepository(
         if (loaded) return
         mutableSave.value = withContext(Dispatchers.IO) {
             try {
-                json.decodeFromString(Save.serializer(), AtomicFile(file).readFully().decodeToString())
+                json.decodeFromString(Save.serializer(), AtomicFile(file).readFully().decodeToString()).let { it.copy(game = it.game?.let(engine::migrate)) }
             } catch (_: FileNotFoundException) {
                 Save()
             } catch (e: IllegalArgumentException) {

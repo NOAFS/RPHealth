@@ -11,14 +11,20 @@ enum class Attribute(val label: String) {
 
 /** Medidas diarias que llegan de los datos de salud. Los minutos y pasos son totales del día. */
 @Serializable
-enum class Metric { STEPS, FLOORS, CARDIO_MIN, STRENGTH_MIN, CALM_MIN, SLEEP_MIN }
+enum class Metric {
+    STEPS, FLOORS, CARDIO_MIN, STRENGTH_MIN, CALM_MIN, SLEEP_MIN, READING_PAGES,
+
+    /** Las dos siguientes las calcula el motor: cuántas clases de actividad hubo ese día y cuántos días seguidos van. */
+    VARIETY, STREAK,
+}
 
 /** Valores sobre los que pueden actuar héroes, familiares, edificios y posturas. */
 @Serializable
-enum class Stat { HP, ATTACK, DEFENSE, CRIT, DODGE, HEAL, LOOT, GOLD, ENERGY_COST, FORGE_COST, REST, DAILY_ENERGY }
+enum class Stat { HP, ATTACK, DEFENSE, CRIT, DODGE, HEAL, LOOT, GOLD, ENERGY_COST, FORGE_COST, REST, DAILY_ENERGY, FAMILIAR }
 
+/** Talentos con efecto propio en combate. value es su fuerza. */
 @Serializable
-enum class PassiveType {
+enum class SpecialType {
     /** Con menos de media vida recibe menos daño (value = fracción que se resta). */
     THICK_SKIN,
 
@@ -28,8 +34,25 @@ enum class PassiveType {
     /** Una vez por combate, al bajar de un cuarto de vida, recupera value de la vida máxima. */
     SECOND_WIND,
 
-    /** Sin efecto de combate: la pasiva está descrita solo por sus modificadores. */
-    MODIFIERS_ONLY,
+    /** Pega más cuanta menos vida queda, hasta value más. */
+    RAGE,
+
+    /** Cada tres turnos, un golpe extra de value veces el ataque que ignora la defensa. */
+    BOLT,
+
+    /** Cada turno, un golpe extra de value veces el ataque. */
+    MINION,
+
+    /** Siempre tiene ventaja de estilo. */
+    SHAPESHIFT,
+}
+
+/** Cada estilo gana al siguiente y el último al primero. */
+@Serializable
+enum class Style(val label: String) {
+    MELEE("Cuerpo a cuerpo"), RANGED("Distancia"), MAGIC("Magia");
+
+    fun beats(other: Style) = other.ordinal == (ordinal + 1) % entries.size
 }
 
 @Serializable
@@ -43,22 +66,43 @@ data class Conversion(val metric: Metric, val attribute: Attribute, val per: Dou
 @Serializable
 data class Upkeep(val group: String, val metric: Metric, val full: Double, val energy: Double)
 
+/** Un personaje. Solo decide el aspecto y la zona del mapa en la que empieza. */
 @Serializable
-data class Passive(val name: String, val text: String, val type: PassiveType, val value: Double = 0.0)
+data class HeroType(val id: String, val name: String, val region: String, val text: String)
 
-/** Los modificadores son multiplicadores: 1.2 es un 20 % más. */
 @Serializable
-data class HeroType(
+data class Special(val type: SpecialType, val value: Double)
+
+/** Se puede aprender cuando se sabe alguno de [requires]. Los [effects] son fracciones que se suman: 0.06 es un 6 % más. */
+@Serializable
+data class Talent(
+    val id: String,
+    val name: String,
+    val text: String? = null,
+    val requires: List<String> = emptyList(),
+    val effects: Map<Stat, Double> = emptyMap(),
+    val special: Special? = null,
+)
+
+/** Cada [per] unidades de [metric] dan [points] puntos de zona, hasta [dailyCap] unidades al día. */
+@Serializable
+data class RegionGain(val metric: Metric, val per: Double, val points: Double, val dailyCap: Double)
+
+/** Una zona del mapa de talentos. [gains] se suma a lo que dan todas las zonas; [weapons] va de peor a mejor. */
+@Serializable
+data class Region(
     val id: String,
     val name: String,
     val text: String,
-    val passive: Passive,
-    val modifiers: Map<Stat, Double> = emptyMap(),
-    val training: Map<Attribute, Double> = emptyMap(),
+    val style: Style,
+    val trains: String,
+    val gains: List<RegionGain>,
+    val weapons: List<String>,
+    val talents: List<Talent>,
 )
 
 @Serializable
-data class Monster(val name: String, val sprite: String, val hp: Double = 1.0, val attack: Double = 1.0, val defense: Double = 1.0)
+data class Monster(val name: String, val sprite: String, val style: Style, val hp: Double = 1.0, val attack: Double = 1.0, val defense: Double = 1.0)
 
 @Serializable
 data class Zone(
@@ -115,6 +159,18 @@ data class Rules(
     val buildingCost: Double,
     val buildingMaxLevel: Int,
     val villageFromActivity: Double,
+    val regionCurveBase: Double,
+    val regionCurvePower: Double,
+    val talentSlots: Int,
+    val heroLevelsPerSlot: Int,
+    val maxTalentSlots: Int,
+    val masteryFrom: Int,
+    val mastery: Double,
+    val styleAdvantage: Double,
+    val hybridFrom: Int,
+    val hybridBonus: Double,
+    val weaponLevelBase: Int,
+    val weaponLevelPerRegion: Int,
 )
 
 @Serializable
@@ -122,7 +178,9 @@ data class Content(
     val rules: Rules,
     val conversions: List<Conversion>,
     val upkeep: List<Upkeep>,
+    val regionGains: List<RegionGain>,
     val heroes: List<HeroType>,
+    val regions: List<Region>,
     val zones: List<Zone>,
     val familiars: List<Familiar>,
     val buildings: List<Building>,

@@ -46,7 +46,7 @@ class AppTest {
     fun recorridoCompleto() {
         rule.mainClock.autoAdvance = true
         waitText("¿Quién se pone en camino?")
-        rule.onNodeWithText("Zarza").performScrollTo().performClick()
+        rule.onNodeWithText("Zarza, sombra").performScrollTo().performClick()
         shot("1-elegir")
         rule.onNodeWithText("Empezar con Zarza").performClick()
         waitText("La Linde")
@@ -69,6 +69,23 @@ class AppTest {
         rule.onNodeWithText("Audaz").performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
+
+        rule.onNodeWithText("Talentos").performClick()
+        shot("6b-talentos")
+        rule.onNodeWithText("Arcanista").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Tormenta, sin aprender").performScrollTo().performClick()
+        rule.onNodeWithText("Marcar como meta").performScrollTo().performClick()
+        waitText("Es la meta")
+        shot("6c-meta")
+        assertEquals("arcanista", model.save.value!!.game!!.region)
+        rule.onNodeWithText("Chispa, Arcanista").performScrollTo()
+        rule.onNodeWithText("Mezcla 1").performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.activeBuild == 0 }
+        rule.onNodeWithContentDescription("Chispa", substring = true).performScrollTo().performClick()
+        rule.onNodeWithText("Fijar en Mezcla 1").performScrollTo().performClick()
+        waitText("Quitar de Mezcla 1")
+        rule.onNodeWithText("Lo que lleva al combate").performScrollTo()
+        shot("6d-mezcla")
 
         rule.onNodeWithText("Poblado").performClick()
         shot("7-poblado")
