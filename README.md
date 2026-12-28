@@ -20,8 +20,10 @@ después de publicar en una tienda.
 - **Mantenimiento:** el sueño y el movimiento del día dan energía. Cada combate gasta. Sin energía, el héroe acampa y no pierde nada.
 - **Camino:** ocho zonas de diez etapas con un jefe al final. Al perder, vuelve al último punto de control.
 - **Solo:** equipo, forja, familiares, encargos y la bajada diaria a la Sima se resuelven sin tocar nada.
-- **Hechizos:** se aprenden leyendo y los usa cualquier héroe. Lleva pocos a la vez; elige solo o se le fijan.
-- **Objetos extraños:** parte del botín sale sin identificar. El héroe lo estudia solo; puede salir bendito o maldito, y el altar quita maldiciones.
+- **Recursos:** furia, resistencia, concentración, espíritu o maná según el personaje, y una habilidad propia que lo gasta. Los magos lanzan también con él los hechizos aprendidos.
+- **Hechizos:** cada libro terminado es un grimorio y enseña uno. Los usa cualquier héroe. Lleva pocos a la vez; elige solo o se le fijan.
+- **Objetos extraños:** parte del botín sale sin identificar. El héroe lo estudia solo; puede salir bendito o maldito. Cada maldición tiene su efecto y dura hasta que el altar la deshace.
+- **Combate a la vista:** el último combate se ve turno a turno, y la crónica resume cada uno.
 - **Camino con sorpresas:** trampas y secretos según su percepción, provisiones del huerto para no acampar y seis aliados que se unen al avanzar.
 - **Oficios:** suben con las etiquetas de tareas de Urdimbre (meditar, leer, tocar un instrumento...).
 - **Poblado:** crece con tu actividad o, si lo activas, con tus tareas. Sus edificios ayudan al héroe.
@@ -57,7 +59,7 @@ La versión de pruebas es otra app para Android, así que se empareja aparte.
 
 ## Lectura con Hardcover
 
-Las páginas leídas enseñan hechizos y cada libro terminado da uno especial. `reading/Hardcover.kt`
+Cada libro terminado enseña un hechizo, y las páginas entrenan la zona de Arcanista. `reading/Hardcover.kt`
 entra con el código de dispositivo de [Hardcover](https://docs.hardcover.app/api/oauth) o con una clave personal, y solo lee.
 El identificador del juego en Hardcover es `HARDCOVER_CLIENT_ID`, en `app/build.gradle.kts`. Al conectar no cuenta lo ya leído.
 

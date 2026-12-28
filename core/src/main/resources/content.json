@@ -40,7 +40,8 @@
     "weaponLevelPerRegion": 5,
     "spellEvery": 4,
     "spellSlots": 2,
-    "pagesPerSpellSlot": 1000,
+    "booksPerSpellSlot": 3,
+    "looseBookPages": 300,
     "maxSpellSlots": 5,
     "pagesPerDayCap": 200,
     "bookSpells": {"BOLT": 1.0, "HEAL": 0.14, "SHIELD": 0.9, "WEAKEN": 0.1},
@@ -55,8 +56,10 @@
     "blessedChance": 0.2,
     "cursedChance": 0.15,
     "blessedPower": 1.15,
-    "cursedPower": 0.8,
+    "cursedPower": 0.7,
     "curseDays": 14,
+    "curseSticks": 0.6,
+    "curseSticksPerSkill": 0.05,
     "provisionEnergy": 10,
     "provisionBag": 3,
     "provisionBagPerLevel": 1,
@@ -94,15 +97,30 @@
     {"metric": "CALM_MIN", "per": 1, "points": 2.5, "dailyCap": 60},
     {"metric": "READING_PAGES", "per": 1, "points": 1.5, "dailyCap": 60}
   ],
+  "resources": [
+    {"id": "furia", "name": "Furia", "text": "Empieza vacía y sube con cada golpe, dado o recibido.", "start": 0, "perTurn": 0, "perHit": 10, "perWound": 10, "cost": 50},
+    {"id": "resistencia", "name": "Resistencia", "text": "Empieza llena y se recupera poco a poco.", "start": 100, "perTurn": 12, "perHit": 0, "perWound": 0, "cost": 40},
+    {"id": "concentracion", "name": "Concentración", "text": "Se recupera deprisa, y recibir un golpe corta parte.", "start": 60, "perTurn": 18, "perHit": 0, "perWound": -3, "cost": 45},
+    {"id": "espiritu", "name": "Espíritu", "text": "Sube con calma y se guarda para cuando hace falta.", "start": 50, "perTurn": 14, "perHit": 0, "perWound": 0, "cost": 50},
+    {"id": "mana", "name": "Maná", "text": "Empieza lleno. Con él lanza sus hechizos y los que aprende de los libros.", "start": 100, "perTurn": 10, "perHit": 0, "perWound": 0, "cost": 35, "casts": true}
+  ],
   "heroes": [
-    {"id": "roble", "region": "guardian", "text": "Paciente y difícil de tumbar."},
-    {"id": "yunque", "region": "barbaro", "text": "Forja, bebe y discute, en ese orden."},
-    {"id": "trocha", "region": "cazador", "text": "Conoce todos los atajos."},
-    {"id": "zarza", "region": "sombra", "text": "Nadie oye sus pasos."},
-    {"id": "rocio", "region": "monje", "text": "No tiene prisa nunca."},
-    {"id": "bellota", "region": "druida", "text": "Habla con los árboles. Contestan."},
-    {"id": "tinta", "region": "arcanista", "text": "Siempre con un libro a medias."},
-    {"id": "osario", "region": "nigromante", "text": "Tiene más amigos de los que se ven."}
+    {"id": "roble", "region": "guardian", "text": "Paciente y difícil de tumbar.", "resource": "resistencia",
+      "skill": {"id": "roble", "name": "Muro", "effect": "SHIELD", "value": 0.5}},
+    {"id": "yunque", "region": "barbaro", "text": "Forja, bebe y discute, en ese orden.", "resource": "furia",
+      "skill": {"id": "yunque", "name": "Golpe brutal", "effect": "BOLT", "value": 0.6}},
+    {"id": "trocha", "region": "cazador", "text": "Conoce todos los atajos.", "resource": "concentracion",
+      "skill": {"id": "trocha", "name": "Tiro certero", "effect": "BOLT", "value": 0.45}},
+    {"id": "zarza", "region": "sombra", "text": "Nadie oye sus pasos.", "resource": "concentracion",
+      "skill": {"id": "zarza", "name": "Puñalada", "effect": "BOLT", "value": 0.45}},
+    {"id": "rocio", "region": "monje", "text": "No tiene prisa nunca.", "resource": "espiritu",
+      "skill": {"id": "rocio", "name": "Palma serena", "effect": "HEAL", "value": 0.08}},
+    {"id": "bellota", "region": "druida", "text": "Habla con los árboles. Contestan.", "resource": "espiritu",
+      "skill": {"id": "bellota", "name": "Brote", "effect": "HEAL", "value": 0.08}},
+    {"id": "tinta", "region": "arcanista", "text": "Siempre con un libro a medias.", "resource": "mana",
+      "skill": {"id": "tinta", "name": "Proyectil arcano", "effect": "BOLT", "value": 0.4}},
+    {"id": "osario", "region": "nigromante", "text": "Tiene más amigos de los que se ven.", "resource": "mana",
+      "skill": {"id": "osario", "name": "Toque gélido", "effect": "BOLT", "value": 0.4}}
   ],
   "regions": [
     {
@@ -140,7 +158,7 @@
       "gains": [{"metric": "STRENGTH_MIN", "per": 1, "points": 2.5, "dailyCap": 90}],
       "weapons": ["Garrote", "Hacha de leña", "Hacha de cantera", "Maza de ceniza", "Partemontes"],
       "talents": [
-        {"id": "barbaro-0", "name": "Furia", "text": "Pega hasta un 30 % más cuanto menos vida le queda.", "special": {"type": "RAGE", "value": 0.3}},
+        {"id": "barbaro-0", "name": "Pura rabia", "text": "Pega hasta un 30 % más cuanto menos vida le queda.", "special": {"type": "RAGE", "value": 0.3}},
         {"id": "barbaro-1", "name": "Brazo de leñador", "requires": ["barbaro-0"], "effects": {"ATTACK": 0.06}},
         {"id": "barbaro-2", "name": "Pellejo duro", "requires": ["barbaro-0"], "effects": {"HP": 0.06}},
         {"id": "barbaro-3", "name": "Ojo morado", "requires": ["barbaro-0"], "effects": {"CRIT": 0.12}},
@@ -437,7 +455,7 @@
     {"id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05},
     {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},
     {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015},
-    {"id": "altar", "name": "Altar", "text": "Las maldiciones se van antes.", "stat": "CURSE", "perLevel": 0.5}
+    {"id": "altar", "name": "Altar", "text": "Deshace las maldiciones, y cada nivel lo hace antes. Sin altar no se van.", "stat": "CURSE", "perLevel": 0.5}
   ],
   "missions": [
     {"id": "pasos5", "text": "camina 5.000 pasos", "metric": "STEPS", "target": 5000, "gold": 20, "iron": 3},
@@ -476,7 +494,7 @@
   ],
   "crafts": [
     {"id": "meditacion", "name": "Meditación", "text": "Calma: sube el temple, entrena como un monje y carga energía.", "hints": ["medit", "respir", "mindful", "yoga", "calma", "breath", "calm"], "metric": "CALM_MIN", "stat": "REST", "perLevel": -0.01},
-    {"id": "lectura", "name": "Lectura", "text": "Cuenta como páginas leídas y enseña hechizos.", "hints": ["leer", "lectur", "libro", "lee", "read", "book"], "metric": "READING_PAGES"},
+    {"id": "lectura", "name": "Lectura", "text": "Cuenta como páginas leídas. Cada 300 valen por un grimorio, si no conectas tu biblioteca.", "hints": ["leer", "lectur", "libro", "lee", "read", "book"], "metric": "READING_PAGES"},
     {"id": "musica", "name": "Música", "text": "Canciones junto al fuego: cura más entre combates.", "hints": ["músic", "music", "guitarr", "piano", "cant", "violín", "violin", "bater", "guitar", "sing", "song", "drum"], "stat": "HEAL", "perLevel": 0.02},
     {"id": "cocina", "name": "Cocina", "text": "Come mejor y gasta menos energía.", "hints": ["cocin", "receta", "cook", "recipe", "bak"], "stat": "ENERGY_COST", "perLevel": -0.008},
     {"id": "idiomas", "name": "Idiomas", "text": "Regatea en cualquier mercado: más oro.", "hints": ["idioma", "inglés", "ingles", "francés", "frances", "alemán", "aleman", "italian", "japon", "catal", "euskera", "galleg", "languag", "english", "spanish", "french", "german"], "stat": "GOLD", "perLevel": 0.03},

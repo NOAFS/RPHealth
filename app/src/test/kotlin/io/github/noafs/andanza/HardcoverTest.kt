@@ -47,8 +47,8 @@ class FakeHardcover : Web {
             "https://api.hardcover.app/v1/graphql" -> if (token != this.token) Answer(401, """{"error":"invalid_token"}""") else Answer(
                 200,
                 """{"data":{"me":[{"user_books":[
-                {"book":{"id":7,"title":"El \"libro\"","pages":300},"edition":{"pages":320,"audio_seconds":null},"user_book_reads":[{"id":70,"progress_pages":$read,"progress_seconds":null,"started_at":"2026-01-02","finished_at":${finished?.let { "\"$it\"" }},"finished_at_precision":1}]},
-                {"book":{"id":8,"title":"Oído","pages":null},"edition":{"pages":null,"audio_seconds":36000},"user_book_reads":[{"id":80,"progress_pages":null,"progress_seconds":1200,"started_at":null,"finished_at":"2020-01-01","finished_at_precision":3}]},
+                {"status_id":2,"book":{"id":7,"title":"El \"libro\"","pages":300},"edition":{"pages":320,"audio_seconds":null},"user_book_reads":[{"id":70,"progress_pages":$read,"progress_seconds":null,"started_at":"2026-01-02","finished_at":${finished?.let { "\"$it\"" }},"finished_at_precision":1}]},
+                {"status_id":3,"book":{"id":8,"title":"Oído","pages":null},"edition":{"pages":null,"audio_seconds":36000},"user_book_reads":[{"id":80,"progress_pages":null,"progress_seconds":1200,"started_at":null,"finished_at":"2020-01-01","finished_at_precision":3}]},
                 {"book":{"id":9,"title":"Sin nada","pages":null},"edition":null,"user_book_reads":[]}]}]}}""",
             )
             else -> Answer(200, "")

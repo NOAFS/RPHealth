@@ -26,13 +26,12 @@ class ReadingTest {
     }
 
     @Test
-    fun `las paginas nuevas ensenan hechizos y entrenan la zona`() {
+    fun `las paginas nuevas entrenan la zona y un libro acabado ensena un hechizo`() {
         val s = game().read(0, book(200.0))
         val after = s.read(1, book(230.0))
         assertEquals(30.0, after.library.pages, 1e-9)
-        assertEquals(listOf("ascua"), engine.spells.known(after).map { it.id })
+        assertTrue("unas páginas no bastan", engine.spells.known(after).isEmpty())
         assertTrue(after.regions.getValue("arcanista").points >= 30 * 3.5)
-        assertTrue(after.chronicle.any { it.kind == EventKind.SPELL && "Ascua" in it.text })
         val same = after.read(1, book(230.0))
         assertEquals("repetir no suma", after.library.pages, same.library.pages, 0.0)
         assertEquals(after.regions, same.regions)
@@ -53,22 +52,60 @@ class ReadingTest {
     }
 
     @Test
-    fun `terminar un libro da un unico hechizo con su nombre`() {
+    fun `cada libro terminado es un grimorio con un hechizo`() {
         val s = game().read(0, book(200.0)).read(2, book(200.0, finished = 2))
+        assertEquals(listOf("ascua"), engine.spells.known(s).map { it.id })
+        assertTrue(s.chronicle.any { it.kind == EventKind.SPELL && "«Título 1» era un grimorio" in it.text && "Ascua" in it.text })
         assertEquals(200.0, s.library.pages, 1e-9)
         assertEquals("Título 1", s.library.books.single().title)
-        assertTrue(engine.spells.known(s).any { it.name == "Eco de «Título 1»" })
         val reread = s.read(9, book(400.0, finished = 2), book(400.0, started = 3, finished = 9).copy(id = "otra"))
         assertEquals("releer cuenta páginas pero no repite hechizo", 1, reread.library.books.size)
         assertEquals(600.0, reread.library.pages, 1e-9)
     }
 
     @Test
+    fun `cuando no quedan hechizos comunes el libro da uno propio`() {
+        val all = engine.content.spells.map { it.id }
+        val s = game().let { it.copy(library = it.library.copy(learned = all)) }.read(0).read(1, book(400.0, started = 1, finished = 1))
+        assertEquals("Eco de «Título 1»", engine.spells.known(s).last().name)
+        assertEquals(null, engine.spells.next(s))
+    }
+
+    @Test
+    fun `los hechizos aprendidos por paginas se conservan`() {
+        val old = game().copy(version = 2).let { it.copy(library = it.library.copy(pages = 850.0, books = listOf(BookSpell("9", "Viejo", "2027-01-01", SpellEffect.HEAL, 0.1)))) }
+        val s = engine.migrate(old)
+        assertEquals(listOf("ascua", "aliento", "velo", "desgana", "centella", "savia", "libro-9"), engine.spells.known(s).map { it.id })
+        assertEquals(s, engine.migrate(s))
+        assertEquals("muralla", engine.spells.next(s)?.id)
+    }
+
+    @Test
+    fun `sin biblioteca, las paginas de las etiquetas valen por libros sin titulo`() {
+        fun day(n: Long, times: Int) = listOf(DayTasks(day0.plusDays(n).toString(), emptyList(), tags = listOf(TaskTag("l", "Leer", times, times))))
+        var s = engine.connectTasks(game(), Urdimbre.defaultRules, at(0))
+        for (n in 0L..2L) s = engine.creditTasks(engine.advance(s, at(n)), day(n, 12), at(n))
+        assertEquals(360.0, s.library.pages, 1e-9)
+        assertEquals(listOf("ascua"), engine.spells.known(s).map { it.id })
+        assertEquals(60.0, s.library.loose, 1e-9)
+    }
+
+    @Test
+    fun `se ve por donde va cada libro abierto`() {
+        val s = game().read(0, book(120.0).copy(isReading = true), book(300.0, "2", finished = -5))
+        assertEquals(listOf(OpenBook("Título 1", 120.0, 400)), s.library.open)
+        assertTrue(engine.disconnectReading(s).library.open.isEmpty())
+    }
+
+    @Test
     fun `los hechizos elegidos van primero y no pasan del limite`() {
-        var s = game().let { it.copy(library = it.library.copy(pages = 850.0)) }
+        var s = game().let { it.copy(library = it.library.copy(learned = listOf("ascua", "aliento"))) }
         assertEquals(2, engine.spells.active(s).map { it.effect }.toSet().size)
         for (spell in engine.spells.known(s)) s = engine.toggleSpell(s, spell.id)
         assertEquals(listOf("ascua", "aliento"), engine.spells.active(s).map { it.id })
+        s = s.copy(library = s.library.copy(learned = s.library.learned + "savia"))
+        assertEquals("con tres libros cabe otro", 3, engine.spells.slots(s))
+        s = s.copy(library = s.library.copy(learned = s.library.learned - "savia"))
         s = engine.toggleSpell(s, "ascua")
         assertEquals("aliento", engine.spells.active(s).first().id)
         assertEquals(2, engine.spells.active(s).size)

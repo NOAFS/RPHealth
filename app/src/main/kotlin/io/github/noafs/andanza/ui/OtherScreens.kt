@@ -38,6 +38,8 @@ import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.noafs.andanza.BuildConfig
 import io.github.noafs.andanza.GameViewModel
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.Event
 import io.github.noafs.andanza.core.EventKind
 import io.github.noafs.andanza.core.GameState
@@ -56,7 +58,7 @@ fun dateText(time: Long): String = stamp().format(Instant.ofEpochMilli(time).atZ
 private fun eventColor(kind: EventKind): Color = when (kind) {
     EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY -> Palette.ochre
     EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR, EventKind.CRAFT -> Palette.moss
-    EventKind.DEFEAT, EventKind.TRAP -> Palette.clay
+    EventKind.DEFEAT, EventKind.TRAP, EventKind.CURSE -> Palette.clay
     EventKind.VILLAGE, EventKind.DUNGEON, EventKind.CAMP -> Palette.sky
 }
 
@@ -69,10 +71,22 @@ fun EventRow(e: Event) {
     }
 }
 
+private enum class LogFilter(private val es: String, private val en: String) {
+    ALL("Todo", "All"), STORY("Historia", "Story"), FIGHTS("Combates", "Fights");
+
+    val label get() = tr(es, en)
+}
+
 @Composable
-fun ChronicleScreen(s: GameState, modifier: Modifier) {
+fun ChronicleScreen(engine: Engine, s: GameState, modifier: Modifier) {
+    var show by rememberSaveable { mutableStateOf(LogFilter.ALL) }
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        s.chronicle.sortedByDescending { it.time }.forEach { EventRow(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { LogFilter.entries.forEach { f -> Choice(f.label, f == show) { show = f } } }
+        val fights = if (show == LogFilter.STORY) emptyList() else s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }
+        val story = if (show == LogFilter.FIGHTS) emptyList() else s.chronicle
+        val all = (story + fights).sortedByDescending { it.time }
+        if (all.isEmpty()) Body(tr("Todavía no hay nada que contar.", "Nothing to tell yet."))
+        all.forEach { EventRow(it) }
     }
 }
 
@@ -169,6 +183,6 @@ fun PrivacyText(modifier: Modifier = Modifier) {
         Body(tr("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.", "If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. It asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it."))
         Body(tr("Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada por el camino (https), y la contraseña se guarda cifrada en el teléfono. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.", "If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted on the way (https), and the password is kept encrypted on the phone. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it."))
         Body(tr("Solo usa internet para Hardcover y para tu nube, si los conectas. Fuera de esa copia, tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.", "It only uses the internet for Hardcover and for your cloud, if you connect them. Apart from that copy, your health data never leaves the phone. There are no accounts of our own, ads or usage statistics. Nothing is written to Health Connect."))
-        Body(tr("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube en Ajustes, Urdimbre en Poblado y Hardcover en Héroe.", "Daily totals are kept with your game for about 35 days. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud in Settings, Urdimbre in Village and Hardcover in Hero."))
+        Body(tr("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube en Ajustes, Urdimbre en Poblado y Hardcover en Libros.", "Daily totals are kept with your game for about 35 days. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud in Settings, Urdimbre in Village and Hardcover in Books."))
     }
 }

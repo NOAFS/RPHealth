@@ -50,6 +50,7 @@ import io.github.noafs.andanza.GameViewModel
 import io.github.noafs.andanza.core.Content
 import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.core.HeroType
+import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.core.Stat
 import io.github.noafs.andanza.data.Save
 import kotlin.math.abs
@@ -57,7 +58,7 @@ import kotlin.math.roundToInt
 
 enum class Tab(private val es: String, private val en: String, val icon: String) {
     CAMINO("Camino", "Road", "camino"), HEROE("Héroe", "Hero", "heroe"), TALENTOS("Talentos", "Talents", "talentos"),
-    POBLADO("Poblado", "Village", "poblado"), CRONICA("Crónica", "Log", "cronica");
+    LIBROS("Libros", "Books", "libros"), POBLADO("Poblado", "Village", "poblado"), CRONICA("Crónica", "Log", "cronica");
 
     val label get() = tr(es, en)
 }
@@ -123,8 +124,9 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tab: Tab, s
                     Tab.CAMINO -> AdventureScreen(model, save, state, width, openChronicle = { go(Tab.CRONICA, false) })
                     Tab.HEROE -> HeroScreen(model, state, width)
                     Tab.TALENTOS -> TalentsScreen(model, state, width)
+                    Tab.LIBROS -> BooksScreen(model, state, width)
                     Tab.POBLADO -> VillageScreen(model, save, state, width)
-                    Tab.CRONICA -> ChronicleScreen(state, width)
+                    Tab.CRONICA -> ChronicleScreen(model.engine, state, width)
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -159,7 +161,7 @@ private fun ChooseHero(model: GameViewModel, start: (String, String) -> Unit) {
             Body(tr("Tu héroe avanza solo. Lo que caminas, entrenas y duermes lo hace más fuerte y le da energía para seguir.", "Your hero travels alone. Walking, training and sleeping make them stronger and give them the energy to go on."))
             LinkButton(tr("Ya tengo una partida guardada", "I already have a saved game")) { restoring = true }
             content.heroes.forEach { hero -> HeroOption(content, hero, hero.id == chosen) { chosen = hero.id } }
-            Muted(tr("Esto solo decide el aspecto y por dónde empieza. Después podrá aprender de todas las zonas.", "This only decides the look and the starting region. Later they can learn from every region."))
+            Muted(tr("Esto decide el aspecto, el recurso con el que pelea y por dónde empieza. Después podrá aprender de todas las zonas.", "This decides the look, the resource they fight with and the starting region. Later they can learn from every region."))
         }
         Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NameField(name) { name = it }
@@ -220,12 +222,23 @@ fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: ()
                 Text(region.name, style = MaterialTheme.typography.titleMedium)
                 Body(hero.text)
                 Muted("${first.name}: ${talentText(first)}")
+                Muted(resourceText(content, hero))
                 Muted(tr("Le rinde más: ${region.trains}.", "Gains most from: ${region.trains}."))
             }
             PickMark(selected)
         }
     }
 }
+
+/** «Golpe brutal: un golpe extra...» */
+fun skillText(content: Content, hero: HeroType): String {
+    val much = "${(hero.skill.value * 100).roundToInt()}$percentSign"
+    val text = if (hero.skill.effect == SpellEffect.BOLT && !content.resource(hero).casts) tr("un golpe extra del $much de su ataque que ignora la defensa.", "an extra blow worth $much of their attack that ignores defense.")
+    else spellText(hero.skill).replaceFirstChar { it.lowercase() }
+    return "${hero.skill.name}: $text"
+}
+
+fun resourceText(content: Content, hero: HeroType) = "${content.resource(hero).name}. ${skillText(content, hero)}"
 
 /** En español, el signo va separado. */
 val percentSign get() = tr("\u00A0%", "%")

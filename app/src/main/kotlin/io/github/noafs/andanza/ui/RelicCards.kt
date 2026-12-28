@@ -1,5 +1,6 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.language
 import io.github.noafs.andanza.tr
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import io.github.noafs.andanza.core.Metric
 import io.github.noafs.andanza.core.Stat
 import io.github.noafs.andanza.core.TaskTag
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 val rarityColors get() = listOf(Palette.parchment, Palette.moss, Palette.sky, Palette.violet, Palette.ochre)
 private val strangeTint = Tint(Color(0xFF8890B8), Color(0xFF505880), Color(0xFFC0C8E8))
@@ -51,8 +53,11 @@ fun AuraNote(engine: Engine, s: GameState, item: Item) {
         Aura.NORMAL -> Unit
         Aura.BLESSED -> Text(tr("Bendito: algo mejor de lo normal.", "Blessed: a bit better than usual."), style = MaterialTheme.typography.bodySmall, color = Palette.ochre)
         Aura.CURSED -> {
+            val curse = engine.relics.curse(item) ?: return
+            val hasAltar = engine.content.buildings.any { it.stat == Stat.CURSE && (s.village.levels[it.id] ?: 0) > 0 }
             val days = ceil((1 - item.lifted) * engine.content.rules.curseDays / engine.multiplier(s, Stat.CURSE)).toInt()
-            Text(tr("Maldito: no se lo puede quitar. Se le pasa en ${if (days == 1) "un día" else "$days días"}.", "Cursed: it can't come off. It fades in ${if (days == 1) "a day" else "$days days"}."), style = MaterialTheme.typography.bodySmall, color = Palette.clay)
+            val end = if (hasAltar) tr("El altar la deshace en ${if (days == 1) "un día" else "$days días"}.", "The altar breaks it in ${if (days == 1) "a day" else "$days days"}.") else tr("No se va hasta que el poblado tenga altar.", "It won't leave until the village has an altar.")
+            Text(tr("Maldito, no se lo puede quitar. ", "Cursed, it can't come off. ") + "${curse.label(language)}: ${curse.text(language)} $end", style = MaterialTheme.typography.bodySmall, color = Palette.clay)
         }
     }
 }
@@ -63,7 +68,7 @@ fun UnknownCard(model: GameViewModel, s: GameState) {
     val engine = model.engine
     var risk by remember { mutableStateOf<Item?>(null) }
     Card(tr("Sin identificar", "Unidentified")) {
-        Muted(tr("Tasación, nivel ${engine.relics.skill(s)}. Los estudia de uno en uno; leer, dormir y sentarse junto al fuego lo aceleran.", "Appraisal, level ${engine.relics.skill(s)}. Studied one at a time; reading, sleeping and sitting by the fire speed it up."))
+        Muted(tr("Tasación, nivel ${engine.relics.skill(s)}. Los estudia de uno en uno; leer, dormir y sentarse junto al fuego lo aceleran. Si algo está maldito, puede pegársele: ahora, ${(engine.relics.sticks(s) * 10).roundToInt()} de cada 10 veces.", "Appraisal, level ${engine.relics.skill(s)}. Studied one at a time; reading, sleeping and sitting by the fire speed it up. If something is cursed it may latch on: right now, ${(engine.relics.sticks(s) * 10).roundToInt()} out of 10 times."))
         if (s.unknown.isEmpty()) Body(tr("Ahora no tiene nada que estudiar.", "Nothing to study right now."))
         s.unknown.forEachIndexed { i, item ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -81,7 +86,7 @@ fun UnknownCard(model: GameViewModel, s: GameState) {
         AlertDialog(
             onDismissRequest = { risk = null },
             title = { Text(tr("¿Ponérselo sin saber qué es?", "Put it on without knowing what it is?")) },
-            text = { Text(tr("Sustituye a lo que lleva en ese hueco, que se deshace. Puede ser mejor o peor. Si está maldito, no se lo podrá quitar durante un tiempo.", "It replaces what is in that slot, which gets scrapped. It may be better or worse. If it is cursed, it won't come off for a while.")) },
+            text = { Text(tr("Sustituye a lo que lleva en ese hueco, que se deshace. Puede ser mejor o peor. Si está maldito, no se lo podrá quitar hasta que el altar lo deshaga, y cada maldición trae lo suyo.", "It replaces what is in that slot, which gets scrapped. It may be better or worse. If it is cursed, it won't come off until the altar breaks it, and each curse brings its own trouble.")) },
             confirmButton = { TextButton(onClick = { risk = null; val now = model.now(); model.manage { wearUnknown(it, it.unknown.indexOf(item), now) } }) { Text(tr("Ponérselo", "Put it on")) } },
             dismissButton = { TextButton(onClick = { risk = null }) { Text(tr("Esperar", "Wait")) } },
         )

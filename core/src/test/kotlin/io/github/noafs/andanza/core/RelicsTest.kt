@@ -25,10 +25,34 @@ class RelicsTest {
     }
 
     @Test
-    fun `lo maldito identificado se deshace`() {
-        val after = engine.advance(game().copy(unknown = listOf(boots(Aura.CURSED))), start + 4 * hour)
-        assertEquals(null, after.gear[Slot.BOTAS])
-        assertTrue(after.iron > 0)
+    fun `lo maldito a veces se pega y a veces se deshace a tiempo`() {
+        fun stuck(practice: Double) = (1L..300L).count { seed ->
+            val s = game().copy(rng = seed, unknown = listOf(boots(Aura.CURSED)), gear = mapOf(Slot.BOTAS to boots(Aura.NORMAL, 30)), appraisal = Appraisal(practice = practice))
+            val after = engine.advance(s, start + 4 * hour)
+            val boots = after.gear.getValue(Slot.BOTAS)
+            if (boots.aura == Aura.CURSED) assertEquals("no pierde lo que llevaba", boots(Aura.NORMAL, 30), boots.covers) else assertTrue(after.iron > 0)
+            boots.aura == Aura.CURSED
+        }
+        assertTrue("${stuck(0.0)}", stuck(0.0) in 140..220)
+        assertTrue("con práctica, menos: ${stuck(300.0)}", stuck(300.0) in 10..60)
+    }
+
+    @Test
+    fun `cada maldicion se nota en algo`() {
+        val clean = game().copy(gear = mapOf(Slot.BOTAS to boots(Aura.NORMAL)))
+        val seen = (20..25).map { level ->
+            val s = clean.copy(gear = mapOf(Slot.BOTAS to boots(Aura.CURSED, level)))
+            val curse = engine.relics.curses(s).single()
+            val a = engine.heroFighter(clean)
+            val b = engine.heroFighter(s)
+            assertTrue(
+                "$curse",
+                b.bleed > 0 || b.healing < 1 || b.brittle > 1 || b.clumsy > 1 || engine.energyPerFight(s) > engine.energyPerFight(clean) || engine.multiplier(s, Stat.GOLD) < engine.multiplier(clean, Stat.GOLD),
+            )
+            assertEquals(0.0, a.bleed, 0.0)
+            curse
+        }
+        assertEquals(Curse.entries.toSet(), seen.toSet())
     }
 
     @Test
@@ -40,10 +64,14 @@ class RelicsTest {
             var x = from
             return (1..30).first { d -> x = engine.advance(x, start + d * 24 * hour); x.gear.getValue(Slot.BOTAS).aura != Aura.CURSED }
         }
-        val alone = daysCursed(s)
-        val helped = daysCursed(s.copy(village = Village(levels = mapOf("altar" to 2))))
-        assertTrue("$alone", alone in 13..15)
-        assertTrue("$helped", helped in 6..8)
+        val low = daysCursed(s.copy(village = Village(levels = mapOf("altar" to 1))))
+        val high = daysCursed(s.copy(village = Village(levels = mapOf("altar" to 2))))
+        assertTrue("$low", low in 9..11)
+        assertTrue("$high", high in 6..8)
+        assertEquals("sin altar no se va", Aura.CURSED, engine.advance(s, start + 40 * 24 * hour).gear.getValue(Slot.BOTAS).aura)
+        assertEquals("y el altar pasa a ser lo primero", "altar", engine.nextBuilding(s)?.id)
+        val old = s.copy(gear = mapOf(Slot.BOTAS to s.gear.getValue(Slot.BOTAS).copy(covers = boots(Aura.NORMAL, 50))), village = Village(levels = mapOf("altar" to 1)))
+        assertEquals("recupera lo de antes si era mejor", boots(Aura.NORMAL, 50), engine.advance(old, start + 13 * 24 * hour).gear[Slot.BOTAS])
     }
 
     @Test

@@ -1,6 +1,9 @@
 package io.github.noafs.andanza.core
 
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlinx.serialization.Serializable
 
 /** SplitMix64. Su estado se guarda en la partida, así el mismo guardado da siempre el mismo resultado. */
 class Rng(var state: Long) {
@@ -31,7 +34,20 @@ data class Fighter(
     /** Se lanzan por turno, uno cada [spellEvery] rondas. */
     val spells: List<Spell> = emptyList(),
     val spellEvery: Int = 4,
+    /** null: no tiene, como los monstruos. */
+    val resource: Resource? = null,
+    /** Lo que lanza gastando [resource], por turno. */
+    val skills: List<Spell> = emptyList(),
+    /** Lo que ponen las maldiciones: vida que pierde cada turno, cuánto le curan las curas, cuánto más daño recibe y cuánto más gasta. */
+    val bleed: Double = 0.0,
+    val healing: Double = 1.0,
+    val brittle: Double = 1.0,
+    val clumsy: Double = 1.0,
 )
+
+/** Cómo queda todo al acabar un turno. [cast] es lo que ha lanzado el héroe. */
+@Serializable
+data class Turn(val hero: Int, val enemy: Int, val power: Int = 0, val cast: String? = null)
 
 data class FightResult(val won: Boolean, val hpLeft: Double, val rounds: Int)
 
@@ -40,15 +56,21 @@ object Combat {
     private const val CRIT_MULTIPLIER = 1.75
     private const val BOLT_EVERY = 3
     private const val FIRST_SPELL = 2
+    private const val HEAL_BELOW = 0.7
 
     /** Combate por turnos sin intervención. El héroe pega primero; agotar los turnos cuenta como derrota. */
-    fun fight(hero: Fighter, heroHp: Double, monster: Fighter, rng: Rng): FightResult {
+    fun fight(hero: Fighter, heroHp: Double, monster: Fighter, rng: Rng, turns: MutableList<Turn>? = null): FightResult {
         var hp = heroHp
         var enemy = monster.maxHp
         var windUsed = false
         var casts = 0
         var weakened = 1.0
         val specials = hero.specials
+        val resource = hero.resource
+        var power = resource?.start ?: 0.0
+        var used = 0
+        fun note(cast: Spell?) { turns?.add(Turn(max(0.0, hp).roundToInt(), max(0.0, enemy).roundToInt(), power.roundToInt(), cast?.id)) }
+        fun heal(amount: Double) { hp = min(hero.maxHp, hp + hero.maxHp * amount * hero.healing) }
         for (round in 1..MAX_ROUNDS) {
             var blow = hit(hero, monster, rng)
             if (round == 1) specials[SpecialType.FIRST_BLOW]?.let { blow *= it }
@@ -57,25 +79,43 @@ object Combat {
             blow += hero.attack * hero.ally * 100 / (100 + monster.defense)
             if (round % BOLT_EVERY == 0) specials[SpecialType.BOLT]?.let { blow += hero.attack * hero.edge * it }
             var shield = 1.0
-            if (hero.spells.isNotEmpty() && round % hero.spellEvery == FIRST_SPELL) {
-                val spell = hero.spells[casts++ % hero.spells.size]
-                when (spell.effect) {
-                    SpellEffect.BOLT -> blow += hero.attack * hero.edge * spell.value
-                    SpellEffect.HEAL -> hp = min(hero.maxHp, hp + hero.maxHp * spell.value)
-                    SpellEffect.SHIELD -> shield = 1 - spell.value
-                    SpellEffect.WEAKEN -> weakened *= 1 - spell.value
+            fun cast(spell: Spell) = when (spell.effect) {
+                SpellEffect.BOLT -> blow += hero.attack * hero.edge * spell.value
+                SpellEffect.HEAL -> heal(spell.value)
+                SpellEffect.SHIELD -> shield *= 1 - spell.value
+                SpellEffect.WEAKEN -> weakened *= 1 - spell.value
+            }
+            var cast: Spell? = null
+            if (resource != null) {
+                if (round > 1) power = min(Resource.FULL, power + resource.perTurn)
+                val cost = resource.cost * hero.clumsy
+                if (power >= cost) {
+                    // Una cura se guarda hasta que haga falta.
+                    cast = hero.skills.indices.map { hero.skills[(used + it) % hero.skills.size] }.firstOrNull { it.effect != SpellEffect.HEAL || hp < hero.maxHp * HEAL_BELOW }
+                    cast?.let { used = hero.skills.indexOf(it) + 1; power -= cost; cast(it) }
                 }
             }
+            if (hero.spells.isNotEmpty() && round % hero.spellEvery == FIRST_SPELL) {
+                val spell = hero.spells[casts++ % hero.spells.size]
+                cast(spell)
+                if (cast == null) cast = spell
+            }
+            if (resource != null && blow > 0) power = min(Resource.FULL, power + resource.perHit)
             enemy -= blow
-            if (enemy <= 0) return FightResult(true, hp, round)
+            if (enemy <= 0) {
+                note(cast)
+                return FightResult(true, hp, round)
+            }
 
-            var taken = hit(monster, hero, rng) * shield * weakened
+            var taken = hit(monster, hero, rng) * shield * weakened * hero.brittle
+            if (resource != null && taken > 0) power = (power + resource.perWound).coerceIn(0.0, Resource.FULL)
             specials[SpecialType.THICK_SKIN]?.let { if (hp < hero.maxHp / 2) taken *= 1 - it }
-            hp -= taken
+            hp -= taken + hero.maxHp * hero.bleed
             if (!windUsed && hp > 0 && hp < hero.maxHp / 4) specials[SpecialType.SECOND_WIND]?.let {
-                hp += hero.maxHp * it
+                heal(it)
                 windUsed = true
             }
+            note(cast)
             if (hp <= 0) return FightResult(false, 0.0, round)
         }
         return FightResult(false, hp, MAX_ROUNDS)

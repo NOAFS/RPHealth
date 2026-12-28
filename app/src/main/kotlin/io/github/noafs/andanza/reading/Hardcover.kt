@@ -238,12 +238,14 @@ class Hardcover(
             val edition = entry["edition"] as? JsonObject
             val seconds = edition.number("audio_seconds") ?: 0.0
             val pages = (edition.number("pages") ?: book.number("pages"))?.takeIf { it > 0 } ?: (seconds / SECONDS_PER_PAGE)
-            (entry["user_book_reads"] as? JsonArray).objects().map { read ->
+            (entry["user_book_reads"] as? JsonArray).objects().mapIndexed { i, read ->
                 val precise = (read.number("finished_at_precision") ?: 1.0) <= 1
                 BookRead(
                     id = read.text("id"), bookId = book.text("id"), title = book.text("title"), pages = pages.toInt(),
                     read = read.number("progress_pages") ?: read.number("progress_seconds")?.let { it / SECONDS_PER_PAGE } ?: 0.0,
                     startedOn = read.date("started_at"), finishedOn = read.date("finished_at")?.takeIf { precise },
+                    // La primera es la lectura más reciente de ese libro.
+                    isReading = i == 0 && entry.number("status_id") == READING,
                 )
             }
         }
@@ -275,11 +277,12 @@ class Hardcover(
 
         /** Un audiolibro cuenta como si cada página durase dos minutos. */
         private const val SECONDS_PER_PAGE = 120.0
+        private const val READING = 2.0
         private val DATE = Regex("""\d{4}-\d{2}-\d{2}""")
 
         /** Libros que se están leyendo, terminados o abandonados, por orden de cambio. */
         const val QUERY = "query { me { user_books(where: {status_id: {_in: [2, 3, 5]}}, order_by: {updated_at: desc}, limit: 40) { " +
-            "book { id title pages } edition { pages audio_seconds } user_book_reads(order_by: {id: desc}, limit: 3) { " +
+            "status_id book { id title pages } edition { pages audio_seconds } user_book_reads(order_by: {id: desc}, limit: 3) { " +
             "id progress_pages progress_seconds started_at finished_at finished_at_precision } } } }"
     }
 }

@@ -1,6 +1,7 @@
 package io.github.noafs.andanza.core
 
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.sqrt
 import kotlinx.serialization.Serializable
 
@@ -10,6 +11,19 @@ enum class Aura(private val es: String, private val en: String) {
     NORMAL("normal", "normal"), BLESSED("bendito", "blessed"), CURSED("maldito", "cursed");
 
     fun label(t: Language) = t(es, en)
+}
+
+/** Qué hace un objeto maldito mientras no se va la maldición. No quita nada de lo ganado ni para el juego. */
+enum class Curse(private val es: String, private val en: String, private val textEs: String, private val textEn: String) {
+    BLEED("Sed de sangre", "Bloodthirst", "Pierde un 2 % de la vida en cada turno.", "Loses 2% of health every turn."),
+    WITHER("Marchitez", "Withering", "Todo lo que cura, cura la mitad.", "All healing works by half."),
+    HEAVY("Peso muerto", "Dead weight", "Cada combate gasta la mitad más de energía.", "Every fight uses half as much energy again."),
+    GREED("Avaricia", "Greed", "Se queda con la mitad del oro.", "Keeps half of the gold."),
+    CLUMSY("Torpeza", "Clumsiness", "Sus habilidades cuestan más de la mitad más.", "Skills cost over half as much again."),
+    BRITTLE("Piel de cristal", "Glass skin", "Recibe un 20 % más de daño.", "Takes 20% more damage.");
+
+    fun label(t: Language) = t(es, en)
+    fun text(t: Language) = t(textEs, textEn)
 }
 
 /** El trabajo de identificar: cuánto lleva con el primero de la lista y cuánta práctica tiene. */
@@ -29,6 +43,14 @@ class Relics(private val content: Content) {
     fun pace(s: GameState): Double = (1 + 0.08 * (skill(s) - 1)) * if (s.status == HeroStatus.FIGHTING) 1.0 else 2.0
 
     fun progress(s: GameState): Double = s.unknown.firstOrNull()?.let { (s.appraisal.work / workFor(it)).coerceIn(0.0, 1.0) } ?: 0.0
+
+    /** Siempre la misma para el mismo objeto. */
+    fun curse(item: Item): Curse? = if (item.aura != Aura.CURSED) null else Curse.entries[(item.level + item.rarity * 2 + item.slot.ordinal) % Curse.entries.size]
+
+    fun curses(s: GameState): Set<Curse> = (s.gear.values + s.weapons.values).mapNotNull(::curse).toSet()
+
+    /** Probabilidad de que lo maldito se le pegue al estudiarlo. */
+    fun sticks(s: GameState): Double = max(0.1, rules.curseSticks - rules.curseSticksPerSkill * (skill(s) - 1))
 
     fun roll(rng: Rng): Aura = rng.nextDouble().let { if (it < rules.cursedChance) Aura.CURSED else if (it < rules.cursedChance + rules.blessedChance) Aura.BLESSED else Aura.NORMAL }
 

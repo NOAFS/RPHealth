@@ -51,6 +51,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val mutableAbsence = MutableStateFlow<Absence?>(null)
     val absence = mutableAbsence.asStateFlow()
 
+    /** El último combate que ya se ha visto entero, para no repetirlo al cambiar de pestaña. */
+    var seenFight = 0L
+
     fun now() = repository.now()
     fun today() = repository.today().toString()
 
