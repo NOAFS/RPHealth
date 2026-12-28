@@ -1,0 +1,41 @@
+🇪🇸 [Leer en español](Proyecto-Desarrollo.md)
+
+# Development
+
+## Building
+
+You need JDK 21 and the Android SDK 37.1.
+
+```
+git clone https://github.com/NOAFS/healthConnect-game.git
+cd healthConnect-game
+./gradlew :app:assembleDebug
+```
+
+The app runs on Android 9 (API 28) or later. It is written in Kotlin with Jetpack Compose. Exact versions are in [`libs.versions.toml`](https://github.com/NOAFS/healthConnect-game/blob/main/gradle/libs.versions.toml).
+
+The test build installs next to the release one. In *Settings* it has tools to make up health data, skip hours and try tasks by hand.
+
+## Testing
+
+```
+./gradlew :core:test :app:testDebugUnitTest :app:lintDebug
+```
+
+- `core` tests the rules, the balance and the translations.
+- `app` walks through the whole app with Robolectric and leaves screenshots in `app/build/capturas`.
+- GitHub also tests the connection with Urdimbre on virtual phones with Android 11 and 14.
+
+## Contributing
+
+- [Issues](https://github.com/NOAFS/healthConnect-game/issues) and pull requests against `main` are welcome.
+- Code comments, test names and commits are in Spanish. Test names go without accents, because Gradle can fail to write the report with them.
+- Any text the player sees goes in both languages.
+- The privacy policy is in `PRIVACY.md` and also inside the app. Change both together.
+- Your contribution is published under the GPL-3.0 or later.
+
+## Releasing
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Update the documentation and this wiki.
+3. Merge into `main` and run the *Firmar una versión* workflow. The key only exists in GitHub's secrets: see [firma.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/firma.md).

@@ -1,0 +1,1 @@
+[Repository](https://github.com/NOAFS/healthConnect-game) · [Privacy policy](https://github.com/NOAFS/healthConnect-game/blob/main/PRIVACY.md) · [GPL-3.0](https://github.com/NOAFS/healthConnect-game/blob/main/LICENSE) · Edit in / se edita en [`wiki/`](https://github.com/NOAFS/healthConnect-game/tree/main/wiki)

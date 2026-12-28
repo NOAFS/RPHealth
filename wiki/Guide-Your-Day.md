@@ -1,0 +1,55 @@
+🇪🇸 [Leer en español](Guia-Tu-dia.md)
+
+# Your day in the game
+
+## Steps are energy
+
+Each fight uses 3 energy.
+
+- Every 100 steps give 1 energy, up to 15,000 steps a day.
+- There are also 32 a day for free, so the hero never stops completely.
+- Up to three days of energy can be stored: 546.
+- 8,000 steps make 112 energy in a day, about 37 fights.
+
+When it runs out, the hero eats a provision from the garden (+10). With none left, they camp and wait. Nothing is lost.
+
+## Sleep is health
+
+Last night's sleep sets how much of their health the hero has that day.
+
+| You slept | Health that day |
+| --- | --- |
+| 7 h 30 min or more | 100% |
+| 6 h | 80% |
+| 5 h | 65% |
+| 4 h or less | 50% |
+
+In between, it is proportional. Until last night's data arrives, the night before counts. With no data at all it is 80%. Sleep isn't a stat: it doesn't add up, and a bad night only affects that day.
+
+## Training is permanent
+
+| Stat | Rises with | Points per 10 min | Daily limit | Also gives |
+| --- | --- | --- | --- | --- |
+| **Strength** | The exercise you choose | 25 | 90 min | Some defense |
+| **Agility** | Running | 25 | 90 min | Critical hits, dodge and perception |
+| **Intelligence** | Meditating | 40 | 45 min | Healing and faster identifying |
+
+- **Your exercise** is chosen in *Settings*: strength training, yoga and stretching, walks and hikes, cycling, swimming, or other sports. You can tick several.
+- **Running** always counts for Agility.
+- **Meditating** counts guided breathing sessions from Health Connect, and meditation tags if you connect [your tasks](Guide-Connections.md).
+- Each point of a stat costs more than the last: the first takes 20 points in total, the tenth about 630 and the twentieth about 1,800.
+
+## Levels
+
+Experience comes only from winning fights. Each level gives health, defense and one stat point. The point goes to your class's main stat. In *Hero* you can move it to another one, and back, whenever you like.
+
+## Errands
+
+Three a day, one of them always about steps. They are paid automatically in gold and iron, and are worth more the further you are along the road.
+
+- Walk 5,000 steps
+- Walk 8,000 steps
+- Do 20 minutes of exercise
+- Run for 20 minutes
+- Meditate for 10 minutes
+- Sleep 7 hours
