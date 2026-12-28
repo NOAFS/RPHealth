@@ -58,7 +58,7 @@ class LanguageTest {
 
         val old = engine.newGame("zarza", start, seed = 1)
         assertNull("las partidas de antes no tienen nombre", old.heroName)
-        assertEquals("Sombra", engine.heroName(old))
+        assertEquals("Pícaro", engine.heroName(old))
 
         val ally = engine.content.allies.first()
         val renamed = engine.rename(s, ally.id, "Marta")

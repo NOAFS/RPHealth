@@ -200,6 +200,6 @@ data class GameState(
     fun build(): Build? = activeBuild?.let(builds::getOrNull)
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
     }
 }

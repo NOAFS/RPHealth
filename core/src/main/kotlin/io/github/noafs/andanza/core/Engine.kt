@@ -40,7 +40,12 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** Adapta una partida guardada por una versión anterior sin perder nada de lo ganado. */
     fun migrate(old: GameState): GameState {
         if (old.version >= GameState.VERSION) return old
-        var s = settle(old.copy(version = GameState.VERSION))
+        return fit(upgrade(old).copy(version = GameState.VERSION))
+    }
+
+    private fun upgrade(old: GameState): GameState {
+        if (old.version == 4) return old
+        var s = settle(old)
         if (old.version == 3) return s
         // Hasta la 0.9.0 los hechizos comunes se aprendían por páginas.
         s = s.copy(library = s.library.copy(learned = content.spells.filter { it.pages <= s.library.pages }.map { it.id }))
@@ -51,6 +56,25 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         s = talents.train(s, s.attributePoints.values.sum()).first
         val weapon = s.gear[Slot.ARMA] ?: return s
         return s.copy(gear = s.gear - Slot.ARMA, weapons = mapOf(region to weapon.copy(region = region)))
+    }
+
+    /** Deja fuera las zonas y los talentos que ya no están en el mapa. Las armas de esas zonas pasan a la del personaje. */
+    private fun fit(s: GameState): GameState {
+        val zones = content.regions.map { it.id }.toSet()
+        val home = content.hero(s.heroId).region
+        fun Item.fitted(): Item {
+            val first = region?.let { if (it in zones) it else home }
+            return copy(region = first, second = second?.takeIf { it in zones && it != first }, covers = covers?.fitted())
+        }
+        val fitted = s.copy(
+            regions = s.regions.filterKeys { it in zones }.mapValues { (_, r) -> r.copy(learned = r.learned.filter { talents.talent(it) != null }) },
+            builds = s.builds.map { b -> b.copy(talents = b.talents.filter { talents.talent(it) != null }) },
+            goal = s.goal?.takeIf { talents.talent(it) != null },
+            unknown = s.unknown.map { it.fitted() },
+        )
+        val placed = if (s.region in zones) fitted else talents.goTo(fitted, home).first
+        // Si con el cambio coinciden dos armas en una zona, se queda la mejor.
+        return placed.copy(weapons = s.weapons.values.map { it.fitted() }.groupBy { it.region ?: home }.mapValues { (_, arms) -> arms.maxBy { weaponPower(placed, it) } })
     }
 
     /** Hasta la 0.10.0 la ropa no pesaba y en el poblado no vivía nadie. Lo que lleva pasa a ser del peso de su personaje. */

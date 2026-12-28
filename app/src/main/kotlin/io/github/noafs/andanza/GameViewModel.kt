@@ -62,7 +62,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         mutableStatus.value = runCatching { health.status() }.getOrDefault(HealthStatus.UNAVAILABLE)
         repository.sync()?.let { mutableAbsence.value = it }
         launch { hardcover.open(); repository.syncReading() }
-        launch { nube.open(); nube.sync() }
+        launch { nube.open(); nube.awaitPermission(); nube.sync() }
     }
 
     fun refreshSoon() = launch { refresh() }
@@ -149,6 +149,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun goBack() = launch { mutableAbsence.value = null; repository.goBack(); nube.forgetCopy(); refresh() }
 
     fun connectCloud(address: String, user: String, password: String) = launch { nube.connect(address, user, password) }
+    fun askNextcloud(address: String) = launch { nube.askNextcloud(address); nube.awaitPermission() }
+    fun cancelNextcloud() = launch { nube.cancelPermission() }
     fun saveToCloud() = launch { nube.sync(force = true) }
     fun keepMine() = launch { nube.keepMine() }
     fun takeCloud(found: Backup) = launch { mutableAbsence.value = null; repository.restore(found.save); nube.took(found); refresh() }

@@ -16,7 +16,7 @@ de salud. Está apagado hasta que lo conectas, va cifrado y no sale del teléfon
 
 Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.
 
-Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada por el camino (https), y la contraseña se guarda cifrada en el teléfono. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.
+Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada por el camino (https), y la contraseña se guarda cifrada en el teléfono. Con Nextcloud, el juego no ve la tuya: tu servidor le da una propia, que se devuelve al desconectar. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.
 
 - Solo usa internet para Hardcover y para tu nube, si los conectas.
 - Fuera de la copia que tú guardes, tus datos de salud no salen del teléfono.
@@ -42,7 +42,7 @@ If you connect Urdimbre, the game reads how many tasks were due and how many you
 
 If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. It asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it.
 
-If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted on the way (https), and the password is kept encrypted on the phone. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it.
+If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted on the way (https), and the password is kept encrypted on the phone. With Nextcloud, the game never sees yours: your server gives it one of its own, which is handed back when you disconnect. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it.
 
 - It only uses the internet for Hardcover and for your cloud, if you connect them.
 - Apart from the copy you save, your health data never leaves the phone.
