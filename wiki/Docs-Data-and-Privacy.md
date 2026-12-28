@@ -1,0 +1,37 @@
+🇪🇸 [Leer en español](Proyecto-Datos-y-privacidad.md)
+
+# Data and privacy
+
+With nothing connected, the game only reads Health Connect and never uses the internet. This page is a summary. The full text is the [privacy policy](https://github.com/NOAFS/healthConnect-game/blob/main/PRIVACY.md).
+
+## Health Connect
+
+Three permissions, all read-only. The game works with any of them missing.
+
+| Permission | What is read | What it does |
+| --- | --- | --- |
+| Steps | Daily total | Energy |
+| Exercise | Type and duration | Strength, Agility and Intelligence |
+| Sleep | Duration | The hero's health that day |
+
+Daily totals are deleted after about 35 days. Nothing is written to Health Connect.
+
+## Optional connections
+
+| Connection | The game reads | The game sends |
+| --- | --- | --- |
+| **Urdimbre**, inside the phone | How many tasks were due and done, by level, whether it was a rest day, and the tags you share. Never task names | The hero's name, level and progress, and the size of the village. Never health data |
+| **Hardcover**, over the internet | Books read or in progress, page and finish date | Nothing about you or your game |
+| **Your cloud**, over the internet | Your backup | Your backup |
+
+- **Urdimbre.** Pairing uses an ECDH key agreement on P-256 with a prior commitment, and a 6-digit code you compare in both apps. Messages are encrypted with AES-GCM, and the other app's name, signature and Android user are checked on every call.
+- **Cloud.** Only https, and redirects are not followed. With Nextcloud, permission is given in the browser, so the game never sees your password, and that permission is handed back when you disconnect.
+- Keys and passwords are stored encrypted on the phone and never go into a backup.
+
+## Backups are readable
+
+A backup is a text file with the whole game, the last month's daily health totals and your book titles. Anyone who can open the file can read it. Keep it somewhere you trust.
+
+## What there isn't
+
+No accounts, ads, analytics or trackers. No access to location, contacts, camera or notifications.
