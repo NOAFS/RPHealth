@@ -1,22 +1,23 @@
 # Decisiones
 
-Cada decisión del proyecto tiene un código que no cambia nunca. Hay dos apartados:
+Cada decisión del proyecto tiene un código que no cambia nunca. Hay tres apartados:
 
 - **[Tomadas por Claude, por revisar](#tomadas-por-claude-por-revisar).** Las eligió Claude al proponer o al programar, y NOAFS aún no les ha dado el visto bueno. Que no las comentara no cuenta como aceptarlas. Van de más a menos críticas.
 - **[Aceptadas](#aceptadas).** Las pidió o las aprobó NOAFS con sus palabras.
+- **[Rechazadas](#rechazadas).** Las tomó Claude y NOAFS no las quiere.
 
 Todas describen la versión 0.15.0, donde ya están aplicadas salvo que se diga lo contrario.
 
 ## Cómo se revisan
 
 1. NOAFS nombra el código: «OK a D-07», «OK de la D-27 a la D-31» o «D-12: mejor 20 de energía fija».
-2. Con el visto bueno, la decisión pasa a [Aceptadas](#aceptadas) con el mismo código y la fecha. Con un cambio, primero se cambia el juego.
+2. Con el visto bueno, la decisión pasa a [Aceptadas](#aceptadas) con el mismo código y la fecha. Con un cambio, primero se cambia el juego. Si la rechaza, pasa a [Rechazadas](#rechazadas).
 3. Una decisión nueva de Claude entra con el siguiente número libre, en el grupo que le toque por criticidad.
 
 | Criticidad | Qué significa | Cuántas |
 | --- | --- | --- |
 | [Crítica](#crítica) | No se puede deshacer después de publicar, o afecta a datos de salud, a la firma o a lo legal | 6 |
-| [Alta](#alta) | Cambia cómo se vive el juego entero, puede hacer perder datos o deja a gente fuera | 18 |
+| [Alta](#alta) | Cambia cómo se vive el juego entero, puede hacer perder datos o deja a gente fuera | 17 |
 | [Media](#media) | Reglas y números de una parte del juego. Se cambian en una versión | 23 |
 | [Baja](#baja) | Detalles de aspecto, nombres y herramientas | 12 |
 
@@ -62,16 +63,14 @@ Conviene revisarlas antes de publicar en una tienda.
 
 **D-09 · Reparto de la duración.** De 3 a 4 meses para quien se mueve mucho, de 5 a 6 con 8.000 pasos al día y de 10 a 12 con 3.000 pasos y sin deporte. Son partidas simuladas, no medidas en gente real.
 - Por qué: NOAFS fijó entre 3 meses y 1 año (A-41); cómo se reparte según la actividad lo eligió Claude.
-
-**D-10 · Si el héroe se atasca, los enemigos aflojan.** Cada día sin llegar más lejos, los del tramo pierden un 6 % de vida y ataque, hasta un 60 %.
-- Por qué: garantiza que nadie pase más de 14 días en la misma etapa en las simulaciones.
-- Alternativa: que atascarse obligue a cambiar de estrategia.
+- Estado: las cuentas cambiarán al quitar la D-10 y bajar la energía fija.
 
 **D-11 · Lo ganado no se pierde.** Stats, niveles, talentos y edificios nunca bajan. Un mal día solo frena.
 - Por qué: es un juego sobre hábitos, y castigar lo ya hecho desanima.
 
 **D-12 · Cuentas de la energía.** 32 fijas al día, más 1 por cada 100 pasos hasta 15.000. Cada combate gasta 3. Se acumula la de tres días.
 - Consecuencia: sin dar un paso, el héroe aún pelea unas 10 veces al día.
+- Estado: NOAFS ha aceptado bajar la energía fija. La cifra nueva llegará en la próxima versión y se revisará aquí.
 
 **D-13 · Cuentas del sueño.** La vida del día va del 50 % con 4 horas o menos al 100 % con 7 horas y media. Pasa por el 65 % con 5 horas y el 80 % con 6. Sin dato, 80 %. Dormir de más no suma. Hasta que llega el sueño de hoy vale el de anoche.
 - Por qué: una mala noche se nota, pero no arruina la semana, y no se castiga a quien duerme sin reloj.
@@ -260,9 +259,16 @@ Las que empiezan por A nacieron ya aceptadas. Las que empiezan por D vienen del 
 | Código | Decisión | Fecha |
 | --- | --- | --- |
 | A-41 | La historia dura entre 3 meses y 1 año, con más contenido y sensación de avance diario | 28 |
+| A-45 | El juego anima a hacer ejercicio, correr y meditar. No se hace fácil solo: si la persona se atasca, el héroe también | 28 |
 | A-42 | Clave de firma propia para el juego, creada con el script de Urdimbre adaptado | 28 |
 | A-43 | Un registro para averiguar fallos de conexión mientras el juego está en construcción | 28 |
 | A-44 | Este registro: decisiones de Claude por criticidad, que pasan a aceptadas con el visto bueno de NOAFS | 28 |
+
+## Rechazadas
+
+| Código | Decisión | Qué se hace en su lugar | Fecha |
+| --- | --- | --- | --- |
+| D-10 | Si el héroe se atascaba, los enemigos aflojaban un 6 % cada día, hasta un 60 % | Se quita en la próxima versión, por A-45. La 0.15.0 todavía lo hace | 28 |
 
 ## Sin decidir
 

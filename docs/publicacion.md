@@ -7,7 +7,7 @@ El juego no está publicado en ninguna tienda. Requisitos consultados el 28 de d
 - [ ] Elegir el nombre definitivo y comprobar que no lo usa nadie.
 - [ ] Fijar el identificador. Después de publicar no se puede cambiar ([D-01](decisiones.md#crítica)).
 - [ ] Revisar las [decisiones críticas](decisiones.md#crítica).
-- [ ] Unir la 0.15.0.
+- [x] Unir la 0.15.0.
 - [ ] Crear la clave y ponerla en GitHub, según [firma.md](firma.md), y sacar una versión firmada.
 - [ ] Jugar esa versión en un móvil real durante unos días.
 - [ ] Ficha en inglés. En `fastlane/metadata/android` solo está la española.
