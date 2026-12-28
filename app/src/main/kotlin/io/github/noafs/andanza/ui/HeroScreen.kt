@@ -104,14 +104,14 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                     ItemIcon(w)
                     Column(Modifier.weight(1f)) {
                         Text(engine.gearName(w), style = MaterialTheme.typography.bodyMedium, color = rarityColors[w.rarity])
-                        Muted("${engine.weaponKind(w)}, ${content.rarities[w.rarity].name.lowercase()}")
+                        Muted("${engine.weaponKind(w)}, ${engine.weaponWeight(s, w).label(language).lowercase()}, ${content.rarities[w.rarity].name.lowercase()}")
                         AuraNote(engine, s, w)
                         if (engine.weaponCap(s, w) < w.level) Muted(tr("Aún no le saca todo el partido: falta nivel en su zona.", "Not at its full potential yet: more levels needed in its region."))
                     }
                     if (w == now) Text(tr("En uso", "In use"), color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Muted(tr("Usa la que más conviene contra cada enemigo. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.", "Uses whichever works best against each enemy. Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them."))
+            Muted(tr("Usa la que más conviene contra cada enemigo. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.${s.enchants[Slot.ARMA]?.let { " Encanto: +$it." }.orEmpty()}", "Uses whichever works best against each enemy. Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them.${s.enchants[Slot.ARMA]?.let { " Enchantment: +$it." }.orEmpty()}"))
         }
         Card(tr("Equipo", "Gear")) {
             Slot.entries.filter { it != Slot.ARMA }.forEach { slot ->
@@ -120,14 +120,18 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                     if (item != null) ItemIcon(item)
                     Column(Modifier.weight(1f)) {
                         Text(item?.let(engine::gearName) ?: tr("Nada todavía", "Nothing yet"), style = MaterialTheme.typography.bodyMedium, color = item?.let { rarityColors[it.rarity] } ?: Palette.muted)
-                        Muted(item?.let { "${slot.label(language)}, ${content.rarities[it.rarity].name.lowercase()}" } ?: slot.label(language))
+                        Muted(item?.let { "${it.weight?.cloth(language) ?: slot.label(language)}, ${content.rarities[it.rarity].name.lowercase()}" } ?: slot.label(language))
                         if (item != null) AuraNote(engine, s, item)
                     }
-                    if (item != null) Body("+${s.temper[slot] ?: 0}")
+                    if (item != null) Column(horizontalAlignment = Alignment.End) {
+                        Body("+${s.temper[slot] ?: 0}")
+                        s.enchants[slot]?.let { Muted(tr("Encanto +$it", "Enchant +$it")) }
+                    }
                 }
             }
             Muted(tr("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.", "Equipped and forged automatically. The forging limit is now +${engine.temperCap(s)} and rises with your level."))
         }
+        WeightCard(model, s)
         UnknownCard(model, s)
         CraftsCard(model, s)
         if (s.familiars.isNotEmpty()) Card(tr("Familiares", "Familiars")) {

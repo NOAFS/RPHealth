@@ -236,7 +236,16 @@ class EngineTest {
         unique(c.heroes.map { it.id }); unique(c.zones.map { it.id }); unique(c.buildings.map { it.id })
         unique(c.familiars.map { it.id }); unique(c.missions.map { it.id })
         c.zones.forEach { z -> z.familiar?.let { f -> assertTrue(f, c.familiars.any { it.id == f }) } }
-        assertEquals(Slot.entries.toSet() - Slot.ARMA, c.gearNames.keys)
+        assertEquals(setOf(Slot.AMULETO), c.gearNames.keys)
+        for (w in Weight.entries) {
+            assertEquals(setOf(Slot.ARMADURA, Slot.BOTAS), c.armorNames.getValue(w).keys)
+            assertTrue(w in c.armor && w in c.arms)
+        }
+        unique(c.neighbors.map { it.id }); unique(c.materials.map { it.id })
+        val trades = c.buildings.mapNotNull { it.trade }
+        assertEquals("cada profesión tiene a alguien que la trae", c.buildings.filter { it.trade != null }.map { it.id }.toSet(), c.neighbors.map { it.home }.toSet())
+        assertEquals("todo lo que se gasta se recoge y al revés", trades.flatMap { it.gathers.keys }.toSet(), trades.flatMap { t -> t.recipes.flatMap { it.cost.keys } }.toSet())
+        assertEquals(c.materials.map { it.id }.toSet(), trades.flatMap { it.gathers.keys }.toSet())
         assertEquals("cada atributo se puede entrenar", Attribute.entries.toSet(), c.conversions.map { it.attribute }.toSet())
         assertFalse(c.upkeep.none { it.group == Engine.ACTIVITY_GROUP } || c.upkeep.none { it.group == Engine.REST_GROUP })
     }

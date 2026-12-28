@@ -24,9 +24,11 @@ después de publicar en una tienda.
 - **Hechizos:** cada libro terminado es un grimorio y enseña uno. Los usa cualquier héroe. Lleva pocos a la vez; elige solo o se le fijan.
 - **Objetos extraños:** parte del botín sale sin identificar. El héroe lo estudia solo; puede salir bendito o maldito. Cada maldición tiene su efecto y dura hasta que el altar la deshace.
 - **Combate a la vista:** el último combate se ve turno a turno, y la crónica resume cada uno.
+- **Peso:** armadura y botas de tela, cuero o metal, y armas ligeras, medias o pesadas. Cualquiera puede llevar cualquier peso: la tela deja lanzar más hechizos, el metal protege más y cansa.
 - **Camino con sorpresas:** trampas y secretos según su percepción, provisiones del huerto para no acampar y seis aliados que se unen al avanzar.
 - **Oficios:** suben con las etiquetas de tareas de Urdimbre (meditar, leer, tocar un instrumento...).
 - **Poblado:** crece con tu actividad o, si lo activas, con tus tareas. Sus edificios ayudan al héroe.
+- **Profesiones:** trece, cada una en su edificio. La gente que las lleva se encuentra por el camino, trabaja sola y sube de nivel. Recogen materiales y hacen equipo, provisiones, pociones, flechas y encantos.
 
 ## Cambiar el juego
 

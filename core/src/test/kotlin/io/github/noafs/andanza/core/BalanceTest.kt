@@ -38,12 +38,20 @@ class BalanceTest {
         for (hero in Content.default.heroes) assertTrue(hero.id, play(average, hero.id, 7).last() >= Content.default.rules.stagesPerZone)
     }
 
+    @Test
+    fun `ningun peso deja atras a un personaje`() {
+        for (hero in Content.default.heroes) {
+            val reached = Weight.entries.associateWith { w -> (1..3).map { play(average, hero.id, 60, w, it * 977L).last() }.average() }
+            assertTrue("${hero.id}: $reached", reached.values.min() >= reached.values.max() * 0.8)
+        }
+    }
+
     /** Etapa más lejana al acabar cada día. */
-    private fun play(day: Map<Metric, Double>, hero: String, days: Int): List<Int> {
+    private fun play(day: Map<Metric, Double>, hero: String, days: Int, wears: Weight? = null, seed: Long = 42): List<Int> {
         val engine = Engine(zoneId = ZoneOffset.UTC)
         val start = LocalDate.of(2027, 1, 1)
         fun at(d: Int, hour: Int) = start.plusDays(d.toLong()).atTime(hour, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
-        var s = engine.newGame(hero, at(0, 8), seed = 42)
+        var s = engine.wear(engine.newGame(hero, at(0, 8), seed = seed), wears)
         val stages = (0 until days).map { d ->
             val date = start.plusDays(d.toLong()).toString()
             val sleep = day.filterKeys { it == Metric.SLEEP_MIN }
@@ -52,7 +60,7 @@ class BalanceTest {
             s.bestStage
         }
         val marks = listOf(1, 3, 7, 14, 30, 60, 90, 180).filter { it <= days }.joinToString { "día $it: ${stages[it - 1]}" }
-        println("${day[Metric.STEPS]?.toInt() ?: 0} pasos, $hero: $marks | nivel ${engine.heroLevel(s)}, energía ${s.energy.toInt()}, derrotas ${s.totals.defeats}, poblado ${s.village.levels}")
+        println("${day[Metric.STEPS]?.toInt() ?: 0} pasos, $hero: $marks | nivel ${engine.heroLevel(s)}, energía ${s.energy.toInt()}, derrotas ${s.totals.defeats}, poblado ${s.village.levels}, ropa ${wears ?: "suya"} ${s.gear.mapValues { "${it.value.rarity}/${it.value.level}" }}, profesiones ${engine.trades.workers(s).map { (b, n) -> "${b.id} ${engine.trades.level(s, n, b)}" }}, almacén ${s.store.mapValues { it.value.toInt() }}, pociones ${s.potions}, flechas ${s.arrows}, encantos ${s.enchants}")
         return stages
     }
 }
