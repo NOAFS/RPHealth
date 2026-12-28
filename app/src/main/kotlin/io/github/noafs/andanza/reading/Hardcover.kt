@@ -4,9 +4,9 @@ import android.util.Log
 import io.github.noafs.andanza.BuildConfig
 import io.github.noafs.andanza.core.BookRead
 import io.github.noafs.andanza.link.Vault
+import io.github.noafs.andanza.net.http
+import io.github.noafs.andanza.net.request
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.security.GeneralSecurityException
 import kotlinx.coroutines.Dispatchers
@@ -26,37 +26,21 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 class Answer(val code: Int, val body: String)
 
-/** Lo único que habla con internet en todo el juego. */
 fun interface Web {
     @Throws(IOException::class)
     fun post(url: String, type: String, body: String, token: String?): Answer
 }
 
 object RealWeb : Web {
-    private const val TIMEOUT = 15_000
-
     override fun post(url: String, type: String, body: String, token: String?): Answer {
-        val http = URL(url).openConnection() as HttpURLConnection
-        try {
-            http.requestMethod = "POST"
-            http.connectTimeout = TIMEOUT
-            http.readTimeout = TIMEOUT
-            // Una redirección se llevaría la clave a otro sitio.
-            http.instanceFollowRedirects = false
-            http.doOutput = true
-            http.setRequestProperty("Content-Type", type)
-            http.setRequestProperty("Accept", "application/json")
-            http.setRequestProperty("User-Agent", "Andanza/${BuildConfig.VERSION_NAME}")
-            if (token != null) http.setRequestProperty("Authorization", "Bearer $token")
-            http.outputStream.use { it.write(body.encodeToByteArray()) }
-            val stream = if (http.responseCode < 400) http.inputStream else http.errorStream
-            return Answer(http.responseCode, stream?.use { it.readBytes().decodeToString() }.orEmpty())
-        } finally {
-            http.disconnect()
-        }
+        val request = request(url).header("Accept", "application/json").post(body.encodeToByteArray().toRequestBody(type.toMediaType()))
+        if (token != null) request.header("Authorization", "Bearer $token")
+        return http.newCall(request.build()).execute().use { Answer(it.code, it.body.string()) }
     }
 }
 

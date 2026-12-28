@@ -38,6 +38,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val nube = (app as AndanzaApp).cloud
     val cloud = nube.state
     val canGoBack = repository.canGoBack
+    val diary = getApplication<AndanzaApp>().diary
     val link = urdimbre.state
     val reading = hardcover.state
     val canSignInToHardcover get() = hardcover.canSignIn
@@ -149,7 +150,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun goBack() = launch { mutableAbsence.value = null; repository.goBack(); nube.forgetCopy(); refresh() }
 
     fun connectCloud(address: String, user: String, password: String) = launch { nube.connect(address, user, password) }
-    fun askNextcloud(address: String) = launch { nube.askNextcloud(address); nube.awaitPermission() }
+    fun askNextcloud(address: String, folder: String) = launch { nube.askNextcloud(address, folder); nube.awaitPermission() }
+    fun moveCloud(folder: String): Unit = launch { nube.moveTo(folder) }
     fun cancelNextcloud() = launch { nube.cancelPermission() }
     fun saveToCloud() = launch { nube.sync(force = true) }
     fun keepMine() = launch { nube.keepMine() }

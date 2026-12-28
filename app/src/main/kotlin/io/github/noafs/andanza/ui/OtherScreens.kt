@@ -9,8 +9,11 @@ import io.github.noafs.andanza.core.Language
 import io.github.noafs.andanza.language
 import io.github.noafs.andanza.tr
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +49,7 @@ import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.data.HealthConnectSource
 import io.github.noafs.andanza.data.HealthStatus
 import io.github.noafs.andanza.data.Save
+import io.github.noafs.andanza.net.Diary
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -154,6 +158,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
                 SideButton(tr("Una semana", "One week")) { model.skipHours(24 * 7) }
             }
             if (save.clockOffset > 0) Muted(tr("El reloj del juego va ${save.clockOffset / 3_600_000} horas por delante. Se corrige al empezar de nuevo.", "The game clock is ${save.clockOffset / 3_600_000} hours ahead. Starting over sets it right."))
+            DiaryPart(model.diary)
         }
         Card(tr("Privacidad", "Privacy")) { PrivacyText() }
         Card(tr("Partida", "Game")) {
@@ -168,6 +173,20 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
         confirmButton = { TextButton(onClick = { confirm = false; model.restart() }) { Text(tr("Borrar y empezar", "Delete and start")) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("Cancelar", "Cancel")) } },
     )
+}
+
+@Composable
+private fun DiaryPart(diary: Diary) {
+    val lines by diary.lines.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    Muted(tr("Registro de la conexión con tu nube: ${lines.size} líneas. Lleva horas, pasos y errores, sin direcciones, claves ni datos de salud.", "Log of the connection to your cloud: ${lines.size} lines. It holds times, steps and errors, with no addresses, keys or health data."))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SideButton(tr("Copiar registro", "Copy log"), enabled = lines.isNotEmpty()) {
+            val head = "Andanza ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.SDK_INT}, ${Build.MANUFACTURER} ${Build.MODEL}"
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Andanza", (listOf(head) + lines).joinToString("\n")))
+        }
+        SideButton(tr("Vaciar", "Clear"), enabled = lines.isNotEmpty(), onClick = diary::clear)
+    }
 }
 
 /** El mismo contenido que PRIVACY.md. Si cambia uno, hay que cambiar el otro. */

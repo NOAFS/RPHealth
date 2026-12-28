@@ -67,9 +67,12 @@ El identificador del juego en Hardcover es `HARDCOVER_CLIENT_ID`, en `app/build.
 
 ## Copia en la nube
 
-`backup/Cloud.kt` guarda un solo archivo, `andanza-partida.json`, en Nextcloud o en la carpeta WebDAV que diga la persona. Con
-Nextcloud basta la dirección: el permiso se da en el navegador ([Login Flow v2](https://docs.nextcloud.com/server/latest/developer_manual/client_apis/LoginFlow/index.html#login-flow-v2)).
-Si allí hay una partida que no subió este teléfono, pregunta cuál se queda. Junto con Hardcover, es lo único que usa internet.
+`backup/Cloud.kt` guarda un solo archivo, `andanza-partida.json`, en Nextcloud o en otro servidor WebDAV. Con Nextcloud
+basta la dirección: el permiso se da en el navegador ([Login Flow v2](https://docs.nextcloud.com/server/latest/developer_manual/client_apis/LoginFlow/index.html#login-flow-v2)).
+La copia va a la carpeta `Andanza`, salvo que se elija otra, y al cambiar de carpeta se mueve. Si allí hay una partida que no
+subió este teléfono, pregunta cuál se queda. Junto con Hardcover, es lo único que usa internet.
+
+La versión de pruebas apunta cada paso de la conexión en `diagnostico.txt`, sin direcciones ni claves. Se copia desde Ajustes.
 
 ## Compilar
 
