@@ -28,7 +28,7 @@ La versión de pruebas se instala aparte (`.pruebas`). En Ajustes trae herramien
 ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-GitHub lo pasa en cada PR y, además, prueba la conexión con Urdimbre en teléfonos virtuales con Android 11 y 14. El APK queda en la ejecución, sin zip.
+GitHub lo pasa en cada PR y, además, prueba en teléfonos virtuales con Android 11 y 14 la conexión con Urdimbre y que el APK de publicar abre y conserva la partida. El APK queda en la ejecución, sin zip.
 
 Dos pruebas vigilan el juego entero:
 
@@ -68,5 +68,6 @@ La política de privacidad está en `PRIVACY.md` y también dentro de la app (`P
 
 1. Subir `versionCode` y `versionName` en `app/build.gradle.kts`.
 2. Poner al día estos documentos y la [tabla de versiones](README.md#historia-de-las-versiones).
-3. Abrir la PR contra `main` y esperar a que GitHub la dé por buena.
-4. Para publicar, [firmarla](firma.md) después de unirla.
+3. Escribir las notas de la versión en `fastlane/metadata/android/{es-ES,en-US}/changelogs/<versionCode>.txt`. Sin ellas falla CI.
+4. Abrir la PR contra `main` y esperar a que GitHub la dé por buena.
+5. Para publicar, [firmarla](firma.md) después de unirla.
