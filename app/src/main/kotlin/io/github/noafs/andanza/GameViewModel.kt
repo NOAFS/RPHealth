@@ -20,7 +20,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val health = (app as AndanzaApp).health
     private val repository = (app as AndanzaApp).repository
     private val urdimbre = (app as AndanzaApp).link
+    private val hardcover = (app as AndanzaApp).hardcover
     val link = urdimbre.state
+    val reading = hardcover.state
+    val canSignInToHardcover get() = hardcover.canSignIn
     val engine: Engine get() = repository.engine
     val save = repository.save
     val healthError = repository.healthError.asStateFlow()
@@ -38,6 +41,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         repository.ensureLoaded()
         mutableStatus.value = runCatching { health.status() }.getOrDefault(HealthStatus.UNAVAILABLE)
         repository.sync()?.let { mutableAbsence.value = it }
+        launch { hardcover.open(); repository.syncReading() }
     }
 
     fun refreshSoon() = launch { refresh() }
@@ -60,6 +64,20 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         withContext(Dispatchers.IO) { urdimbre.disconnect() }
         repository.manage { disconnectTasks(it) }
         refresh()
+    }
+
+    fun connectHardcover() = launch { if (hardcover.signIn()) startReading() }
+    fun useHardcoverKey(key: String) = launch { if (hardcover.useKey(key)) startReading() }
+    fun cancelHardcover() = hardcover.cancel()
+    fun disconnectHardcover() = launch {
+        hardcover.disconnect()
+        repository.manage { disconnectReading(it) }
+    }
+
+    /** Con otra cuenta, o al volver a entrar, se toma nota otra vez de por dónde va cada libro. */
+    private suspend fun startReading() {
+        repository.manage { disconnectReading(it) }
+        repository.syncReading()
     }
 
     fun setSampleMode(on: Boolean) = launch { repository.setSampleMode(on); refresh() }

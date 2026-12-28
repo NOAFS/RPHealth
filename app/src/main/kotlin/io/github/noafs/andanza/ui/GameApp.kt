@@ -131,7 +131,7 @@ fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: ()
         color = if (selected) Palette.cardHigh else Palette.card,
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            SpriteImage(heroSprites.getValue(hero.id), heroTints.getValue(hero.id), Modifier.size(64.dp))
+            Portrait(hero.id, Modifier.size(68.dp, 80.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val region = content.regions.first { it.id == hero.region }
                 val first = region.talents.first()

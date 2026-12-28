@@ -15,9 +15,11 @@ android {
         applicationId = "io.github.noafs.andanza"
         minSdk = 28
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
         // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
+        // Identificador público del juego en Hardcover. Vacío: solo se puede entrar con una clave personal.
+        buildConfigField("String", "HARDCOVER_CLIENT_ID", "\"\"")
         testApplicationId = "io.github.noafs.urdimbre"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

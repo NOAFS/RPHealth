@@ -19,6 +19,7 @@ data class Place(val zone: Zone, val lap: Int, val step: Int, val isBoss: Boolea
 class Engine(val content: Content = Content.default, private val zoneId: ZoneId = ZoneId.systemDefault()) {
     private val rules = content.rules
     val talents = Talents(content)
+    val spells = Spells(content)
     private val tickMillis = rules.minutesPerFight * 60_000L
 
     fun newGame(heroId: String, now: Long, seed: Long = now): GameState {
@@ -177,6 +178,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             dodge = min(0.35, (0.03 + 0.003 * lvl(Attribute.DESTREZA)) * multiplier(s, Stat.DODGE)),
             specials = loadout(s).specials,
             edge = if (enemy == null) 1.0 else edge(s, weapon, enemy),
+            spells = spells.active(s),
+            spellEvery = rules.spellEvery,
         )
     }
 
@@ -375,6 +378,61 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth)))
         }
         return s
+    }
+
+    /**
+     * Abona lo leído desde la última vez, repartido entre los días que han pasado. La primera lectura solo toma nota de por
+     * dónde va cada libro. [real] es la fecha con la que se comparan las de los libros.
+     */
+    fun creditReading(state: GameState, books: List<BookRead>, now: Long, real: LocalDate = dateOf(now)): GameState {
+        val today = dateOf(now)
+        fun total(b: BookRead) = if (b.finishedOn != null) max(b.read, b.pages.toDouble()) else b.read
+        val since = state.library.since ?: return state.copy(
+            library = state.library.copy(since = real.toString(), lastDay = today.toString(), seen = state.library.seen + books.associate { it.id to total(it) }),
+        )
+        var fresh = 0.0
+        val seen = state.library.seen.toMutableMap()
+        for (b in books) {
+            // Un libro empezado antes de conectar y que no se había visto solo cuenta desde ahora.
+            val isOld = (b.startedOn ?: b.finishedOn ?: since) < since
+            val before = seen[b.id] ?: if (isOld) total(b) else 0.0
+            fresh += max(0.0, total(b) - before)
+            seen[b.id] = max(before, total(b))
+        }
+        val from = LocalDate.parse(state.library.lastDay ?: today.toString()).coerceIn(today.minusDays(rules.maxOfflineDays.toLong()), today)
+        val days = generateSequence(today) { it.minusDays(1) }.takeWhile { it.isAfter(from) }.toList().ifEmpty { listOf(today) }
+        val known = spells.known(state).map { it.id }.toSet()
+        val slots = spells.slots(state)
+        var s = state.copy(library = state.library.copy(seen = seen, lastDay = today.toString()))
+        if (fresh > 0) for (day in days.reversed()) {
+            val before = s.days[day.toString()]?.metrics?.get(Metric.READING_PAGES) ?: 0.0
+            val after = before + fresh / days.size
+            s = creditDay(s, DayHealth(day.toString(), mapOf(Metric.READING_PAGES to after)), day, today, now)
+            val counted = min(after, rules.pagesPerDayCap) - min(before, rules.pagesPerDayCap)
+            s = s.copy(library = s.library.copy(pages = s.library.pages + counted))
+        }
+        for (b in books) {
+            val on = b.finishedOn ?: continue
+            if (on < since || s.library.books.any { it.bookId == b.bookId }) continue
+            s = s.copy(library = s.library.copy(books = s.library.books + spells.fromBook(b, on)))
+        }
+        for (spell in spells.known(s)) if (spell.id !in known) s = s.log(now, EventKind.SPELL, "${heroName(s)} aprende un hechizo: ${spell.name}.")
+        if (spells.slots(s) > slots) s = s.log(now, EventKind.SPELL, "${heroName(s)} ya puede llevar ${spells.slots(s)} hechizos a la vez.")
+        return s
+    }
+
+    /** Lo aprendido se queda. Al volver a conectar se toma nota otra vez de por dónde va cada libro. */
+    fun disconnectReading(s: GameState) = s.copy(library = s.library.copy(since = null, lastDay = null, seen = emptyMap()))
+
+    /** Fija un hechizo o lo suelta. No pasa del límite. */
+    fun toggleSpell(s: GameState, id: String): GameState {
+        val chosen = s.library.chosen
+        val next = when {
+            id in chosen -> chosen - id
+            chosen.size < spells.slots(s) && spells.known(s).any { it.id == id } -> chosen + id
+            else -> return s
+        }
+        return s.copy(library = s.library.copy(chosen = next))
     }
 
     private fun GameState.grow(amount: Double, now: Long): GameState {

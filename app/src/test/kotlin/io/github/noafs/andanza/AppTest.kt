@@ -12,6 +12,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import io.github.noafs.andanza.core.BookSpell
+import io.github.noafs.andanza.core.SpellEffect
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,6 +27,8 @@ import org.robolectric.annotation.GraphicsMode
 
 class TestApp : AndanzaApp() {
     override fun vault() = MemoryVault()
+    override fun readingVault() = MemoryVault()
+    override fun web() = fakeHardcover
 }
 
 /** Recorre la app real de principio a fin. Las capturas quedan en app/build/capturas. */
@@ -69,6 +74,21 @@ class AppTest {
         rule.onNodeWithText("Audaz").performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
+
+        fakeHardcover.read = 100
+        rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
+        shot("6a-lectura")
+        rule.onNodeWithText("Usar esta clave").performScrollTo().performClick()
+        waitText("Conectado con Hardcover")
+        rule.waitUntil(5_000) { model.save.value!!.game!!.library.since != null }
+        assertEquals(0.0, model.save.value!!.game!!.library.pages, 0.0)
+        val today = model.today()
+        model.manage { it.copy(library = it.library.copy(pages = 520.0, books = listOf(BookSpell("7", "Libro de prueba", today, SpellEffect.WEAKEN, 0.1)))) }
+        waitText("Eco de «Libro de prueba»")
+        rule.onNodeWithContentDescription("Fijar Centella").performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.library.chosen == listOf("centella") }
+        rule.onNodeWithText("Desconectar").performScrollTo()
+        shot("6a-hechizos")
 
         rule.onNodeWithText("Talentos").performClick()
         shot("6b-talentos")

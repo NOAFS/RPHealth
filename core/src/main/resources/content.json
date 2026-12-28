@@ -37,7 +37,14 @@
     "hybridFrom": 5,
     "hybridBonus": 1.15,
     "weaponLevelBase": 6,
-    "weaponLevelPerRegion": 5
+    "weaponLevelPerRegion": 5,
+    "spellEvery": 4,
+    "spellSlots": 2,
+    "pagesPerSpellSlot": 1000,
+    "maxSpellSlots": 5,
+    "pagesPerDayCap": 200,
+    "bookSpells": {"BOLT": 1.0, "HEAL": 0.14, "SHIELD": 0.9, "WEAKEN": 0.1},
+    "bookSpellFullPages": 500
   },
   "conversions": [
     {"metric": "STEPS", "attribute": "VIGOR", "per": 100, "points": 1.0, "dailyCap": 15000},
@@ -430,5 +437,19 @@
     "ARMADURA": ["Capa de lana", "Peto de cuero", "Cota de pizarra", "Coraza templada", "Manto del confín"],
     "BOTAS": ["Alpargatas", "Botas de barro", "Botas herradas", "Botas de nieve", "Pasos del confín"],
     "AMULETO": ["Cordel con nudo", "Diente de molino", "Farol pequeño", "Copo eterno", "Estrella del confín"]
-  }
+  },
+  "spells": [
+    {"id": "ascua", "name": "Ascua", "pages": 20, "effect": "BOLT", "value": 0.35},
+    {"id": "aliento", "name": "Aliento", "pages": 75, "effect": "HEAL", "value": 0.05},
+    {"id": "velo", "name": "Velo", "pages": 150, "effect": "SHIELD", "value": 0.35},
+    {"id": "desgana", "name": "Desgana", "pages": 300, "effect": "WEAKEN", "value": 0.04},
+    {"id": "centella", "name": "Centella", "pages": 500, "effect": "BOLT", "value": 0.55},
+    {"id": "savia", "name": "Savia", "pages": 800, "effect": "HEAL", "value": 0.08},
+    {"id": "muralla", "name": "Muralla de aire", "pages": 1200, "effect": "SHIELD", "value": 0.55},
+    {"id": "mal-de-ojo", "name": "Mal de ojo", "pages": 1700, "effect": "WEAKEN", "value": 0.06},
+    {"id": "cometa", "name": "Cometa", "pages": 2300, "effect": "BOLT", "value": 0.75},
+    {"id": "manantial", "name": "Manantial", "pages": 3000, "effect": "HEAL", "value": 0.11},
+    {"id": "eclipse", "name": "Eclipse", "pages": 4000, "effect": "WEAKEN", "value": 0.08},
+    {"id": "nombre-verdadero", "name": "Nombre verdadero", "pages": 5000, "effect": "BOLT", "value": 1.0}
+  ]
 }

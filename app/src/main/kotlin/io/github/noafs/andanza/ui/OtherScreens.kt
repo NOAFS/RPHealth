@@ -44,7 +44,7 @@ import java.util.Locale
 private val stamp = DateTimeFormatter.ofPattern("EEE d MMM, H:mm", Locale.forLanguageTag("es-ES"))
 
 private fun eventColor(kind: EventKind): Color = when (kind) {
-    EventKind.STORY, EventKind.LOOT, EventKind.TALENT -> Palette.ochre
+    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL -> Palette.ochre
     EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR -> Palette.moss
     EventKind.DEFEAT -> Palette.clay
     EventKind.VILLAGE, EventKind.DUNGEON, EventKind.CAMP -> Palette.sky
@@ -75,7 +75,7 @@ fun HealthCard(status: HealthStatus, onChange: () -> Unit) {
         when (status) {
             HealthStatus.READY -> Body("Conectado. Se leen pasos, pisos, entrenamientos y sueño.")
             HealthStatus.PARTIAL -> Body("Conectado, pero sin todos los permisos. El juego usa lo que has permitido.")
-            HealthStatus.NEEDS_PERMISSION -> Body("Para que el héroe se haga fuerte con lo que caminas, entrenas y duermes, necesita leerlo de Health Connect. Nada sale del teléfono.")
+            HealthStatus.NEEDS_PERMISSION -> Body("Para que el héroe se haga fuerte con lo que caminas, entrenas y duermes, necesita leerlo de Health Connect. Esos datos no salen del teléfono.")
             HealthStatus.NEEDS_UPDATE -> Body("Hay que instalar o actualizar Health Connect.")
             HealthStatus.UNAVAILABLE -> Body("Este teléfono no tiene Health Connect. El héroe avanzará muy despacio, solo con la energía de cada día.")
         }
@@ -133,7 +133,8 @@ fun PrivacyText(modifier: Modifier = Modifier) {
         Body("Entrenamientos (tipo y duración): suben atributos y dan energía.")
         Body("Sueño (duración): da energía.")
         Body("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.")
-        Body("La app no tiene permiso de internet, así que nada sale del teléfono. No hay cuentas, anuncios ni estadísticas de uso. No escribe nada en Health Connect.")
-        Body("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado.")
+        Body("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Es lo único para lo que usa internet: pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.")
+        Body("Tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.")
+        Body("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado y Hardcover en Héroe.")
     }
 }

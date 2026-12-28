@@ -56,7 +56,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                SpriteImage(heroSprites.getValue(hero.id), heroTints.getValue(hero.id), Modifier.size(96.dp))
+                Portrait(hero.id, Modifier.size(88.dp, 104.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("${hero.name}, nivel ${engine.heroLevel(s)}", style = MaterialTheme.typography.titleMedium)
                     Body("Entrena en la zona de ${engine.talents.region(s.region).name}.")
@@ -113,6 +113,8 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             }
             Muted("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.")
         }
+        SpellsCard(model, s)
+        ReadingCard(model)
         if (s.familiars.isNotEmpty()) Card("Familiares") {
             content.familiars.filter { it.id in s.familiars }.forEach { f ->
                 val active = engine.activeFamiliar(s)?.id == f.id

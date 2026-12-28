@@ -17,7 +17,7 @@ data class Item(
 data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
@@ -115,6 +115,7 @@ data class GameState(
     /** Primer día que cuenta con tareas. Lo de antes de conectar ya se abonó con la actividad. */
     val tasksSince: String? = null,
     val levelRules: Map<String, LevelRule> = emptyMap(),
+    val library: Library = Library(),
     val days: Map<String, DayLedger> = emptyMap(),
     val totals: Totals = Totals(),
     val chronicle: List<Event> = emptyList(),

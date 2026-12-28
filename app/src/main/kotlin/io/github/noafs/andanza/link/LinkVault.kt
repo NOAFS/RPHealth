@@ -21,7 +21,7 @@ interface Vault {
 }
 
 /** Cifrado con una clave de Android Keystore que no sale del teléfono. El archivo tiene que estar fuera de las copias de seguridad. */
-class KeystoreVault(private val file: File) : Vault {
+class KeystoreVault(private val file: File, private val alias: String = "urdimbre") : Vault {
     override fun load(): String? {
         val data = try { AtomicFile(file).readFully() } catch (_: FileNotFoundException) { return null }
         if (data.size <= IV_BYTES) throw GeneralSecurityException("Archivo incompleto")
@@ -40,17 +40,17 @@ class KeystoreVault(private val file: File) : Vault {
 
     override fun clear() {
         AtomicFile(file).delete()
-        try { store().deleteEntry(ALIAS) } catch (_: GeneralSecurityException) { }
+        try { store().deleteEntry(alias) } catch (_: GeneralSecurityException) { }
     }
 
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     private fun key(create: Boolean): SecretKey {
-        (store().getKey(ALIAS, null) as SecretKey?)?.let { return it }
+        (store().getKey(alias, null) as SecretKey?)?.let { return it }
         if (!create) throw KeyStoreException("Falta la clave")
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
             init(
-                KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build(),
             )
             generateKey()
@@ -58,7 +58,6 @@ class KeystoreVault(private val file: File) : Vault {
     }
 
     private companion object {
-        const val ALIAS = "urdimbre"
         const val MODE = "AES/GCM/NoPadding"
         const val IV_BYTES = 12
     }

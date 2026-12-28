@@ -2,6 +2,7 @@ package io.github.noafs.andanza.data
 
 import android.util.AtomicFile
 import android.util.Log
+import io.github.noafs.andanza.core.BookRead
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
@@ -38,6 +39,8 @@ class GameRepository(
     private val file: File,
     private val realHealth: HealthSource,
     private val tasks: TaskSource = TaskSource { Reading.Gone },
+    /** Las lecturas de la persona, o null si no hay nada nuevo que mirar. */
+    private val books: suspend () -> List<BookRead>? = { null },
     val engine: Engine = Engine(),
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -101,6 +104,15 @@ class GameRepository(
             save.copy(game = after)
         }
         return absence
+    }
+
+    /** Va aparte de [sync] porque necesita internet, y la partida no tiene que esperar a la red. */
+    suspend fun syncReading() {
+        ensureLoaded()
+        if (mutableSave.value?.game == null) return
+        val list = books() ?: return
+        // Las fechas de los libros son las de verdad, aunque el reloj del juego esté adelantado para probar.
+        change { save -> save.copy(game = save.game?.let { engine.creditReading(it, list, now(), engine.dateOf(clock())) }) }
     }
 
     suspend fun manage(action: Engine.(GameState) -> GameState) = change { s -> s.copy(game = s.game?.let { engine.action(it) }) }

@@ -81,7 +81,7 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         val side = minOf(maxWidth, 400.dp)
         val tileWidth = 94.dp
-        val tileHeight = 80.dp
+        val tileHeight = 92.dp
         val radius = (side - tileWidth) / 2
         fun center(i: Int): Pair<Dp, Dp> {
             val angle = 2 * PI * i / content.regions.size - PI / 2
@@ -110,7 +110,7 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
                     shape = pixelCorners, color = Palette.card,
                 ) {
                     Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        SpriteImage(heroSprites.getValue(iconOf(content, r)), heroTints.getValue(iconOf(content, r)), Modifier.size(32.dp))
+                        Portrait(iconOf(content, r), Modifier.size(48.dp, 44.dp))
                         Text(r.name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         Text(
                             if (level == 0) "Sin pisar" else "Nivel $level",
