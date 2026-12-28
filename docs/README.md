@@ -4,12 +4,10 @@ Describe la versión 0.15.0. Los números del juego salen de [`content.json`](..
 
 | Documento | Para qué |
 | --- | --- |
-| [Decisiones](decisiones.md) | Qué se ha decidido, quién y por qué. Las de Claude están ordenadas por criticidad y esperan revisión |
 | [El juego](juego.md) | Todas las reglas, con sus números |
 | [Datos y conexiones](datos-y-conexiones.md) | Qué lee el juego, qué guarda y cómo habla con Urdimbre, Hardcover y la nube |
 | [Arquitectura](arquitectura.md) | Cómo está hecho el código y dónde está cada cosa |
 | [Desarrollo](desarrollo.md) | Compilar, probar y cambiar el juego |
-| [Publicación](publicacion.md) | Qué falta para Google Play y F-Droid |
 | [Firmar las versiones](firma.md) | La clave y los pasos para sacar una versión publicable |
 
 La política de privacidad es [PRIVACY.md](../PRIVACY.md).
@@ -37,4 +35,4 @@ Todas son de diciembre de 2026.
 
 ## Mantenerla al día
 
-Cada versión nueva cambia en la misma PR el documento que le toque, añade una línea a esta tabla y anota sus decisiones en [decisiones.md](decisiones.md).
+Cada versión nueva cambia en la misma PR el documento que le toque y añade una línea a esta tabla.

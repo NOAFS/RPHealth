@@ -20,8 +20,6 @@
 - [ ] La primera versión firmada, probada un tiempo en móviles reales
 - [ ] Las fichas de F-Droid y Google Play
 
-La lista detallada está en [publicacion.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/publicacion.md), y lo que sigue abierto, en [decisiones.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/decisiones.md).
-
 ## Ideas para más adelante
 
 - Ascensión de clase: cada clase podría seguir su propia línea o mezclarse con otra

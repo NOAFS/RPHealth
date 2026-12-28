@@ -20,8 +20,6 @@
 - [ ] The first signed version, tested on real phones for a while
 - [ ] F-Droid and Google Play listings
 
-The detailed list is in [publicacion.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/publicacion.md), and what is still open in [decisiones.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/decisiones.md).
-
 ## Ideas for later
 
 - Class ascension: each class could follow its own line or mix with another

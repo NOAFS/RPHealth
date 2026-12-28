@@ -17,7 +17,6 @@ Andanza is a native Android game written in Kotlin. The rules live in a pure Kot
 The detailed documentation is kept with the code, in Spanish:
 
 - [Index and version history](https://github.com/NOAFS/healthConnect-game/blob/main/docs/README.md)
-- [Decisions](https://github.com/NOAFS/healthConnect-game/blob/main/docs/decisiones.md): what was decided, by whom and why, including the ones still waiting for review
 - [All the rules, with their numbers](https://github.com/NOAFS/healthConnect-game/blob/main/docs/juego.md)
 - [Signing releases](https://github.com/NOAFS/healthConnect-game/blob/main/docs/firma.md)
 
