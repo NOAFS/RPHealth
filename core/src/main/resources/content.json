@@ -131,7 +131,7 @@
       "skill": {"id": "yunque", "name": "Golpe brutal", "effect": "BOLT", "value": 0.6}, "wears": "HEAVY"},
     {"id": "trocha", "region": "cazador", "text": "Conoce todos los atajos.", "resource": "concentracion",
       "skill": {"id": "trocha", "name": "Tiro certero", "effect": "BOLT", "value": 0.45}, "wears": "MEDIUM"},
-    {"id": "zarza", "region": "sombra", "text": "Nadie oye sus pasos.", "resource": "concentracion",
+    {"id": "zarza", "region": "picaro", "text": "Nadie oye sus pasos.", "resource": "concentracion",
       "skill": {"id": "zarza", "name": "Puñalada", "effect": "BOLT", "value": 0.45}, "wears": "MEDIUM"},
     {"id": "rocio", "region": "monje", "text": "No tiene prisa nunca.", "resource": "espiritu",
       "skill": {"id": "rocio", "name": "Palma serena", "effect": "HEAL", "value": 0.08}, "wears": "LIGHT"},
@@ -212,8 +212,8 @@
       ]
     },
     {
-      "id": "sombra",
-      "name": "Sombra",
+      "id": "picaro",
+      "name": "Pícaro",
       "text": "Golpea antes de que le vean.",
       "style": "MELEE", "weight": "LIGHT",
       "trains": "cardio",
@@ -221,20 +221,20 @@
       "weapons": ["Navaja", "Hoz afilada", "Dagas gemelas", "Estilete de ceniza", "Colmillos del confín"],
       "talents": [
         {
-          "id": "sombra-0",
+          "id": "picaro-0",
           "name": "Emboscada",
           "text": "El primer golpe de cada combate hace el doble de daño.",
           "special": {"type": "FIRST_BLOW", "value": 2.0}
         },
-        {"id": "sombra-1", "name": "Filo fino", "requires": ["sombra-0"], "effects": {"CRIT": 0.15}},
-        {"id": "sombra-2", "name": "Pies de gato", "requires": ["sombra-0"], "effects": {"DODGE": 0.15}},
-        {"id": "sombra-3", "name": "Dedos largos", "requires": ["sombra-0"], "effects": {"GOLD": 0.15}},
-        {"id": "sombra-4", "name": "Punto débil", "requires": ["sombra-1"], "effects": {"CRIT": 0.2}},
-        {"id": "sombra-5", "name": "Niebla", "requires": ["sombra-2"], "effects": {"DODGE": 0.2}},
-        {"id": "sombra-6", "name": "Botín doble", "requires": ["sombra-3"], "effects": {"LOOT": 0.2}},
-        {"id": "sombra-7", "name": "Veneno", "requires": ["sombra-4", "sombra-5"], "effects": {"ATTACK": 0.09}},
-        {"id": "sombra-8", "name": "Desaparecer", "requires": ["sombra-5", "sombra-6"], "effects": {"DODGE": 0.15, "REST": -0.1}},
-        {"id": "sombra-9", "name": "Mil cortes", "requires": ["sombra-7", "sombra-8"], "effects": {"ATTACK": 0.08, "CRIT": 0.25}}
+        {"id": "picaro-1", "name": "Filo fino", "requires": ["picaro-0"], "effects": {"CRIT": 0.15}},
+        {"id": "picaro-2", "name": "Pies de gato", "requires": ["picaro-0"], "effects": {"DODGE": 0.15}},
+        {"id": "picaro-3", "name": "Dedos largos", "requires": ["picaro-0"], "effects": {"GOLD": 0.15}},
+        {"id": "picaro-4", "name": "Punto débil", "requires": ["picaro-1"], "effects": {"CRIT": 0.2}},
+        {"id": "picaro-5", "name": "Niebla", "requires": ["picaro-2"], "effects": {"DODGE": 0.2}},
+        {"id": "picaro-6", "name": "Botín doble", "requires": ["picaro-3"], "effects": {"LOOT": 0.2}},
+        {"id": "picaro-7", "name": "Veneno", "requires": ["picaro-4", "picaro-5"], "effects": {"ATTACK": 0.09}},
+        {"id": "picaro-8", "name": "Desaparecer", "requires": ["picaro-5", "picaro-6"], "effects": {"DODGE": 0.15, "REST": -0.1}},
+        {"id": "picaro-9", "name": "Mil cortes", "requires": ["picaro-7", "picaro-8"], "effects": {"ATTACK": 0.08, "CRIT": 0.25}}
       ]
     },
     {
@@ -454,7 +454,7 @@
       "sky": "#2F3358",
       "ground": "#23264A",
       "monsters": [
-        {"name": "Sombra de caminante", "sprite": "knight", "attack": 1.1, "style": "MELEE"},
+        {"name": "Espectro de caminante", "sprite": "knight", "attack": 1.1, "style": "MELEE"},
         {"name": "Estrella caída", "sprite": "slime", "hp": 1.1, "attack": 1.1, "style": "MAGIC"},
         {"name": "Serpiente del borde", "sprite": "dragon", "attack": 1.1, "defense": 1.2, "style": "RANGED"}
       ],
@@ -474,7 +474,7 @@
     {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04,
       "trade": {"name": "Herrero", "text": "Hace armaduras y botas de metal, espadas, hachas y dagas.", "recipes": [
         {"makes": "ARMOR", "weight": "HEAVY", "work": 8, "cost": {"mineral": 8, "madera": 2}},
-        {"makes": "WEAPON", "regions": ["guardian", "barbaro", "sombra"], "work": 8, "cost": {"mineral": 6, "madera": 3}}
+        {"makes": "WEAPON", "regions": ["guardian", "barbaro", "picaro"], "work": 8, "cost": {"mineral": 6, "madera": 3}}
       ]}},
     {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06,
       "trade": {"name": "Cocinero", "text": "Con pescado y grano prepara provisiones.", "recipes": [

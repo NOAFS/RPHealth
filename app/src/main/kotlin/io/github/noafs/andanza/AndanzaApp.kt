@@ -26,7 +26,7 @@ open class AndanzaApp : Application() {
     val hardcover by lazy { Hardcover(readingVault(), web()) }
     val repository by lazy { GameRepository(File(filesDir, "partida.json"), health, tasks = { link.readDays() }, books = { hardcover.read() }, firstEngine = Engine(Content.of(language))) }
 
-    val cloud by lazy { Cloud(cloudVault(), dav(), current = { repository.ensureLoaded(); repository.save.value }, read = { Backup.read(it, repository.engine) }) }
+    val cloud by lazy { Cloud(cloudVault(), dav(), web(), current = { repository.ensureLoaded(); repository.save.value }, read = { Backup.read(it, repository.engine) }) }
 
     override fun onCreate() {
         super.onCreate()

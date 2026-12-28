@@ -27,6 +27,7 @@ import io.github.noafs.andanza.core.Item
 import io.github.noafs.andanza.core.Slot
 import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.core.Weight
+import io.github.noafs.andanza.reading.Web
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,13 +35,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 class TestApp : AndanzaApp() {
     override fun vault() = MemoryVault()
     override fun readingVault() = MemoryVault()
-    override fun web() = fakeHardcover
+    override fun web() = Web { url, type, body, token -> (if ("/login/v2" in url) fakeNextcloud else fakeHardcover).post(url, type, body, token) }
     override fun cloudVault() = cloudSecret
     override fun dav() = fakeCloud
 }
@@ -68,7 +70,7 @@ class AppTest {
         shot("0-idioma")
         rule.onNodeWithText("Español").performClick()
         waitText("¿Quién se pone en camino?")
-        rule.onNodeWithText("Sombra").performScrollTo().performClick()
+        rule.onNodeWithText("Pícaro").performScrollTo().performClick()
         rule.onNodeWithText("Empezar").assertIsNotEnabled()
         rule.onNodeWithText("Nombre").performTextInput("Maite")
         shot("1-elegir")
@@ -102,7 +104,7 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
 
-        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "sombra")), appraisal = Appraisal(100.0, 20.0)) }
+        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "picaro")), appraisal = Appraisal(100.0, 20.0)) }
         rule.waitUntil(5_000) { model.save.value!!.game!!.unknown.size == 2 }
         rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performScrollTo()
         shot("5b-extranos")
@@ -229,10 +231,18 @@ class AppTest {
         assertEquals(Look(), chosenLook.value)
 
         fakeCloud.reset("https://casa.example/remote.php/webdav/")
-        rule.onNodeWithText("Dirección").performScrollTo().performTextInput("casa.example")
-        rule.onNodeWithText("Usuario").performScrollTo().performTextInput("maite")
-        rule.onNodeWithText("Contraseña de aplicación").performScrollTo().performTextInput("secreta")
-        rule.onNodeWithText("Conectar la nube").performScrollTo().performClick()
+        fakeNextcloud.reset()
+        fakeNextcloud.pending = Int.MAX_VALUE
+        rule.onNodeWithText("Dirección de tu Nextcloud").performScrollTo().performTextInput("casa.example")
+        rule.onNodeWithText("Uso otro servidor WebDAV").performScrollTo()
+        shot("10c-nextcloud")
+        rule.onNodeWithText("Conectar con Nextcloud").performScrollTo().performClick()
+        waitText("Da permiso a Andanza")
+        rule.waitForIdle()
+        assertEquals("https://casa.example/login/v2/flow/xyz?x=1", shadowOf(rule.activity).nextStartedActivity.dataString)
+        rule.onNodeWithText("Abrir el navegador").performScrollTo()
+        shot("10d-permiso")
+        fakeNextcloud.pending = 0
         waitText("Última copia")
         rule.onNodeWithText("Guardar ahora").performScrollTo()
         shot("10a-nube")

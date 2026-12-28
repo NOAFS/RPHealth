@@ -1,5 +1,8 @@
 package io.github.noafs.andanza.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import io.github.noafs.andanza.tr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,12 +16,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -87,10 +92,23 @@ private fun FileCard(model: GameViewModel, hasGame: Boolean) {
 @Composable
 private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
     val state by model.cloud.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    fun open(page: String) = try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page))) } catch (_: ActivityNotFoundException) { }
+    // El navegador se abre solo una vez, justo después de pedirlo.
+    var asked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state) {
+        val now = state
+        if (asked && now is CloudState.Waiting) { asked = false; open(now.page) }
+    }
     Card(tr("Copia en tu nube", "Copy in your cloud")) {
         when (val now = state) {
-            is CloudState.Off -> CloudForm(model, hasGame, now.problem)
+            is CloudState.Off -> CloudForm(model, hasGame, now.problem) { asked = true; model.askNextcloud(it) }
             CloudState.Busy -> Body(tr("Probando la conexión...", "Checking the connection..."))
+            is CloudState.Waiting -> {
+                Body(tr("Da permiso a Andanza en la página de tu Nextcloud que se ha abierto en el navegador y vuelve aquí.", "Give Andanza access on the page of your Nextcloud that opened in the browser, then come back here."))
+                MainButton(tr("Abrir el navegador", "Open the browser")) { open(now.page) }
+                LinkButton(tr("Cancelar", "Cancel"), model::cancelNextcloud)
+            }
             is CloudState.Choosing -> {
                 Body(tr("En tu nube hay otra partida:", "There is another game in your cloud:"))
                 Body(summary(model.engine, now.found))
@@ -113,18 +131,27 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
 }
 
 @Composable
-private fun CloudForm(model: GameViewModel, hasGame: Boolean, problem: CloudProblem?) {
+private fun CloudForm(model: GameViewModel, hasGame: Boolean, problem: CloudProblem?, onNextcloud: (String) -> Unit) {
+    var other by rememberSaveable { mutableStateOf(false) }
     var address by rememberSaveable { mutableStateOf("") }
     var user by rememberSaveable { mutableStateOf("") }
     // La contraseña no se guarda con el estado de la pantalla, que Android escribe fuera del juego.
     var password by remember { mutableStateOf("") }
     problem?.let { Problem(if (it == CloudProblem.NOT_FOUND && !hasGame) tr("No hay ninguna partida guardada en esa dirección.", "There is no saved game at that address.") else problemText(it)) }
-    Body(tr("Con Nextcloud basta la dirección de su web. Con otro servidor WebDAV, pon la de la carpeta.", "With Nextcloud, the address of its website is enough. With another WebDAV server, enter the folder's address."))
-    Field(address, tr("Dirección", "Address"), KeyboardType.Uri) { address = it }
-    Field(user, tr("Usuario", "User"), KeyboardType.Email) { user = it }
-    Field(password, tr("Contraseña de aplicación", "App password"), KeyboardType.Password) { password = it }
-    MainButton(tr("Conectar la nube", "Connect the cloud"), enabled = address.isNotBlank() && user.isNotBlank() && password.isNotBlank()) { model.connectCloud(address, user, password) }
-    Muted(tr("En Nextcloud, la contraseña de aplicación se crea en Ajustes, Seguridad. La copia lleva la partida entera, también tus totales diarios de salud del último mes, y va directa a tu servidor.", "In Nextcloud, app passwords are created in Settings, Security. The copy holds the whole game, including your daily health totals from the last month, and goes straight to your server."))
+    if (other) {
+        Body(tr("Pon la dirección de una carpeta de tu servidor WebDAV.", "Enter the address of a folder on your WebDAV server."))
+        Field(address, tr("Dirección de la carpeta", "Folder address"), KeyboardType.Uri) { address = it }
+        Field(user, tr("Usuario", "User"), KeyboardType.Email) { user = it }
+        Field(password, tr("Contraseña", "Password"), KeyboardType.Password) { password = it }
+        MainButton(tr("Conectar la nube", "Connect the cloud"), enabled = address.isNotBlank() && user.isNotBlank() && password.isNotBlank()) { model.connectCloud(address, user, password) }
+        LinkButton(tr("Tengo Nextcloud", "I have Nextcloud")) { other = false }
+    } else {
+        Body(tr("Pon la dirección de tu Nextcloud y da permiso en el navegador. El juego no ve tu contraseña.", "Enter the address of your Nextcloud and give access in the browser. The game never sees your password."))
+        Field(address, tr("Dirección de tu Nextcloud", "Address of your Nextcloud"), KeyboardType.Uri) { address = it }
+        MainButton(tr("Conectar con Nextcloud", "Connect to Nextcloud"), enabled = address.isNotBlank()) { onNextcloud(address) }
+        LinkButton(tr("Uso otro servidor WebDAV", "I use another WebDAV server")) { other = true }
+    }
+    Muted(tr("La copia lleva la partida entera, también tus totales diarios de salud del último mes, y va directa a tu servidor.", "The copy holds the whole game, including your daily health totals from the last month, and goes straight to your server."))
 }
 
 @Composable
@@ -149,4 +176,6 @@ private fun problemText(p: CloudProblem) = when (p) {
     CloudProblem.TOO_NEW -> tooNew()
     CloudProblem.LATER -> tr("Tu servidor no puede contestar ahora. Se probará más tarde.", "Your server can't answer right now. It will try again later.")
     CloudProblem.LOST_KEY -> tr("Este teléfono ya no puede leer la contraseña guardada. Desconecta y conecta otra vez.", "This phone can no longer read the saved password. Disconnect and connect again.")
+    CloudProblem.NOT_NEXTCLOUD -> tr("En esa dirección no contesta un Nextcloud. Revísala o usa la opción de otro servidor WebDAV.", "No Nextcloud answers at that address. Check it or use the option for another WebDAV server.")
+    CloudProblem.EXPIRED -> tr("El permiso ha caducado sin aceptarse. Vuelve a conectar.", "The request expired before it was accepted. Connect again.")
 }

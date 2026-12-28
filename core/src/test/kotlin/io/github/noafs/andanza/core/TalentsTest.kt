@@ -42,12 +42,12 @@ class TalentsTest {
 
     @Test
     fun `va hacia la meta por el camino mas corto y luego la quita`() {
-        var s = engine.aimFor(game(), "sombra-7", start)
-        assertEquals("sombra", s.region)
-        val path = talents.pathTo("sombra-7", setOf("sombra-0")).map { it.id }
-        assertEquals("sombra-7", path.last())
+        var s = engine.aimFor(game(), "picaro-7", start)
+        assertEquals("picaro", s.region)
+        val path = talents.pathTo("picaro-7", setOf("picaro-0")).map { it.id }
+        assertEquals("picaro-7", path.last())
         s = s.train(1 + path.size)
-        assertEquals(listOf("sombra-0") + path, s.regions.getValue("sombra").learned)
+        assertEquals(listOf("picaro-0") + path, s.regions.getValue("picaro").learned)
         assertNull(s.goal)
     }
 
@@ -87,7 +87,7 @@ class TalentsTest {
     @Test
     fun `cada zona rinde mas con lo suyo`() {
         val best = mapOf(
-            "guardian" to Metric.STEPS, "barbaro" to Metric.STRENGTH_MIN, "cazador" to Metric.FLOORS, "sombra" to Metric.CARDIO_MIN,
+            "guardian" to Metric.STEPS, "barbaro" to Metric.STRENGTH_MIN, "cazador" to Metric.FLOORS, "picaro" to Metric.CARDIO_MIN,
             "monje" to Metric.SLEEP_MIN, "druida" to Metric.VARIETY, "arcanista" to Metric.READING_PAGES, "nigromante" to Metric.STREAK,
         )
         for ((id, metric) in best) {
@@ -131,14 +131,38 @@ class TalentsTest {
             "attributePoints":{"VIGOR":900.0,"FUERZA":300.0},"stage":12,"checkpoint":10,"bestStage":14,"gold":50,
             "gear":{"ARMA":{"slot":"ARMA","rarity":3,"level":7},"BOTAS":{"slot":"BOTAS","rarity":1,"level":4}},"temper":{"ARMA":4}}"""
         val s = engine.migrate(Json.decodeFromString(GameState.serializer(), old))
-        assertEquals("sombra", s.region)
-        assertTrue(talents.level(s, "sombra") > 1)
-        assertEquals(talents.level(s, "sombra"), s.regions.getValue("sombra").learned.size)
-        assertEquals(Item(Slot.ARMA, 3, 7, "sombra"), s.weapons["sombra"])
+        assertEquals("picaro", s.region)
+        assertTrue(talents.level(s, "picaro") > 1)
+        assertEquals(talents.level(s, "picaro"), s.regions.getValue("picaro").learned.size)
+        assertEquals(Item(Slot.ARMA, 3, 7, "picaro"), s.weapons["picaro"])
         assertEquals(setOf(Slot.BOTAS), s.gear.keys)
         assertEquals(12, s.stage)
         assertEquals(s, engine.migrate(s))
         engine.advance(s, start + 86_400_000)
+    }
+
+    @Test
+    fun `una partida con una zona que ya no existe se abre y conserva lo demas`() {
+        fun arm(region: String, level: Int, second: String? = null) = Item(Slot.ARMA, 1, level, region, second)
+        val s = engine.newGame("zarza", start, seed = 1).train(4).copy(
+            version = 4, stage = 9, gold = 70, region = "antigua", goal = "antigua-7",
+            regions = mapOf("antigua" to RegionProgress(900.0, listOf("antigua-0", "antigua-1")), "monje" to RegionProgress(50.0, listOf("monje-0"))),
+            builds = listOf(Build("Mía", listOf("antigua-1", "monje-0"))), activeBuild = 0,
+            weapons = mapOf("antigua" to arm("antigua", 9), "monje" to arm("monje", 5, "antigua")), unknown = listOf(arm("antigua", 6)),
+        )
+        val now = engine.migrate(s)
+        assertEquals("picaro", now.region)
+        assertNull(now.goal)
+        assertEquals(mapOf("monje" to s.regions.getValue("monje"), "picaro" to RegionProgress(0.0, listOf("picaro-0"))), now.regions)
+        assertEquals(listOf("monje-0"), now.build()!!.talents)
+        assertEquals(mapOf("picaro" to arm("picaro", 9), "monje" to arm("monje", 5)), now.weapons)
+        assertEquals(listOf(arm("picaro", 6)), now.unknown)
+        assertEquals(s.attributePoints to 70L, now.attributePoints to now.gold)
+        assertEquals(now, engine.migrate(now))
+        engine.advance(now, start + 86_400_000)
+        // Quien nunca pisó esa zona no nota nada.
+        val other = engine.newGame("roble", start, seed = 1).train(4).copy(version = 4)
+        assertEquals(other.copy(version = GameState.VERSION), engine.migrate(other))
     }
 
     @Test
