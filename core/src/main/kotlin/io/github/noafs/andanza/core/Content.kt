@@ -25,6 +25,12 @@ enum class Stat {
 
     /** Lo deprisa que se va una maldición. */
     CURSE,
+
+    /** Provisiones que da el huerto cada día. */
+    PROVISIONS,
+
+    /** Ver trampas y encontrar secretos. */
+    PERCEPTION,
 }
 
 /** Talentos con efecto propio en combate. value es su fuerza. */
@@ -126,7 +132,7 @@ data class Zone(
 @Serializable
 data class Familiar(val id: String, val name: String, val text: String, val stat: Stat, val perLevel: Double)
 
-/** [perLevel] se suma por nivel; en DAILY_ENERGY es energía al día, en el resto fracción del multiplicador. */
+/** [perLevel] se suma por nivel; en DAILY_ENERGY y PROVISIONS es cantidad al día, en el resto fracción del multiplicador. */
 @Serializable
 data class Building(val id: String, val name: String, val text: String, val stat: Stat, val perLevel: Double)
 
@@ -144,6 +150,13 @@ data class Craft(
     val stat: Stat? = null,
     val perLevel: Double = 0.0,
 )
+
+/**
+ * Alguien que se une al llegar por primera vez a [stage] y pelea al lado del héroe: pega [blow] veces su ataque cada turno,
+ * algo más con cada nivel, y suma [perLevel] a [stat]. Va aparte del familiar.
+ */
+@Serializable
+data class Ally(val id: String, val name: String, val text: String, val stage: Int, val blow: Double, val stat: Stat, val perLevel: Double)
 
 @Serializable
 data class Mission(val id: String, val text: String, val metric: Metric, val target: Double, val gold: Int, val iron: Int)
@@ -214,6 +227,17 @@ data class Rules(
     val cursedPower: Double,
     /** Días que dura una maldición sin altar. */
     val curseDays: Double,
+    /** Energía que da cada provisión, y cuántas caben sin huerto y por cada nivel del huerto. */
+    val provisionEnergy: Double,
+    val provisionBag: Int,
+    val provisionBagPerLevel: Int,
+    val trapChance: Double,
+    /** Parte de la vida que quita una trampa. Nunca tumba al héroe. */
+    val trapDamage: Double,
+    val secretChance: Double,
+    val allyCurveBase: Double,
+    val allyCurvePower: Double,
+    val allyBlowPerLevel: Double,
 )
 
 @Serializable
@@ -232,6 +256,9 @@ data class Content(
     val gearNames: Map<Slot, List<String>>,
     val spells: List<Spell>,
     val crafts: List<Craft>,
+    val allies: List<Ally>,
+    val traps: List<String>,
+    val secrets: List<String>,
 ) {
     fun hero(id: String) = heroes.firstOrNull { it.id == id } ?: heroes.first()
 

@@ -131,6 +131,7 @@ private fun NowCard(engine: Engine, s: GameState) {
         val cap = engine.energyCap(s)
         val fights = floor(s.energy / engine.energyPerFight(s)).toInt()
         Bar("Energía", "${number(s.energy)} / ${number(cap)}", s.energy / cap, Palette.ochre, when (fights) { 0 -> "No da para otro combate."; 1 -> "Da para 1 combate."; else -> "Da para $fights combates." })
+        Muted("Provisiones: ${number(s.provisions)} de ${engine.provisionsMax(s)}. Come una, de ${number(engine.content.rules.provisionEnergy)} de energía, antes de tener que acampar.")
         Muted("${number(s.gold)} de oro, ${number(s.iron)} de hierro. Se gastan solos en la forja.")
     }
 }

@@ -1,5 +1,6 @@
 package io.github.noafs.andanza.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.noafs.andanza.GameViewModel
 import io.github.noafs.andanza.core.Attribute
@@ -80,6 +83,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             StatRow("Ataque", number(f.attack))
             StatRow("Defensa", number(f.defense))
             StatRow("Golpe crítico", "${(f.crit * 100).roundToInt()} %")
+            StatRow("Percepción", "${(engine.perception(s) * 100).roundToInt()} %")
             StatRow("Esquiva", "${(f.dodge * 100).roundToInt()} %")
         }
         Card("Armas") {
@@ -129,6 +133,21 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                     }
                     if (active) Text("Contigo", color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
                     else TextButton(onClick = { model.manage { it.copy(familiarChoice = f.id) } }) { Text("Llevar") }
+                }
+            }
+        }
+        if (s.allies.isNotEmpty()) Card("Aliados") {
+            Muted("Pelean a su lado y suben ganando combates. Va uno cada vez, además del familiar.")
+            content.allies.filter { it.id in s.allies }.forEach { a ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SpriteImage(allySprites.getValue(a.id), allyTints.getValue(a.id), Modifier.background(Palette.backdrop, pixelCorners).padding(4.dp).size(44.dp, 52.dp))
+                    Column(Modifier.weight(1f)) {
+                        val level = engine.allyLevel(s.allies.getValue(a.id))
+                        Body("${a.name}, nivel $level")
+                        Muted("${a.text} ${statName(a.stat).replaceFirstChar { it.uppercase() }} ${percent(a.perLevel * level)}.")
+                    }
+                    if (engine.activeAlly(s) == a) Text("Contigo", color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
+                    else TextButton(onClick = { model.manage { it.copy(allyChoice = a.id) } }, Modifier.semantics { contentDescription = "Llevar a ${a.name}" }) { Text("Llevar") }
                 }
             }
         }

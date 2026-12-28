@@ -30,6 +30,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return GameState(
             startDate = today, lastTick = now, lastDate = today, rng = seed, heroId = hero.id,
             energy = rules.baseDailyEnergy,
+            provisions = 1.0,
             days = mapOf(today to DayLedger()),
         ).let { talents.goTo(it, hero.region).first }.log(now, EventKind.STORY, "${hero.name} se pone en camino. ${first.intro}")
     }
@@ -88,6 +89,20 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return content.familiars.firstOrNull { it.id == chosen }
     }
 
+    fun activeAlly(s: GameState): Ally? {
+        val chosen = s.allyChoice?.takeIf { it in s.allies } ?: s.allies.maxByOrNull { it.value }?.key
+        return content.allies.firstOrNull { it.id == chosen }
+    }
+
+    fun allyLevel(wins: Double): Int = 1 + ((wins / rules.allyCurveBase).pow(1 / rules.allyCurvePower) + 1e-9).toInt()
+
+    /** Probabilidad de ver una trampa a tiempo o de dar con un secreto. */
+    fun perception(s: GameState): Double = min(0.95, (0.25 + 0.012 * attributeLevel(s, Attribute.DESTREZA)) * multiplier(s, Stat.PERCEPTION))
+
+    /** Provisiones que da el huerto cada día, y las que caben en la bolsa. */
+    fun provisionsPerDay(s: GameState): Double = content.buildings.filter { it.stat == Stat.PROVISIONS }.sumOf { it.perLevel * (s.village.levels[it.id] ?: 0) }
+    fun provisionsMax(s: GameState): Int = rules.provisionBag + rules.provisionBagPerLevel * content.buildings.filter { it.stat == Stat.PROVISIONS }.sumOf { s.village.levels[it.id] ?: 0 }
+
     fun familiarLevel(points: Double): Int = 1 + (points / 100).pow(0.6).toInt()
 
     fun buildingCost(level: Int): Double = rules.buildingCost * (level + 1)
@@ -119,6 +134,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         content.buildings.filter { it.stat == stat && stat != Stat.DAILY_ENERGY }.forEach { b ->
             m *= bonus(b.perLevel * (s.village.levels[b.id] ?: 0))
         }
+        activeAlly(s)?.takeIf { it.stat == stat }?.let { m *= bonus(it.perLevel * allyLevel(s.allies.getValue(it.id))) }
         for (c in content.crafts) if (c.stat == stat) m *= bonus(c.perLevel * craftLevel(s, c.id))
         m *= when (s.stance) {
             Stance.PRUDENTE -> if (stat == Stat.DEFENSE) 1.2 else if (stat == Stat.ATTACK) 0.88 else 1.0
@@ -189,6 +205,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             dodge = min(0.35, (0.03 + 0.003 * lvl(Attribute.DESTREZA)) * multiplier(s, Stat.DODGE)),
             specials = loadout(s).specials,
             edge = if (enemy == null) 1.0 else edge(s, weapon, enemy),
+            ally = activeAlly(s)?.let { it.blow + rules.allyBlowPerLevel * (allyLevel(s.allies.getValue(it.id)) - 1) } ?: 0.0,
             spells = spells.active(s),
             spellEvery = rules.spellEvery,
         )
@@ -565,6 +582,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
                 lastDate = key,
                 days = if (key in s.days) s.days else s.days + (key to DayLedger()),
                 energy = min(max(s.energy, energyCap(s)), s.energy + baseEnergy(s)),
+                provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + provisionsPerDay(s)),
             )
         }
         val keep = today.minusDays(KEEP_DAYS).toString()
@@ -586,6 +604,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         }
 
         val cost = energyPerFight(s)
+        // Antes de acampar, come algo del huerto.
+        if (s.energy < cost && s.provisions >= 1) s = s.copy(provisions = s.provisions - 1, energy = s.energy + rules.provisionEnergy)
         if (s.energy < cost) {
             val healed = min(1.0, s.hpFraction + rules.healBetweenFights * multiplier(s, Stat.HEAL))
             if (s.status != HeroStatus.CAMPING) {
@@ -618,9 +638,16 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             s = drop(s, stage, if (here.isBoss) 1 else 0, time, rng)
         }
 
+        activeAlly(s)?.let { s = s.copy(allies = s.allies + (it.id to s.allies.getValue(it.id) + 1)) }
+        s = explore(s, stage, time, rng)
+
         val next = stage + 1
         val firstTime = next > s.bestStage
         if (firstTime) s = s.copy(bestStage = next)
+        // Se mira lo ya recorrido para que las partidas empezadas antes también los encuentren.
+        for (a in content.allies) if (a.stage <= s.bestStage && a.id !in s.allies) {
+            s = s.copy(allies = s.allies + (a.id to 0.0)).log(time, EventKind.ALLY, "${a.name} se une al grupo. ${a.text}")
+        }
         if (next % rules.checkpointEvery == 0 && next > s.checkpoint) s = s.copy(checkpoint = next)
 
         if (here.isBoss && firstTime) {
@@ -634,6 +661,29 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             s = s.log(time, EventKind.STORY, if (entered.lap == 0) "${entered.zone.name}. ${entered.zone.intro}" else "El camino vuelve a ${zoneName(next)}, más peligroso que antes.")
         }
         return s
+    }
+
+    /** Entre combate y combate puede haber una trampa o algo escondido. */
+    private fun explore(state: GameState, stage: Int, time: Long, rng: Rng): GameState {
+        val roll = rng.nextDouble()
+        if (roll >= rules.trapChance + rules.secretChance) return state
+        val sees = rng.nextDouble() < perception(state)
+        if (roll < rules.trapChance) {
+            val trap = content.traps[rng.nextInt(content.traps.size)]
+            if (!sees) {
+                val left = max(min(state.hpFraction, 0.1), state.hpFraction - rules.trapDamage)
+                return state.copy(hpFraction = left).log(time, EventKind.TRAP, "${heroName(state)} no ve $trap y sale con unos cuantos golpes.")
+            }
+            val iron = 1L + stage / 15
+            return state.copy(iron = state.iron + iron, totals = state.totals.copy(traps = state.totals.traps + 1))
+                .log(time, EventKind.TRAP, "${heroName(state)} ve a tiempo $trap y aprovecha el hierro.")
+        }
+        // Un secreto que no se encuentra no deja rastro.
+        if (!sees) return state
+        val gold = ((10 + stage * 1.5) * multiplier(state, Stat.GOLD)).roundToLong()
+        val found = state.copy(gold = state.gold + gold, totals = state.totals.copy(secrets = state.totals.secrets + 1, goldEarned = state.totals.goldEarned + gold))
+            .log(time, EventKind.SECRET, "Un secreto: ${content.secrets[rng.nextInt(content.secrets.size)]}. +$gold de oro y algo más.")
+        return drop(found, stage, 1, time, rng)
     }
 
     private fun defeat(state: GameState, time: Long, monster: String): GameState {
@@ -855,6 +905,6 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         const val REST_GROUP = "descanso"
         private const val KEEP_DAYS = 35L
         private const val MAX_EVENTS = 150
-        private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH)
+        private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP)
     }
 }

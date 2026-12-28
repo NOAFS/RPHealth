@@ -88,8 +88,9 @@ fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) 
         0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "paso",
     )
     val hero = engine.content.hero(s.heroId).name
+    val group = listOfNotNull(hero, engine.activeAlly(s)?.name?.substringBefore(',')).joinToString(" y ")
     val description = when (s.status) {
-        HeroStatus.FIGHTING -> "$hero frente a ${monster.name} en ${place.zone.name}"
+        HeroStatus.FIGHTING -> "$group frente a ${monster.name} en ${place.zone.name}"
         HeroStatus.RESTING -> "$hero se recupera junto al fuego en ${place.zone.name}"
         HeroStatus.CAMPING -> "$hero acampa en ${place.zone.name} a la espera de energía"
     }
@@ -104,18 +105,24 @@ fun AdventureScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) 
         val hop = if (beat > 0.5f) pixel else 0f
         val heroSprite = heroSprites[s.heroId] ?: heroSprites.values.first()
         val heroTint = heroTints[s.heroId] ?: heroTints.values.first()
-        val heroX = if (fighting) size.width * 0.2f else size.width * 0.28f
+        val ally = engine.activeAlly(s)
+        val heroX = if (fighting) size.width * (if (ally == null) 0.2f else 0.36f) else size.width * (if (ally == null) 0.28f else 0.36f)
         sprite(heroSprite, heroTint, Offset(heroX, feet - heroSprite.height * pixel - if (fighting) hop else 0f), pixel)
+        val allySprite = ally?.let { allySprites[it.id] }
+        // El aliado salta a contratiempo para que no parezcan uno solo.
+        val allyX = heroX - (allySprite?.let { it.width + 1 } ?: 0) * pixel
+        if (allySprite != null) sprite(allySprite, allyTints.getValue(ally.id), Offset(allyX, feet - allySprite.height * pixel - if (fighting) pixel - hop else 0f), pixel)
         engine.activeFamiliar(s)?.let { f ->
-            familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(heroX - (it.width + 1) * pixel, feet - it.height * pixel + pixel * 2), pixel, flip = true) }
+            familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(allyX - (it.width + 1) * pixel, feet - it.height * pixel + pixel * 2), pixel, flip = true) }
         }
         if (fighting) {
             val m = monsterSprites[monster.sprite] ?: monsterSprites.values.first()
             val scale = if (place.isBoss) pixel * 2 else pixel
             sprite(m, monsterTints[(s.stage / 10 + s.stage % 10) % monsterTints.size], Offset(size.width * (if (place.isBoss) 0.94f else 0.84f) - m.width * scale, feet - m.height * scale - (pixel - hop)), scale)
         } else {
-            glow(Offset(size.width * 0.64f, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)
-            sprite(campfire, plainTint, Offset(size.width * 0.64f - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
+            val fireX = size.width * if (ally == null) 0.64f else 0.76f
+            glow(Offset(fireX, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)
+            sprite(campfire, plainTint, Offset(fireX - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
         }
     }
 }

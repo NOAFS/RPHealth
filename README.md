@@ -19,6 +19,7 @@ después de publicar en una tienda.
 - **Solo:** equipo, forja, familiares, encargos y la bajada diaria a la Sima se resuelven sin tocar nada.
 - **Hechizos:** se aprenden leyendo y los usa cualquier héroe. Lleva pocos a la vez; elige solo o se le fijan.
 - **Objetos extraños:** parte del botín sale sin identificar. El héroe lo estudia solo; puede salir bendito o maldito, y el altar quita maldiciones.
+- **Camino con sorpresas:** trampas y secretos según su percepción, provisiones del huerto para no acampar y seis aliados que se unen al avanzar.
 - **Oficios:** suben con las etiquetas de tareas de Urdimbre (meditar, leer, tocar un instrumento...).
 - **Poblado:** crece con tu actividad o, si lo activas, con tus tareas. Sus edificios ayudan al héroe.
 

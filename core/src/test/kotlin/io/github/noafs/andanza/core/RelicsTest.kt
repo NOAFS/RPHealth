@@ -11,7 +11,7 @@ class RelicsTest {
     private val day0 = LocalDate.of(2027, 1, 10)
     private val start = day0.atTime(8, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
     private val hour = 3_600_000L
-    private fun game() = engine.newGame("roble", start, seed = 7).copy(energy = 0.0)
+    private fun game() = engine.newGame("roble", start, seed = 7).copy(energy = 0.0, provisions = 0.0)
     private fun boots(aura: Aura, level: Int = 20) = Item(Slot.BOTAS, 0, level, aura = aura)
 
     @Test
