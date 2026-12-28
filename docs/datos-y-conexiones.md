@@ -36,15 +36,35 @@ Lee los libros leídos y empezados, la página y la fecha de fin. No envía nada
 
 ## Copia de la partida
 
-En un archivo, o en Nextcloud u otro servidor WebDAV. **Es un texto legible con la partida entera**, los totales de salud del último mes y los títulos de los libros. Quien abra ese archivo puede verlos.
+En un archivo, o en Nextcloud u otro servidor WebDAV. Lleva la partida entera, los totales de salud del último mes y los títulos de los libros, y va **cifrada con una contraseña** antes de salir del teléfono, igual que las copias de Urdimbre.
 
-- Un solo archivo, `andanza-partida.json`, en la carpeta `Andanza` o la que se elija. Al cambiarla, se mueve.
+- El juego propone seis palabras al azar de una lista de 2.048. Se pueden copiar, pedir otras o escribir una propia de al menos 12 letras variadas.
+- La contraseña no se guarda en ningún sitio y nadie puede recuperarla.
+- Un solo archivo, `andanza-partida.andanza`, en la carpeta `Andanza` o la que se elija. Al cambiarla, se mueve.
 - Se sube al usar la app, como mucho cada 30 minutos, y se relee para comprobar que llegó.
 - Solo `https`, y no sigue redirecciones.
-- Si hay otra partida que no subió este teléfono, pregunta cuál se queda.
+- Si hay una copia que no subió este teléfono, pide su contraseña y pregunta cuál se queda. Quien no la sepa puede sustituirla.
 - Con Nextcloud basta la dirección. El permiso se da en el navegador, el juego nunca ve la contraseña y lo devuelve al desconectar.
 - Al recuperar una copia, la partida anterior se guarda para poder volver.
 - El juego no borra la copia del servidor.
+
+### Abrirla sin el juego
+
+Usa el formato [age](https://age-encryption.org/v1). La que se guarda en un archivo depende solo de la contraseña:
+
+```sh
+age -d andanza-2027-01-01.andanza | gunzip
+```
+
+La de la nube se hace sin pedir la contraseña, así que es un zip con la clave que la abre, cifrada con esa contraseña. La clave es híbrida, ML-KEM-768 con X25519:
+
+```sh
+unzip andanza-partida.andanza    # key.age y copy.age
+age -d -o key.txt key.age        # pide la contraseña
+age -d -i key.txt copy.age | gunzip
+```
+
+El teléfono guarda `key.age` y la mitad pública de la clave, que solo sirve para cifrar. Probar cada contraseña cuesta 64 MB de memoria. Una propuesta queda fuera de alcance; una elegida a mano puede que no.
 
 La copia de seguridad de Android no incluye la partida. Pasar los datos directamente de un teléfono a otro, sí.
 

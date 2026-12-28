@@ -1,5 +1,8 @@
 package io.github.noafs.andanza.ui
 
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
 import io.github.noafs.andanza.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -198,6 +201,9 @@ private fun SampleCard(model: GameViewModel, save: Save, s: GameState) {
     }
 }
 
+/** Con el que se enciende el margen. */
+private const val FIRST_MARGIN = 10
+
 @Composable
 private fun LevelRules(model: GameViewModel, s: GameState, day: DayTasks) {
     Text(tr("Cuánto aporta cada nivel", "What each level is worth"), style = MaterialTheme.typography.titleMedium)
@@ -212,7 +218,29 @@ private fun LevelRules(model: GameViewModel, s: GameState, day: DayTasks) {
             Muted(tr("Imprescindible: si queda alguna sin hacer, ese día no crece", "Must-do: if any is left undone, the village doesn't grow that day"), Modifier.weight(1f).padding(end = 12.dp))
             Toggle(rule.required, onChange = { set(rule.copy(required = it)) }, Modifier.semantics { contentDescription = tr("${level.name} es imprescindible", "${level.name} is a must-do") })
         }
+        if (rule.required) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Muted(tr("Margen de error: el día vale aunque falte alguna", "Margin of error: the day counts even if a few are missing"), Modifier.weight(1f).padding(end = 12.dp))
+            Toggle(rule.margin > 0, onChange = { set(rule.copy(margin = if (it) FIRST_MARGIN else 0)) }, Modifier.semantics { contentDescription = tr("Margen de error en ${level.name}", "Margin of error for ${level.name}") })
+        }
+        if (rule.required && rule.margin > 0) {
+            PercentField(rule.margin, tr("Cuánto puede faltar", "How much can be missing"), 1..LevelRule.MAX_MARGIN) { set(rule.copy(margin = it)) }
+            val due = level.due.takeIf { it > 1 } ?: 6
+            Muted(tr("De $due, basta con ${rule.needed(due)}. Se redondea a tu favor, pero siempre hay que hacer al menos la mitad, y si solo hay una, esa. Lo que falte no suma.", "Out of $due, ${rule.needed(due)} will do. It rounds in your favor, but at least half must always be done, and if there is only one, that one. What is missing adds nothing."))
+        }
     }
+}
+
+/** Un tanto por ciento escrito a mano. Fuera de [range] no se guarda. */
+@Composable
+fun PercentField(value: Int, label: String, range: IntRange, onChange: (Int) -> Unit) {
+    var typed by remember(value) { mutableStateOf("$value") }
+    val number = typed.toIntOrNull()
+    OutlinedTextField(
+        typed, { new -> typed = new.filter { it.isDigit() }.take(3); typed.toIntOrNull()?.takeIf { it in range && it != value }?.let(onChange) },
+        Modifier.fillMaxWidth(), label = { Text(label) }, suffix = { Text("%") }, singleLine = true, shape = pixelCorners, isError = number !in range,
+        supportingText = if (number in range) null else ({ Text(tr("Entre ${range.first} y ${range.last}.", "Between ${range.first} and ${range.last}.")) }),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    )
 }
 
 @Composable

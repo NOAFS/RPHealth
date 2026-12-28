@@ -15,6 +15,7 @@ Hace falta JDK 21 y el SDK de Android 37.1.
 | Datos de salud | Health Connect 1.1.0 |
 | Guardado | kotlinx-serialization 1.13.0 |
 | Internet | OkHttp 5.5.1 |
+| Cifrado de las copias | kage 0.8.0, que escribe el formato [age](https://age-encryption.org/v1), y Bouncy Castle 1.86 |
 | Pruebas | JUnit 4, Robolectric y teléfonos virtuales de Gradle |
 
 Las versiones exactas están en [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
@@ -38,7 +39,7 @@ Dos pruebas vigilan el juego entero:
   | Todos los topes | 20.000 y mucho deporte | 85 a 130 |
   | Activo | 13.000 y deporte | 100 a 150 |
   | Normal | 8.000 y algo de deporte | 120 a 200 |
-  | Poco | 3.000, sin deporte | 270 a 390 |
+  | Poco | 3.000, sin deporte | 330 a 440 |
 
 - **`LanguageTest`** falla si falta una traducción.
 

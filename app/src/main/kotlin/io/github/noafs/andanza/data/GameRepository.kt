@@ -6,7 +6,6 @@ import io.github.noafs.andanza.core.BookRead
 import io.github.noafs.andanza.core.DayTasks
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.core.GameState
-import io.github.noafs.andanza.core.OldSaves
 import io.github.noafs.andanza.core.Urdimbre
 import io.github.noafs.andanza.link.Reading
 import java.io.File
@@ -25,7 +24,7 @@ import kotlinx.serialization.json.Json
 /** Todo lo que se guarda en el teléfono. */
 @Serializable
 data class Save(
-    @Serializable(OldSaves::class) val game: GameState? = null,
+    val game: GameState? = null,
     /** Lo siguiente es solo para compilaciones de prueba: tareas a mano, datos de salud inventados y reloj adelantado. */
     val sampleMode: Boolean = false,
     val sampleTasks: List<DayTasks> = emptyList(),
@@ -193,7 +192,8 @@ class GameRepository(
         }
     }
 
-    private fun read(from: File): Save = json.decodeFromString(Save.serializer(), AtomicFile(from).readFully().decodeToString()).let { it.copy(game = it.game?.let(engine::migrate)) }
+    private fun read(from: File): Save = json.decodeFromString(Save.serializer(), AtomicFile(from).readFully().decodeToString())
+        .also { save -> require(save.game == null || save.game.version == GameState.VERSION) { "Es de otra versión del juego" } }
 
     private fun write(to: File, text: String) {
         val atomic = AtomicFile(to)

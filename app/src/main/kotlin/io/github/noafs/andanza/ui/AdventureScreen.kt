@@ -126,7 +126,7 @@ private fun NowCard(engine: Engine, s: GameState) {
     val chance = remember(s) { engine.winChance(s) }
     val advice = remember(s) { engine.coach.advice(s) }
     val monster = engine.monsterAt(s.stage).name
-    val hero = engine.heroName(s)
+    val hero = s.heroName
     Card(
         when (s.status) {
             HeroStatus.FIGHTING -> tr("Le espera: $monster", "Up next: $monster")
@@ -177,7 +177,7 @@ private fun TodayCard(engine: Engine, s: GameState, day: DayLedger, date: String
     fun metric(m: Metric) = day.metrics[m] ?: 0.0
     Card(tr("Hoy", "Today")) {
         val sleep = metric(Metric.SLEEP_MIN)
-        val life = stats.life(sleep)
+        val life = stats.life(s, sleep)
         val share = "${(life * 100).roundToInt()}$percentSign"
         Bar(tr("Sueño", "Sleep"), sleepText(sleep), if (sleep > 0) life else 0.0, Palette.sky, if (sleep > 0) tr("Hoy tiene el $share de su vida.", "Today they have $share of their health.") else tr("Hasta que llegue, vale lo de anoche. Sin datos, tiene el $share de su vida.", "Until it arrives, last night's counts. With no data, they have $share of their health."))
         val energy = stats.stepEnergy(day.metrics)

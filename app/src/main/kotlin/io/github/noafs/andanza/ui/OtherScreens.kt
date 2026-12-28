@@ -148,6 +148,15 @@ private fun ExerciseCard(model: GameViewModel, s: GameState) {
     }
 }
 
+/** La vida que tiene quien no mide el sueño. */
+@Composable
+private fun SleepCard(model: GameViewModel, s: GameState) {
+    Card(tr("Si no hay datos de sueño", "If there is no sleep data")) {
+        Muted(tr("Con qué parte de su vida pelea tu héroe el día que no llega lo que has dormido, ni hoy ni ayer.", "How much of their health your hero fights with when no sleep has been recorded, today or yesterday."))
+        PercentField(s.noSleepLife, tr("Vida sin datos", "Health with no data"), 1..100) { n -> model.manage { it.copy(noSleepLife = n) } }
+    }
+}
+
 @Composable
 fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
     val status by model.healthStatus.collectAsStateWithLifecycle()
@@ -157,7 +166,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Language.entries.forEach { l -> Choice(l.label, l == language) { model.speak(l) } } }
             Muted(tr("Lo que ya está escrito en la crónica se queda como está.", "What is already written in the log stays as it is."))
         }
-        save.game?.let { ExerciseCard(model, it) }
+        save.game?.let { ExerciseCard(model, it); SleepCard(model, it) }
         LookCard(model)
         SaveCards(model, hasGame = true)
         status?.let { HealthCard(it, model::refreshSoon) }
@@ -213,7 +222,7 @@ fun PrivacyText(modifier: Modifier = Modifier) {
         Body(tr("Sueño (duración): decide la vida que tiene el héroe ese día.", "Sleep (duration): it decides how much health the hero has that day."))
         Body(tr("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.", "If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is encrypted and never leaves the phone."))
         Body(tr("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.", "If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. It asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it."))
-        Body(tr("Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada por el camino (https), y la contraseña se guarda cifrada en el teléfono. Con Nextcloud, el juego no ve la tuya: tu servidor le da una propia, que se devuelve al desconectar. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.", "If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted on the way (https), and the password is kept encrypted on the phone. With Nextcloud, the game never sees yours: your server gives it one of its own, which is handed back when you disconnect. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it."))
+        Body(tr("Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada con una contraseña que solo tienes tú: ni tu servidor puede leerla, ni nadie puede recuperar la contraseña si se pierde. El juego no la guarda. La de tu servidor sí, cifrada en el teléfono. Con Nextcloud, el juego no ve la tuya: tu servidor le da una propia, que se devuelve al desconectar. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.", "If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted with a password that only you have: not even your server can read it, and nobody can recover the password if it is lost. The game doesn't keep it. It does keep the one for your server, encrypted on the phone. With Nextcloud, the game never sees yours: your server gives it one of its own, which is handed back when you disconnect. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it."))
         Body(tr("Solo usa internet para Hardcover y para tu nube, si los conectas. Fuera de esa copia, tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.", "It only uses the internet for Hardcover and for your cloud, if you connect them. Apart from that copy, your health data never leaves the phone. There are no accounts of our own, ads or usage statistics. Nothing is written to Health Connect."))
         Body(tr("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube en Ajustes, Urdimbre en Poblado y Hardcover en Libros.", "Daily totals are kept with your game for about 35 days. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud in Settings, Urdimbre in Village and Hardcover in Books."))
     }

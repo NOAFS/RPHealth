@@ -80,9 +80,20 @@ data class TaskTag(val id: String, val name: String, val due: Int, val done: Int
 @Serializable
 data class TagRule(val craft: String?, val amount: Int = 10)
 
-/** Lo que aporta al poblado completar un nivel entero en un día. Si es [required] y queda algo, ese día no crece. */
+/**
+ * Lo que aporta al poblado completar un nivel entero en un día. Si es [required] y no se llega a lo que pide [needed], ese día
+ * no crece. [margin] es el tanto por ciento que se puede quedar sin hacer; con 0, nada.
+ */
 @Serializable
-data class LevelRule(val growth: Int, val required: Boolean)
+data class LevelRule(val growth: Int, val required: Boolean, val margin: Int = 0) {
+    /** Cuántas hay que hacer de [due]. Lo que se perdona se redondea hacia arriba, pero nunca pasa de la mitad. */
+    fun needed(due: Int): Int = due - minOf((due * margin + 99) / 100, due / 2)
+
+    companion object {
+        /** A partir de aquí manda siempre la mitad. */
+        const val MAX_MARGIN = 50
+    }
+}
 
 @Serializable
 data class DayHealth(val date: String, val metrics: Map<Metric, Double>)
@@ -128,8 +139,7 @@ data class GameState(
     val lastDate: String,
     val rng: Long,
     val heroId: String,
-    /** El que le puso la persona. null en las partidas de antes de que se preguntara. */
-    val heroName: String? = null,
+    val heroName: String,
     /** Nombres cambiados de aliados y familiares, por su id. */
     val names: Map<String, String> = emptyMap(),
     /** Lo que se ha ganado entrenando. */
@@ -141,13 +151,15 @@ data class GameState(
     val exercise: Set<Exercise> = setOf(Exercise.STRENGTH),
     val energy: Double,
     val hpFraction: Double = 1.0,
+    /** Tanto por ciento de su vida con el que pelea si no hay datos de sueño. */
+    val noSleepLife: Int = 50,
     val restTicks: Int = 0,
     val status: HeroStatus = HeroStatus.FIGHTING,
     val stage: Int = 0,
     val checkpoint: Int = 0,
     val bestStage: Int = 0,
     /** Día en que llegó a [bestStage]. */
-    val bestSince: String? = null,
+    val bestSince: String = startDate,
     val gold: Long = 0,
     val iron: Long = 0,
     /** Zona del mapa en la que se entrena ahora, y talento al que se quiere llegar. */

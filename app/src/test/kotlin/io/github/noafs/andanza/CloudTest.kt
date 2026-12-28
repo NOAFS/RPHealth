@@ -7,7 +7,9 @@ import io.github.noafs.andanza.backup.Cloud
 import io.github.noafs.andanza.backup.CloudProblem
 import io.github.noafs.andanza.backup.CloudState
 import io.github.noafs.andanza.backup.Dav
+import io.github.noafs.andanza.backup.DavAnswer
 import io.github.noafs.andanza.backup.RealDav
+import io.github.noafs.andanza.backup.Sealer
 import io.github.noafs.andanza.core.Engine
 import io.github.noafs.andanza.data.Save
 import io.github.noafs.andanza.reading.Answer
@@ -18,6 +20,7 @@ import java.util.Base64
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -54,7 +57,7 @@ class FakeNextcloud : Web {
 /** Una carpeta de WebDAV en [root]. Fuera de ella contesta como una web cualquiera. */
 class FakeCloud : Dav {
     var root = ""
-    val files = mutableMapOf<String, String>()
+    val files = mutableMapOf<String, ByteArray>()
     val folders = mutableSetOf<String>()
     val file get() = files.values.singleOrNull()
     var offline = false
@@ -69,10 +72,11 @@ class FakeCloud : Dav {
     private fun fail() { if (offline || hiccups-- > 0) throw IOException("sin red") }
     private fun hasFolderOf(url: String) = url.substringBeforeLast('/').let { it + "/" == root || it in folders }
 
-    override fun send(method: String, url: String, user: String, password: String, destination: String?): Answer {
+    override fun send(method: String, url: String, user: String, password: String, destination: String?): DavAnswer {
         fail()
-        return Answer(when (method) {
+        return DavAnswer(when (method) {
             "DELETE" -> { revoked += "$url $user $password"; 200 }
+            "PROPFIND" -> if (url == root || url.trimEnd('/') in folders) 207 else 404
             "MKCOL" -> url.trimEnd('/').let { if (!it.startsWith(root)) 403 else if (!hasFolderOf(it)) 409 else if (folders.add(it)) 201 else 405 }
             else -> when {
                 url !in files -> 404
@@ -80,18 +84,18 @@ class FakeCloud : Dav {
                 !hasFolderOf(destination) -> 409
                 else -> { files[destination] = files.remove(url)!!; 201 }
             }
-        }, "")
+        })
     }
 
-    override fun call(url: String, user: String, password: String, body: String?): Answer {
+    override fun call(url: String, user: String, password: String, body: ByteArray?): DavAnswer {
         fail()
-        if (!url.startsWith(root)) return if (body == null) Answer(200, "<html>Hola</html>") else Answer(405, "")
-        if (password != "secreta") return Answer(401, "")
-        if (body == null) return files[url]?.let { Answer(200, it) } ?: Answer(404, "")
-        if (!hasFolderOf(url)) return Answer(409, "")
+        if (!url.startsWith(root)) return if (body == null) DavAnswer(200, "<html>Hola</html>".encodeToByteArray()) else DavAnswer(405)
+        if (password != "secreta") return DavAnswer(401)
+        if (body == null) return files[url]?.let { DavAnswer(200, it) } ?: DavAnswer(404)
+        if (!hasFolderOf(url)) return DavAnswer(409)
         writes++
         files[url] = body
-        return Answer(204, "")
+        return DavAnswer(204)
     }
 }
 
@@ -102,17 +106,27 @@ class CloudTest {
     private val server = FakeCloud()
     private var now = 1_800_000_000_000L
 
-    private inner class Phone(name: String?) {
+    /** Barato, para que las pruebas no esperen. */
+    private val sealer = Sealer(workFactor = 4)
+
+    /** Su contraseña de las copias lleva su nombre. */
+    private inner class Phone(private val name: String?) {
         var save = Save(game = name?.let { engine.newGame("egida", now, seed = 1, name = it) })
         val vault = MemoryVault()
         val nextcloud = FakeNextcloud()
         var cloud = newCloud()
-        fun newCloud(pause: suspend (Long) -> Unit = { now += it }) = Cloud(vault, server, nextcloud, { save }, { Backup.read(it, engine) }, { now }, pause)
+        fun newCloud(pause: suspend (Long) -> Unit = { now += it }) = Cloud(vault, server, nextcloud, { save }, { Backup.read(it, engine) }, sealer, { now }, pause)
         val state get() = cloud.state.value
-        suspend fun connect(password: String = "secreta", address: String = "casa.example") = cloud.connect(address, "ana", password)
+        val secret = "clave de $name"
+        suspend fun connect(password: String = "secreta", address: String = "casa.example") { cloud.connect(address, "ana", password); choosePassword() }
+
+        /** Conecta con Nextcloud y acaba con la copia hecha, si no hay otra. */
+        suspend fun allow() { cloud.awaitPermission(); choosePassword() }
+        suspend fun choosePassword() { if (state == CloudState.NeedsPassword) cloud.setPassword(secret) }
+        fun found() = (state as CloudState.Choosing).found.save.game!!.heroName
     }
 
-    private fun stored() = (Backup.read(server.file!!, engine) as BackupReading.Ready).backup.save.game!!.heroName
+    private fun stored(secret: String) = sealer.open(secret, server.file!!)?.let { (Backup.read(it.text, engine) as BackupReading.Ready).backup.save.game!!.heroName }
 
     @Test
     fun `encuentra los archivos de Nextcloud y guarda cada media hora`() = runBlocking {
@@ -125,7 +139,9 @@ class CloudTest {
         now += 31 * 60_000
         phone.cloud.sync()
         assertEquals(2, server.writes)
-        assertEquals("Ana", stored())
+        assertEquals("Ana", stored(phone.secret))
+        assertNull(stored("otra contraseña"))
+        assertTrue("en el teléfono no queda", phone.secret !in phone.vault.load()!!)
     }
 
     @Test
@@ -142,8 +158,13 @@ class CloudTest {
         launch { delay(20); phone.nextcloud.offline = false }
         phone.cloud = phone.newCloud(pause = { delay(5) }).also { it.open() }
         phone.cloud.awaitPermission()
+        assertEquals("nada sale sin contraseña", CloudState.NeedsPassword to 0, phone.state to server.writes)
+        // Android cierra el juego antes de que la elija.
+        phone.cloud = phone.newCloud().also { it.open(); it.sync() }
+        assertEquals(CloudState.NeedsPassword, phone.state)
+        phone.choosePassword()
         assertEquals(CloudState.Connected(now, folder = "Andanza"), phone.state)
-        assertEquals("Ana", stored())
+        assertEquals("Ana", stored(phone.secret))
         assertEquals("https://casa.example/nube/index.php/login/v2", phone.nextcloud.asked.first())
         assertEquals("https://casa.example/login/v2/poll token=a%26b", phone.nextcloud.asked.last())
         phone.cloud = phone.newCloud().also { it.open() }
@@ -192,7 +213,12 @@ class CloudTest {
         val phone = Phone("Ana")
         phone.cloud.askNextcloud("casa.example", "Andanza")
         server.offline = true
-        phone.cloud.awaitPermission()
+        phone.allow()
+        assertEquals(CloudState.Connected(null, CloudProblem.OFFLINE, "Andanza"), phone.state)
+        server.offline = false
+        phone.cloud.sync()
+        server.offline = true
+        phone.choosePassword()
         assertEquals(CloudState.Connected(null, CloudProblem.OFFLINE, "Andanza"), phone.state)
         server.offline = false
         phone.cloud.sync()
@@ -207,7 +233,7 @@ class CloudTest {
         phone.cloud.askNextcloud("casa.example", "Andanza")
         assertTrue(phone.state is CloudState.Waiting)
         server.hiccups = 1
-        phone.cloud.awaitPermission()
+        phone.allow()
         assertEquals(CloudState.Connected(stamp(phone), folder = "Andanza"), phone.state)
 
         val notes = mutableListOf<String>()
@@ -242,9 +268,10 @@ class CloudTest {
         // Otro teléfono ya guarda en la carpeta nueva: se pregunta y no se pisa ninguna.
         val other = Phone("Berta")
         other.cloud.askNextcloud("casa.example", "Andanza")
-        other.cloud.awaitPermission()
+        other.allow()
         phone.cloud.moveTo("Andanza")
-        assertEquals("Berta", (phone.state as CloudState.Choosing).found.save.game!!.heroName)
+        phone.cloud.unlock(other.secret)
+        assertEquals("Berta", phone.found())
         assertEquals(2, server.files.size)
 
         // Alguien borra la carpeta desde fuera.
@@ -274,18 +301,40 @@ class CloudTest {
         server.reset("https://casa.example/remote.php/webdav/")
         val first = Phone("Ana").also { it.connect() }
         val second = Phone("Berta").also { it.connect() }
-        assertEquals("Ana", (second.state as CloudState.Choosing).found.save.game!!.heroName)
-        assertEquals("Ana", stored())
+        assertEquals(CloudState.Locked(), second.state)
+        second.cloud.unlock("no es esta")
+        assertEquals(CloudState.Locked(wrong = true), second.state)
+        second.cloud.unlock(first.secret)
+        assertEquals("Ana", second.found())
+        assertEquals("Ana", stored(first.secret))
         second.cloud.keepMine()
-        assertEquals("Berta", stored())
+        assertEquals("sigue la contraseña que ya sabe", "Berta", stored(first.secret))
         now += 3_600_000
         first.cloud.sync()
+        first.cloud.unlock(first.secret)
         val found = (first.state as CloudState.Choosing).found
         first.save = found.save
         first.cloud.took(found)
         first.cloud.sync(force = true)
         assertTrue(first.state is CloudState.Connected)
-        assertEquals("Berta", stored())
+        assertEquals("Berta", stored(first.secret))
+    }
+
+    @Test
+    fun `quien ha perdido la contrasena puede sustituir la copia con otra`() = runBlocking {
+        server.reset("https://casa.example/remote.php/webdav/")
+        val first = Phone("Ana").also { it.connect() }
+        val second = Phone("Berta").also { it.connect() }
+        second.cloud.keepMine()
+        assertEquals("aún no se ha pisado", CloudState.NeedsPassword to "Ana", second.state to stored(first.secret))
+        second.choosePassword()
+        assertEquals("Berta", stored(second.secret))
+        assertNull(stored(first.secret))
+
+        second.cloud.setPassword("una contraseña nueva")
+        assertEquals(CloudState.Connected(now), second.state)
+        assertEquals("Berta", stored("una contraseña nueva"))
+        assertNull(stored(second.secret))
     }
 
     @Test
@@ -295,12 +344,12 @@ class CloudTest {
         phone.save = Save()
         phone.cloud.forgetCopy()
         phone.cloud.sync()
-        assertTrue(phone.state is CloudState.Choosing)
+        assertEquals(CloudState.Locked(), phone.state)
         phone.cloud.keepMine()
-        assertEquals("sin partida no se sube nada", "Ana", stored())
+        assertEquals("sin partida no se sube nada", "Ana", stored(phone.secret))
         phone.save = Phone("Nueva").save
         phone.cloud.sync(force = true)
-        assertEquals("Ana", stored())
+        assertEquals("Ana", stored(phone.secret))
     }
 
     @Test
@@ -324,38 +373,39 @@ class CloudTest {
         val good = Backup.of(Phone("Ana").save, now)
         assertEquals(good, (Backup.read(good.write(), engine) as BackupReading.Ready).backup)
         assertEquals(BackupReading.TooNew, Backup.read(good.copy(andanza = 2).write(), engine))
-        for (bad in listOf("", "{}", "hola", good.write().dropLast(5), Backup.of(Save(), now).write(), good.write().replace(Regex("\"lastDate\":\"[^\"]*\""), "\"lastDate\":\"ayer\""))) {
+        for (bad in listOf("", "{}", "hola", good.write().dropLast(5), good.copy(save = Save(good.save.game!!.copy(version = 5))).write(), Backup.of(Save(), now).write(), good.write().replace(Regex("\"lastDate\":\"[^\"]*\""), "\"lastDate\":\"ayer\""))) {
             assertEquals(bad.take(40), BackupReading.Odd, Backup.read(bad, engine))
         }
     }
 
     @Test
     fun `habla con un servidor de verdad`() {
-        var stored: String? = null
+        var stored: ByteArray? = null
         var last = ""
         val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         http.createContext("/") { x ->
             val allowed = x.requestHeaders.getFirst("Authorization") == "Basic " + Base64.getEncoder().encodeToString("ana:señal".encodeToByteArray())
             last = x.requestMethod
-            val body = x.requestBody.readBytes().decodeToString()
+            val body = x.requestBody.readBytes()
             when {
                 x.requestURI.path == "/otra" -> { x.responseHeaders.add("Location", "/"); x.sendResponseHeaders(302, -1) }
                 !allowed -> x.sendResponseHeaders(401, -1)
                 x.requestMethod == "PUT" -> { stored = body; x.sendResponseHeaders(201, -1) }
                 stored == null -> x.sendResponseHeaders(404, -1)
-                else -> stored!!.encodeToByteArray().let { x.sendResponseHeaders(200, it.size.toLong()); x.responseBody.write(it) }
+                else -> stored!!.let { x.sendResponseHeaders(200, it.size.toLong()); x.responseBody.write(it) }
             }
             x.close()
         }
         http.start()
         try {
+            val sent = byteArrayOf(0, -1, 13, 10, 120)
             val url = "http://127.0.0.1:${http.address.port}/partida.json"
             assertEquals(404, RealDav.call(url, "ana", "señal", null).code)
-            assertEquals(201, RealDav.call(url, "ana", "señal", "{\"ñ\":1}").code)
-            assertEquals("{\"ñ\":1}", RealDav.call(url, "ana", "señal", null).body)
+            assertEquals(201, RealDav.call(url, "ana", "señal", sent).code)
+            assertArrayEquals(sent, RealDav.call(url, "ana", "señal", null).bytes)
             assertEquals(401, RealDav.call(url, "ana", "otra", null).code)
             assertEquals("DELETE", http.let { RealDav.send("DELETE", url, "ana", "señal"); last })
-            for (method in listOf("MKCOL", "MOVE")) assertEquals(method, http.let { RealDav.send(method, url, "ana", "señal", "$url.2"); last })
+            for (method in listOf("MKCOL", "MOVE", "PROPFIND")) assertEquals(method, http.let { RealDav.send(method, url, "ana", "señal", "$url.2"); last })
             assertEquals("no sigue redirecciones con la contraseña", 302, RealDav.call(url.replace("partida.json", "otra"), "ana", "señal", null).code)
         } finally {
             http.stop(0)

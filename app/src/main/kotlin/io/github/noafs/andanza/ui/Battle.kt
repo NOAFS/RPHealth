@@ -121,7 +121,7 @@ fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val max = playback?.fight?.heroMax ?: fighter.maxHp.roundToInt()
-            FighterName(engine.heroName(s))
+            FighterName(s.heroName)
             Gauge(tr("Vida", "Health"), hero, max, Palette.clay)
             if (resource != null && (playback != null || s.status == HeroStatus.FIGHTING)) Gauge(resource.name, power, 100, resourceColor(resource.id))
         }

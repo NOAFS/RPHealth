@@ -42,8 +42,8 @@ class Stats(private val content: Content) {
     }
 
     /** Parte de su vida que tiene hoy según lo dormido. */
-    fun life(minutes: Double?): Double {
-        if (minutes == null || minutes <= 0) return rules.noSleepLife
+    fun life(s: GameState, minutes: Double?): Double {
+        if (minutes == null || minutes <= 0) return s.noSleepLife / 100.0
         val points = rules.sleep
         val above = points.indexOfFirst { it.minutes >= minutes }
         if (above == 0) return points.first().life

@@ -11,7 +11,7 @@ class Coach(private val engine: Engine) {
     private val rules = engine.content.rules
 
     /** Días que lleva sin llegar más lejos. */
-    fun stuckDays(s: GameState): Int = s.bestSince?.let { ChronoUnit.DAYS.between(LocalDate.parse(it), LocalDate.parse(s.lastDate)).toInt() } ?: 0
+    fun stuckDays(s: GameState): Int = ChronoUnit.DAYS.between(LocalDate.parse(s.bestSince), LocalDate.parse(s.lastDate)).toInt()
 
     /** null si no está atascado. */
     fun advice(s: GameState): Advice? {

@@ -179,15 +179,4 @@ class TradesTest {
         assertEquals(4, after.arrows)
         assertEquals(0, engine.advance(s.copy(hpFraction = 1.0, weapons = emptyMap(), potions = 0), start + 600_000).let { it.arrows - 5 })
     }
-
-    @Test
-    fun `una partida de antes conserva todo`() {
-        val boots = Item(Slot.BOTAS, 2, 20)
-        val old = engine.newGame("tinta", start, seed = 7).copy(version = 3, bestStage = 20, gear = mapOf(Slot.BOTAS to boots, Slot.AMULETO to Item(Slot.AMULETO, 1, 9)), days = mapOf("2026-03-02" to DayLedger(villageGrowth = 5.0)))
-        val s = engine.migrate(old)
-        assertEquals(boots.copy(weight = Weight.LIGHT), s.gear[Slot.BOTAS])
-        assertNull(s.gear.getValue(Slot.AMULETO).weight)
-        assertEquals(5.0, s.days.getValue("2026-03-02").worked, 0.0)
-        assertEquals(s, engine.migrate(s))
-    }
 }

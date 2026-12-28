@@ -24,7 +24,7 @@ Last night's sleep sets how much of their health the hero has that day.
 | 5 h | 65% |
 | 4 h or less | 50% |
 
-In between, it is proportional. Until last night's data arrives, the night before counts. With no data at all it is 80%. Sleep isn't a stat: it doesn't add up, and a bad night only affects that day.
+In between, it is proportional. Until last night's data arrives, the night before counts. With no data at all it is 50%, or the share you set in *Settings*. Sleep isn't a stat: it doesn't add up, and a bad night only affects that day.
 
 ## Training is permanent
 

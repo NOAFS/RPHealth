@@ -16,7 +16,9 @@ All of this is optional and off until you turn it on. Exactly what is read and w
 | Important | Up to 3 | Gives the part you did |
 | Optional | Up to 1 | Gives the part you did |
 
-You can change the amounts, and which level is a must, in *Village*. On a rest day the village simply stays as it is.
+You can change the amounts, and which level is a must, in *Village*. If you want some slack, turn on the margin of error of a must-do level and set how much can be missing. It rounds in your favor: with 10% and 6 tasks, 5 will do. At least half must always be done, and if there is only one, that one.
+
+On a rest day the village simply stays as it is.
 
 **To connect:** in Urdimbre, open *Settings*, *Features*, *Connection with a game* and *Connect a game*. Then, in *Village*, tap *Connect to Urdimbre*. Check that both apps show the same code and accept it in both.
 
@@ -49,9 +51,9 @@ Both options are in *Settings*.
 - **In your own cloud.** With Nextcloud, enter its address and give permission in the browser; the game never sees your password. Any other WebDAV server asks for a user and a password.
   - It is copied automatically while you use the app, at most every 30 minutes, always over https.
   - It goes to a folder of its own. You can choose another, and the copy moves there.
-  - If there is another game in that folder, you are asked which one to keep.
+  - If there is another copy in that folder, you are asked for its password and which game to keep.
 
-A backup holds the whole game in readable text, including your daily health totals for the last month and your book titles. Keep it somewhere you trust.
+A backup holds the whole game, including your daily health totals for the last month and your book titles. It is encrypted with a password: the game suggests six words, which you can copy, or you can write your own. **Write it down.** Without it the copy can't be opened, and nobody can recover it.
 
 ## Look and language
 

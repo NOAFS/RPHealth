@@ -26,11 +26,13 @@ Los totales diarios se borran a los 35 días, más o menos. No se escribe nada e
 
 - **Urdimbre.** Se emparejan con un acuerdo de claves ECDH en P-256, con un compromiso previo, y un código de 6 cifras que comparas en las dos apps. Los mensajes van cifrados con AES-GCM, y en cada llamada se comprueban el nombre, la firma y el usuario de Android de la otra app.
 - **Nube.** Solo https, y no se siguen redirecciones. Con Nextcloud el permiso se da en el navegador, así que el juego nunca ve tu contraseña, y ese permiso se devuelve al desconectar.
-- Las claves y contraseñas se guardan cifradas en el teléfono y nunca van en una copia.
+- Las claves y contraseñas de cada conexión se guardan cifradas en el teléfono y nunca van en una copia.
 
-## Las copias se pueden leer
+## Las copias van cifradas
 
-Una copia es un archivo de texto con la partida entera, los totales diarios de salud del último mes y los títulos de tus libros. Quien pueda abrir el archivo puede leerlo. Guárdala en un sitio de confianza.
+Una copia lleva la partida entera, los totales diarios de salud del último mes y los títulos de tus libros. Se cifra en el teléfono con una contraseña que no se guarda en ningún sitio, así que ni tu servidor ni quien consiga el archivo pueden leerla. Nadie puede recuperar esa contraseña: apúntala.
+
+Usa el formato abierto [age](https://age-encryption.org/v1), así que también se puede abrir sin el juego: [aquí se explica cómo](https://github.com/NOAFS/healthConnect-game/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego).
 
 ## Lo que no hay
 

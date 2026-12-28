@@ -283,7 +283,6 @@ data class Rules(
     val stepsPerEnergy: Double,
     val stepsCap: Double,
     val sleep: List<SleepPoint>,
-    val noSleepLife: Double,
     /** Un día completo de movimiento para el poblado, si no crece con tareas. Basta con uno. */
     val activeDay: Map<Metric, Double>,
     /** Probabilidad de que se levante un vencido que no es jefe, y el golpe extra que da cada uno y cada capitán. */

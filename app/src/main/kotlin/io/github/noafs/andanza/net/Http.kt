@@ -5,6 +5,9 @@ import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
+/** Una respuesta con su código de HTTP. */
+interface Coded { val code: Int }
+
 /** El único cliente de internet del juego. Android no deja pedir MKCOL ni MOVE con el suyo. */
 val http: OkHttpClient by lazy {
     OkHttpClient.Builder()

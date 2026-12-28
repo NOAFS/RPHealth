@@ -1,5 +1,16 @@
 package io.github.noafs.andanza.ui
 
+import io.github.noafs.andanza.language
+import io.github.noafs.andanza.backup.Passwords
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.layout.padding
+import android.os.PersistableBundle
+import android.content.Context
+import android.content.ClipboardManager
+import android.content.ClipData
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -44,7 +55,7 @@ import java.time.LocalDate
 /** «Ana, nivel 12, en Los Tejos. Guardada el lun 3 ene, 10:15.» */
 private fun summary(engine: Engine, b: Backup): String {
     val game = b.save.game ?: return ""
-    val who = engine.heroName(game)
+    val who = game.heroName
     return tr(
         "$who, nivel ${engine.heroLevel(game)}, en ${engine.zoneName(game.stage)}. Guardada: ${dateText(b.savedAt)}.",
         "$who, level ${engine.heroLevel(game)}, in ${engine.zoneName(game.stage)}. Saved: ${dateText(b.savedAt)}.",
@@ -64,21 +75,39 @@ fun SaveCards(model: GameViewModel, hasGame: Boolean) {
 private fun FileCard(model: GameViewModel, hasGame: Boolean) {
     val news by model.file.collectAsStateWithLifecycle()
     val canGoBack by model.canGoBack.collectAsStateWithLifecycle()
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { if (it != null) model.saveTo(it) }
-    // Cada gestor de archivos llama a su manera a un JSON, así que se enseñan todos y luego se comprueba.
+    var creating by rememberSaveable { mutableStateOf(false) }
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { if (it != null) model.saveTo(it) }
+    // Cada gestor de archivos llama a su manera a un archivo que no conoce, así que se enseñan todos y luego se comprueba.
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) model.openFrom(it) }
     Card(tr("Copia en un archivo", "Copy in a file")) {
         Body(if (hasGame) tr("Guarda la partida entera donde quieras y recupérala en este teléfono o en otro.", "Save the whole game wherever you like and bring it back on this phone or another one.") else tr("Abre el archivo que guardaste desde Ajustes.", "Open the file you saved from Settings."))
-        if (hasGame) MainButton(tr("Guardar en un archivo", "Save to a file")) { create.launch("andanza-${LocalDate.now()}.json") }
-        SideButton(tr("Recuperar de un archivo", "Restore from a file")) { open.launch(arrayOf("*/*")) }
-        when (news) {
+        if (creating) {
+            CreatePassword(tr("Elegir dónde guardarla", "Choose where to save it"), tr("Esta contraseña abre la copia. Hará falta para recuperar la partida.", "This password opens the copy. You will need it to restore the game.")) { password ->
+                creating = false
+                model.useForFile(password)
+                create.launch("andanza-${LocalDate.now()}.andanza")
+            }
+            LinkButton(tr("Cancelar", "Cancel")) { creating = false }
+        } else {
+            if (hasGame) MainButton(tr("Guardar en un archivo", "Save to a file")) { model.dismissFile(); creating = true }
+            SideButton(tr("Recuperar de un archivo", "Restore from a file")) { open.launch(arrayOf("*/*")) }
+        }
+        when (val now = news) {
             FileNews.Saved -> Text(tr("Guardada.", "Saved."), style = MaterialTheme.typography.bodyMedium, color = Palette.moss)
             FileNews.NotSaved -> Problem(tr("No se ha podido guardar ahí. Prueba en otra carpeta.", "It couldn't be saved there. Try another folder."))
-            FileNews.Odd -> Problem(tr("Ese archivo no es una partida de Andanza, o está dañado. No se ha cambiado nada.", "That file isn't an Andanza game, or it is damaged. Nothing has changed."))
+            FileNews.Odd -> Problem(tr("Ese archivo no es una copia que este juego pueda leer, o está dañado. No se ha cambiado nada.", "That file isn't a copy this game can read, or it is damaged. Nothing has changed."))
+            FileNews.Working -> Body(tr("Un momento...", "One moment..."))
             FileNews.TooNew -> Problem(tooNew())
+            is FileNews.Locked -> {
+                if (now.wrong) Problem(wrongPassword())
+                var password by remember { mutableStateOf("") }
+                Field(password, tr("Contraseña de la copia", "Password of the copy"), KeyboardType.Password) { password = it }
+                MainButton(tr("Abrir la copia", "Open the copy"), enabled = password.isNotBlank()) { model.unlockFile(password) }
+                LinkButton(tr("Cancelar", "Cancel"), model::dismissFile)
+            }
             is FileNews.Found, null -> Unit
         }
-        if (hasGame) Muted(tr("Lleva también tus totales diarios de salud del último mes y los títulos de tus libros, así que guárdala en un sitio de confianza.", "It also holds your daily health totals from the last month and your book titles, so keep it somewhere you trust."))
+        if (hasGame) Muted(tr("Lleva también tus totales diarios de salud del último mes y los títulos de tus libros. Va cifrada: sin la contraseña no se puede abrir.", "It also holds your daily health totals from the last month and your book titles. It is encrypted: without the password it can't be opened."))
         if (canGoBack) LinkButton(tr("Volver a la partida de antes de recuperar", "Go back to the game from before restoring")) { model.goBack() }
     }
     (news as? FileNews.Found)?.let { found ->
@@ -109,15 +138,33 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
     val folder = rememberSaveable { mutableStateOf(Cloud.FOLDER) }
     val other = rememberSaveable { mutableStateOf(false) }
     var moving by rememberSaveable { mutableStateOf(false) }
+    var changing by rememberSaveable { mutableStateOf(false) }
     Card(tr("Copia en tu nube", "Copy in your cloud")) {
         when (val now = state) {
             is CloudState.Off -> CloudForm(model, hasGame, now.problem, address, user, folder, other) { asked = true; model.askNextcloud(address.value, folder.value) }
-            CloudState.Busy -> Body(tr("Probando la conexión...", "Checking the connection..."))
+            CloudState.Busy -> Body(tr("Hablando con tu servidor...", "Talking to your server..."))
             is CloudState.Waiting -> {
                 Body(tr("Da permiso a Andanza en la página de tu Nextcloud que se ha abierto en el navegador y vuelve aquí.", "Give Andanza access on the page of your Nextcloud that opened in the browser, then come back here."))
                 Muted(tr("Pulsa «Conceder acceso» una sola vez. Si aun así la página da un aviso, vuelve igualmente: aquí verás si ha funcionado.", "Press “Grant access” only once. If the page still shows a warning, come back anyway: you will see here whether it worked."))
                 MainButton(tr("Abrir la página otra vez", "Open the page again")) { open(now.page) }
                 LinkButton(tr("Cancelar", "Cancel"), model::cancelNextcloud)
+            }
+            CloudState.NeedsPassword -> {
+                CreatePassword(tr("Empezar a hacer copias", "Start making copies"), tr("Esta contraseña cifra las copias antes de que salgan del teléfono. Hará falta para recuperar la partida.", "This password encrypts the copies before they leave the phone. You will need it to restore the game."), model::setCloudPassword)
+                LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
+            }
+            is CloudState.Locked -> {
+                Body(tr("En tu nube hay otra copia. Escribe su contraseña para ver qué partida es.", "There is another copy in your cloud. Enter its password to see which game it is."))
+                if (now.wrong) Problem(wrongPassword())
+                now.problem?.let { Problem(problemText(it)) }
+                var password by remember { mutableStateOf("") }
+                Field(password, tr("Contraseña de la copia", "Password of the copy"), KeyboardType.Password) { password = it }
+                MainButton(tr("Abrir la copia", "Open the copy"), enabled = password.isNotBlank()) { model.unlockCloud(password) }
+                if (hasGame) {
+                    SideButton(tr("Quedarme con la de este teléfono", "Keep the one on this phone")) { model.keepMine() }
+                    Muted(tr("Si te quedas con la de este teléfono, la de la nube se sustituye y ya no se podrá abrir.", "If you keep the one on this phone, the cloud one is replaced and can no longer be opened."))
+                }
+                LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
             }
             is CloudState.Choosing -> {
                 Body(tr("En tu nube hay otra partida:", "There is another game in your cloud:"))
@@ -137,6 +184,10 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
                 if (hasGame) SideButton(tr("Guardar ahora", "Save now")) { model.saveToCloud() }
                 if (moving) MoveBox(now.folder, onClose = { moving = false }, onMove = model::moveCloud)
                 else LinkButton(tr("Cambiar de carpeta", "Change folder")) { moving = true }
+                if (changing) {
+                    CreatePassword(tr("Cambiar la contraseña", "Change the password"), tr("Abrirá las copias que se hagan desde ahora. Las anteriores se siguen abriendo con la de antes.", "It will open the copies made from now on. The earlier ones still open with the one before.")) { changing = false; model.setCloudPassword(it) }
+                    LinkButton(tr("Cancelar", "Cancel")) { changing = false }
+                } else if (hasGame) LinkButton(tr("Cambiar la contraseña de las copias", "Change the password of the copies")) { changing = true }
                 LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
             }
         }
@@ -166,7 +217,7 @@ private fun CloudForm(model: GameViewModel, hasGame: Boolean, problem: CloudProb
         MainButton(tr("Conectar con Nextcloud", "Connect to Nextcloud"), enabled = address.isNotBlank(), onClick = onNextcloud)
         LinkButton(tr("Uso otro servidor WebDAV", "I use another WebDAV server")) { other = true }
     }
-    Muted(tr("La copia lleva la partida entera, también tus totales diarios de salud del último mes, y va directa a tu servidor.", "The copy holds the whole game, including your daily health totals from the last month, and goes straight to your server."))
+    Muted(tr("La copia lleva la partida entera, también tus totales diarios de salud del último mes, y va directa a tu servidor, cifrada con una contraseña que eliges tú.", "The copy holds the whole game, including your daily health totals from the last month, and goes straight to your server, encrypted with a password you choose."))
 }
 
 @Composable
@@ -182,19 +233,56 @@ private fun MoveBox(folder: String, onClose: () -> Unit, onMove: (String) -> Uni
 
 @Composable
 private fun FolderField(value: String, onChange: (String) -> Unit) {
-    Field(value, tr("Carpeta", "Folder"), KeyboardType.Text, onChange)
+    Field(value, tr("Carpeta", "Folder"), KeyboardType.Text, onChange = onChange)
     Muted(tr("Puede ir dentro de otra, como Juegos/Andanza. Vacía, es la carpeta principal.", "It can be inside another one, like Games/Andanza. If empty, it is the main folder."))
 }
 
 @Composable
-private fun Field(value: String, label: String, type: KeyboardType, onChange: (String) -> Unit) = OutlinedTextField(
+private fun Field(value: String, label: String, type: KeyboardType, isHidden: Boolean = type == KeyboardType.Password, onChange: (String) -> Unit) = OutlinedTextField(
     value, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, shape = pixelCorners,
-    visualTransformation = if (type == KeyboardType.Password) PasswordVisualTransformation() else VisualTransformation.None,
+    visualTransformation = if (isHidden) PasswordVisualTransformation() else VisualTransformation.None,
     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = type),
 )
 
+/** Propone una contraseña y se asegura de que quede apuntada, porque nadie puede recuperarla. */
+@Composable
+private fun CreatePassword(action: String, hint: String, use: (String) -> Unit) {
+    val context = LocalContext.current
+    // Nada de esto se guarda con el estado de la pantalla, que Android escribe fuera del juego.
+    var isOwn by remember { mutableStateOf(false) }
+    var suggested by remember { mutableStateOf(Passwords.suggest(language)) }
+    var own by remember { mutableStateOf("") }
+    var isWritten by remember { mutableStateOf(false) }
+    val password = if (isOwn) own.trim() else suggested
+    Body(hint)
+    if (isOwn) {
+        Field(own, tr("Contraseña de las copias", "Password of the copies"), KeyboardType.Password, isHidden = false) { own = it }
+        if (own.isNotEmpty() && !Passwords.isAcceptable(own)) Muted(tr("Muy corta: usa al menos 12 letras variadas.", "Too short: use at least 12 varied characters."))
+    } else {
+        SelectionContainer { Text(suggested, style = MaterialTheme.typography.bodyLarge, color = Palette.ochre) }
+        LinkButton(tr("Proponer otra", "Suggest another")) { suggested = Passwords.suggest(language); isWritten = false }
+    }
+    SideButton(tr("Copiar la contraseña", "Copy the password"), enabled = password.isNotEmpty()) { copySecret(context, password) }
+    LinkButton(if (isOwn) tr("Usar una propuesta", "Use a suggested one") else tr("Escribir la mía", "Write my own")) { isOwn = !isOwn; isWritten = false }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val text = tr("La he apuntado", "I have written it down")
+        Column(Modifier.weight(1f).padding(end = 12.dp)) { Body(text); Muted(tr("Nadie puede recuperarla, tampoco el juego.", "Nobody can recover it, not even the game.")) }
+        Toggle(isWritten, onChange = { isWritten = it }, Modifier.semantics { contentDescription = text })
+    }
+    MainButton(action, enabled = isWritten && Passwords.isAcceptable(password)) { use(password) }
+}
+
+/** Android 13 y los siguientes no la enseñan al copiarla. */
+private fun copySecret(context: Context, text: String) {
+    val clip = ClipData.newPlainText("Andanza", text)
+    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+}
+
 @Composable
 private fun Problem(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium, color = Palette.clay)
+
+private fun wrongPassword() = tr("Esa no es la contraseña de esta copia.", "That isn't the password of this copy.")
 
 private fun tooNew() = tr("Esa partida es de una versión más nueva del juego. Actualiza este teléfono primero.", "That game comes from a newer version of Andanza. Update this phone first.")
 
@@ -217,5 +305,6 @@ private fun problemText(p: CloudProblem) = when (p) {
     CloudProblem.LOST_KEY -> tr("Este teléfono ya no puede leer la contraseña guardada. Desconecta y conecta otra vez.", "This phone can no longer read the saved password. Disconnect and connect again.")
     CloudProblem.NOT_NEXTCLOUD -> tr("En esa dirección no contesta un Nextcloud. Revísala o usa la opción de otro servidor WebDAV.", "No Nextcloud answers at that address. Check it or use the option for another WebDAV server.")
     CloudProblem.BAD_FOLDER -> tr("Esa carpeta no se puede usar. Prueba con un nombre sencillo, como Andanza.", "That folder can't be used. Try a simple name, like Andanza.")
+    CloudProblem.DAMAGED -> tr("Esa copia está dañada o es de una versión que este juego ya no lee.", "That copy is damaged or comes from a version this game no longer reads.")
     CloudProblem.EXPIRED -> tr("El permiso ha caducado sin aceptarse. Vuelve a conectar.", "The request expired before it was accepted. Connect again.")
 }

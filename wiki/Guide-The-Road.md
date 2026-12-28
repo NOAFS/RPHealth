@@ -15,7 +15,7 @@ The road has 160 stages: sixteen zones of ten, with a boss at the end of each. E
 - **After a defeat** they rest for two hours and go back to the last checkpoint. There is one every 5 stages.
 - **When stuck**, nobody makes it easier: if you stop, the hero stops. After two days without getting further, *Road* tells you what would help most: walking, exercise, running, meditating or sleeping. Nothing you have earned is lost.
 
-**How long is the story?** In our simulations, about 4 months if you move a lot, about 5 with some 8,000 steps a day and a little exercise, and around a year if you move little. If you do nothing at all, the hero stays in the first zones.
+**How long is the story?** In our simulations, about 4 months if you move a lot, 5 to 6 with some 8,000 steps a day and a little exercise, and a year or slightly more if you move little. If you do nothing at all, the hero stays in the first zones.
 
 ## Fights
 

@@ -42,8 +42,8 @@ class LanguageTest {
         val es = Engine(Content.of(Language.ES), ZoneOffset.UTC)
         val en = Engine(Content.of(Language.EN), ZoneOffset.UTC)
         val later = start + 5 * 86_400_000L
-        val a = es.catchUp(es.newGame("egida", start, seed = 3), emptyList(), emptyList(), later)
-        val b = en.catchUp(en.newGame("egida", start, seed = 3), emptyList(), emptyList(), later)
+        val a = es.catchUp(es.newGame("egida", start, seed = 3, name = "Ana"), emptyList(), emptyList(), later)
+        val b = en.catchUp(en.newGame("egida", start, seed = 3, name = "Ana"), emptyList(), emptyList(), later)
         assertEquals(a.copy(chronicle = emptyList()), b.copy(chronicle = emptyList()))
     }
 
@@ -51,14 +51,10 @@ class LanguageTest {
     fun `los nombres los pone la persona`() {
         val engine = Engine(zoneId = ZoneOffset.UTC)
         val s = engine.newGame("zarza", start, seed = 1, name = "  Ana\n María  ")
-        assertEquals("Ana María", engine.heroName(s))
+        assertEquals("Ana María", s.heroName)
         assertTrue(s.chronicle.first().text.startsWith("Ana María se pone en camino."))
-        assertEquals("vacío no vale", "Ana María", engine.heroName(engine.nameHero(s, "  ")))
-        assertEquals(Engine.MAX_NAME, engine.heroName(engine.nameHero(s, "x".repeat(90))).length)
-
-        val old = engine.newGame("zarza", start, seed = 1)
-        assertNull("las partidas de antes no tienen nombre", old.heroName)
-        assertEquals("Pícaro", engine.heroName(old))
+        assertEquals("vacío no vale", "Ana María", engine.nameHero(s, "  ").heroName)
+        assertEquals(Engine.MAX_NAME, engine.nameHero(s, "x".repeat(90)).heroName.length)
 
         val ally = engine.content.allies.first()
         val renamed = engine.rename(s, ally.id, "Marta")

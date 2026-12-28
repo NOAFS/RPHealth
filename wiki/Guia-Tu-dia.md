@@ -24,7 +24,7 @@ Lo que has dormido decide cuánta de su vida tiene el héroe ese día.
 | 5 h | 65 % |
 | 4 h o menos | 50 % |
 
-Entre medias es proporcional. Hasta que llegan los datos de anoche cuenta la noche anterior. Sin ningún dato es un 80 %. El sueño no es una stat: no se acumula, y una mala noche solo afecta a ese día.
+Entre medias es proporcional. Hasta que llegan los datos de anoche cuenta la noche anterior. Sin ningún dato es un 50 %, o lo que pongas en *Ajustes*. El sueño no es una stat: no se acumula, y una mala noche solo afecta a ese día.
 
 ## Lo entrenado es para siempre
 

@@ -23,14 +23,14 @@ Después, pasa las pruebas:
 
 ## Equilibrio
 
-`BalanceTest` juega hasta un año con las nueve clases y cuatro ritmos de vida. Falla si la historia termina fuera de estos márgenes o si alguien pasa más de 14 días en una etapa.
+`BalanceTest` juega la historia entera con las nueve clases y cuatro ritmos de vida. Falla si la historia termina fuera de estos márgenes o si alguien pasa más de 28 días en una etapa sin que sea por moverse poco.
 
 | Ritmo | Pasos al día | Días para terminar |
 | --- | --- | --- |
-| Todos los topes diarios | 20.000 y mucho deporte | 90 a 170 |
-| Activo | 13.000 y deporte | 95 a 190 |
-| Normal | 8.000 y algo de deporte | 125 a 240 |
-| Poco | 3.000, sin deporte | 220 a 365 |
+| Todos los topes diarios | 20.000 y mucho deporte | 85 a 130 |
+| Activo | 13.000 y deporte | 100 a 150 |
+| Normal | 8.000 y algo de deporte | 120 a 200 |
+| Poco | 3.000, sin deporte | 330 a 440 |
 
 ## Dos idiomas
 
@@ -42,7 +42,7 @@ Todo texto existe en español y en inglés.
 
 ## Partidas guardadas
 
-Una partida existente tiene que abrirse siempre. Da un valor por defecto a cada campo nuevo de `GameState`. Si quitas una clase, zona o edificio, `Engine.fit` lo limpia de las partidas antiguas.
+Da un valor por defecto a cada campo nuevo de `GameState` y las partidas existentes se seguirán abriendo. Si un cambio lo hace imposible, sube `GameState.VERSION`: el juego aparta las partidas de otra versión, sin borrarlas, y no las convierte.
 
 ## Cambiar el nombre del juego
 

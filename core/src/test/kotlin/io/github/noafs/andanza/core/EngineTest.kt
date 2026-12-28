@@ -137,6 +137,21 @@ class EngineTest {
     }
 
     @Test
+    fun `el margen perdona alguna imprescindible, redondeando hacia arriba`() {
+        fun needed(margin: Int) = listOf(1, 2, 3, 6, 10, 11, 20).map(LevelRule(6, true, margin)::needed)
+        assertEquals(listOf(1, 2, 3, 6, 10, 11, 20), needed(0))
+        assertEquals("apagado si no se pide", 0, LevelRule(6, true).margin)
+        assertEquals("con 6 basta con 5", listOf(1, 1, 2, 5, 9, 9, 18), needed(10))
+        assertEquals("nunca menos de la mitad", listOf(1, 1, 2, 3, 5, 6, 10), needed(50))
+        assertEquals(needed(50), needed(100))
+
+        val s = engine.connectTasks(game(), mapOf("e" to LevelRule(6, true, margin = 10)), start)
+        fun growth(done: Int) = engine.taskGrowth(s, DayTasks(day0.toString(), listOf(TaskLevel("e", "Esencial", 6, done))))
+        assertEquals("lo que falta no se regala", 5.0, growth(5), 1e-9)
+        assertEquals(0.0, growth(4), 0.0)
+    }
+
+    @Test
     fun `desmarcar una tarea descuenta crecimiento pero no derriba edificios`() {
         val grown = engine.creditTasks(engine.connectTasks(game(), levels, start), tasks(0, 2, 2), start)
         val undone = engine.creditTasks(grown, tasks(0, 1, 2, updated = 2), start)
@@ -241,7 +256,8 @@ class EngineTest {
         val full = engine.heroFighter(engine.creditHealth(game(), health(0, Metric.SLEEP_MIN to 450.0), start)).maxHp
         fun life(minutes: Double, day: Int = 0) = engine.heroFighter(engine.creditHealth(game(), health(day, Metric.SLEEP_MIN to minutes), start)).maxHp / full
         for ((minutes, part) in listOf(600.0 to 1.0, 405.0 to 0.9, 360.0 to 0.8, 300.0 to 0.65, 240.0 to 0.5, 60.0 to 0.5)) assertEquals("$minutes", part, life(minutes), 1e-9)
-        assertEquals("sin datos", 0.8, engine.heroFighter(game()).maxHp / full, 1e-9)
+        assertEquals("sin datos", 0.5, engine.heroFighter(game()).maxHp / full, 1e-9)
+        assertEquals("sin datos, lo que diga la persona", 0.73, engine.heroFighter(game().copy(noSleepLife = 73)).maxHp / full, 1e-9)
         assertEquals("hasta que llega lo de hoy vale lo de ayer", 0.5, life(200.0, day = -1), 1e-9)
     }
 

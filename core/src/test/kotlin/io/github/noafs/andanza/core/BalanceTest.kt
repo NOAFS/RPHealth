@@ -27,8 +27,8 @@ class BalanceTest {
     }
 
     @Test
-    fun `la historia dura de unos tres meses a un ano para quien no se para`() {
-        val profiles = listOf(restless to 85..130, active to 100..150, average to 120..200, little to 270..390)
+    fun `la historia dura unos meses para quien no se para`() {
+        val profiles = listOf(restless to 85..130, active to 100..150, average to 120..200, little to 330..440)
         for (hero in Content.default.heroes) for ((day, expected) in profiles) {
             val runs = (1..3).map { play(hero.id, List(500) { day }, seed = it * 977L, until = storyLength) }
             val ends = runs.map { stages -> stages.indexOfFirst { it >= storyLength } + 1 }
@@ -49,8 +49,8 @@ class BalanceTest {
     }
 
     @Test
-    fun `la primera semana se conoce la segunda zona`() {
-        for (hero in Content.default.heroes) assertTrue(hero.id, play(average, hero.id, 7).last() >= Content.default.rules.stagesPerZone)
+    fun `en diez dias se conoce la segunda zona`() {
+        for (hero in Content.default.heroes) assertTrue(hero.id, play(average, hero.id, 10).last() >= Content.default.rules.stagesPerZone)
     }
 
     @Test

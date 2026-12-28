@@ -36,7 +36,7 @@ Tu héroe recorre solo un camino largo, pelea cada diez minutos y se hace más f
 
 ## Qué trae
 
-- **Una historia de meses, no de días.** Dieciséis zonas, 160 etapas y un jefe al final de cada zona. En nuestras simulaciones dura unos cuatro meses si te mueves mucho, y alrededor de un año si te mueves poco. Si te paras, el héroe también.
+- **Una historia de meses, no de días.** Dieciséis zonas, 160 etapas y un jefe al final de cada zona. En nuestras simulaciones dura unos cuatro meses si te mueves mucho, y un año o algo más si te mueves poco. Si te paras, el héroe también.
 - **Nueve clases sin muros.** La clase es solo el punto de partida. Todas comparten un mapa de 90 talentos, y los mezclas como quieras.
 - **Combates por turnos que puedes ver**, o leer después en la crónica.
 - **Botín con secretos.** Objetos extraños que identificar, bendiciones y maldiciones que solo deshace un altar.
@@ -81,4 +81,4 @@ Ideas y fallos, en los [avisos](https://github.com/NOAFS/healthConnect-game/issu
 
 ## Licencia
 
-[GPL-3.0 o posterior](LICENSE). Los dibujos son propios. Las letras son [Press Start 2P](licencias/PressStart2P-OFL.txt) y [VT323](licencias/VT323-OFL.txt), con licencia SIL OFL 1.1.
+[GPL-3.0 o posterior](LICENSE). Los dibujos son propios. Las letras son [Press Start 2P](licencias/PressStart2P-OFL.txt) y [VT323](licencias/VT323-OFL.txt), con licencia SIL OFL 1.1. Las [listas de palabras](licencias/palabras-MIT.txt) para contraseñas llevan licencia MIT.

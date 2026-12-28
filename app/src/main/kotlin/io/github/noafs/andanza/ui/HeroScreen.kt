@@ -56,13 +56,13 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Portrait(hero.id, Modifier.size(88.dp, 104.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(tr("${engine.heroName(s)}, nivel ${engine.heroLevel(s)}", "${engine.heroName(s)}, level ${engine.heroLevel(s)}"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("${s.heroName}, nivel ${engine.heroLevel(s)}", "${s.heroName}, level ${engine.heroLevel(s)}"), style = MaterialTheme.typography.titleMedium)
                     Muted("${engine.stats.calling(s).name}: ${callingText(engine.stats.calling(s))}")
                     Body(tr("Entrena en la zona de ${engine.talents.region(s.region).name}.", "Training in the ${engine.talents.region(s.region).name} region."))
                 }
             }
             Bar(tr("Experiencia", "Experience"), "${(engine.stats.progress(s) * 100).toInt()}$percentSign", engine.stats.progress(s), Palette.ochre, tr("Solo se gana combatiendo.", "Only earned by fighting."))
-            if (renaming == "") RenameBox(engine.heroName(s), canBeEmpty = false, onSave = { name -> model.manage { nameHero(it, name) } }) { renaming = null }
+            if (renaming == "") RenameBox(s.heroName, canBeEmpty = false, onSave = { name -> model.manage { nameHero(it, name) } }) { renaming = null }
             else LinkButton(tr("Cambiar nombre", "Rename")) { renaming = "" }
             LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de personaje", "Change character")) { choosing = !choosing }
             if (choosing) content.heroes.forEach { h ->
