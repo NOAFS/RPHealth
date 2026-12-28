@@ -22,10 +22,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+class TestApp : AndanzaApp() {
+    override fun vault() = MemoryVault()
+}
+
 /** Recorre la app real de principio a fin. Las capturas quedan en app/build/capturas. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36], qualifiers = "w393dp-h851dp-xhdpi")
+@Config(sdk = [36], application = TestApp::class, qualifiers = "w393dp-h851dp-xhdpi")
 class AppTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
@@ -77,6 +81,26 @@ class AppTest {
         }
         assertTrue("el poblado crece", model.save.value!!.game!!.village != before)
         shot("8-tareas")
+
+        rule.onNodeWithText("Dejar de usar tareas").performScrollTo().performClick()
+
+        waitText("Conectar con Urdimbre")
+        val urdimbre = installUrdimbre()
+        urdimbre.call("test_start", null, null)
+        urdimbre.days = daysMessage(model.today(), 3)
+        rule.onNodeWithText("Conectar con Urdimbre").performScrollTo().performClick()
+        waitText("¿Es el mismo código?")
+        val code = urdimbre.call("test_code", null, null)!!.getString("code")!!
+        rule.onNodeWithText(code.chunked(3).joinToString(" ")).performScrollTo().assertIsDisplayed()
+        shot("8b-codigo")
+        rule.onNodeWithText("Es el mismo, conectar").performScrollTo().performClick()
+        waitText("Falta aceptarlo en Urdimbre")
+        urdimbre.call("test_accept", null, null)
+        waitText("Tu día en Urdimbre")
+        waitText("3 de 3")
+        rule.onNodeWithText("Desconectar").performScrollTo()
+        shot("8c-conectado")
+        assertEquals(7.5, model.save.value!!.game!!.let { it.days.getValue(model.today()).villageGrowth }, 1e-9)
 
         rule.onNodeWithText("Crónica").performClick()
         shot("9-cronica")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="io.github.noafs.andanza.pruebas" />
+    </queries>
+    <application>
+        <provider
+            android:name="io.github.noafs.urdimbre.FakeUrdimbre"
+            android:authorities="io.github.noafs.urdimbre.game"
+            android:exported="true" />
+    </application>
+</manifest>

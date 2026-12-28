@@ -137,7 +137,8 @@ fun PrivacyText(modifier: Modifier = Modifier) {
         Body("Pisos subidos: suben la fuerza.")
         Body("Entrenamientos (tipo y duración): suben atributos y dan energía.")
         Body("Sueño (duración): da energía.")
+        Body("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.")
         Body("La app no tiene permiso de internet, así que nada sale del teléfono. No hay cuentas, anuncios ni estadísticas de uso. No escribe nada en Health Connect.")
-        Body("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlo todo con «Empezar de nuevo» o desinstalando la app, y retirar los permisos en Health Connect.")
+        Body("Los totales diarios se guardan con la partida unos 35 días. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar Urdimbre en Poblado.")
     }
 }
