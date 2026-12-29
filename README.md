@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="fastlane/metadata/android/en-US/images/icon.png" alt="A path climbing to a mountain top with a flag" width="96">
+
 # Andanza
 
 **An idle RPG for Android that runs on your real life.**<br>

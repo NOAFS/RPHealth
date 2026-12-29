@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="fastlane/metadata/android/es-ES/images/icon.png" alt="Un camino que sube a una montaña con una bandera en la cima" width="96">
+
 # Andanza
 
 **Un RPG para Android que se juega solo con tu vida real.**<br>

@@ -2,7 +2,7 @@
 
 # Status
 
-**Version 0.20.1, in development.** The game can be played from start to finish, but it hasn't been released. Expect changes.
+**Version 0.20.2, in development.** The game can be played from start to finish, but it hasn't been released. Expect changes.
 
 ## Working
 
