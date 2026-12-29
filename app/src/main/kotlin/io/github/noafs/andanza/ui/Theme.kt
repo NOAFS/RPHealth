@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.sp
 import io.github.noafs.andanza.R
 
 /** Pocos colores y planos, en la línea de las consolas de 8 bits. Los nombres son del tema oscuro, que fue el primero. */
-private class Inks(
+class Inks(
     val isDark: Boolean,
     /** El fondo de la pantalla, y lo que se lee encima. */
     val ink: Color, val parchment: Color, val muted: Color,
@@ -88,7 +88,7 @@ private val einkInks = Inks(
     onAccent = Color.White, isGray = true,
 )
 
-private fun inksFor(theme: Theme, systemDark: Boolean) = when (theme) {
+fun inksFor(theme: Theme, systemDark: Boolean) = when (theme) {
     Theme.LIGHT -> lightInks
     Theme.DARK -> darkInks
     Theme.SYSTEM -> if (systemDark) darkInks else lightInks
@@ -176,7 +176,7 @@ fun Modifier.inked(): Modifier = drawWithContent {
     canvas.restore()
 }
 
-private val grays = ColorFilter.colorMatrix(
+val grays = ColorFilter.colorMatrix(
     ColorMatrix().apply {
         setToSaturation(0f)
         val contrast = 1.35f

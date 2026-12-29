@@ -32,7 +32,7 @@ class FightTest {
 
     @Test
     fun `los magos lanzan con mana lo que aprenden y los demas de vez en cuando`() {
-        val learn = { s: GameState -> s.copy(library = s.library.copy(learned = listOf("ascua", "velo"))) }
+        val learn = { s: GameState -> s.copy(library = s.library.copy(books = listOf("ascua", "velo").map { id -> engine.content.spells.first { it.id == id }.let { BookSpell(id, id, "2027-01-10", it.effect, it.value, id) } })) }
         val mage = turns("tinta", learn).mapNotNull { it.cast }
         assertEquals(setOf("tinta", "ascua", "velo"), mage.toSet())
         val barbarian = turns("yunque", learn).mapNotNull { it.cast }

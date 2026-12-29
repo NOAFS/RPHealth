@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <!-- Opcional y aparte: solo se pide desde Ajustes, para la meditación que apuntan otras apps. -->
     <uses-permission android:name="android.permission.health.READ_MINDFULNESS" />
+    <!-- Opcional y aparte: solo se pide desde Ajustes, para que los widgets estén al día con el juego cerrado. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
@@ -38,6 +40,66 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".widget.HeroWidget"
+            android:exported="false"
+            android:label="@string/widget_hero">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_hero" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TodayWidget"
+            android:exported="false"
+            android:label="@string/widget_today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.PraiseWidget"
+            android:exported="false"
+            android:label="@string/widget_praise">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_praise" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BigWidget"
+            android:exported="false"
+            android:label="@string/widget_big">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_big" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DayWidget"
+            android:exported="false"
+            android:label="@string/widget_day">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_day" />
+        </receiver>
 
         <!-- Sin permiso a propósito: las dos apps pueden tener firmas distintas, y StateProvider comprueba quién llama. -->
         <provider

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="fastlane/metadata/android/es-ES/images/icon.png" alt="Un camino que sube a una montaña con una bandera en la cima" width="96">
+
 # Andanza
 
 **Un RPG para Android que se juega solo con tu vida real.**<br>
@@ -42,6 +44,7 @@ Tu héroe recorre solo un camino largo, pelea cada diez minutos y se hace más f
 - **Botín con secretos.** Objetos extraños que identificar, bendiciones y maldiciones que solo deshace un altar.
 - **Un poblado que trabaja para ti.** Dieciséis edificios y trece profesiones, de granjero a encantador.
 - **Compañía en el camino.** Nueve familiares y ocho aliados, y puedes cambiarles el nombre a todos.
+- **Widgets para la pantalla de inicio**, con tu héroe, tus hábitos y una frase buena cada día.
 - **Estética de 8 bits y cinco temas**, también AMOLED y tinta electrónica. En español y en inglés.
 
 <div align="center">

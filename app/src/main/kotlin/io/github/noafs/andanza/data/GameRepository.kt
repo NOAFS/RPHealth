@@ -25,12 +25,21 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class Save(
     val game: GameState? = null,
+    /** Cómo iba la última vez que la persona abrió el juego, si después ha seguido con el juego cerrado. */
+    val seen: Seen? = null,
     /** Lo siguiente es solo para compilaciones de prueba: tareas a mano, datos de salud inventados y reloj adelantado. */
     val sampleMode: Boolean = false,
     val sampleTasks: List<DayTasks> = emptyList(),
     val madeUpHealth: Boolean = false,
     val clockOffset: Long = 0,
 )
+
+@Serializable
+data class Seen(val tick: Long, val victories: Int, val defeats: Int, val stage: Int, val buildings: Int) {
+    companion object {
+        fun of(s: GameState) = Seen(s.lastTick, s.totals.victories, s.totals.defeats, s.bestStage, s.village.levels.values.sum())
+    }
+}
 
 /** Resumen de lo ocurrido con la app cerrada. */
 data class Absence(val hours: Int, val victories: Int, val defeats: Int, val stages: Int, val buildings: Int)
@@ -86,8 +95,11 @@ class GameRepository(
         restore(save)
     }
 
-    /** Lee salud y tareas, y juega el tiempo pasado. Devuelve un resumen si ha sido una ausencia larga. */
-    suspend fun sync(): Absence? {
+    /**
+     * Lee salud y tareas, y juega el tiempo pasado. Devuelve un resumen si ha sido una ausencia larga. Con [isAway] nadie está
+     * mirando, así que el resumen se deja para cuando vuelva.
+     */
+    suspend fun sync(isAway: Boolean = false): Absence? {
         ensureLoaded()
         val current = mutableSave.value ?: return null
         val game = current.game ?: return null
@@ -116,17 +128,12 @@ class GameRepository(
                 else -> engine.pauseTasks(before) to emptyList()
             }
             val after = engine.catchUp(ready, health, days, now())
-            val hours = ((after.lastTick - before.lastTick) / 3_600_000).toInt()
-            if (hours >= ABSENCE_HOURS) {
-                absence = Absence(
-                    hours,
-                    after.totals.victories - before.totals.victories,
-                    after.totals.defeats - before.totals.defeats,
-                    after.bestStage - before.bestStage,
-                    after.village.levels.values.sum() - before.village.levels.values.sum(),
-                )
-            }
-            save.copy(game = after)
+            val seen = save.seen ?: Seen.of(before)
+            if (isAway) return@change save.copy(game = after, seen = seen)
+            val now = Seen.of(after)
+            val hours = ((now.tick - seen.tick) / 3_600_000).toInt()
+            if (hours >= ABSENCE_HOURS) absence = Absence(hours, now.victories - seen.victories, now.defeats - seen.defeats, now.stage - seen.stage, now.buildings - seen.buildings)
+            save.copy(game = after, seen = null)
         }
         return absence
     }

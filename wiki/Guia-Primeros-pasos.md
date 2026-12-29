@@ -36,7 +36,7 @@ El primer combate empieza enseguida. Después hay uno cada diez minutos, mientra
 | **Camino** | El héroe andando o peleando, el próximo enemigo, la energía y los encargos de hoy |
 | **Héroe** | Stats, equipo, objetos extraños, familiares, aliados y consejos |
 | **Talentos** | El mapa de las nueve zonas |
-| **Libros** | Hechizos, técnicas y lo que estás leyendo |
+| **Libros** | Hechizos, técnicas y lo que estás leyendo. Sale al activar la lectura en *Ajustes* |
 | **Poblado** | El valle, la ficha de cada edificio, almacén y tareas |
 | **Crónica** | Todo lo que ha pasado, combate a combate |
 

@@ -34,9 +34,9 @@ enum class SpellEffect {
     WEAKEN,
 }
 
-/** Se aprenden por orden, uno con cada libro. [pages] eran las páginas que pedía cada uno hasta la versión 0.9.0. */
+/** Se aprenden por orden, uno con cada libro. */
 @Serializable
-data class Spell(val id: String, val name: String, val effect: SpellEffect, val value: Double, val pages: Int = 0)
+data class Spell(val id: String, val name: String, val effect: SpellEffect, val value: Double)
 
 /**
  * Un libro terminado. Enseña su hechizo o, si tiene [technique], una técnica de ese personaje: se puede cambiar cuando se quiera.
@@ -45,6 +45,8 @@ data class Spell(val id: String, val name: String, val effect: SpellEffect, val 
 @Serializable
 data class BookSpell(
     val bookId: String, val title: String, val on: String, val effect: SpellEffect, val value: Double, val spell: String? = null, val technique: String? = null,
+    /** Lo apuntó la persona, así que puede borrarlo. */
+    val byHand: Boolean = false,
 )
 
 /** Un libro a medias. */
@@ -61,14 +63,14 @@ data class Library(
     val seen: Map<String, Double> = emptyMap(),
     val pages: Double = 0.0,
     val books: List<BookSpell> = emptyList(),
-    /** Hechizos que se aprendieron por páginas, antes de la 0.10.0. */
-    val learned: List<String> = emptyList(),
     /** Lo que se está leyendo, según la fuente. */
     val open: List<OpenBook> = emptyList(),
     /** Páginas apuntadas con etiquetas que aún no llegan a un libro. */
     val loose: Double = 0.0,
     /** Hechizos elegidos a mano. Los huecos que falten los llena el héroe. */
     val chosen: List<String> = emptyList(),
+    /** La persona apunta sus libros a mano. */
+    val byHand: Boolean = false,
 )
 
 /** Lo que se aprende leyendo: hechizos, que usa cualquier héroe, y técnicas, que son de cada uno. */
@@ -103,13 +105,13 @@ class Spells(private val content: Content) {
 
     /** Los comunes que ya se saben y los propios de cada libro. */
     fun known(s: GameState): List<Spell> {
-        val common = s.library.learned.toSet() + s.library.books.filter { it.technique == null }.mapNotNull { it.spell }
+        val common = s.library.books.filter { it.technique == null }.mapNotNull { it.spell }.toSet()
         return content.spells.filter { it.id in common } +
             s.library.books.filter { it.spell == null && it.technique == null }.map { Spell(BOOK + it.bookId, content.language("Eco de «${it.title}»", "Echo of “${it.title}”"), it.effect, it.value) }
     }
 
     /** El hechizo del próximo libro, o null si ya no quedan comunes. */
-    fun next(s: GameState): Spell? = (s.library.learned + s.library.books.mapNotNull { it.spell }).toSet().let { taken -> content.spells.firstOrNull { it.id !in taken } }
+    fun next(s: GameState): Spell? = s.library.books.mapNotNull { it.spell }.toSet().let { taken -> content.spells.firstOrNull { it.id !in taken } }
 
     /** El libro del que salió un hechizo. */
     fun source(s: GameState, spell: Spell): BookSpell? = s.library.books.firstOrNull { it.spell == spell.id }

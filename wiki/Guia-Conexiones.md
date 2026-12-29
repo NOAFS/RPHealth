@@ -39,9 +39,13 @@ Si compartes etiquetas desde Urdimbre, cada una puede alimentar un oficio. El ju
 | **Manualidades** | Manos hábiles: la forja cuesta menos. | coste de forja −1,5 % |
 | **Estudio** | Conoce los puntos débiles: más críticos. | crítico +2 % |
 
-## Lectura: Hardcover
+## Lectura
 
-En *Libros*, pon una clave personal de tu cuenta de [Hardcover](https://hardcover.app). Al crearla, marca `read:me:content` y `read:library`. El juego solo lee.
+Todo está en *Ajustes*, en **Lectura**, y apagado al empezar. La pestaña *Libros* aparece al activar cualquiera de las tres vías.
+
+- **Con tus tareas.** Una [etiqueta](Guia-Etiquetas.md) de lectura compartida desde Urdimbre.
+- **A mano.** Activa «Apuntar yo mis libros» y en *Libros* saldrá el botón «He terminado un libro». Mira [Libros](Guia-Libros.md).
+- **Hardcover.** Pon una clave personal de tu cuenta de [Hardcover](https://hardcover.app). Al crearla, marca `read:me:content` y `read:library`. El juego solo lee.
 
 ## Copias
 
@@ -54,7 +58,7 @@ Las dos opciones están en *Ajustes*.
   - Carpeta y nombre se cambian cuando quieras, y la copia se mueve allí.
   - Si ya hay otra copia con ese nombre, te pide su contraseña y te pregunta con qué partida te quedas.
 
-La copia lleva la partida entera, con tus totales diarios de salud del último mes y los títulos de tus libros. Va cifrada con una contraseña: el juego propone seis palabras, que puedes copiar, o escribes la tuya. **Apúntala.** Sin ella la copia no se puede abrir, y nadie puede recuperarla.
+La copia lleva la partida entera, con tus totales diarios de salud de las últimas diez semanas y los títulos de tus libros. Va cifrada con una contraseña: el juego propone seis palabras, que puedes copiar, o escribes la tuya. **Apúntala.** Sin ella la copia no se puede abrir, y nadie puede recuperarla.
 
 ## Sonido
 

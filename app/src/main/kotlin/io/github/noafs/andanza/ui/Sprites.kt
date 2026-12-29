@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import io.github.noafs.andanza.core.Drawing
 import io.github.noafs.andanza.core.Slot
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -1140,4 +1141,19 @@ val navIcons = mapOf(
     "libros" to Sprite(".aaaaaaaa.", "aa.aaaaaaa", "aa.a....aa", "aa.aaaaaaa", "aa.aa..aaa", "aa.aaaaaaa", "aa.aaaaaaa", "aaaaaaaaaa", "aa........", ".aaaaaaaaa"),
     "poblado" to Sprite("....aa....", "...aaaa...", "..aaaaaa..", ".aaaaaaaa.", "aaaaaaaaaa", ".aaaaaaaa.", ".aa.aa.aa.", ".aa.aa.aa.", ".aaaa..aa.", ".aaaa..aa."),
     "cronica" to Sprite("aaaa..aaaa", "a...aa...a", "a.a.aa.a.a", "a...aa...a", "a.a.aa.a.a", "a...aa...a", "a.a.aa.a.a", "a...aa...a", "aaaa..aaaa", "....aa...."),
+)
+
+/** Los dibujos de los widgets. Se tiñen enteros de un color. */
+val glanceIcons = mapOf(
+    Drawing.STEPS to Sprite("..aa......", ".aaaa.....", ".aaaa..aa.", ".aaaa.aaaa", "..aa..aaaa", "......aaaa", "..aa...aa.", "..aa......", ".......aa.", ".......aa."),
+    Drawing.EXERCISE to Sprite(".aa....aa.", ".aa....aa.", "aaa....aaa", "aaaaaaaaaa", "aaaaaaaaaa", "aaa....aaa", ".aa....aa.", ".aa....aa."),
+    Drawing.RUN to Sprite("......aa..", "......aa..", "..aaaa....", ".a.aaa.a..", "...aaaaa..", "...aa.....", "..aaaa....", "aaa..aa...", ".....a....", ".....aa..."),
+    Drawing.CALM to Sprite("....aa....", "....aa....", "...aaaa...", "..aaaaaa..", "..a.aa.a..", ".aa.aa.aa.", ".a..aa..a.", "...aaaa...", ".aaaaaaaa.", "aaaa..aaaa"),
+    Drawing.SLEEP to Sprite("...aaa....", "..aaa.....", ".aaa......", ".aaa......", ".aaa....a.", ".aaaa..aa.", "..aaaaaaa.", "...aaaaa.."),
+    Drawing.READING to navIcons.getValue("libros"),
+    Drawing.BOSS to Sprite("..aaaaaa..", ".aaaaaaaa.", ".a..aa..a.", ".a..aa..a.", ".aaaaaaaa.", "..aaaaaa..", "..a.aa.a..", "..a.aa.a.."),
+    Drawing.LEVEL to Sprite("....aa....", "...aaaa...", "..aaaaaa..", ".aaaaaaaa.", "...aaaa...", "...aaaa...", "..........", "...aaaa...", "...aaaa..."),
+    Drawing.SPELL to Sprite("....a....", "....a....", "...aaa...", "aaaaaaaaa", "...aaa...", "....a....", "....a...."),
+    Drawing.MISSION to Sprite("........aa", ".......aaa", "......aaa.", "aa...aaa..", "aaa.aaa...", ".aaaaa....", "..aaa.....", "...a......"),
+    Drawing.ROAD to navIcons.getValue("camino"),
 )

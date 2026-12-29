@@ -45,6 +45,7 @@ En `core/src/main`:
 | `State.kt` | `GameState`: lo que se guarda |
 | `Content.kt` | Carga `content.json` |
 | `Stats.kt`, `Talents.kt`, `Reading.kt`, `Relics.kt`, `Trades.kt` | Cada parte de las reglas |
+| `Glances.kt` | Lo que cuentan los widgets. Nunca cambia la partida |
 | `Urdimbre.kt` | Los mensajes con Urdimbre |
 | `Language.kt` | Español e inglés |
 
@@ -54,6 +55,7 @@ En `app/src/main`:
 | --- | --- |
 | `data` | Partida guardada, Health Connect y tareas |
 | `ui` | Las pantallas. `Sprites.kt` tiene todos los dibujos, como texto |
+| `widget` | Los widgets: cuándo se ponen al día y cómo se dibujan |
 | `sound` | Música y efectos. Se calculan en el teléfono a partir de las partituras de `Songs.kt` |
 | `link` | Emparejar con Urdimbre, cifrar y comprobar quién llama |
 | `reading` | Hardcover |

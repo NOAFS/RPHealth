@@ -10,6 +10,11 @@ Every book you finish teaches the hero something, and makes identifying [strange
 
 - **[Hardcover](https://hardcover.app)**, if you connect your account.
 - **A reading tag in Urdimbre**: every 300 pages count as a book.
+- **By hand**: when you finish a book, you enter its title and pages. One every 3 days at most.
+
+Choose them in *Settings*, under **Reading**. With none of them on, the *Books* tab stays hidden.
+
+If you make a mistake with a book logged by hand, delete it in *Books*: what it taught goes too. If you use Hardcover and also log by hand, the same title counts once.
 
 Only what you read after connecting counts. See [Connections](Guide-Connections.md).
 

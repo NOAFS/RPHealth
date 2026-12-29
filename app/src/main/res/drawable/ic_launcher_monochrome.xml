@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo mismo en un solo color, con el camino recortado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M51,24h18v3h-18zM51,27h15v3h-15zM51,30h18v3h-18zM51,33h3v3h-3zM51,36h3v3h-3zM51,39h3v3h-3zM51,42h6v3h-6zM48,45h6v3h-6zM57,45h3v3h-3zM42,48h12v3h-12zM57,48h9v3h-9zM39,51h15v3h-15zM60,51h9v3h-9zM36,54h15v3h-15zM60,54h12v3h-12zM33,57h12v3h-12zM60,57h15v3h-15zM27,60h15v3h-15zM57,60h24v3h-24zM24,63h18v3h-18zM54,63h30v3h-30zM21,66h21v3h-21zM63,66h24v3h-24zM18,69h27v3h-27zM69,69h21v3h-21zM15,72h39v3h-39zM72,72h21v3h-21zM9,75h45v3h-45zM72,75h27v3h-27zM6,78h39v3h-39zM72,78h30v3h-30zM3,81h36v3h-36zM66,81h39v3h-39zM0,84h36v3h-36zM57,84h51v3h-51zM0,87h36v3h-36zM51,87h57v3h-57zM0,90h36v3h-36zM57,90h51v3h-51zM0,93h39v3h-39zM63,93h45v3h-45zM0,96h42v3h-42zM66,96h42v3h-42zM0,99h45v3h-45zM69,99h39v3h-39zM0,102h48v3h-48zM69,102h39v3h-39zM0,105h48v3h-48zM69,105h39v3h-39z" />
+</vector>

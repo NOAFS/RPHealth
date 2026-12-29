@@ -45,7 +45,7 @@ Up to **45 minutes a day** count, and every 10 minutes give 40 points of Intelli
 
 ## Reading
 
-Each time you complete something with a reading tag counts as 10 pages, which you can also change in *Village*. Every 300 pages are worth a [book](Guide-Books.md), if Hardcover isn't connected.
+Each time you complete something with a reading tag counts as 10 pages, which you can also change in *Village*. Every 300 pages are worth a [book](Guide-Books.md), if Hardcover isn't connected and you don't log your books by hand.
 
 ## The other crafts
 

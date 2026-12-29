@@ -1,0 +1,3 @@
+• Home screen widgets: the hero and your last days, what is closest today, and a good word about what you have done.
+• Log the books you finish by hand. Reading is now set up in Settings.
+• The Books tab only shows up if you use reading.

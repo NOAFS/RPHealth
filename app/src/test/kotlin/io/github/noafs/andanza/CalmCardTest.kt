@@ -11,7 +11,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import io.github.noafs.andanza.data.CalmAccess
+import io.github.noafs.andanza.data.OptionalAccess
 import io.github.noafs.andanza.data.HealthConnectSource
 import io.github.noafs.andanza.ui.AndanzaTheme
 import io.github.noafs.andanza.ui.CalmCard
@@ -35,13 +35,13 @@ class CalmCardTest {
     fun `la meditacion de otras apps es opcional y va aparte`() {
         assertEquals("android.permission.health.READ_MINDFULNESS", HealthConnectSource.CALM)
         assertFalse("no hace falta para estar conectado", HealthConnectSource.CALM in HealthConnectSource.PERMISSIONS)
-        var calm by mutableStateOf(CalmAccess.OFF)
+        var calm by mutableStateOf(OptionalAccess.OFF)
         rule.runOnUiThread { rule.activity.setContent { AndanzaTheme { CalmCard(calm) {} } } }
         rule.onNodeWithText("Permitir").assertIsDisplayed()
         File("build/capturas").apply { mkdirs() }.resolve("meditacion.png").outputStream().use { rule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
-        calm = CalmAccess.ON
+        calm = OptionalAccess.ON
         rule.onNodeWithText("Permitir").assertDoesNotExist()
-        calm = CalmAccess.UNAVAILABLE
+        calm = OptionalAccess.UNAVAILABLE
         rule.onNodeWithText("Meditación de otras apps").assertDoesNotExist()
     }
 }

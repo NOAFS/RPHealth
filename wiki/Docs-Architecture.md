@@ -45,6 +45,7 @@ In `core/src/main`:
 | `State.kt` | `GameState`: what is saved |
 | `Content.kt` | Loads `content.json` |
 | `Stats.kt`, `Talents.kt`, `Reading.kt`, `Relics.kt`, `Trades.kt` | Each part of the rules |
+| `Glances.kt` | What the widgets say. It never changes the game |
 | `Urdimbre.kt` | The messages exchanged with Urdimbre |
 | `Language.kt` | Spanish and English |
 
@@ -54,6 +55,7 @@ In `app/src/main`:
 | --- | --- |
 | `data` | Saved game, Health Connect and tasks |
 | `ui` | The screens. `Sprites.kt` holds every drawing, as text |
+| `widget` | The home screen widgets: when they update and how they are drawn |
 | `sound` | Music and effects. They are worked out on the phone from the scores in `Songs.kt` |
 | `link` | Pairing with Urdimbre, encryption and checking who is calling |
 | `reading` | Hardcover |

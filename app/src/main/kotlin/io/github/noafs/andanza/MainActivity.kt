@@ -25,6 +25,8 @@ class MainActivity : ComponentActivity() {
         edgeToEdge()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val app = application as AndanzaApp
+                app.isOpen = true
                 model.sound.start()
                 try {
                     while (true) {
@@ -33,6 +35,7 @@ class MainActivity : ComponentActivity() {
                     }
                 } finally {
                     model.sound.stop()
+                    app.isOpen = false
                 }
             }
         }

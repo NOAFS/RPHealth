@@ -39,9 +39,13 @@ If you share tags from Urdimbre, each one can feed a craft. The game guesses whi
 | **Handicrafts** | Skilled hands: forging costs less. | forging cost −1.5% |
 | **Study** | Knows the weak spots: more critical hits. | critical hits +2% |
 
-## Reading: Hardcover
+## Reading
 
-In *Books*, enter a personal key from your [Hardcover](https://hardcover.app) account. When you create it, tick `read:me:content` and `read:library`. The game only reads.
+Everything is in *Settings*, under **Reading**, and off at first. The *Books* tab appears once you turn on any of the three ways.
+
+- **With your tasks.** A reading [tag](Guide-Tags.md) shared from Urdimbre.
+- **By hand.** Turn on “Log my books myself” and *Books* will have an “I finished a book” button. See [Books](Guide-Books.md).
+- **Hardcover.** Enter a personal key from your [Hardcover](https://hardcover.app) account. When you create it, tick `read:me:content` and `read:library`. The game only reads.
 
 ## Backups
 
@@ -54,7 +58,7 @@ Both options are in *Settings*.
   - You can change the folder and the name at any time, and the copy moves there.
   - If there is already another copy with that name, you are asked for its password and which game to keep.
 
-A backup holds the whole game, including your daily health totals for the last month and your book titles. It is encrypted with a password: the game suggests six words, which you can copy, or you can write your own. **Write it down.** Without it the copy can't be opened, and nobody can recover it.
+A backup holds the whole game, including your daily health totals for the last ten weeks and your book titles. It is encrypted with a password: the game suggests six words, which you can copy, or you can write your own. **Write it down.** Without it the copy can't be opened, and nobody can recover it.
 
 ## Sound
 

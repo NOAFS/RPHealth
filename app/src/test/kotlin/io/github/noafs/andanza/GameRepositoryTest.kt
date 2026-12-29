@@ -48,6 +48,15 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun `lo jugado con la app cerrada se cuenta al volver`() = runBlocking {
+        val r = repository()
+        r.start("egida"); r.sync()
+        repeat(3) { time += 2 * 3_600_000; assertNull(r.sync(isAway = true)) }
+        assertEquals("aunque se cierre del todo", 6, repository().sync()!!.hours)
+        assertNull(repository().sync())
+    }
+
+    @Test
     fun `si falla la lectura no se juega el tiempo y luego se recupera`() = runBlocking {
         val r = repository()
         r.start("egida")

@@ -63,6 +63,7 @@
     "spellSlots": 2,
     "booksPerSpellSlot": 3,
     "looseBookPages": 300,
+    "daysPerHandBook": 3,
     "maxSpellSlots": 5,
     "pagesPerDayCap": 200,
     "bookSpells": {"BOLT": 1.0, "HEAL": 0.14, "SHIELD": 0.9, "WEAKEN": 0.1},
@@ -883,18 +884,18 @@
     "HEAVY": {"text": "Pega lento y fuerte, y atraviesa parte de la defensa.", "speed": 0.6667, "pierce": 0.2}
   },
   "spells": [
-    {"id": "ascua", "name": "Ascua", "pages": 20, "effect": "BOLT", "value": 0.35},
-    {"id": "aliento", "name": "Aliento", "pages": 75, "effect": "HEAL", "value": 0.05},
-    {"id": "velo", "name": "Velo", "pages": 150, "effect": "SHIELD", "value": 0.35},
-    {"id": "desgana", "name": "Desgana", "pages": 300, "effect": "WEAKEN", "value": 0.04},
-    {"id": "centella", "name": "Centella", "pages": 500, "effect": "BOLT", "value": 0.55},
-    {"id": "savia", "name": "Savia", "pages": 800, "effect": "HEAL", "value": 0.08},
-    {"id": "muralla", "name": "Muralla de aire", "pages": 1200, "effect": "SHIELD", "value": 0.55},
-    {"id": "mal-de-ojo", "name": "Mal de ojo", "pages": 1700, "effect": "WEAKEN", "value": 0.06},
-    {"id": "cometa", "name": "Cometa", "pages": 2300, "effect": "BOLT", "value": 0.75},
-    {"id": "manantial", "name": "Manantial", "pages": 3000, "effect": "HEAL", "value": 0.11},
-    {"id": "eclipse", "name": "Eclipse", "pages": 4000, "effect": "WEAKEN", "value": 0.08},
-    {"id": "nombre-verdadero", "name": "Nombre verdadero", "pages": 5000, "effect": "BOLT", "value": 1.0}
+    {"id": "ascua", "name": "Ascua", "effect": "BOLT", "value": 0.35},
+    {"id": "aliento", "name": "Aliento", "effect": "HEAL", "value": 0.05},
+    {"id": "velo", "name": "Velo", "effect": "SHIELD", "value": 0.35},
+    {"id": "desgana", "name": "Desgana", "effect": "WEAKEN", "value": 0.04},
+    {"id": "centella", "name": "Centella", "effect": "BOLT", "value": 0.55},
+    {"id": "savia", "name": "Savia", "effect": "HEAL", "value": 0.08},
+    {"id": "muralla", "name": "Muralla de aire", "effect": "SHIELD", "value": 0.55},
+    {"id": "mal-de-ojo", "name": "Mal de ojo", "effect": "WEAKEN", "value": 0.06},
+    {"id": "cometa", "name": "Cometa", "effect": "BOLT", "value": 0.75},
+    {"id": "manantial", "name": "Manantial", "effect": "HEAL", "value": 0.11},
+    {"id": "eclipse", "name": "Eclipse", "effect": "WEAKEN", "value": 0.08},
+    {"id": "nombre-verdadero", "name": "Nombre verdadero", "effect": "BOLT", "value": 1.0}
   ],
   "crafts": [
     {"id": "meditacion", "name": "Meditación", "text": "Calma: sube la inteligencia y acorta el reposo.", "hints": ["medit", "respir", "mindful", "yoga", "calma", "calm", "breath", "zen", "relaj", "relax"], "metric": "CALM_MIN", "stat": "REST", "perLevel": -0.01},

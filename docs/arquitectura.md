@@ -40,6 +40,7 @@ flowchart LR
 | `Stats.kt` | Stats, puntos de nivel y su peso en el daño |
 | `Talents.kt` | El mapa de talentos y las mezclas |
 | `Reading.kt` | Libros, hechizos y técnicas |
+| `Glances.kt` | Lo que cuentan los widgets. No cambia la partida |
 | `Relics.kt` | Objetos sin identificar, benditos y malditos |
 | `Trades.kt` | Vecinos, profesiones, materiales y peso |
 | `Sessions.kt` | Convierte sesiones de sueño y ejercicio en minutos por día. Dos que se pisan cuentan una vez |
@@ -59,6 +60,7 @@ flowchart LR
 | `reading/` | Hardcover |
 | `backup/` | Copia en archivo, Nextcloud y WebDAV, y su cifrado (`Sealer.kt`) |
 | `net/` | Internet y el registro de la versión de pruebas |
+| `widget/` | Los widgets: `Widgets.kt` los pone al día y `Face.kt` los dibuja |
 | `ui/` | Pestañas Camino, Héroe, Talentos, Libros, Poblado y Crónica. `Sprites.kt` tiene los dibujos, `Valley.kt` pinta el valle y `BuildingSheet.kt` es la ficha de un edificio |
 
 ## Archivos en el teléfono
