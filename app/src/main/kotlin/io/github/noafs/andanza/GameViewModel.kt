@@ -18,6 +18,7 @@ import io.github.noafs.andanza.core.Language
 import io.github.noafs.andanza.data.Absence
 import io.github.noafs.andanza.data.HealthStatus
 import io.github.noafs.andanza.link.LinkState
+import io.github.noafs.andanza.sound.Volume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val hardcover = (app as AndanzaApp).hardcover
     private val nube = (app as AndanzaApp).cloud
     val cloud = nube.state
+    val browsing = nube.browsing
     val canGoBack = repository.canGoBack
     val diary = getApplication<AndanzaApp>().diary
     val link = urdimbre.state
@@ -62,6 +64,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** El último combate que ya se ha visto entero, para no repetirlo al cambiar de pestaña. */
     var seenFight = 0L
 
+    /** Si ahora mismo se está viendo un combate. */
+    val isWatching = MutableStateFlow(false)
+
     fun now() = repository.now()
     fun today() = repository.today().toString()
 
@@ -77,6 +82,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissAbsence() { mutableAbsence.value = null }
     fun speak(language: Language) = getApplication<AndanzaApp>().speak(language)
     fun show(look: Look) = getApplication<AndanzaApp>().show(look)
+    val sound = getApplication<AndanzaApp>().sound
+    fun tune(v: Volume) = getApplication<AndanzaApp>().tune(v)
     fun start(heroId: String, name: String) = launch { repository.start(heroId, name); refresh() }
     fun restart() = launch { mutableAbsence.value = null; repository.restart(); nube.forgetCopy() }
     fun manage(action: Engine.(GameState) -> GameState) = launch { repository.manage(action) }
@@ -193,8 +200,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun goBack() = launch { mutableAbsence.value = null; repository.goBack(); nube.forgetCopy(); refresh() }
 
     fun connectCloud(address: String, user: String, password: String) = launch { nube.connect(address, user, password) }
-    fun askNextcloud(address: String, folder: String) = launch { nube.askNextcloud(address, folder); nube.awaitPermission() }
-    fun moveCloud(folder: String): Unit = launch { nube.moveTo(folder) }
+    fun askNextcloud(address: String) = launch { nube.askNextcloud(address); nube.awaitPermission() }
+    fun browseCloud(folder: String) = launch { nube.browse(folder) }
+    fun createCloudFolder(name: String) = launch { nube.createFolder(name) }
+    fun placeCloud(folder: String, name: String) = launch { nube.place(folder, name) }
+    fun moveCloud(folder: String, name: String) = launch { nube.moveTo(folder, name) }
     fun cancelNextcloud() = launch { nube.cancelPermission() }
     fun saveToCloud() = launch { nube.sync(force = true) }
     fun setCloudPassword(password: String) = launch { nube.setPassword(password) }

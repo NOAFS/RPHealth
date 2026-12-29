@@ -7,6 +7,12 @@ import io.github.noafs.andanza.Theme
 import io.github.noafs.andanza.chosenLook
 import io.github.noafs.andanza.core.Language
 import io.github.noafs.andanza.language
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import io.github.noafs.andanza.sound.Effect
+import io.github.noafs.andanza.sound.Volume
+import io.github.noafs.andanza.sound.chosenVolume
 import io.github.noafs.andanza.tr
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -136,6 +142,34 @@ private fun LookCard(model: GameViewModel) {
     }
 }
 
+@Composable
+private fun SoundCard(model: GameViewModel) {
+    val volume by chosenVolume.collectAsStateWithLifecycle()
+    Card(tr("Sonido", "Sound")) {
+        VolumeRow(tr("Música", "Music"), volume.music) { model.tune(volume.copy(music = it)) }
+        VolumeRow(tr("Efectos", "Effects"), volume.effects) { model.tune(volume.copy(effects = it)); model.sound.play(Effect.HIT) }
+        Muted(tr("Solo suena con el juego abierto. Si ya estás oyendo algo, la música del juego no lo interrumpe.", "It only plays while the game is open. If you are already listening to something, the game's music won't interrupt it."))
+    }
+}
+
+/** A cero queda tachado y sin color, para que se vea de un vistazo que está quitado. */
+@Composable
+private fun VolumeRow(name: String, value: Int, onChange: (Int) -> Unit) {
+    val isOn = value > 0
+    val reading = if (isOn) "${value * 100 / Volume.MAX}$percentSign" else tr("Apagado", "Off")
+    Row(Modifier.fillMaxWidth().background(if (isOn) Palette.cardHigh else Palette.ink, pixelCorners).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        val color = if (isOn) Palette.ochre else Palette.muted
+        SpriteImage(if (isOn) speakerOn else speakerOff, Tint(color, color, Palette.clay), Modifier.size(28.dp))
+        Column(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(name, style = MaterialTheme.typography.bodyLarge, color = if (isOn) Palette.parchment else Palette.muted, textDecoration = if (isOn) null else TextDecoration.LineThrough)
+                Text(reading, style = MaterialTheme.typography.bodyLarge, color = color)
+            }
+            PixelSlider(value, Volume.MAX, name, reading, onChange)
+        }
+    }
+}
+
 /** Qué cuenta como ejercicio, que es lo que sube la fuerza. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -168,6 +202,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
         }
         save.game?.let { ExerciseCard(model, it); SleepCard(model, it) }
         LookCard(model)
+        SoundCard(model)
         SaveCards(model, hasGame = true)
         status?.let { HealthCard(it, model::refreshSoon) }
         if (BuildConfig.DEBUG) Card(tr("Herramientas de prueba", "Test tools")) {

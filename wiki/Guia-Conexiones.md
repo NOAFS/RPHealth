@@ -26,7 +26,7 @@ En un día de descanso el poblado se queda como está.
 
 ### Oficios
 
-Si compartes etiquetas desde Urdimbre, cada una puede alimentar un oficio. El juego lo adivina por el nombre de la etiqueta, y puedes cambiarlo en *Poblado*.
+Si compartes etiquetas desde Urdimbre, cada una puede alimentar un oficio. El juego lo adivina por su nombre, en español o en inglés, y puedes cambiarlo en *Poblado*. Qué nombres valen y cómo cuenta la de meditar está en [Etiquetas](Guia-Etiquetas.md).
 
 | Oficio |  | Por nivel |
 | --- | --- | --- |
@@ -50,10 +50,15 @@ Las dos opciones están en *Ajustes*.
 - **En un archivo.** Guarda la partida entera donde quieras y recupérala desde *Ajustes* o al empezar una nueva, en este teléfono o en otro.
 - **En tu propia nube.** Con Nextcloud, pon la dirección y da permiso en el navegador; el juego nunca ve tu contraseña. Otro servidor WebDAV pide usuario y contraseña.
   - Se copia sola mientras usas la app, cada 30 minutos como mucho y siempre por https.
-  - Va a una carpeta propia. Puedes elegir otra, y la copia se mueve allí.
-  - Si en esa carpeta hay otra copia, te pide su contraseña y te pregunta con qué partida te quedas.
+  - Tras dar permiso eliges la carpeta tocándola, como en un explorador: puedes entrar, volver y crear una nueva. Solo escribes el nombre de la copia, y ya viene uno propuesto.
+  - Carpeta y nombre se cambian cuando quieras, y la copia se mueve allí.
+  - Si ya hay otra copia con ese nombre, te pide su contraseña y te pregunta con qué partida te quedas.
 
 La copia lleva la partida entera, con tus totales diarios de salud del último mes y los títulos de tus libros. Va cifrada con una contraseña: el juego propone seis palabras, que puedes copiar, o escribes la tuya. **Apúntala.** Sin ella la copia no se puede abrir, y nadie puede recuperarla.
+
+## Sonido
+
+Música y efectos de 8 bits, cada uno con su volumen en *Ajustes*. Al mínimo quedan apagados. Solo suenan con el juego abierto, y si ya estás oyendo algo, la música del juego no lo interrumpe.
 
 ## Aspecto e idioma
 

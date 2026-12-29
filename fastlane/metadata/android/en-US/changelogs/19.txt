@@ -1,0 +1,4 @@
+• 8-bit music and sound effects. Each has its own volume in Settings.
+• Choose where your cloud copy goes by browsing your folders, and give it a name.
+• Task tags are recognized in Spanish and English.
+• Buildings keep their scaffolding until the next day.

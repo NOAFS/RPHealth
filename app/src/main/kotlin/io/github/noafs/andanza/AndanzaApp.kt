@@ -17,6 +17,11 @@ import io.github.noafs.andanza.net.Diary
 import io.github.noafs.andanza.reading.Hardcover
 import io.github.noafs.andanza.reading.RealWeb
 import io.github.noafs.andanza.reading.Web
+import io.github.noafs.andanza.sound.PhoneSpeaker
+import io.github.noafs.andanza.sound.Sound
+import io.github.noafs.andanza.sound.Speaker
+import io.github.noafs.andanza.sound.Volume
+import io.github.noafs.andanza.sound.chosenVolume
 import java.io.File
 
 open class AndanzaApp : Application() {
@@ -27,6 +32,8 @@ open class AndanzaApp : Application() {
     val hardcover by lazy { Hardcover(readingVault(), web()) }
     val repository by lazy { GameRepository(File(filesDir, "partida.json"), health, tasks = { link.readDays() }, books = { hardcover.read() }, firstEngine = Engine(Content.of(language))) }
 
+    val sound by lazy { Sound(speaker()).also { it.tune(chosenVolume.value) } }
+
     /** Solo en las versiones de prueba. */
     val diary by lazy { Diary(if (BuildConfig.DEBUG) File(filesDir, "diagnostico.txt") else null) }
     val cloud by lazy { Cloud(cloudVault(), dav(), web(), current = { repository.ensureLoaded(); repository.save.value }, read = { Backup.read(it, repository.engine) }, note = diary::note) }
@@ -35,11 +42,18 @@ open class AndanzaApp : Application() {
         super.onCreate()
         chosenLanguage.value = Language.of(settings.getString(LANGUAGE, null))
         chosenLook.value = Look(Theme.entries.firstOrNull { it.code == settings.getString(THEME, null) } ?: Theme.DARK, settings.getBoolean(ANIMATIONS, true))
+        Volume().let { chosenVolume.value = Volume(settings.getInt(MUSIC, it.music), settings.getInt(EFFECTS, it.effects)) }
     }
 
     fun show(look: Look) {
         settings.edit().putString(THEME, look.theme.code).putBoolean(ANIMATIONS, look.animations).apply()
         chosenLook.value = look
+    }
+
+    fun tune(v: Volume) {
+        settings.edit().putInt(MUSIC, v.music).putInt(EFFECTS, v.effects).apply()
+        chosenVolume.value = v
+        sound.tune(v, byHand = true)
     }
 
     fun speak(l: Language) {
@@ -53,11 +67,14 @@ open class AndanzaApp : Application() {
     protected open fun readingVault(): Vault = KeystoreVault(File(noBackupFilesDir, "hardcover"), "hardcover")
     protected open fun cloudVault(): Vault = KeystoreVault(File(noBackupFilesDir, "nube"), "nube")
     protected open fun dav(): Dav = RealDav
+    protected open fun speaker(): Speaker = PhoneSpeaker(this)
     protected open fun web(): Web = RealWeb
 
     private companion object {
         const val LANGUAGE = "idioma"
         const val THEME = "tema"
         const val ANIMATIONS = "animaciones"
+        const val MUSIC = "musica"
+        const val EFFECTS = "efectos"
     }
 }

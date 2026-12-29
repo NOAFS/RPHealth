@@ -32,7 +32,7 @@ Andanza es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea ca
 6. [Objetos](Guia-Objetos.md): armas, ropa, objetos extraños y maldiciones
 7. [El poblado](Guia-Poblado.md): edificios y profesiones
 8. [Libros y hechizos](Guia-Libros.md)
-9. [Conexiones](Guia-Conexiones.md): tareas, lectura y copias
+9. [Conexiones](Guia-Conexiones.md): tareas, lectura y copias. Las [etiquetas](Guia-Etiquetas.md) tienen su página
 10. [Preguntas](Guia-Preguntas.md)
 
-Los números son los de la versión 0.17.0. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.
+Los números son los de la versión 0.18.0. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.

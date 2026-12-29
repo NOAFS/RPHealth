@@ -26,7 +26,7 @@ On a rest day the village simply stays as it is.
 
 ### Crafts
 
-If you share tags from Urdimbre, each one can feed a craft. The game guesses which from the tag's name, and you can change it in *Village*.
+If you share tags from Urdimbre, each one can feed a craft. The game guesses which from its name, in English or Spanish, and you can change it in *Village*. Which names work, and how the meditation one counts, is in [Tags](Guide-Tags.md).
 
 | Craft |  | Per level |
 | --- | --- | --- |
@@ -50,10 +50,15 @@ Both options are in *Settings*.
 - **In a file.** Save the whole game wherever you like, and bring it back from *Settings* or when starting a new game, on this phone or another.
 - **In your own cloud.** With Nextcloud, enter its address and give permission in the browser; the game never sees your password. Any other WebDAV server asks for a user and a password.
   - It is copied automatically while you use the app, at most every 30 minutes, always over https.
-  - It goes to a folder of its own. You can choose another, and the copy moves there.
-  - If there is another copy in that folder, you are asked for its password and which game to keep.
+  - After giving permission, you choose the folder by tapping it, as in a file browser: you can go in, go back and create a new one. You only type the name of the copy, and one is already suggested.
+  - You can change the folder and the name at any time, and the copy moves there.
+  - If there is already another copy with that name, you are asked for its password and which game to keep.
 
 A backup holds the whole game, including your daily health totals for the last month and your book titles. It is encrypted with a password: the game suggests six words, which you can copy, or you can write your own. **Write it down.** Without it the copy can't be opened, and nobody can recover it.
+
+## Sound
+
+8-bit music and effects, each with its own volume in *Settings*. At the minimum they are off. They only play while the game is open, and if you are already listening to something, the game's music won't interrupt it.
 
 ## Look and language
 

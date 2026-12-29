@@ -1,6 +1,7 @@
 package io.github.noafs.andanza.core
 
 import java.time.Instant
+import java.text.Normalizer
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.max
@@ -96,8 +97,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     /** Lo decidido para una etiqueta o, si nadie ha dicho nada, el oficio que sugiere su nombre. */
     fun tagRule(s: GameState, tag: TaskTag): TagRule = s.tagRules[tag.id] ?: TagRule(
-        tag.name.lowercase().split(' ').firstNotNullOfOrNull { word -> content.crafts.firstOrNull { c -> c.hints.any { word.startsWith(it) } } }?.id,
+        plain(tag.name).split(NOT_LETTERS).firstNotNullOfOrNull { word -> content.crafts.firstOrNull { c -> c.hints.any { word.startsWith(it) } } }?.id,
     )
+
+    /** En minúsculas y sin tildes, para que «Música» y «musica» sean lo mismo. */
+    private fun plain(text: String) = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(MARKS, "")
 
     fun loadout(s: GameState): Loadout = talents.loadout(s, heroLevel(s))
 
@@ -366,7 +370,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
             if (!s.tasksEnabled && ledger.tasks == null) {
                 val growth = max(ledger.villageGrowth, rules.villageFromActivity * stats.activity(metrics))
-                s = work(s.grow(growth - ledger.villageGrowth, now), growth - ledger.worked, now)
+                s = work(s.grow(growth - ledger.villageGrowth, now, date), growth - ledger.worked, now)
                 ledger = ledger.copy(villageGrowth = growth, activityGrowth = growth, worked = max(ledger.worked, growth))
             }
         }
@@ -426,10 +430,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             // Un nivel que el juego no conoce entra con un valor modesto hasta que la persona lo ajuste.
             val unknown = day.levels.filter { it.id !in s.levelRules }.associate { it.id to LevelRule(1, false) }
             // El oficio que sugiere el nombre queda fijado: cambiar de nombre una etiqueta no la cambia de oficio.
-            val guessed = day.tags.filter { it.id !in s.tagRules }.associate { it.id to tagRule(s, it) }
+            val guessed = day.tags.filter { it.id !in s.tagRules }.associate { it.id to tagRule(s, it) }.filterValues { it.craft != null }
             s = s.copy(levelRules = s.levelRules + unknown, tagRules = s.tagRules + guessed)
             val growth = max(old.activityGrowth, taskGrowth(s, day))
-            s = work(s.grow(growth - old.villageGrowth, now), growth - old.worked, now)
+            s = work(s.grow(growth - old.villageGrowth, now, date), growth - old.worked, now)
             s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth, worked = max(old.worked, growth))))
             s = creditTags(s, day, date, today, now)
         }
@@ -549,7 +553,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return creditTasks(next, listOf(last), now, again = true)
     }
 
-    private fun GameState.grow(amount: Double, now: Long): GameState {
+    private fun GameState.grow(amount: Double, now: Long, date: LocalDate): GameState {
         var s = copy(village = village.copy(growth = village.growth + amount))
         while (true) {
             val b = nextBuilding(s) ?: return s
@@ -557,11 +561,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val cost = buildingCost(level)
             if (s.village.growth + 1e-9 < cost) return s
             s = s.copy(
-                village = s.village.copy(
-                    growth = s.village.growth - cost,
-                    levels = s.village.levels + (b.id to level + 1),
-                    nextChoice = null,
-                ),
+                village = s.village.raise(b.id, date.toString()).copy(growth = s.village.growth - cost, nextChoice = null),
             ).log(now, EventKind.VILLAGE, if (level == 0) tr("El poblado estrena ${b.name.lowercase()}.", "The village opens its ${b.name.lowercase()}.") else tr("${b.name} sube al nivel ${level + 1}.", "${b.name} rises to level ${level + 1}."))
         }
     }
@@ -1084,7 +1084,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return s.copy(builds = s.builds.toMutableList().also { it[index] = build.copy(talents = talents) })
     }
 
-    fun chooseBuilding(s: GameState, id: String?, now: Long) = s.copy(village = s.village.copy(nextChoice = id)).grow(0.0, now)
+    fun chooseBuilding(s: GameState, id: String?, now: Long) = s.copy(village = s.village.copy(nextChoice = id)).grow(0.0, now, dateOf(now))
 
     /** Desde hoy el poblado crece con tareas. Si solo se había pausado, sigue contando desde el día en que se conectó. */
     fun connectTasks(s: GameState, rules: Map<String, LevelRule>, now: Long): GameState =
@@ -1136,6 +1136,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         const val BOSS = "jefe"
         const val MAX_NAME = 20
         private const val KEEP_DAYS = 35L
+        private val MARKS = Regex("\\p{M}+")
+        private val NOT_LETTERS = Regex("[^\\p{L}]+")
         private const val MAX_EVENTS = 150
         private const val MAX_FIGHTS = 120
         private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP, EventKind.WORK, EventKind.LEVEL)

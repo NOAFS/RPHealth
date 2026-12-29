@@ -54,6 +54,7 @@ En `app/src/main`:
 | --- | --- |
 | `data` | Partida guardada, Health Connect y tareas |
 | `ui` | Las pantallas. `Sprites.kt` tiene todos los dibujos, como texto |
+| `sound` | Música y efectos. Se calculan en el teléfono a partir de las partituras de `Songs.kt` |
 | `link` | Emparejar con Urdimbre, cifrar y comprobar quién llama |
 | `reading` | Hardcover |
 | `backup` | Copias en archivo, Nextcloud y WebDAV |

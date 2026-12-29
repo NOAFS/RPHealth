@@ -36,7 +36,7 @@ Entre medias es proporcional. Hasta que llegan los datos de anoche cuenta la noc
 
 - **Tu ejercicio** se elige en *Ajustes*: pesas y fuerza, yoga y estiramientos, caminatas, bici, natación u otros deportes. Puedes marcar varios.
 - **Correr** cuenta siempre para la Agilidad.
-- **Meditar** son las sesiones de respiración guiada de Health Connect y las etiquetas de meditación, si conectas [tus tareas](Guia-Conexiones.md).
+- **Meditar** son las sesiones de respiración guiada de Health Connect y las [etiquetas de meditación](Guia-Etiquetas.md#meditar) de tus tareas. Cada vez que completas una son 10 minutos, y se puede cambiar.
 - Cada punto de una stat cuesta más que el anterior: el primero pide 20 puntos en total, el décimo unos 630 y el vigésimo unos 1.800.
 
 ## Niveles

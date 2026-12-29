@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.17.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.18.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -139,7 +139,8 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 - **Vecinos.** Trece, uno por profesión. Llegan rara vez, y solo si hay un edificio construido y vacío. Se colocan solos o se eligen. En su oficio aprenden un 50 % más deprisa.
 - **Trabajo.** El huerto y los vecinos trabajan según lo que hiciste el día antes, y con medio día de movimiento o de tareas ya rinden todo. Si te paras, paran. Recogen materiales y fabrican primero lo que mejora al héroe. Lo que sobra se vende.
 - **Provisiones.** Cada una da 10 de energía, y se comen antes de acampar.
-- **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio.
+- **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio. Se asignan solas por el nombre, en español o en inglés (`hints` en `content.json`), y se cambian en Poblado. Cada vez que se completa algo de meditación son 10 minutos y, de lectura, 10 páginas, ajustables de 5 a 60.
+- **Obras.** El edificio en marcha lleva andamios, y el que se termina los conserva hasta el día siguiente. Es solo aspecto: ya ayuda desde el momento.
 
 ### Tareas
 

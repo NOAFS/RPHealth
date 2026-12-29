@@ -18,7 +18,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,6 +37,9 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -78,7 +89,7 @@ fun SideButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
 @Composable
 private fun PixelButton(text: String, modifier: Modifier, enabled: Boolean, fill: Color, ink: Color, edge: Color, onClick: () -> Unit) {
     Surface(
-        onClick, modifier.minimumInteractiveComponentSize().border(2.dp, if (enabled) edge else Palette.cardHigh, pixelCorners),
+        tapped(onClick), modifier.minimumInteractiveComponentSize().border(2.dp, if (enabled) edge else Palette.cardHigh, pixelCorners),
         enabled = enabled, shape = pixelCorners, color = if (enabled) fill else Palette.card, contentColor = if (enabled) ink else Palette.muted,
     ) {
         Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -92,14 +103,15 @@ private fun PixelButton(text: String, modifier: Modifier, enabled: Boolean, fill
 fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
         modifier.minimumInteractiveComponentSize().border(2.dp, if (selected) Palette.ochre else Palette.line, pixelCorners)
-            .selectable(selected, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected, role = Role.RadioButton, onClick = tapped(onClick)),
         shape = pixelCorners, color = if (selected) Palette.cardHigh else Palette.card, contentColor = if (selected) Palette.ochre else Palette.parchment,
     ) { Text(text, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge) }
 }
 
 @Composable
 fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    Canvas(modifier.minimumInteractiveComponentSize().toggleable(checked, role = Role.Switch, onValueChange = onChange).size(48.dp, 26.dp)) {
+    val tap = LocalTap.current
+    Canvas(modifier.minimumInteractiveComponentSize().toggleable(checked, role = Role.Switch, onValueChange = { tap(); onChange(it) }).size(48.dp, 26.dp)) {
         val line = 2.dp.toPx()
         drawRect(if (checked) Palette.moss else Palette.line)
         drawRect(if (checked) Palette.moss else Palette.ink, Offset(line, line), Size(size.width - 2 * line, size.height - 2 * line))
@@ -137,6 +149,34 @@ fun BlockBar(fraction: Float, color: Color) {
     }
 }
 
+/** Barra que se arrastra o se toca, de 0 a [max]. A cero se ve apagada. */
+@Composable
+fun PixelSlider(value: Int, max: Int, label: String, reading: String, onChange: (Int) -> Unit) {
+    val now by rememberUpdatedState(value)
+    val change by rememberUpdatedState(onChange)
+    fun set(n: Float) { val next = n.roundToInt().coerceIn(0, max); if (next != now) change(next) }
+    Canvas(
+        Modifier.fillMaxWidth().height(48.dp)
+            .semantics {
+                contentDescription = label
+                stateDescription = reading
+                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), 0f..max.toFloat(), max - 1)
+                setProgress { set(it); true }
+            }
+            .pointerInput(max) { detectTapGestures { set(it.x / size.width * max) } }
+            .pointerInput(max) { detectHorizontalDragGestures { touch, _ -> touch.consume(); set(touch.position.x / size.width * max) } },
+    ) {
+        val line = 2.dp.toPx()
+        val block = size.width / max
+        val tall = 14.dp.toPx()
+        for (i in 0 until max) drawRect(if (i < value) Palette.ochre else Palette.line, Offset(ceil(i * block + line / 2), (size.height - tall) / 2), Size(floor(block - line), tall))
+        val knob = Size(16.dp.toPx(), 30.dp.toPx())
+        val at = Offset(floor((value * block - knob.width / 2).coerceIn(0f, size.width - knob.width)), floor((size.height - knob.height) / 2))
+        drawRect(if (value > 0) Palette.parchment else Palette.muted, at, knob)
+        drawRect(if (value > 0) Palette.ochre else Palette.card, at + Offset(line, line), Size(knob.width - 2 * line, knob.height - 2 * line))
+    }
+}
+
 /** Línea hecha de cuadrados alineados a una rejilla. */
 fun DrawScope.pixelLine(color: Color, from: Offset, to: Offset, unit: Float) {
     val steps = max(1, (max(abs(to.x - from.x), abs(to.y - from.y)) / unit).roundToInt())
@@ -151,7 +191,7 @@ fun DrawScope.pixelLine(color: Color, from: Offset, to: Offset, unit: Float) {
 fun RowScope.NavItem(tab: String, icon: String, selected: Boolean, onClick: () -> Unit) {
     val color = if (selected) Palette.ochre else Palette.muted
     Column(
-        Modifier.weight(1f).selectable(selected, role = Role.Tab, onClick = onClick).padding(top = 10.dp, bottom = 8.dp),
+        Modifier.weight(1f).selectable(selected, role = Role.Tab, onClick = tapped(onClick)).padding(top = 10.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SpriteImage(navIcons.getValue(icon), Tint(color, color, color), Modifier.size(30.dp))

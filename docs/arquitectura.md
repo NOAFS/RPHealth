@@ -51,6 +51,7 @@ flowchart LR
 | Parte | Qué hace |
 | --- | --- |
 | `GameViewModel.kt` | Une las pantallas con el motor y las conexiones |
+| `sound/` | Música y efectos, que se calculan en el teléfono: `Chip.kt` hace las ondas, `Songs.kt` tiene las partituras y `Sound.kt` los mezcla y los saca |
 | `Look.kt`, `Words.kt` | Tema y animaciones; idioma |
 | `PrivacyActivity.kt` | La pantalla de privacidad que pide Health Connect |
 | `data/` | Partida en disco, Health Connect y tareas |

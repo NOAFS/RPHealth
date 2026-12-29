@@ -40,7 +40,7 @@ En un archivo, o en Nextcloud u otro servidor WebDAV. Lleva la partida entera, l
 
 - El juego propone seis palabras al azar de una lista de 2.048. Se pueden copiar, pedir otras o escribir una propia de al menos 12 letras variadas.
 - La contraseña no se guarda en ningún sitio y nadie puede recuperarla.
-- Un solo archivo, `andanza-partida.andanza`, en la carpeta `Andanza` o la que se elija. Al cambiarla, se mueve.
+- Un solo archivo. La carpeta se elige recorriendo las del servidor (`PROPFIND`), y se escribe el nombre: se propone `andanza-partida`, y termina siempre en `.andanza`. Al cambiar una de las dos cosas, se mueve.
 - Se sube al usar la app, como mucho cada 30 minutos, y se relee para comprobar que llegó.
 - Solo `https`, y no sigue redirecciones.
 - Si hay una copia que no subió este teléfono, pide su contraseña y pregunta cuál se queda. Quien no la sepa puede sustituirla.

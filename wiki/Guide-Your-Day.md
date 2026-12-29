@@ -36,7 +36,7 @@ In between, it is proportional. Until last night's data arrives, the night befor
 
 - **Your exercise** is chosen in *Settings*: strength training, yoga and stretching, walks and hikes, cycling, swimming, or other sports. You can tick several.
 - **Running** always counts for Agility.
-- **Meditating** counts guided breathing sessions from Health Connect, and meditation tags if you connect [your tasks](Guide-Connections.md).
+- **Meditating** counts guided breathing sessions from Health Connect, and the [meditation tags](Guide-Tags.md#meditating) on your tasks. Each time you complete one counts as 10 minutes, which you can change.
 - Each point of a stat costs more than the last: the first takes 20 points in total, the tenth about 630 and the twentieth about 1,800.
 
 ## Levels

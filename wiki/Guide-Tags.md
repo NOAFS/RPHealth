@@ -1,0 +1,57 @@
+🇪🇸 [Leer en español](Guia-Etiquetas.md)
+
+# Tags
+
+The tags on your tasks in [Urdimbre](Guide-Connections.md) teach crafts to your hero. They are optional: the village grows just the same without them.
+
+## How to use them
+
+1. In Urdimbre, put a tag on the task or habit. For example, “Meditation” on “Sit for 10 minutes”.
+2. In Urdimbre's connection with the game, choose to share that tag. They are shared one by one, and the game can't see the rest.
+3. Mark the task as done. When you open the game, the tag appears in *Village*, under “Your day in Urdimbre”, with its craft already set.
+
+If it isn't the craft you wanted, tap another one right there. You can also choose “None”. Your choice stays, even if you rename the tag.
+
+## Names it recognizes
+
+They work in English and Spanish, whatever language the game is in. Capitals, accents and symbols don't matter: “Meditation”, “#meditate” and “health/meditation” are the same. One word only has to start like any of these:
+
+| Craft | In English | In Spanish |
+| --- | --- | --- |
+| **Meditation** | meditate, meditation, breathing, mindfulness, relax, calm | meditar, meditación, respirar, relajación, yoga, calma, zen |
+| **Reading** | read, reading, book, novel | leer, lectura, libro, novela |
+| **Music** | music, guitar, sing, song, violin, drums, flute | música, guitarra, piano, cantar, violín, batería, flauta |
+| **Cooking** | cook, cooking, recipe, baking | cocinar, cocina, receta |
+| **Languages** | languages, English, Spanish, French, German, Japanese | idiomas, inglés, francés, alemán, japonés, catalán, euskera |
+| **Drawing** | draw, drawing, painting, sketch, photo | dibujar, pintura, ilustración, foto |
+| **Handicrafts** | craft, sewing, knitting, crochet, pottery, wood | manualidades, costura, cerámica, madera, ganchillo |
+| **Study** | study, coding, course, exam, Anki | estudiar, programar, curso, oposición, examen, Anki |
+
+With any other name, choose the craft by hand once.
+
+## Meditating
+
+Meditating is what raises **Intelligence**. It can count in two ways:
+
+- **With a tag.** Each time you complete something with it counts as 10 minutes. If you usually meditate for more or less, change it in *Village*, from 5 to 60 minutes.
+- **With your watch.** Guided breathing sessions that reach Health Connect count for as long as they lasted, with no tag. Those saved as “mindfulness” are not read: use the tag for them.
+
+The two add up. If your watch already records your sessions as guided breathing, you don't need the tag, or they will count twice.
+
+Up to **45 minutes a day** count, and every 10 minutes give 40 points of Intelligence. Each time you meditate also raises the Meditation craft, which shortens resting after a defeat.
+
+**An example.** You complete something tagged “Meditation” twice: that is 20 minutes and 80 points of Intelligence, and the craft moves forward twice.
+
+## Reading
+
+Each time you complete something with a reading tag counts as 10 pages, which you can also change in *Village*. Every 300 pages are worth a [book](Guide-Books.md), if Hardcover isn't connected.
+
+## The other crafts
+
+Only the number of times counts. What each one gives is in [Connections](Guide-Connections.md#crafts).
+
+## If something doesn't add up
+
+- **Two tags in the same craft** don't add up: the one with more that day counts.
+- **If you untick a task**, the craft goes back down. Stat points already earned stay.
+- **If you stop sharing a tag**, what was learned stays.

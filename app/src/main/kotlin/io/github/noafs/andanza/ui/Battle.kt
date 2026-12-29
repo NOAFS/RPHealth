@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,6 +37,8 @@ import io.github.noafs.andanza.core.Replay
 import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.core.Style
 import io.github.noafs.andanza.core.Turn
+import androidx.compose.runtime.snapshotFlow
+import io.github.noafs.andanza.sound.Effect
 import io.github.noafs.andanza.tr
 import kotlin.math.PI
 import kotlin.math.floor
@@ -67,6 +70,19 @@ class Playback(val fight: Replay, private val clock: () -> Float) {
     val enemy get() = if (enemyHits || phase >= HIT) now.enemy else before.enemy
     val power get() = if (enemyHits) now.power else before.power
 
+    /** Cambia al empezar cada golpe, al llegar y al acabar. */
+    val beat get() = if (over) -1 else turn * 4 + (if (enemyHits) 2 else 0) + if (phase >= HIT) 1 else 0
+
+    /** Lo que se oye en este momento. */
+    fun sound(): Effect? = when {
+        over -> if (fight.won) Effect.VICTORY else Effect.DEFEAT
+        phase < HIT -> if (!enemyHits && now.cast != null) Effect.SPELL else null
+        !enemyHits -> if (dealt > 0) Effect.HIT else if (now.windup || now.cast != null) null else Effect.MISS
+        now.enemy <= 0 -> null
+        taken > 0 -> Effect.HURT
+        else -> if (taken < 0) Effect.HEAL else Effect.MISS
+    }
+
     companion object {
         const val HIT = 0.5f
         const val FAREWELL = 2f
@@ -95,6 +111,8 @@ fun rememberBattle(model: GameViewModel, s: GameState): Battle {
         playing = null
     }
     val playback = remember(playing) { playing?.let { Playback(it) { clock.value } } }
+    DisposableEffect(playback) { model.isWatching.value = playback != null; onDispose { model.isWatching.value = false } }
+    LaunchedEffect(playback) { if (playback != null) snapshotFlow { playback.beat }.collect { playback.sound()?.let(model.sound::play) } }
     return Battle(playback) { asked++ }
 }
 

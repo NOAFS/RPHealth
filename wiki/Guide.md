@@ -32,7 +32,7 @@ Andanza is an RPG that plays itself. Your hero walks a long road, fights every t
 6. [Gear](Guide-Gear.md): weapons, armor, strange items and curses
 7. [The village](Guide-Village.md): buildings and professions
 8. [Books and spells](Guide-Books.md)
-9. [Connections](Guide-Connections.md): tasks, reading and backups
+9. [Connections](Guide-Connections.md): tasks, reading and backups. [Tags](Guide-Tags.md) have their own page
 10. [Questions](Guide-FAQ.md)
 
-Numbers are from version 0.17.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.
+Numbers are from version 0.18.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.

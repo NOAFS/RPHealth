@@ -226,7 +226,8 @@ data class Neighbor(val id: String, val name: String, val text: String, val home
 
 /**
  * Un oficio, que sube con las etiquetas de tareas que se le asignen. Si tiene [metric], lo hecho cuenta como esa medida del día;
- * si tiene [stat], cada nivel suma [perLevel]. [hints] son comienzos de palabra para asignar una etiqueta sin preguntar.
+ * si tiene [stat], cada nivel suma [perLevel]. [hints] son comienzos de palabra, en minúsculas y sin
+ * tildes, para asignar una etiqueta sin preguntar. Van los de los dos idiomas juntos.
  */
 @Serializable
 data class Craft(

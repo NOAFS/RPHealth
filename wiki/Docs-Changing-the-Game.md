@@ -14,6 +14,7 @@ Almost everything can be changed in [`content.json`](https://github.com/NOAFS/he
 | Familiars and allies | `familiars` and `allies` |
 | Spells, crafts and errands | `spells`, `crafts` and `missions` |
 | A drawing | `Sprites.kt`, in `app` |
+| Music or a sound effect | `sound/Songs.kt`, in `app` |
 
 Then run the tests:
 

@@ -12,6 +12,7 @@ The village grows on its own, and each building helps the hero.
 - **With your tasks**, if you connect [Urdimbre](Guide-Connections.md), up to 10 a day.
 - The first level of a building costs 8, the second 16, the third 24 and so on, up to level 10.
 - The one furthest behind is built first, or the one you choose.
+- The one being built has scaffolding. Once finished it already helps the hero, but the scaffolding stays until the next day.
 - What is built stays, even if you stop for a while.
 
 ## Buildings
