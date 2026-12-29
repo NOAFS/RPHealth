@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <!-- Opcional y aparte: solo se pide desde Ajustes, para la meditación que apuntan otras apps. -->
+    <uses-permission android:name="android.permission.health.READ_MINDFULNESS" />
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />

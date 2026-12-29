@@ -146,6 +146,12 @@ private val shapes = Shapes(pixelCorners, pixelCorners, pixelCorners, pixelCorne
 /** false si la persona ha quitado las animaciones: todo se dibuja quieto. */
 val LocalAnimations = staticCompositionLocalOf { true }
 
+/** El ruido de tocar algo. */
+val LocalTap = staticCompositionLocalOf { {} }
+
+@Composable
+fun tapped(onClick: () -> Unit): () -> Unit { val tap = LocalTap.current; return { tap(); onClick() } }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AndanzaTheme(content: @Composable () -> Unit) {
@@ -194,7 +200,7 @@ fun Card(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
 /** Acción secundaria alineada con el texto de la tarjeta. */
 @Composable
 fun LinkButton(text: String, onClick: () -> Unit) =
-    TextButton(onClick, contentPadding = PaddingValues(vertical = 8.dp)) { Text(text) }
+    TextButton(tapped(onClick), contentPadding = PaddingValues(vertical = 8.dp)) { Text(text) }
 
 @Composable
 fun Muted(text: String, modifier: Modifier = Modifier) =

@@ -117,13 +117,53 @@ class RelicsTest {
     }
 
     @Test
-    fun `lo de las etiquetas se suma a lo del reloj sin contarse dos veces`() {
+    fun `las etiquetas se reconocen en los dos idiomas y como se escriban`() {
+        fun craft(name: String) = engine.tagRule(connected(), TaskTag("t", name, 1, 1)).craft
+        val names = mapOf(
+            "meditacion" to listOf("Meditar", "#meditar", "salud/meditación", "MEDITACION", "🧘 Meditation", "Meditate", "mindfulness", "salud:relajación"),
+            "lectura" to listOf("lectura", "@Leer", "Reading", "Books"),
+            "musica" to listOf("musica", "Música", "Music", "tocar-guitarra", "Sing"),
+            "cocina" to listOf("Cocinar", "Cooking"), "idiomas" to listOf("Inglés", "languages", "Japonés"),
+            "dibujo" to listOf("Dibujar", "Drawing"), "manualidades" to listOf("cerámica", "Knitting"), "estudio" to listOf("Estudiar", "Study", "Studies"),
+        )
+        for ((id, list) in names) for (name in list) assertEquals(name, id, craft(name))
+        for (name in listOf("Casa", "Work", "", "#", "123")) assertEquals(name, null, craft(name))
+    }
+
+    @Test
+    fun `una etiqueta sin oficio lo encuentra al cambiar de nombre`() {
+        val s = engine.creditTasks(connected(), tasks(TaskTag("a", "Cosas", 1, 1)), start)
+        assertEquals(emptyMap<String, Double>(), s.crafts)
+        assertEquals(1.0, engine.creditTasks(s, tasks(TaskTag("a", "Calma", 1, 1)), start).crafts["meditacion"])
+        val none = engine.changeTagRule(s, "a", TagRule(null), start)
+        assertEquals("si la persona dice que ninguno, ninguno", emptyMap<String, Double>(), engine.creditTasks(none, tasks(TaskTag("a", "Calma", 1, 1)), start).crafts)
+    }
+
+    @Test
+    fun `lo que se termina hoy se ve acabado manana`() {
+        val today = day0.toString()
+        var v = Village(levels = mapOf("huerto" to 1)).raise("huerto", today).raise("forja", today)
+        assertEquals(mapOf("huerto" to 2, "forja" to 1), v.levels)
+        assertEquals(mapOf("huerto" to 1), v.levelsSeen(today))
+        v = v.raise("mercado", day0.minusDays(1).toString())
+        assertEquals("lo de ayer ya se ve", mapOf("huerto" to 1, "mercado" to 1), v.levelsSeen(today))
+        val tomorrow = day0.plusDays(1).toString()
+        assertEquals(v.levels, v.levelsSeen(tomorrow))
+        assertEquals(v.levels, v.raise("forja", tomorrow).levelsSeen(tomorrow))
+    }
+
+    @Test
+    fun `una meditacion medida y marcada como tarea cuenta una vez`() {
         val health = listOf(DayHealth(day0.toString(), mapOf(Metric.CALM_MIN to 15.0)))
         var s = engine.creditHealth(connected(), health, start)
         s = engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 1, 1)), start)
         repeat(2) { s = engine.creditHealth(s, health, start) }
-        assertEquals(25.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
-        assertEquals(100.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
+        assertEquals(15.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
+        assertEquals(60.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
+        s = engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 2, 2)), start)
+        repeat(2) { s = engine.creditHealth(s, health, start) }
+        assertEquals("si la tarea dice más, vale la tarea", 20.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
+        assertEquals(80.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
     }
 
     @Test

@@ -7,8 +7,11 @@ import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.runtime.CompositionLocalProvider
+import io.github.noafs.andanza.sound.Effect
 import io.github.noafs.andanza.ui.AndanzaTheme
 import io.github.noafs.andanza.ui.BarIcons
+import io.github.noafs.andanza.ui.LocalTap
 import io.github.noafs.andanza.ui.edgeToEdge
 import io.github.noafs.andanza.ui.GameApp
 import kotlinx.coroutines.delay
@@ -22,13 +25,18 @@ class MainActivity : ComponentActivity() {
         edgeToEdge()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                while (true) {
-                    model.refresh()
-                    delay(REFRESH_MILLIS)
+                model.sound.start()
+                try {
+                    while (true) {
+                        model.refresh()
+                        delay(REFRESH_MILLIS)
+                    }
+                } finally {
+                    model.sound.stop()
                 }
             }
         }
-        setContent { AndanzaTheme { BarIcons(this); GameApp(model) } }
+        setContent { AndanzaTheme { BarIcons(this); CompositionLocalProvider(LocalTap provides { model.sound.play(Effect.TAP) }) { GameApp(model) } } }
     }
 
     private companion object {

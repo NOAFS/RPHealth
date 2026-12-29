@@ -243,31 +243,44 @@ private fun DrawScope.glow(center: Offset, radius: Int, pixel: Float) {
     }
 }
 
-/** El poblado: cada edificio aparece al construirlo y enciende un punto por nivel. */
+/**
+ * El poblado: cada edificio enciende un punto por nivel. El que se está haciendo lleva andamio, y el que se termina lo conserva
+ * hasta el día siguiente a [today].
+ */
 @Composable
-fun VillageScene(engine: Engine, s: GameState, modifier: Modifier = Modifier) {
+fun VillageScene(engine: Engine, s: GameState, today: String, modifier: Modifier = Modifier) {
     val content = engine.content
     // Los que aún no se conocen no salen.
     val known = content.buildings.filter { engine.trades.canBuild(s, it) }
-    val built = content.buildings.filter { (s.village.levels[it.id] ?: 0) > 0 }
-    val description = if (built.isEmpty()) tr("Un claro vacío", "An empty clearing") else tr("Poblado con ", "Village with ") + built.joinToString { it.name.lowercase() }
+    val seen = s.village.levelsSeen(today)
+    val built = content.buildings.filter { (seen[it.id] ?: 0) > 0 }
+    val inWorks = content.buildings.filter { it.id == engine.nextBuilding(s)?.id && s.village.growth > 0 || (s.village.levels[it.id] ?: 0) > (seen[it.id] ?: 0) }
+    val description = listOfNotNull(
+        if (built.isEmpty()) tr("Un claro vacío", "An empty clearing") else tr("Poblado con ", "Village with ") + built.joinToString { it.name.lowercase() },
+        if (inWorks.isEmpty()) null else tr("En obras: ", "Being built: ") + inWorks.joinToString { it.name.lowercase() },
+    ).joinToString(". ")
     val columns = if (known.size > 8) 5 else 4
     val rows = (known.size + columns - 1) / columns
     Canvas(modifier.fillMaxWidth().height(if (columns == 4) 250.dp else (100 + 72 * rows).dp).inked().semantics { contentDescription = description }) {
         landscape(Color(0xFF78C8F0), Color(0xFF58A840), floor((if (columns == 4) size.height * 0.38f else 70.dp.toPx()) / scenePixel()) * scenePixel(), 3)
         known.forEachIndexed { i, b ->
-            val level = s.village.levels[b.id] ?: 0
+            val level = seen[b.id] ?: 0
             val cx = size.width * if (columns == 4) 0.13f + 0.245f * (i % columns) else 0.1f + 0.2f * (i % columns)
             val bottom = if (columns == 4) size.height * if (i < columns) 0.55f else 0.94f else (110 + 72 * (i / columns)).dp.toPx()
             val art = buildingSprites[b.id] ?: return@forEachIndexed
             val pixel = floor((if (columns == 4) 4 else 3).dp.toPx())
+            val corner = Offset(cx - art.width * pixel / 2, bottom - art.height * pixel)
             if (level > 0) {
                 for (k in 0 until level) drawRect(ember, Offset(cx + (k - level / 2f) * pixel * 2, bottom + pixel), Size(pixel, pixel))
-                sprite(art, buildingTints[b.id] ?: plainTint, Offset(cx - art.width * pixel / 2, bottom - art.height * pixel), pixel)
+                sprite(art, buildingTints[b.id] ?: plainTint, corner, pixel)
+            } else if (b in inWorks) {
+                // Solo la mitad de abajo, que es lo que ya está en pie.
+                sprite(art.lower(art.height / 2), buildingTints[b.id] ?: plainTint, corner, pixel)
             } else {
                 val w = 16 * 3.dp.toPx()
                 for (k in 0..3) drawRect(Color(0xFF7A5235), Offset(cx - w / 2 + k * w / 3.2f, bottom - 6.dp.toPx()), Size(3.dp.toPx(), 6.dp.toPx()))
             }
+            if (b in inWorks) sprite(scaffold, plainTint, Offset(cx - scaffold.width * pixel / 2, bottom - scaffold.height * pixel), pixel)
         }
     }
 }

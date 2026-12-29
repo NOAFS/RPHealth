@@ -54,6 +54,7 @@ In `app/src/main`:
 | --- | --- |
 | `data` | Saved game, Health Connect and tasks |
 | `ui` | The screens. `Sprites.kt` holds every drawing, as text |
+| `sound` | Music and effects. They are worked out on the phone from the scores in `Songs.kt` |
 | `link` | Pairing with Urdimbre, encryption and checking who is calling |
 | `reading` | Hardcover |
 | `backup` | Copies to a file, Nextcloud and WebDAV |

@@ -1,0 +1,2 @@
+• If you want, meditation recorded by other apps in Health Connect counts too. It is a separate permission, in Settings.
+• The same meditation no longer counts twice when your watch records it and you also tick it off as a task.

@@ -1,6 +1,12 @@
 package io.github.noafs.andanza.ui
 
 import io.github.noafs.andanza.chosenLanguage
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import io.github.noafs.andanza.core.EventKind
+import io.github.noafs.andanza.core.HeroStatus
+import io.github.noafs.andanza.sound.Effect
+import io.github.noafs.andanza.sound.Track
 import io.github.noafs.andanza.tr
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -84,6 +90,30 @@ fun GameApp(model: GameViewModel) {
     }
 }
 
+/** Cada sitio con su música, y un aviso cuando pasa algo bueno. El combate pone la suya mientras se ve. */
+@Composable
+private fun Music(model: GameViewModel, s: GameState, tab: Tab?) {
+    val place = model.engine.place(s.stage)
+    val zone = model.engine.content.zones.indexOf(place.zone)
+    val isWatching = model.isWatching.collectAsStateWithLifecycle().value && tab == Tab.CAMINO
+    val track = when {
+        isWatching -> Track("combate", shift = ZONE_SHIFTS[zone % ZONE_SHIFTS.size] / 2, speed = if (place.isBoss) 1.15 else 1.0)
+        tab == Tab.POBLADO -> Track("poblado")
+        s.status != HeroStatus.FIGHTING -> Track("campamento")
+        else -> Track("camino", ZONE_SHIFTS[zone % ZONE_SHIFTS.size])
+    }
+    LaunchedEffect(track) { model.sound.scene(track) }
+    var known by remember { mutableStateOf(s.chronicle.lastOrNull()?.time ?: 0) }
+    LaunchedEffect(s.chronicle) {
+        if (s.chronicle.any { it.time > known && it.kind in GOOD_NEWS }) model.sound.play(Effect.NEWS)
+        known = maxOf(known, s.chronicle.lastOrNull()?.time ?: 0)
+    }
+}
+
+/** En semitonos. Cada zona suena algo más alta o más baja que la de antes. */
+private val ZONE_SHIFTS = listOf(0, -3, 2, -5, 4, -2)
+private val GOOD_NEWS = setOf(EventKind.LEVEL, EventKind.VILLAGE, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.FAMILIAR)
+
 /** Lo primero que se ve. Está en los dos idiomas porque aún no se sabe cuál es el suyo. */
 @Composable
 private fun ChooseLanguage(pick: (Language) -> Unit) {
@@ -95,6 +125,7 @@ private fun ChooseLanguage(pick: (Language) -> Unit) {
 
 @Composable
 private fun Game(model: GameViewModel, save: Save, state: GameState, tab: Tab, settings: Boolean, go: (Tab, Boolean) -> Unit) {
+    Music(model, state, tab.takeUnless { settings })
     BackHandler(enabled = settings || tab != Tab.CAMINO) { if (settings) go(tab, false) else go(Tab.CAMINO, false) }
 
     Scaffold(

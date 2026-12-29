@@ -15,6 +15,14 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import io.github.noafs.andanza.tr
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -135,19 +143,24 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
     // Aquí y no en el formulario, que desaparece mientras se prueba: si falla, no hay que escribirlo otra vez.
     val address = rememberSaveable { mutableStateOf("") }
     val user = rememberSaveable { mutableStateOf("") }
-    val folder = rememberSaveable { mutableStateOf(Cloud.FOLDER) }
     val other = rememberSaveable { mutableStateOf(false) }
     var moving by rememberSaveable { mutableStateOf(false) }
     var changing by rememberSaveable { mutableStateOf(false) }
     Card(tr("Copia en tu nube", "Copy in your cloud")) {
         when (val now = state) {
-            is CloudState.Off -> CloudForm(model, hasGame, now.problem, address, user, folder, other) { asked = true; model.askNextcloud(address.value, folder.value) }
+            is CloudState.Off -> CloudForm(model, now.problem, address, user, other) { asked = true; model.askNextcloud(address.value) }
             CloudState.Busy -> Body(tr("Hablando con tu servidor...", "Talking to your server..."))
             is CloudState.Waiting -> {
                 Body(tr("Da permiso a Andanza en la página de tu Nextcloud que se ha abierto en el navegador y vuelve aquí.", "Give Andanza access on the page of your Nextcloud that opened in the browser, then come back here."))
                 Muted(tr("Pulsa «Conceder acceso» una sola vez. Si aun así la página da un aviso, vuelve igualmente: aquí verás si ha funcionado.", "Press “Grant access” only once. If the page still shows a warning, come back anyway: you will see here whether it worked."))
                 MainButton(tr("Abrir la página otra vez", "Open the page again")) { open(now.page) }
                 LinkButton(tr("Cancelar", "Cancel"), model::cancelNextcloud)
+            }
+            is CloudState.Placing -> {
+                Body(if (hasGame) tr("Conectada. Elige dónde se guarda la copia.", "Connected. Choose where the copy is kept.") else tr("Conectada. Entra en la carpeta donde está tu copia y tócala.", "Connected. Go into the folder that has your copy and tap it."))
+                now.problem?.let { Problem(if (it == CloudProblem.NOT_FOUND && !hasGame) tr("En esa carpeta no hay ninguna copia con ese nombre.", "There is no copy with that name in that folder.") else firstProblemText(it)) }
+                PlaceBox(model, "", Cloud.NAME, if (hasGame) tr("Guardar aquí", "Save here") else tr("Recuperar esta copia", "Restore this copy"), model::placeCloud)
+                LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
             }
             CloudState.NeedsPassword -> {
                 CreatePassword(tr("Empezar a hacer copias", "Start making copies"), tr("Esta contraseña cifra las copias antes de que salgan del teléfono. Hará falta para recuperar la partida.", "This password encrypts the copies before they leave the phone. You will need it to restore the game."), model::setCloudPassword)
@@ -179,11 +192,13 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
             is CloudState.Connected -> {
                 now.problem?.let { Problem(problemText(it)) }
                 Body(now.savedAt?.let { tr("Última copia: ${dateText(it)}.", "Last copy: ${dateText(it)}.") } ?: tr("Conectada. Aún no hay copia de esta partida.", "Connected. There is no copy of this game yet."))
-                Body(if (now.folder.isEmpty()) tr("Se guarda en la carpeta principal.", "It is saved in the main folder.") else tr("Carpeta: ${now.folder}", "Folder: ${now.folder}"))
+                Body(tr("Carpeta: ${folderText(now.folder)}\nNombre: ${now.name}", "Folder: ${folderText(now.folder)}\nName: ${now.name}"))
                 Muted(tr("Se guarda sola al abrir el juego y cada media hora mientras lo tienes abierto.", "It saves by itself when you open the game and every half hour while it is open."))
                 if (hasGame) SideButton(tr("Guardar ahora", "Save now")) { model.saveToCloud() }
-                if (moving) MoveBox(now.folder, onClose = { moving = false }, onMove = model::moveCloud)
-                else LinkButton(tr("Cambiar de carpeta", "Change folder")) { moving = true }
+                if (moving) {
+                    PlaceBox(model, now.folder, now.name, tr("Mover la copia aquí", "Move the copy here")) { folder, name -> moving = false; model.moveCloud(folder, name) }
+                    LinkButton(tr("Cancelar", "Cancel")) { moving = false }
+                } else LinkButton(tr("Cambiar de carpeta o de nombre", "Change the folder or the name")) { moving = true }
                 if (changing) {
                     CreatePassword(tr("Cambiar la contraseña", "Change the password"), tr("Abrirá las copias que se hagan desde ahora. Las anteriores se siguen abriendo con la de antes.", "It will open the copies made from now on. The earlier ones still open with the one before.")) { changing = false; model.setCloudPassword(it) }
                     LinkButton(tr("Cancelar", "Cancel")) { changing = false }
@@ -195,14 +210,13 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
 }
 
 @Composable
-private fun CloudForm(model: GameViewModel, hasGame: Boolean, problem: CloudProblem?, addressState: MutableState<String>, userState: MutableState<String>, folderState: MutableState<String>, otherState: MutableState<Boolean>, onNextcloud: () -> Unit) {
+private fun CloudForm(model: GameViewModel, problem: CloudProblem?, addressState: MutableState<String>, userState: MutableState<String>, otherState: MutableState<Boolean>, onNextcloud: () -> Unit) {
     var other by otherState
     var address by addressState
     var user by userState
-    var folder by folderState
     // La contraseña no se guarda con el estado de la pantalla, que Android escribe fuera del juego.
     var password by remember { mutableStateOf("") }
-    problem?.let { Problem(if (it == CloudProblem.NOT_FOUND && !hasGame) tr("No hay ninguna partida guardada en esa dirección y carpeta.", "There is no saved game at that address and folder.") else firstProblemText(it)) }
+    problem?.let { Problem(firstProblemText(it)) }
     if (other) {
         Body(tr("Pon la dirección de una carpeta de tu servidor WebDAV.", "Enter the address of a folder on your WebDAV server."))
         Field(address, tr("Dirección de la carpeta", "Folder address"), KeyboardType.Uri) { address = it }
@@ -213,28 +227,61 @@ private fun CloudForm(model: GameViewModel, hasGame: Boolean, problem: CloudProb
     } else {
         Body(tr("Pon la dirección de tu Nextcloud y da permiso en el navegador. El juego no ve tu contraseña.", "Enter the address of your Nextcloud and give access in the browser. The game never sees your password."))
         Field(address, tr("Dirección de tu Nextcloud", "Address of your Nextcloud"), KeyboardType.Uri) { address = it }
-        FolderField(folder) { folder = it }
         MainButton(tr("Conectar con Nextcloud", "Connect to Nextcloud"), enabled = address.isNotBlank(), onClick = onNextcloud)
         LinkButton(tr("Uso otro servidor WebDAV", "I use another WebDAV server")) { other = true }
     }
     Muted(tr("La copia lleva la partida entera, también tus totales diarios de salud del último mes, y va directa a tu servidor, cifrada con una contraseña que eliges tú.", "The copy holds the whole game, including your daily health totals from the last month, and goes straight to your server, encrypted with a password you choose."))
 }
 
+private fun folderText(folder: String) = if (folder.isEmpty()) tr("la principal", "the main one") else folder.replace("/", " / ")
+
+/** Se recorren las carpetas del servidor tocándolas, y solo se escribe el nombre de la copia. */
 @Composable
-private fun MoveBox(folder: String, onClose: () -> Unit, onMove: (String) -> Unit) {
-    var typed by rememberSaveable { mutableStateOf(folder.ifEmpty { Cloud.FOLDER }) }
-    FolderField(typed) { typed = it }
-    Muted(tr("La copia que ya tienes se mueve allí. Si la carpeta no existe, se crea.", "The copy you already have is moved there. If the folder doesn't exist, it is created."))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SideButton(tr("Mover", "Move")) { onClose(); onMove(typed) }
-        TextButton(onClick = onClose) { Text(tr("Cancelar", "Cancel")) }
+private fun PlaceBox(model: GameViewModel, folder: String, name: String, action: String, onChoose: (String, String) -> Unit) {
+    val here by model.browsing.collectAsStateWithLifecycle()
+    var typed by rememberSaveable { mutableStateOf(name) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var newFolder by rememberSaveable { mutableStateOf(Cloud.FOLDER) }
+    // Al girar el teléfono se sigue por donde iba.
+    var hasStarted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (!hasStarted || here.list == null) model.browseCloud(if (hasStarted) here.folder else folder); hasStarted = true }
+    fun up() = model.browseCloud(here.folder.substringBeforeLast('/', ""))
+    BackHandler(enabled = here.folder.isNotEmpty(), onBack = ::up)
+
+    Body(tr("Carpeta: ${folderText(here.folder)}", "Folder: ${folderText(here.folder)}"))
+    if (here.folder.isNotEmpty()) FolderRow("↑", tr("Volver a la carpeta de antes", "Back to the previous folder"), onClick = ::up)
+    here.problem?.let {
+        Problem(firstProblemText(it))
+        LinkButton(tr("Volver a mirar", "Look again")) { model.browseCloud(here.folder) }
     }
+    val list = here.list
+    if (list == null) {
+        if (here.problem == null) Body(tr("Mirando qué hay...", "Looking inside..."))
+    } else {
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
+            items(list.copies) { copy -> FolderRow("•", tr("Copia: $copy", "Copy: $copy"), isChosen = copy == typed) { typed = copy } }
+            items(list.folders) { inside -> FolderRow("▸", inside) { model.browseCloud("${here.folder}/$inside".trimStart('/')) } }
+        }
+        if (list.folders.isEmpty()) Muted(tr("Dentro no hay más carpetas.", "There are no more folders inside."))
+        if (creating) {
+            Field(newFolder, tr("Nombre de la carpeta nueva", "Name of the new folder"), KeyboardType.Text) { newFolder = it }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SideButton(tr("Crear y entrar", "Create and open"), enabled = newFolder.isNotBlank()) { creating = false; model.createCloudFolder(newFolder) }
+                TextButton(onClick = { creating = false }) { Text(tr("Dejarlo", "Never mind")) }
+            }
+        } else LinkButton(tr("Crear una carpeta aquí", "Create a folder here")) { creating = true }
+    }
+    Field(typed, tr("Nombre de la copia", "Name of the copy"), KeyboardType.Text) { typed = it }
+    MainButton(action, enabled = list != null && typed.isNotBlank()) { onChoose(here.folder, typed) }
 }
 
 @Composable
-private fun FolderField(value: String, onChange: (String) -> Unit) {
-    Field(value, tr("Carpeta", "Folder"), KeyboardType.Text, onChange = onChange)
-    Muted(tr("Puede ir dentro de otra, como Juegos/Andanza. Vacía, es la carpeta principal.", "It can be inside another one, like Games/Andanza. If empty, it is the main folder."))
+private fun FolderRow(mark: String, text: String, isChosen: Boolean = false, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(mark, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.bodyLarge, color = Palette.ochre)
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = if (isChosen) Palette.ochre else Color.Unspecified)
 }
 
 @Composable
@@ -304,7 +351,7 @@ private fun problemText(p: CloudProblem) = when (p) {
     CloudProblem.LATER -> tr("Tu servidor no puede contestar ahora. Se probará más tarde.", "Your server can't answer right now. It will try again later.")
     CloudProblem.LOST_KEY -> tr("Este teléfono ya no puede leer la contraseña guardada. Desconecta y conecta otra vez.", "This phone can no longer read the saved password. Disconnect and connect again.")
     CloudProblem.NOT_NEXTCLOUD -> tr("En esa dirección no contesta un Nextcloud. Revísala o usa la opción de otro servidor WebDAV.", "No Nextcloud answers at that address. Check it or use the option for another WebDAV server.")
-    CloudProblem.BAD_FOLDER -> tr("Esa carpeta no se puede usar. Prueba con un nombre sencillo, como Andanza.", "That folder can't be used. Try a simple name, like Andanza.")
+    CloudProblem.BAD_FOLDER -> tr("Ahí o con ese nombre no se puede guardar. Prueba en otra carpeta o con un nombre sencillo.", "It can't be saved there or with that name. Try another folder or a simple name.")
     CloudProblem.DAMAGED -> tr("Esa copia está dañada o es de una versión que este juego ya no lee.", "That copy is damaged or comes from a version this game no longer reads.")
     CloudProblem.EXPIRED -> tr("El permiso ha caducado sin aceptarse. Vuelve a conectar.", "The request expired before it was accepted. Connect again.")
 }

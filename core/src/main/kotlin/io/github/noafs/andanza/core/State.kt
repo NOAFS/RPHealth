@@ -110,7 +110,7 @@ data class DayLedger(
     val tasks: DayTasks? = null,
     val missionsDone: Set<String> = emptySet(),
     val dungeonDone: Boolean = false,
-    /** La parte de [metrics] que viene de etiquetas y no de los datos de salud. */
+    /** Lo que dicen las etiquetas, que ya está contado en [metrics]. */
     val fromTags: Map<Metric, Double> = emptyMap(),
     val crafts: Map<String, Double> = emptyMap(),
     /** Lo más que ha crecido el poblado ese día, que ya se ha trabajado. Desmarcar y volver a marcar no da más trabajo. */
@@ -123,7 +123,19 @@ data class Village(
     val levels: Map<String, Int> = emptyMap(),
     /** Edificio elegido por la persona; si es null se construye el más atrasado. */
     val nextChoice: String? = null,
-)
+    /** El último día en que se terminó algo, y cómo estaba todo antes. Es lo que se ve hasta el día siguiente. */
+    val builtOn: String? = null,
+    val levelsBefore: Map<String, Int> = emptyMap(),
+) {
+    fun levelsSeen(today: String): Map<String, Int> = if (builtOn != null && builtOn >= today) levelsBefore else levels
+
+    /** [id] sube un nivel con lo hecho en [date]. */
+    fun raise(id: String, date: String): Village {
+        val isOld = builtOn != null && date < builtOn
+        fun Map<String, Int>.up() = this + (id to (this[id] ?: 0) + 1)
+        return copy(levels = levels.up(), builtOn = if (isOld) builtOn else date, levelsBefore = if (isOld) levelsBefore.up() else if (date == builtOn) levelsBefore else levels)
+    }
+}
 
 @Serializable
 data class Totals(val victories: Int = 0, val defeats: Int = 0, val goldEarned: Long = 0, val missions: Int = 0, val secrets: Int = 0, val traps: Int = 0)

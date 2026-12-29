@@ -13,6 +13,7 @@
 - [The village](Guide-Village.md)
 - [Books and spells](Guide-Books.md)
 - [Connections](Guide-Connections.md)
+- [Tags](Guide-Tags.md)
 - [Questions](Guide-FAQ.md)
 
 **[Project docs](Docs.md)**
@@ -38,6 +39,7 @@
 - [El poblado](Guia-Poblado.md)
 - [Libros y hechizos](Guia-Libros.md)
 - [Conexiones](Guia-Conexiones.md)
+- [Etiquetas](Guia-Etiquetas.md)
 - [Preguntas](Guia-Preguntas.md)
 
 **[El proyecto](Proyecto.md)**

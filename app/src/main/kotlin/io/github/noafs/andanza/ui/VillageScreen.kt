@@ -44,7 +44,8 @@ import kotlin.math.ceil
 fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier) {
     val engine = model.engine
     val content = engine.content
-    VillageScene(engine, s)
+    val seen = s.village.levelsSeen(model.today())
+    VillageScene(engine, s, model.today())
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         engine.nextBuilding(s)?.let { next ->
             val cost = engine.buildingCost(s.village.levels[next.id] ?: 0)
@@ -70,6 +71,7 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
                     Column(Modifier.weight(1f)) {
                         Body(if (level == 0) tr("${b.name}, sin construir", "${b.name}, not built") else tr("${b.name}, nivel $level", "${b.name}, level $level"))
                         Muted(b.text + if (level > 0 && b.stat != null) tr(" Ahora: ${effect(b, level)}.", " Now: ${effect(b, level)}.") else "")
+                        if (level > (seen[b.id] ?: 0)) Muted(tr("Terminado hoy. Mañana se quitan los andamios.", "Finished today. The scaffolding comes down tomorrow."))
                     }
                     when {
                         level >= content.rules.buildingMaxLevel -> Muted(tr("Completo", "Complete"))

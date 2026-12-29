@@ -4,16 +4,19 @@ Sin conectar nada, el juego solo lee Health Connect y no usa internet. Todo lo d
 
 ## Health Connect
 
-Tres permisos, solo de lectura. El juego funciona aunque falte alguno.
+Tres permisos y uno opcional, solo de lectura. El juego funciona aunque falte alguno.
 
 | Permiso | Qué lee | Qué hace en el juego |
 | --- | --- | --- |
 | Pasos | Total de cada día | Energía |
 | Entrenamientos | Tipo y duración | Correr, Agilidad. Respiración guiada, Inteligencia. El ejercicio elegido, Fuerza |
 | Sueño | Duración | Vida del héroe ese día |
+| Meditación, opcional | Duración de las sesiones de *mindfulness* de otras apps | Inteligencia |
 
 - Cada vez que se abre relee los últimos 20 días, por si el reloj sincronizó tarde.
 - El sueño cuenta para el día en que se despierta.
+- La meditación se pide aparte, en Ajustes, y solo si el Health Connect del teléfono la guarda. No darla no deja nada a medias.
+- Una meditación cuenta una vez. Si dos registros se pisan, vale el tiempo que cubren entre los dos. Lo que ya cuenta como correr o como ejercicio no cuenta además como meditar. Entre las sesiones y las etiquetas de Urdimbre, ese día vale lo que más minutos tenga.
 - Los totales diarios se borran a los 35 días.
 - No escribe nada en Health Connect.
 
@@ -40,7 +43,7 @@ En un archivo, o en Nextcloud u otro servidor WebDAV. Lleva la partida entera, l
 
 - El juego propone seis palabras al azar de una lista de 2.048. Se pueden copiar, pedir otras o escribir una propia de al menos 12 letras variadas.
 - La contraseña no se guarda en ningún sitio y nadie puede recuperarla.
-- Un solo archivo, `andanza-partida.andanza`, en la carpeta `Andanza` o la que se elija. Al cambiarla, se mueve.
+- Un solo archivo. La carpeta se elige recorriendo las del servidor (`PROPFIND`), y se escribe el nombre: se propone `andanza-partida`, y termina siempre en `.andanza`. Al cambiar una de las dos cosas, se mueve.
 - Se sube al usar la app, como mucho cada 30 minutos, y se relee para comprobar que llegó.
 - Solo `https`, y no sigue redirecciones.
 - Si hay una copia que no subió este teléfono, pide su contraseña y pregunta cuál se queda. Quien no la sepa puede sustituirla.
@@ -74,5 +77,6 @@ La copia de seguridad de Android no incluye la partida. Pasar los datos directam
 | --- | --- |
 | `INTERNET` | Hardcover y la nube propia, si se conectan |
 | `health.READ_STEPS`, `READ_EXERCISE`, `READ_SLEEP` | Lo de arriba |
+| `health.READ_MINDFULNESS` | La meditación de otras apps, si se permite |
 
 Ni ubicación, ni contactos, ni cámara, ni avisos.

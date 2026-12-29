@@ -834,14 +834,14 @@
     {"id": "nombre-verdadero", "name": "Nombre verdadero", "pages": 5000, "effect": "BOLT", "value": 1.0}
   ],
   "crafts": [
-    {"id": "meditacion", "name": "Meditación", "text": "Calma: sube la inteligencia y acorta el reposo.", "hints": ["medit", "respir", "mindful", "yoga", "calma", "breath", "calm"], "metric": "CALM_MIN", "stat": "REST", "perLevel": -0.01},
-    {"id": "lectura", "name": "Lectura", "text": "Cuenta como páginas leídas. Cada 300 valen por un libro, si no conectas tu biblioteca.", "hints": ["leer", "lectur", "libro", "lee", "read", "book"], "metric": "READING_PAGES"},
-    {"id": "musica", "name": "Música", "text": "Canciones junto al fuego: cura más entre combates.", "hints": ["músic", "music", "guitarr", "piano", "cant", "violín", "violin", "bater", "guitar", "sing", "song", "drum"], "stat": "HEAL", "perLevel": 0.02},
-    {"id": "cocina", "name": "Cocina", "text": "Come mejor y gasta menos energía.", "hints": ["cocin", "receta", "cook", "recipe", "bak"], "stat": "ENERGY_COST", "perLevel": -0.008},
-    {"id": "idiomas", "name": "Idiomas", "text": "Regatea en cualquier mercado: más oro.", "hints": ["idioma", "inglés", "ingles", "francés", "frances", "alemán", "aleman", "italian", "japon", "catal", "euskera", "galleg", "languag", "english", "spanish", "french", "german"], "stat": "GOLD", "perLevel": 0.03},
-    {"id": "dibujo", "name": "Dibujo", "text": "Hace mapas y encuentra más botín.", "hints": ["dibuj", "pint", "ilustr", "foto", "draw", "paint", "sketch", "photo"], "stat": "LOOT", "perLevel": 0.03},
-    {"id": "manualidades", "name": "Manualidades", "text": "Manos hábiles: la forja cuesta menos.", "hints": ["manual", "costur", "cerám", "ceram", "madera", "punto", "bricol", "craft", "sew", "knit", "wood", "potter"], "stat": "FORGE_COST", "perLevel": -0.015},
-    {"id": "estudio", "name": "Estudio", "text": "Conoce los puntos débiles: más críticos.", "hints": ["estud", "program", "curso", "oposic", "anki", "stud", "cours", "coding"], "stat": "CRIT", "perLevel": 0.02}
+    {"id": "meditacion", "name": "Meditación", "text": "Calma: sube la inteligencia y acorta el reposo.", "hints": ["medit", "respir", "mindful", "yoga", "calma", "calm", "breath", "zen", "relaj", "relax"], "metric": "CALM_MIN", "stat": "REST", "perLevel": -0.01},
+    {"id": "lectura", "name": "Lectura", "text": "Cuenta como páginas leídas. Cada 300 valen por un libro, si no conectas tu biblioteca.", "hints": ["leer", "lectur", "leyen", "libro", "novela", "read", "book", "novel"], "metric": "READING_PAGES"},
+    {"id": "musica", "name": "Música", "text": "Canciones junto al fuego: cura más entre combates.", "hints": ["music", "guitarr", "guitar", "piano", "cantar", "canto", "violin", "bater", "ukelele", "ukulele", "flaut", "flute", "sing", "song", "drum"], "stat": "HEAL", "perLevel": 0.02},
+    {"id": "cocina", "name": "Cocina", "text": "Come mejor y gasta menos energía.", "hints": ["cocin", "receta", "cook", "recipe", "bake", "baking"], "stat": "ENERGY_COST", "perLevel": -0.008},
+    {"id": "idiomas", "name": "Idiomas", "text": "Regatea en cualquier mercado: más oro.", "hints": ["idioma", "ingles", "frances", "aleman", "italian", "portug", "japon", "catal", "euskera", "galleg", "languag", "english", "spanish", "french", "german", "japan", "chino", "chinese"], "stat": "GOLD", "perLevel": 0.03},
+    {"id": "dibujo", "name": "Dibujo", "text": "Hace mapas y encuentra más botín.", "hints": ["dibuj", "pintar", "pintura", "ilustr", "foto", "draw", "paint", "illustr", "sketch", "photo"], "stat": "LOOT", "perLevel": 0.03},
+    {"id": "manualidades", "name": "Manualidades", "text": "Manos hábiles: la forja cuesta menos.", "hints": ["manualid", "costur", "coser", "ceram", "madera", "punto", "ganchill", "bricol", "craft", "handmade", "sew", "knit", "crochet", "wood", "potter"], "stat": "FORGE_COST", "perLevel": -0.015},
+    {"id": "estudio", "name": "Estudio", "text": "Conoce los puntos débiles: más críticos.", "hints": ["estud", "program", "curso", "oposic", "examen", "anki", "study", "studi", "cours", "coding", "exam"], "stat": "CRIT", "perLevel": 0.02}
   ],
   "allies": [
     {"id": "lia", "name": "Lía, la molinera", "text": "Lleva pan y muy mala leche.", "stage": 12, "blow": 0.05, "stat": "HEAL", "perLevel": 0.01},

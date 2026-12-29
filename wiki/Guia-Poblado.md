@@ -12,6 +12,7 @@ El poblado crece solo, y cada edificio ayuda al héroe.
 - **Con tus tareas**, si conectas [Urdimbre](Guia-Conexiones.md), hasta 10 al día.
 - El primer nivel de un edificio cuesta 8, el segundo 16, el tercero 24 y así, hasta el nivel 10.
 - Se construye primero el más atrasado, o el que elijas.
+- El que está en obras lleva andamios. Cuando se termina ya ayuda al héroe, pero los andamios siguen hasta el día siguiente.
 - Lo construido se queda, aunque pares una temporada.
 
 ## Edificios

@@ -6,13 +6,14 @@ With nothing connected, the game only reads Health Connect and never uses the in
 
 ## Health Connect
 
-Three permissions, all read-only. The game works with any of them missing.
+Three permissions and an optional one, all read-only. The game works with any of them missing.
 
 | Permission | What is read | What it does |
 | --- | --- | --- |
 | Steps | Daily total | Energy |
 | Exercise | Type and duration | Strength, Agility and Intelligence |
 | Sleep | Duration | The hero's health that day |
+| Meditation, optional | Duration | Intelligence |
 
 Daily totals are deleted after about 35 days. Nothing is written to Health Connect.
 

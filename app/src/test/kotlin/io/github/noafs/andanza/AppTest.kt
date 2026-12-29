@@ -33,6 +33,10 @@ import io.github.noafs.andanza.reading.Web
 import java.io.File
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import io.github.noafs.andanza.sound.Volume
+import io.github.noafs.andanza.sound.chosenVolume
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +52,7 @@ class TestApp : AndanzaApp() {
     override fun web() = Web { url, type, body, token -> (if ("/login/v2" in url) fakeNextcloud else fakeHardcover).post(url, type, body, token) }
     override fun cloudVault() = cloudSecret
     override fun dav() = fakeCloud
+    override fun speaker() = fakeSpeaker
 }
 
 /** Recorre la app real de principio a fin. Las capturas quedan en app/build/capturas. */
@@ -254,6 +259,13 @@ class AppTest {
         rule.onNodeWithText("Oscuro").performScrollTo().performClick()
         assertEquals(Look(), chosenLook.value)
 
+        rule.onNodeWithContentDescription("Efectos").performScrollTo()
+        shot("10m-sonido")
+        rule.onNodeWithContentDescription("Música").performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
+        waitText("Apagado")
+        assertEquals(Volume(music = 0), chosenVolume.value)
+        shot("10n-sin-musica")
+
         rule.onNodeWithText("Vida sin datos").performScrollTo().performTextReplacement("0")
         waitText("Entre 1 y 100")
         assertEquals("fuera de lo que vale no se guarda", 50, model.save.value!!.game!!.noSleepLife)
@@ -273,7 +285,19 @@ class AppTest {
         assertEquals("https://casa.example/login/v2/flow/xyz?x=1", shadowOf(rule.activity).nextStartedActivity.dataString)
         rule.onNodeWithText("Abrir la página otra vez").performScrollTo()
         shot("10d-permiso")
+        fakeCloud.folders += listOf("Documentos", "Fotos", "Juegos").map { "https://casa.example/remote.php/webdav/$it" }
         fakeNextcloud.pending = 0
+        waitText("Elige dónde se guarda")
+        waitText("Documentos")
+        rule.onNodeWithText("Crear una carpeta aquí").performScrollTo().performClick()
+        rule.onNodeWithText("Crear y entrar").performScrollTo()
+        shot("10e-carpeta")
+        rule.onNodeWithText("Crear y entrar").performClick()
+        waitText("Carpeta: Andanza")
+        waitText("Dentro no hay más carpetas")
+        rule.onNodeWithText("Guardar aquí").performScrollTo()
+        shot("10l-dentro")
+        rule.onNodeWithText("Guardar aquí").performClick()
         waitText("Proponer otra")
         rule.onNodeWithText("Empezar a hacer copias").performScrollTo().assertIsNotEnabled()
         shot("10g-contrasena")
@@ -285,13 +309,17 @@ class AppTest {
         shot("10h-la-mia")
         rule.onNodeWithText("Empezar a hacer copias").performScrollTo().performClick()
         waitText("Última copia")
-        rule.onNodeWithText("Carpeta: Andanza").assertExists()
-        rule.onNodeWithText("Cambiar de carpeta").performScrollTo().performClick()
-        rule.onNodeWithText("Andanza").performTextReplacement("Juegos/Andanza")
-        shot("10e-carpeta")
-        rule.onNodeWithText("Mover").performScrollTo().performClick()
-        waitText("Carpeta: Juegos/Andanza")
-        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Andanza/andanza-partida.andanza"), fakeCloud.files.keys)
+        rule.onNodeWithText("Cambiar de carpeta o de nombre").performScrollTo().performClick()
+        waitText("Copia: andanza-partida")
+        rule.onNodeWithText("Volver a la carpeta de antes").performScrollTo().performClick()
+        waitText("Juegos")
+        rule.onNodeWithText("Juegos").performScrollTo().performClick()
+        waitText("Carpeta: Juegos")
+        rule.onNodeWithText("Nombre de la copia").performScrollTo().performTextReplacement("Maite")
+        rule.waitUntil(5_000) { model.browsing.value.list != null }
+        rule.onNodeWithText("Mover la copia aquí").performScrollTo().performClick()
+        waitText("Nombre: Maite")
+        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Maite.andanza"), fakeCloud.files.keys)
         rule.onNodeWithText("Guardar ahora").performScrollTo()
         shot("10a-nube")
         rule.onNodeWithText("Copiar registro").performScrollTo()

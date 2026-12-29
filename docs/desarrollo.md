@@ -55,6 +55,7 @@ Los nombres de las pruebas van sin tildes: con ellas, Gradle puede fallar al esc
 | Un edificio, vecino o receta | `buildings` y `neighbors` |
 | Cuánto sube una stat | `conversions` |
 | Un dibujo | `ui/Sprites.kt` |
+| La música o un efecto | `sound/Songs.kt`. `SoundTest` los deja en `app/build/sonidos` para oírlos |
 
 Después de cualquiera, pasa `./gradlew :core:test`.
 

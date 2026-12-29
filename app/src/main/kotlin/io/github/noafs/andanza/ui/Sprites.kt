@@ -26,6 +26,9 @@ class Sprite(vararg val rows: String) {
     /** El mismo dibujo con un pie en alto, para andar. */
     fun stepping(left: Boolean) = steps[if (left) 0 else 1]
 
+    /** Solo las [n] filas de abajo, sin moverlas de su sitio. */
+    fun lower(n: Int) = Sprite(*Array(height) { y -> if (y < height - n) "" else rows[y] })
+
     private fun lift(left: Boolean) = Sprite(*Array(height) { y ->
         val still = rows[y].padEnd(width, '.')
         val up = rows.getOrElse(y + 1) { "" }.padEnd(width, '.')
@@ -599,6 +602,51 @@ val buildingTints = mapOf(
     "embarcadero" to Tint(Color(0xFF3088D8), Color(0xFF185090), Color(0xFFA8E0F8)),
     "joyeria" to Tint(Color(0xFF30B8C8), Color(0xFF106878), Color(0xFFB0F8F8)),
     "torre" to Tint(Color(0xFF7868E0), Color(0xFF403898), Color(0xFFF8D050)),
+)
+
+val speakerOn = Sprite(
+    "............",
+    "....a....a..",
+    "...aa.a...a.",
+    "aaaaa..a..a.",
+    "aaaaa..a..a.",
+    "aaaaa..a..a.",
+    "aaaaa..a..a.",
+    "...aa.a...a.",
+    "....a....a..",
+    "............",
+)
+
+val speakerOff = Sprite(
+    "............",
+    "....a.......",
+    "...aa.c...c.",
+    "aaaaa..c.c..",
+    "aaaaa...c...",
+    "aaaaa...c...",
+    "aaaaa..c.c..",
+    "...aa.c...c.",
+    "....a.......",
+    "............",
+)
+
+/** Va por delante del edificio en obras. */
+val scaffold = Sprite(
+    "..q............q..",
+    "..q............q..",
+    "tttttttttttttttttt",
+    "..q..........q.q..",
+    "..q........q...q..",
+    "..q......q.....q..",
+    "..q....q.......q..",
+    "..q..q.........q..",
+    "tttttttttttttttttt",
+    "..q.q..........q..",
+    "..q...q........q..",
+    "..q.....q......q..",
+    "..q.......q....q..",
+    "..q.........q..q..",
+    ".uuu..........uuu.",
 )
 
 val buildingSprites = mapOf(

@@ -1,0 +1,58 @@
+🇬🇧 [Read in English](Guide-Tags.md)
+
+# Etiquetas
+
+Las etiquetas de tus tareas en [Urdimbre](Guia-Conexiones.md) enseñan oficios a tu héroe. Son opcionales: sin ellas el poblado crece igual.
+
+## Cómo se usan
+
+1. En Urdimbre, pon una etiqueta a la tarea o al hábito. Por ejemplo, «Meditación» a «Sentarme 10 minutos».
+2. En la conexión con el juego de Urdimbre, elige compartir esa etiqueta. Se comparten una a una, y el juego no ve las demás.
+3. Marca la tarea como hecha. Al abrir el juego, la etiqueta sale en *Poblado*, en «Tu día en Urdimbre», ya con su oficio.
+
+Si el oficio no es el que querías, tócalo ahí mismo. También puedes elegir «Ninguno». Lo que elijas se queda, aunque cambies el nombre de la etiqueta.
+
+## Qué nombres reconoce
+
+Valen en español y en inglés, sin importar en qué idioma tengas el juego. Dan igual las mayúsculas, las tildes y los signos: «Meditación», «#meditar» y «salud/meditacion» son lo mismo. Basta con que una palabra empiece como alguna de estas:
+
+| Oficio | En español | En inglés |
+| --- | --- | --- |
+| **Meditación** | meditar, meditación, respirar, relajación, yoga, calma, zen | meditate, meditation, breathing, mindfulness, relax, calm |
+| **Lectura** | leer, lectura, libro, novela | read, reading, book, novel |
+| **Música** | música, guitarra, piano, cantar, violín, batería, flauta | music, guitar, sing, song, violin, drums, flute |
+| **Cocina** | cocinar, cocina, receta | cook, cooking, recipe, baking |
+| **Idiomas** | idiomas, inglés, francés, alemán, japonés, catalán, euskera | languages, English, Spanish, French, German, Japanese |
+| **Dibujo** | dibujar, pintura, ilustración, foto | draw, drawing, painting, sketch, photo |
+| **Manualidades** | manualidades, costura, cerámica, madera, ganchillo | craft, sewing, knitting, crochet, pottery, wood |
+| **Estudio** | estudiar, programar, curso, oposición, examen, Anki | study, coding, course, exam, Anki |
+
+Con otro nombre, el oficio se elige a mano una vez.
+
+## Meditar
+
+Meditar es lo que sube la **Inteligencia**. Hay tres formas de que cuente:
+
+- **Con una etiqueta.** Cada vez que completas algo con ella son 10 minutos. Si sueles meditar más o menos, cámbialo en *Poblado*, de 5 a 60 minutos.
+- **Con el reloj.** Las sesiones de respiración guiada que lleguen a Health Connect cuentan con su duración, sin etiqueta.
+- **Con otra app de meditación.** Si guarda sus sesiones en Health Connect como meditación o «mindfulness», permítelo en *Ajustes*, en *Meditación de otras apps*. Es opcional, y solo sale si el Health Connect de tu teléfono guarda ese dato.
+
+La misma sesión nunca cuenta dos veces. Si la apuntan el reloj y la app, vale una. Entre lo medido y lo que dicen tus etiquetas, ese día cuenta lo que más minutos tenga, sin sumarlos. Y lo que ya cuenta como tu ejercicio, por ejemplo el yoga si lo has marcado, no cuenta además como meditar.
+
+Cuentan hasta **45 minutos al día**, y cada 10 minutos dan 40 puntos de Inteligencia. Además, cada vez que meditas sube el oficio de Meditación, que acorta el reposo tras una derrota.
+
+**Un ejemplo.** Completas dos veces algo con la etiqueta «Meditación»: son 20 minutos y 80 puntos de Inteligencia, y el oficio avanza dos veces.
+
+## Leer
+
+Cada vez que completas algo con una etiqueta de lectura son 10 páginas, y también se cambia en *Poblado*. Cada 300 páginas valen por un [libro](Guia-Libros.md), si no tienes conectado Hardcover.
+
+## Los demás oficios
+
+Solo cuentan las veces. Qué da cada uno está en [Conexiones](Guia-Conexiones.md#oficios).
+
+## Si algo no cuadra
+
+- **Dos etiquetas en el mismo oficio** no se suman: cuenta la que más tenga ese día.
+- **Si desmarcas una tarea**, el oficio baja lo que había subido. Los puntos de una stat ya ganados se quedan.
+- **Si dejas de compartir una etiqueta**, lo aprendido se queda.
