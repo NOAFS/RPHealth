@@ -33,7 +33,7 @@ El primer combate empieza enseguida. Después hay uno cada diez minutos, mientra
 
 | Pestaña | Qué hay |
 | --- | --- |
-| **Camino** | El héroe andando o peleando, el próximo enemigo, la energía y los encargos de hoy |
+| **Camino** | El héroe andando o peleando, el próximo enemigo, la energía y los retos de hoy |
 | **Héroe** | Stats, equipo, objetos extraños, familiares, aliados y consejos |
 | **Talentos** | El mapa de las nueve zonas |
 | **Libros** | Hechizos, técnicas y lo que estás leyendo. Sale al activar la lectura en *Ajustes* |

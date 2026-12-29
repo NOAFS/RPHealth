@@ -12,7 +12,7 @@ Casi todo se cambia en [`content.json`](https://github.com/NOAFS/healthConnect-g
 | Una zona, sus monstruos, su jefe o su historia | `zones` |
 | Edificios, profesiones y quién trabaja en ellos | `buildings`, `materials` y `neighbors` |
 | Familiares y aliados | `familiars` y `allies` |
-| Hechizos, oficios y encargos | `spells`, `crafts` y `missions` |
+| Hechizos, oficios y retos | `spells`, `crafts` y `missions` |
 | Un dibujo | `Sprites.kt`, en `app` |
 | La música o un efecto | `sound/Songs.kt`, en `app` |
 

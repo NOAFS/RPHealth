@@ -221,7 +221,7 @@ class EngineTest {
     }
 
     @Test
-    fun `los encargos se cobran una vez`() {
+    fun `los retos se cobran una vez`() {
         val all = Metric.entries.map { it to 500.0 }.toTypedArray() + (Metric.STEPS to 20000.0)
         val s = engine.creditHealth(game(), health(0, *all), start)
         assertEquals(3, s.totals.missions)

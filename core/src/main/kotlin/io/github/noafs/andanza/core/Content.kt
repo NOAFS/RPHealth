@@ -264,7 +264,25 @@ data class Craft(
 data class Ally(val id: String, val name: String, val text: String, val stage: Int, val blow: Double, val stat: Stat, val perLevel: Double)
 
 @Serializable
-data class Mission(val id: String, val text: String, val metric: Metric, val target: Double, val gold: Int, val iron: Int)
+enum class MissionKind {
+    DAILY,
+
+    /** Algo que hacía y lleva una semana sin hacer. */
+    AGAIN,
+
+    /** Moverse varios días seguidos. */
+    STREAK,
+
+    /** Acabar las tareas del día de [Mission.levels]. */
+    TASKS,
+}
+
+/** Un reto del día. En pantalla se llama así: «encargo» es lo que se pide a un edificio. */
+@Serializable
+data class Mission(
+    val id: String, val text: String, val gold: Int, val iron: Int,
+    val kind: MissionKind = MissionKind.DAILY, val metric: Metric? = null, val target: Double = 0.0, val levels: List<String> = emptyList(),
+)
 
 @Serializable
 data class Rarity(val name: String, val multiplier: Double, val weight: Double, val iron: Int)
@@ -302,6 +320,11 @@ data class Rules(
     val sleep: List<SleepPoint>,
     /** Un día completo de movimiento para el poblado, si no crece con tareas. Basta con uno. */
     val activeDay: Map<Metric, Double>,
+    /** Con cuánto se da por hecho un hábito el día que no es un reto. */
+    val habitDone: Map<Metric, Double>,
+    /** Lo que hace falta para que un día cuente como moverse: los pasos o los minutos. */
+    val movedSteps: Double,
+    val movedMinutes: Double,
     /** Probabilidad de que se levante un vencido que no es jefe, y el golpe extra que da cada uno y cada capitán. */
     val raiseChance: Double,
     val raisedBlow: Double,

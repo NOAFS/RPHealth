@@ -17,8 +17,8 @@ El juego en la pantalla de inicio del teléfono. Al tocar un widget se abre.
 ## Cómo se leen
 
 - **Las barras.** Un color para cada cosa: verde, pasos; rojo, ejercicio; azul, carrera; morado, calma; ocre, lectura. Cuanto más haces, más bloques. En tinta electrónica, cada una parte sus bloques en más trozos. Lo tienes también en *Ajustes*, en **Widgets**. Una **estrella** señala los días en que el héroe subió de nivel, venció a un jefe o aprendió de un libro.
-- **Los iconos.** Pasos, ejercicio, carrera, calma y sueño, y lectura si la usas. Con el fondo de su color, hecho. Con una rayita, a medias. El sueño va en gris, porque no sale en las barras.
-- **«Hoy puedes»** te dice lo que falta para el encargo más cercano. Si llevas unos días sin hacer algo que hacías, te lo propone.
+- **Los iconos.** Pasos, ejercicio, carrera, calma y sueño, y lectura si la usas. Con el fondo de su color, hecho: lo que pide el reto de hoy o, si no hay reto de eso, lo de un buen día. Con una rayita, a medias. El sueño va en gris, porque no sale en las barras.
+- **«Hoy puedes»** te dice lo que falta para el reto más cercano. Si llevas unos días sin hacer algo que hacías, te lo propone.
 - **«Bien hecho»** cambia cada cuatro horas. Compara tu semana con las de antes, y solo habla si has mejorado.
 
 ## Ponerlos
@@ -31,4 +31,4 @@ Se ponen al día cada vez que abres el juego. Para que lo hagan solos, más o me
 
 ## Ocultar las cifras
 
-La pantalla de inicio la ve cualquiera. Con **Ocultar las cifras**, en *Ajustes*, los widgets dicen lo mismo sin decir cuánto: «Un paseo corto y cumples el encargo de hoy».
+La pantalla de inicio la ve cualquiera. Con **Ocultar las cifras**, en *Ajustes*, los widgets dicen lo mismo sin decir cuánto: «Un paseo corto y cumples el reto de hoy».

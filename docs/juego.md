@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.20.2 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.21.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -82,7 +82,7 @@ Dieciséis zonas de diez etapas: 160 en total. La décima es el jefe, y hay un p
 - Los enemigos no se ablandan con el tiempo: si te paras, el héroe se para. Lo ganado no se pierde. Tras dos días sin llegar más lejos, *Camino* dice qué le ayudaría más: andar, hacer ejercicio, correr, meditar o dormir.
 - **Trampas y secretos.** Tras el 5 % de las victorias hay una trampa y tras el 4 %, un secreto. Verlos depende de la percepción.
 - **La Sima.** Desde el primer jefe, una bajada automática al día, de hasta 25 pisos, con un objeto cada cinco.
-- **Encargos.** Tres al día, que se cobran solos.
+- **Retos.** Tres al día, que se cobran solos, y uno siempre de pasos (`missions` en `content.json`, `Missions.kt`). Se eligen al empezar el día según las últimas cuatro semanas: solo de lo hecho en los últimos 7 días, y en la cantidad habitual o, una de cada tres veces, la siguiente. Lo que lleva de 8 a 28 días sin hacerse vuelve con un reto pequeño. Los tres días seguidos solo salen si hoy se pueden acabar, y los de tareas, si hay tareas de esas. Si falta alguno, se completa con dormir 7 horas o 10 minutos de ejercicio.
 - **Aliados.** Se unen al llegar a una etapa: Lía, la molinera (12), Bruno, el caminero (26), Nela, la cantera (46), Íker, el pregonero (66), Sabela, la arquera (86), Tomás, el del faro (106), Olmo, el campanero (124), Vera, la bibliotecaria (142). Va uno cada vez, y también un familiar.
 
 La historia dura de 3 a 4 meses para quien se mueve mucho, de 5 a 6 con unos 8.000 pasos al día y algo de deporte, y de 12 a 14 con 3.000 y sin deporte. Quien no hace nada no pasa de las primeras zonas. Son cuentas de partidas simuladas.
@@ -122,7 +122,7 @@ Cinco, para la pantalla de inicio. Cada uno enseña una sola frase a la vez.
 | Widget | Qué enseña |
 | --- | --- |
 | El héroe | Su dibujo, lo ganado hoy y los últimos 7 días en barras: un color por hábito (pasos, ejercicio, carrera, calma y lectura), el mismo que en su icono. Una estrella señala los días en que subió de nivel, cayó un jefe o aprendió de un libro. Más alto, también las últimas 4 semanas |
-| Hoy puedes | Los hábitos de hoy en iconos, y una frase con el encargo más cercano. Si hace de 4 a 14 días que no se hace algo que antes sí, propone eso, salvo que falte menos de un 20 % para un encargo |
+| Hoy puedes | Los hábitos de hoy en iconos, y una frase con el reto más cercano. Si hace de 4 a 14 días que no se hace algo que antes sí, propone eso, salvo que falte menos de un 20 % para un reto |
 | Bien hecho | Una frase que cambia cada 4 horas: si la última semana mejora a las de antes, o lo conseguido hoy. Si no hay nada de eso, lo que se lleva hecho desde el principio. Nunca dice que se ha ido a peor |
 | El grande | El héroe con lo de hoy, los iconos y la frase de «Bien hecho» |
 | El día | «El héroe» con sus barras y «Hoy puedes», en uno. Más alto, también las últimas 4 semanas |

@@ -25,7 +25,7 @@ Andanza is an RPG that plays itself. Your hero walks a long road, fights every t
 ## Chapters
 
 1. [Getting started](Guide-Getting-Started.md)
-2. [Your day in the game](Guide-Your-Day.md): steps, sleep, training and errands
+2. [Your day in the game](Guide-Your-Day.md): steps, sleep, training and challenges
 3. [Heroes](Guide-Heroes.md): the nine classes
 4. [Talents](Guide-Talents.md): the shared map
 5. [The road](Guide-The-Road.md): zones, bosses, combat and companions
@@ -36,4 +36,4 @@ Andanza is an RPG that plays itself. Your hero walks a long road, fights every t
 10. [Widgets](Guide-Widgets.md): the game on your home screen
 11. [Questions](Guide-FAQ.md)
 
-Numbers are from version 0.20.2. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.
+Numbers are from version 0.21.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.

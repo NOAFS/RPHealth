@@ -108,6 +108,8 @@ data class DayLedger(
     /** La parte ganada moviéndose. Las tareas no la quitan: ese día cuenta lo que más haya aportado. */
     val activityGrowth: Double = 0.0,
     val tasks: DayTasks? = null,
+    /** Los retos de ese día. Se eligen una vez, para que no cambien con lo que se va haciendo. */
+    val missions: List<String> = emptyList(),
     val missionsDone: Set<String> = emptySet(),
     val dungeonDone: Boolean = false,
     /** Lo que dicen las etiquetas, que ya está contado en [metrics]. */
