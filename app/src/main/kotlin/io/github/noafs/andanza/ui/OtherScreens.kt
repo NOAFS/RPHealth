@@ -53,6 +53,7 @@ import io.github.noafs.andanza.core.Event
 import io.github.noafs.andanza.core.EventKind
 import io.github.noafs.andanza.core.Exercise
 import io.github.noafs.andanza.core.GameState
+import io.github.noafs.andanza.data.CalmAccess
 import io.github.noafs.andanza.data.HealthConnectSource
 import io.github.noafs.andanza.data.HealthStatus
 import io.github.noafs.andanza.data.Save
@@ -194,6 +195,7 @@ private fun SleepCard(model: GameViewModel, s: GameState) {
 @Composable
 fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
     val status by model.healthStatus.collectAsStateWithLifecycle()
+    val calm by model.calm.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf(false) }
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(tr("Idioma", "Language")) {
@@ -205,6 +207,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
         SoundCard(model)
         SaveCards(model, hasGame = true)
         status?.let { HealthCard(it, model::refreshSoon) }
+        CalmCard(calm, model::refreshSoon)
         if (BuildConfig.DEBUG) Card(tr("Herramientas de prueba", "Test tools")) {
             Muted(tr("Solo salen en esta versión de pruebas. Cambian tu partida.", "Only in this test version. They change your game."))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -247,14 +250,32 @@ private fun DiaryPart(diary: Diary) {
     }
 }
 
+/** La meditación de otras apps, para quien quiera. No se enseña si este Health Connect no la guarda. */
+@Composable
+fun CalmCard(calm: CalmAccess, onChange: () -> Unit) {
+    val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { onChange() }
+    if (calm == CalmAccess.UNAVAILABLE) return
+    Card(tr("Meditación de otras apps", "Meditation from other apps")) {
+        if (calm == CalmAccess.ON) {
+            Body(tr("Activada. Las sesiones de meditación que tus otras apps guardan en Health Connect suben la inteligencia.", "On. The meditation sessions your other apps save in Health Connect raise intelligence."))
+            Muted(tr("Para quitarla, retira el permiso en Health Connect.", "To turn it off, withdraw the permission in Health Connect."))
+        } else {
+            Body(tr("Si meditas con otra app que guarda sus sesiones en Health Connect, pueden subir la inteligencia de tu héroe.", "If you meditate with another app that saves its sessions in Health Connect, they can raise your hero's intelligence."))
+            Muted(tr("Es opcional. Sin ese permiso cuentan igual la respiración guiada y las etiquetas de tus tareas.", "It is optional. Without that permission, guided breathing and your task tags still count."))
+            MainButton(tr("Permitir", "Allow")) { ask.launch(setOf(HealthConnectSource.CALM)) }
+        }
+    }
+}
+
 /** El mismo contenido que PRIVACY.md. Si cambia uno, hay que cambiar el otro. */
 @Composable
 fun PrivacyText(modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Body(tr("Andanza lee tres datos de Health Connect y los usa solo para el juego:", "Andanza reads three kinds of data from Health Connect and uses them only for the game:"))
+        Body(tr("Andanza lee estos datos de Health Connect y los usa solo para el juego:", "Andanza reads this data from Health Connect and uses it only for the game:"))
         Body(tr("Pasos: dan energía al héroe, que la gasta en combatir.", "Steps: they give the hero energy, spent on fighting."))
         Body(tr("Entrenamientos (tipo y duración): correr sube la agilidad, los ejercicios de respiración la inteligencia, y el ejercicio que elijas, la fuerza.", "Workouts (type and duration): running raises agility, breathing exercises raise intelligence, and the exercise you choose raises strength."))
         Body(tr("Sueño (duración): decide la vida que tiene el héroe ese día.", "Sleep (duration): it decides how much health the hero has that day."))
+        Body(tr("Meditación (duración), solo si das ese permiso aparte: sube la inteligencia.", "Meditation (duration), only if you grant that separate permission: it raises intelligence."))
         Body(tr("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.", "If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is encrypted and never leaves the phone."))
         Body(tr("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.", "If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. It asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it."))
         Body(tr("Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud del último mes y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada con una contraseña que solo tienes tú: ni tu servidor puede leerla, ni nadie puede recuperar la contraseña si se pierde. El juego no la guarda. La de tu servidor sí, cifrada en el teléfono. Con Nextcloud, el juego no ve la tuya: tu servidor le da una propia, que se devuelve al desconectar. Está apagado hasta que lo conectas. Borrar esa copia está en tu mano: el juego no la borra.", "If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last month's daily health totals and your book titles. It goes straight to the place you choose, encrypted with a password that only you have: not even your server can read it, and nobody can recover the password if it is lost. The game doesn't keep it. It does keep the one for your server, encrypted on the phone. With Nextcloud, the game never sees yours: your server gives it one of its own, which is handed back when you disconnect. It is off until you connect it. Deleting that copy is up to you: the game doesn't delete it."))

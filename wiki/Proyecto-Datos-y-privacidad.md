@@ -6,13 +6,14 @@ Sin conectar nada, el juego solo lee Health Connect y nunca usa internet. Esta p
 
 ## Health Connect
 
-Tres permisos, todos solo de lectura. El juego funciona aunque falte alguno.
+Tres permisos y uno opcional, todos solo de lectura. El juego funciona aunque falte alguno.
 
 | Permiso | Qué se lee | Qué hace |
 | --- | --- | --- |
 | Pasos | Total de cada día | Energía |
 | Ejercicio | Tipo y duración | Fuerza, Agilidad e Inteligencia |
 | Sueño | Duración | La vida del héroe ese día |
+| Meditación, opcional | Duración | Inteligencia |
 
 Los totales diarios se borran a los 35 días, más o menos. No se escribe nada en Health Connect.
 

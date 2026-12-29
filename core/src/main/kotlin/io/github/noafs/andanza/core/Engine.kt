@@ -331,8 +331,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     ): GameState {
         var s = state
         val old = s.days[day.date] ?: DayLedger()
-        val measured = Metric.entries.associateWith { max((old.metrics[it] ?: 0.0) - (old.fromTags[it] ?: 0.0), day.metrics[it] ?: 0.0) + (fromTags[it] ?: 0.0) }
-        val metrics = measured.filterValues { it > 0 }
+        val metrics = Metric.entries.associateWith {
+            val before = old.metrics[it] ?: 0.0
+            val read = day.metrics[it] ?: 0.0
+            val tagged = fromTags[it] ?: 0.0
+            // La misma meditación puede llegar como sesión y como tarea: cuenta lo que más tenga, sin sumarlas.
+            if (it == Metric.CALM_MIN) maxOf(before, read, tagged) else max(before - (old.fromTags[it] ?: 0.0), read) + tagged
+        }.filterValues { it > 0 }
         val gains = stats.earned(metrics).mapValues { (a, v) -> max(0.0, v - (old.attributePoints[a] ?: 0.0)) }
         val before = s
         s = s.copy(

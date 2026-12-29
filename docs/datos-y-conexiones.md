@@ -4,16 +4,19 @@ Sin conectar nada, el juego solo lee Health Connect y no usa internet. Todo lo d
 
 ## Health Connect
 
-Tres permisos, solo de lectura. El juego funciona aunque falte alguno.
+Tres permisos y uno opcional, solo de lectura. El juego funciona aunque falte alguno.
 
 | Permiso | Qué lee | Qué hace en el juego |
 | --- | --- | --- |
 | Pasos | Total de cada día | Energía |
 | Entrenamientos | Tipo y duración | Correr, Agilidad. Respiración guiada, Inteligencia. El ejercicio elegido, Fuerza |
 | Sueño | Duración | Vida del héroe ese día |
+| Meditación, opcional | Duración de las sesiones de *mindfulness* de otras apps | Inteligencia |
 
 - Cada vez que se abre relee los últimos 20 días, por si el reloj sincronizó tarde.
 - El sueño cuenta para el día en que se despierta.
+- La meditación se pide aparte, en Ajustes, y solo si el Health Connect del teléfono la guarda. No darla no deja nada a medias.
+- Una meditación cuenta una vez. Si dos registros se pisan, vale el tiempo que cubren entre los dos. Lo que ya cuenta como correr o como ejercicio no cuenta además como meditar. Entre las sesiones y las etiquetas de Urdimbre, ese día vale lo que más minutos tenga.
 - Los totales diarios se borran a los 35 días.
 - No escribe nada en Health Connect.
 
@@ -74,5 +77,6 @@ La copia de seguridad de Android no incluye la partida. Pasar los datos directam
 | --- | --- |
 | `INTERNET` | Hardcover y la nube propia, si se conectan |
 | `health.READ_STEPS`, `READ_EXERCISE`, `READ_SLEEP` | Lo de arriba |
+| `health.READ_MINDFULNESS` | La meditación de otras apps, si se permite |
 
 Ni ubicación, ni contactos, ni cámara, ni avisos.

@@ -153,13 +153,17 @@ class RelicsTest {
     }
 
     @Test
-    fun `lo de las etiquetas se suma a lo del reloj sin contarse dos veces`() {
+    fun `una meditacion medida y marcada como tarea cuenta una vez`() {
         val health = listOf(DayHealth(day0.toString(), mapOf(Metric.CALM_MIN to 15.0)))
         var s = engine.creditHealth(connected(), health, start)
         s = engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 1, 1)), start)
         repeat(2) { s = engine.creditHealth(s, health, start) }
-        assertEquals(25.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
-        assertEquals(100.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
+        assertEquals(15.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
+        assertEquals(60.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
+        s = engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 2, 2)), start)
+        repeat(2) { s = engine.creditHealth(s, health, start) }
+        assertEquals("si la tarea dice más, vale la tarea", 20.0, s.days.getValue(day0.toString()).metrics[Metric.CALM_MIN])
+        assertEquals(80.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
     }
 
     @Test

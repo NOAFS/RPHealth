@@ -31,12 +31,13 @@ Con otro nombre, el oficio se elige a mano una vez.
 
 ## Meditar
 
-Meditar es lo que sube la **Inteligencia**. Hay dos formas de que cuente:
+Meditar es lo que sube la **Inteligencia**. Hay tres formas de que cuente:
 
 - **Con una etiqueta.** Cada vez que completas algo con ella son 10 minutos. Si sueles meditar más o menos, cámbialo en *Poblado*, de 5 a 60 minutos.
-- **Con el reloj.** Las sesiones de respiración guiada que lleguen a Health Connect cuentan con su duración, sin etiqueta. Las que se guardan como «mindfulness» no se leen: para esas, usa la etiqueta.
+- **Con el reloj.** Las sesiones de respiración guiada que lleguen a Health Connect cuentan con su duración, sin etiqueta.
+- **Con otra app de meditación.** Si guarda sus sesiones en Health Connect como meditación o «mindfulness», permítelo en *Ajustes*, en *Meditación de otras apps*. Es opcional, y solo sale si el Health Connect de tu teléfono guarda ese dato.
 
-Las dos se suman. Si el reloj ya apunta tus sesiones como respiración guiada, no hace falta la etiqueta, o contarán dos veces.
+La misma sesión nunca cuenta dos veces. Si la apuntan el reloj y la app, vale una. Entre lo medido y lo que dicen tus etiquetas, ese día cuenta lo que más minutos tenga, sin sumarlos. Y lo que ya cuenta como tu ejercicio, por ejemplo el yoga si lo has marcado, no cuenta además como meditar.
 
 Cuentan hasta **45 minutos al día**, y cada 10 minutos dan 40 puntos de Inteligencia. Además, cada vez que meditas sube el oficio de Meditación, que acorta el reposo tras una derrota.
 

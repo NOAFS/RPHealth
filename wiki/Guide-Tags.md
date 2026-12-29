@@ -31,12 +31,13 @@ With any other name, choose the craft by hand once.
 
 ## Meditating
 
-Meditating is what raises **Intelligence**. It can count in two ways:
+Meditating is what raises **Intelligence**. It can count in three ways:
 
 - **With a tag.** Each time you complete something with it counts as 10 minutes. If you usually meditate for more or less, change it in *Village*, from 5 to 60 minutes.
-- **With your watch.** Guided breathing sessions that reach Health Connect count for as long as they lasted, with no tag. Those saved as “mindfulness” are not read: use the tag for them.
+- **With your watch.** Guided breathing sessions that reach Health Connect count for as long as they lasted, with no tag.
+- **With another meditation app.** If it saves its sessions in Health Connect as meditation or “mindfulness”, allow it in *Settings*, under *Meditation from other apps*. It is optional, and only appears if your phone's Health Connect stores that data.
 
-The two add up. If your watch already records your sessions as guided breathing, you don't need the tag, or they will count twice.
+The same session never counts twice. If both your watch and the app record it, it counts once. Between what was measured and what your tags say, the one with more minutes counts that day; they are not added up. And whatever already counts as your exercise, such as yoga if you ticked it, does not count as meditating too.
 
 Up to **45 minutes a day** count, and every 10 minutes give 40 points of Intelligence. Each time you meditate also raises the Meditation craft, which shortens resting after a defeat.
 

@@ -2,8 +2,11 @@ package io.github.noafs.andanza.data
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -28,6 +31,10 @@ interface HealthSource {
 
 enum class HealthStatus { READY, PARTIAL, NEEDS_PERMISSION, NEEDS_UPDATE, UNAVAILABLE }
 
+/** Permiso para leer la meditación que apuntan otras apps. Es aparte: el juego está completo sin él. */
+enum class CalmAccess { UNAVAILABLE, OFF, ON }
+
+@OptIn(ExperimentalMindfulnessSessionApi::class)
 class HealthConnectSource(private val context: Context) : HealthSource {
     private fun client(): HealthConnectClient? =
         if (HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE) HealthConnectClient.getOrCreate(context) else null
@@ -36,7 +43,7 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         HealthConnectClient.SDK_UNAVAILABLE -> HealthStatus.UNAVAILABLE
         HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HealthStatus.NEEDS_UPDATE
         else -> {
-            val granted = granted()
+            val granted = granted().intersect(PERMISSIONS)
             when {
                 granted.containsAll(PERMISSIONS) -> HealthStatus.READY
                 granted.isNotEmpty() -> HealthStatus.PARTIAL
@@ -45,8 +52,14 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         }
     }
 
-    private suspend fun granted(): Set<String> =
-        client()?.permissionController?.getGrantedPermissions().orEmpty().intersect(PERMISSIONS)
+    private suspend fun granted(): Set<String> = client()?.permissionController?.getGrantedPermissions().orEmpty()
+
+    /** Las versiones antiguas de Health Connect no guardan la meditación: ahí ni se pide ni se lee. */
+    suspend fun calm(): CalmAccess = when {
+        client()?.features?.getFeatureStatus(HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION) != HealthConnectFeatures.FEATURE_STATUS_AVAILABLE -> CalmAccess.UNAVAILABLE
+        CALM in granted() -> CalmAccess.ON
+        else -> CalmAccess.OFF
+    }
 
     /** Cada permiso es independiente: se lee lo que haya concedido y lo demás se queda a cero. */
     override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth> {
@@ -73,6 +86,9 @@ class HealthConnectSource(private val context: Context) : HealthSource {
                 metricOf(r.exerciseType, exercise)?.let { Session(it, r.startTime, r.endTime) }
             }
         }
+        if (calm() == CalmAccess.ON) {
+            readAll(client, MindfulnessSessionRecord::class, range).mapTo(sessions) { Session(Metric.CALM_MIN, it.startTime, it.endTime) }
+        }
         for ((date, minutes) in minutesPerDay(sessions, ZoneId.systemDefault())) {
             if (date in from..to) days.getOrPut(date) { mutableMapOf() }.putAll(minutes)
         }
@@ -93,6 +109,7 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         private val EXERCISE = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
         private val SLEEP = HealthPermission.getReadPermission(SleepSessionRecord::class)
         val PERMISSIONS = setOf(STEPS, EXERCISE, SLEEP)
+        val CALM = HealthPermission.getReadPermission(MindfulnessSessionRecord::class)
 
         /** Correr y respirar van siempre a lo suyo. Lo demás solo cuenta si la persona lo ha elegido como su ejercicio. */
         fun metricOf(type: Int, exercise: Set<Exercise>): Metric? {

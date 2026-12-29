@@ -16,6 +16,7 @@ import io.github.noafs.andanza.core.Exercise
 import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.core.Language
 import io.github.noafs.andanza.data.Absence
+import io.github.noafs.andanza.data.CalmAccess
 import io.github.noafs.andanza.data.HealthStatus
 import io.github.noafs.andanza.link.LinkState
 import io.github.noafs.andanza.sound.Volume
@@ -57,6 +58,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private val mutableStatus = MutableStateFlow<HealthStatus?>(null)
     val healthStatus = mutableStatus.asStateFlow()
+    private val mutableCalm = MutableStateFlow(CalmAccess.UNAVAILABLE)
+    val calm = mutableCalm.asStateFlow()
 
     private val mutableAbsence = MutableStateFlow<Absence?>(null)
     val absence = mutableAbsence.asStateFlow()
@@ -73,6 +76,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun refresh() {
         repository.ensureLoaded()
         mutableStatus.value = runCatching { health.status() }.getOrDefault(HealthStatus.UNAVAILABLE)
+        mutableCalm.value = runCatching { health.calm() }.getOrDefault(CalmAccess.UNAVAILABLE)
         repository.sync()?.let { mutableAbsence.value = it }
         launch { hardcover.open(); repository.syncReading() }
         launch { nube.open(); nube.awaitPermission(); nube.sync() }

@@ -110,7 +110,7 @@ data class DayLedger(
     val tasks: DayTasks? = null,
     val missionsDone: Set<String> = emptySet(),
     val dungeonDone: Boolean = false,
-    /** La parte de [metrics] que viene de etiquetas y no de los datos de salud. */
+    /** Lo que dicen las etiquetas, que ya está contado en [metrics]. */
     val fromTags: Map<Metric, Double> = emptyMap(),
     val crafts: Map<String, Double> = emptyMap(),
     /** Lo más que ha crecido el poblado ese día, que ya se ha trabajado. Desmarcar y volver a marcar no da más trabajo. */
