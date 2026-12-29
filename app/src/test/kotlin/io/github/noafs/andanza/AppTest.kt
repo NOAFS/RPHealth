@@ -9,6 +9,9 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -193,21 +196,32 @@ class AppTest {
         shot("7-poblado")
         val people = model.engine.content.neighbors.filter { it.home in model.save.value!!.game!!.village.levels }
         model.manage { s -> s.copy(neighbors = (people.map { it.id } + "fermin").associateWith { s.neighbors[it].orEmpty() }, store = mapOf("madera" to 12.0, "mineral" to 5.0)) }
-        rule.onNodeWithText("Profesiones").performScrollTo()
-        shot("7a-profesiones")
+        fun open(name: String) { rule.onNodeWithContentDescription("$name, nivel", substring = true).performScrollTo().performClick(); rule.onNodeWithText("Cerrar").assertIsDisplayed() }
+        open("Huerto")
+        shot("7a-ficha")
         rule.onNodeWithContentDescription("Cambiar quién trabaja: huerto").performScrollTo().performClick()
         rule.onNode(hasText("Fermín", substring = true) and isSelectable()).performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.posts == mapOf("huerto" to "fermin") }
+        rule.onNodeWithText("Más lino").performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.orders == mapOf("huerto" to "lino") }
+        rule.onNodeWithText("De todo un poco").performScrollTo().performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.orders.isEmpty() }
+        rule.onNodeWithText("Cerrar").performClick()
+        rule.onNodeWithText("Cerrar").assertDoesNotExist()
         rule.onNodeWithText("Almacén").performScrollTo()
         shot("7b-almacen")
         model.manage { s -> s.copy(village = s.village.copy(levels = content.buildings.associate { it.id to 3 }), neighbors = content.neighbors.associate { it.id to s.neighbors[it.id].orEmpty() }) }
         rule.waitUntil(5_000) { model.save.value!!.game!!.neighbors.size == 13 }
         rule.onNodeWithText("Edificios").performScrollTo()
-        shot("7c-todo")
-        rule.onNodeWithContentDescription("Cambiar quién trabaja: sastrería").performScrollTo()
-        shot("7d-gente")
-        rule.onNodeWithContentDescription("Cambiar quién trabaja: torre de encantar").performScrollTo()
-        shot("7e-gente")
+        shot("7c-edificios")
+        val valley = rule.onNodeWithContentDescription("Poblado con", substring = true).performScrollTo()
+        shot("7d-valle")
+        // La mina está arriba a la izquierda, en la montaña.
+        valley.performTouchInput { click(Offset(width * 20 / 128f, height * 44 / 190f)) }
+        rule.onNodeWithText("Cambia en qué se trabaja, no cuánto.").performScrollTo()
+        rule.onNodeWithText("Buscar gemas, con menos mineral").assertIsDisplayed()
+        shot("7e-mina")
+        rule.onNodeWithText("Cerrar").performClick()
         rule.onNodeWithText("Probar con tareas a mano").performScrollTo().performClick()
         waitText("Tareas de hoy")
         val before = model.save.value!!.game!!.village

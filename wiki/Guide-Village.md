@@ -2,9 +2,11 @@
 
 # The village
 
-The village grows on its own, and each building helps the hero.
+The village grows on its own, and each building helps the hero. It sits in a valley: the mine in the mountain, the sawmill in the forest, the jetty on the lake. Whatever you have not discovered yet looks like hills or forest.
 
-<img src="../docs/img/en/village.png" alt="The village" width="300"> <img src="../docs/img/en/professions.png" alt="People at work" width="300">
+Tap a building, in the valley or in the list below it, to open its **details**: what it does, its level, who works there and what you can ask of it.
+
+<img src="../docs/img/en/village.png" alt="The village" width="300"> <img src="../docs/img/en/building.png" alt="The mine and its orders" width="300">
 
 ## Growing
 
@@ -35,6 +37,32 @@ The village grows on its own, and each building helps the hero.
 | **Jetty** | Fish for the inn. | — | 42 |
 | **Jeweler's shop** | The finest amulets. | — | 95 |
 | **Enchanting tower** | Magic that stays in the gear. | — | 115 |
+
+## Orders
+
+In the details of almost every building you can say what to do first. It is optional: if you touch nothing, they do what they always do.
+
+| Building | As usual | It can also |
+| --- | --- | --- |
+| **Garden** | A bit of everything | More grain; More flax; More herbs |
+| **Forge** | Whatever is needed | Weapons first; Armor and boots first |
+| **Inn** | Provisions for the road | Meals to sell |
+| **Apothecary** | Potions | Save herbs for the tower |
+| **Altar** | All at once | The worst one first |
+| **Sawmill** | For whoever asks | For the forge first; For the fletcher's shop first |
+| **Mine** | Ore and the odd gem | Look for gems, with less ore |
+| **Stable** | Hides and feathers | More hides; More feathers |
+| **Tailor's shop** | Whatever is needed | Armor first; Boots first |
+| **Leather shop** | Whatever is needed | Armor first; Boots first |
+| **Fletcher's shop** | Whatever is needed | Arrows first; Weapons first |
+| **Jeweler's shop** | Amulets | Save gems for the tower |
+| **Enchanting tower** | The least enchanted | The weapons; The armor; The boots; The amulet |
+
+- **They change what gets done, never how much.** Whatever you ask more of is taken from something else, and they don't bring neighbors any sooner.
+- **"First"** means it goes ahead of the rest. If none of it is needed, the rest gets done.
+- **"Save" and "for ... first"** set a material aside. Everyone else only uses it once it fills half the storehouse, or if nobody works in the place it is being saved for.
+- **"The worst one first"** breaks one curse twice as fast while the others wait. With three or more, it takes longer to get rid of them all.
+- The chapel, the watchtower and the jetty take no orders: they do a single thing.
 
 ## People and professions
 

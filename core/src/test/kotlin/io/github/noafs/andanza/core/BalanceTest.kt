@@ -74,14 +74,28 @@ class BalanceTest {
         }
     }
 
+    /** Un encargo cambia en qué se trabaja: ni acorta la historia ni la estropea. */
+    @Test
+    fun `los encargos del poblado no aceleran la historia`() {
+        val sets = listOf<(Building) -> Order?>({ null }, { it.orders.getOrNull(1) }, { it.orders.lastOrNull() }, { b -> b.orders.firstOrNull { it.saves?.building == "torre" || it.id == "gemas" || it.id == "hierbas" } })
+        for (hero in listOf("egida", "tejo", "tinta")) {
+            val ends = sets.map { pick ->
+                val orders = Content.default.buildings.mapNotNull { b -> pick(b)?.let { b.id to it.id } }.toMap()
+                (1..3).map { play(hero, List(500) { average }, seed = it * 977L, until = storyLength, orders = orders).size }.average()
+            }
+            println("encargos, $hero: $ends")
+            assertTrue("$hero: $ends", ends.drop(1).all { it in ends[0] * 0.9..ends[0] * 1.2 })
+        }
+    }
+
     /** Etapa más lejana al acabar cada día. */
     private fun play(day: Map<Metric, Double>, hero: String, days: Int, wears: Weight? = null, seed: Long = 42): List<Int> = play(hero, List(days) { day }, wears, seed)
 
-    private fun play(hero: String, life: List<Map<Metric, Double>>, wears: Weight? = null, seed: Long = 42, until: Int = Int.MAX_VALUE): List<Int> {
+    private fun play(hero: String, life: List<Map<Metric, Double>>, wears: Weight? = null, seed: Long = 42, until: Int = Int.MAX_VALUE, orders: Map<String, String> = emptyMap()): List<Int> {
         val engine = Engine(zoneId = ZoneOffset.UTC)
         val start = LocalDate.of(2027, 1, 1)
         fun at(d: Int, hour: Int) = start.plusDays(d.toLong()).atTime(hour, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
-        var s = engine.wear(engine.newGame(hero, at(0, 8), seed = seed), wears)
+        var s = engine.wear(engine.newGame(hero, at(0, 8), seed = seed), wears).copy(orders = orders)
         val stages = mutableListOf<Int>()
         for ((d, day) in life.withIndex()) {
             if (s.bestStage >= until) break

@@ -37,7 +37,7 @@ The first fight begins right away. After that there is one every ten minutes whi
 | **Hero** | Stats, gear, strange items, familiars, allies and advice |
 | **Talents** | The map of the nine regions |
 | **Books** | Spells, techniques and what you are reading |
-| **Village** | Buildings, professions, storehouse and tasks |
+| **Village** | The valley, the details of each building, storehouse and tasks |
 | **Log** | Everything that has happened, fight by fight |
 
 ## Choices worth making
@@ -46,4 +46,4 @@ None is required. If you want to have a say, start with these:
 
 - In *Settings*, tick **which exercise raises Strength**. Strength training is the default.
 - In *Talents*, set a talent as your **goal**. The hero will head for it.
-- In *Village*, choose the **next building**.
+- In *Village*, tap a building and make it the **next to be built**, or give it **orders**.

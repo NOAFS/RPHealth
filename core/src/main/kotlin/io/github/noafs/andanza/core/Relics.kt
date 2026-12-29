@@ -52,6 +52,9 @@ class Relics(private val content: Content, private val stats: Stats) {
 
     fun curses(s: GameState): Set<Curse> = (s.gear.values + s.weapons.values).mapNotNull(::curse).toSet()
 
+    /** La que más estorba y, entre iguales, la que menos le queda. */
+    fun worst(cursed: List<Item>): Item = cursed.minWith(compareBy<Item> { WORST.indexOf(curse(it)) }.thenBy { -it.lifted })
+
     /** Probabilidad de que lo maldito se le pegue al estudiarlo. */
     fun sticks(s: GameState): Double = max(0.05, rules.curseSticks - rules.curseSticksPerSkill * (skill(s) - 1) - rules.curseSticksPerBook * s.library.books.size)
 
@@ -62,4 +65,6 @@ class Relics(private val content: Content, private val stats: Stats) {
         Aura.BLESSED -> rules.blessedPower
         Aura.CURSED -> rules.cursedPower
     }
+
+    private companion object { val WORST = listOf(Curse.HEAVY, Curse.BLEED, Curse.BRITTLE, Curse.WITHER, Curse.CLUMSY, Curse.GREED) }
 }

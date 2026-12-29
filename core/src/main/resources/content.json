@@ -710,52 +710,115 @@
   ],
   "buildings": [
     {"id": "huerto", "name": "Huerto", "text": "Provisiones para el camino: come cuando se queda sin energía.", "stat": "PROVISIONS", "perLevel": 0.4,
-      "trade": {"name": "Granjero", "text": "Cultiva grano, lino y hierbas.", "gathers": {"grano": 0.6, "lino": 0.8, "hierbas": 0.5}}},
+      "trade": {"name": "Granjero", "text": "Cultiva grano, lino y hierbas.", "gathers": {"grano": 0.6, "lino": 0.8, "hierbas": 0.5}},
+      "orders": [
+        {"id": "variado", "name": "De todo un poco"},
+        {"id": "grano", "name": "Más grano", "gathers": {"grano": 1.1, "lino": 0.5, "hierbas": 0.3}},
+        {"id": "lino", "name": "Más lino", "gathers": {"grano": 0.4, "lino": 1.2, "hierbas": 0.3}},
+        {"id": "hierbas", "name": "Más hierbas", "gathers": {"grano": 0.4, "lino": 0.5, "hierbas": 1.0}}
+      ]},
     {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04,
       "trade": {"name": "Herrero", "text": "Hace armaduras y botas de metal, espadas, hachas y dagas.", "recipes": [
         {"makes": "ARMOR", "weight": "HEAVY", "work": 8, "cost": {"mineral": 8, "madera": 2}},
         {"makes": "WEAPON", "regions": ["barbaro", "duelista", "paladin", "picaro", "umbrio"], "work": 8, "cost": {"mineral": 6, "madera": 3}}
-      ]}},
+      ]},
+      "orders": [
+        {"id": "falta", "name": "Lo que haga falta"},
+        {"id": "armas", "name": "Antes armas", "makes": "WEAPON"},
+        {"id": "armaduras", "name": "Antes armaduras y botas", "makes": "ARMOR"}
+      ]},
     {"id": "posada", "name": "Posada", "text": "Tras una derrota, el héroe se repone antes.", "stat": "REST", "perLevel": -0.06,
       "trade": {"name": "Cocinero", "text": "Con pescado y grano prepara provisiones.", "recipes": [
         {"makes": "MEAL", "work": 8, "cost": {"pescado": 3, "grano": 3}}
-      ]}},
+      ]},
+      "orders": [
+        {"id": "camino", "name": "Provisiones para el camino"},
+        {"id": "venta", "name": "Comidas para vender", "sells": true}
+      ]},
     {"id": "botica", "name": "Botica", "text": "Cura más entre combates.", "stat": "HEAL", "perLevel": 0.05,
       "trade": {"name": "Alquimista", "text": "Con hierbas hace pociones, que el héroe bebe cuando va malherido.", "recipes": [
         {"makes": "POTION", "work": 8, "cost": {"hierbas": 4}}
-      ]}},
+      ]},
+      "orders": [
+        {"id": "pociones", "name": "Pociones"},
+        {"id": "torre", "name": "Guardar hierbas para la torre", "saves": {"material": "hierbas", "building": "torre"}, "text": "La botica solo las gasta cuando llenan medio almacén."}
+      ]},
     {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},
     {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015},
-    {"id": "altar", "name": "Altar", "text": "Deshace las maldiciones, y cada nivel lo hace antes. Sin altar no se van.", "stat": "CURSE", "perLevel": 0.5},
+    {"id": "altar", "name": "Altar", "text": "Deshace las maldiciones, y cada nivel lo hace antes. Sin altar no se van.", "stat": "CURSE", "perLevel": 0.5,
+      "orders": [
+        {"id": "todas", "name": "Todas a la vez"},
+        {"id": "peor", "name": "Primero la peor", "text": "La peor se va el doble de rápido, y las demás esperan.", "oneByOne": true}
+      ]},
     {"id": "aserradero", "name": "Aserradero", "text": "Madera para las armas y las flechas.", "stage": 5,
-      "trade": {"name": "Leñador", "text": "Trae madera.", "gathers": {"madera": 1.0}}},
+      "trade": {"name": "Leñador", "text": "Trae madera.", "gathers": {"madera": 1.0}},
+      "orders": [
+        {"id": "todos", "name": "Para quien la pida"},
+        {"id": "forja", "name": "Primero para la forja", "saves": {"material": "madera", "building": "fragua"}, "text": "Los demás solo la gastan cuando llena medio almacén."},
+        {"id": "flecheria", "name": "Primero para la flechería", "saves": {"material": "madera", "building": "flecheria"}, "text": "Los demás solo la gastan cuando llena medio almacén."}
+      ]},
     {"id": "mina", "name": "Mina", "text": "Mineral para la forja y, con suerte, gemas.", "stage": 10,
-      "trade": {"name": "Minero", "text": "Saca mineral y alguna gema.", "gathers": {"mineral": 1.2, "gemas": 0.06}}},
+      "trade": {"name": "Minero", "text": "Saca mineral y alguna gema.", "gathers": {"mineral": 1.2, "gemas": 0.06}},
+      "orders": [
+        {"id": "mineral", "name": "Mineral y alguna gema"},
+        {"id": "gemas", "name": "Buscar gemas, con menos mineral", "gathers": {"mineral": 0.6, "gemas": 0.1}}
+      ]},
     {"id": "establo", "name": "Establo", "text": "Pieles para el cuero y plumas para las flechas.", "stage": 16,
-      "trade": {"name": "Ganadero", "text": "Da pieles y plumas.", "gathers": {"pieles": 1.0, "plumas": 0.6}}},
+      "trade": {"name": "Ganadero", "text": "Da pieles y plumas.", "gathers": {"pieles": 1.0, "plumas": 0.6}},
+      "orders": [
+        {"id": "ambas", "name": "Pieles y plumas"},
+        {"id": "pieles", "name": "Más pieles", "gathers": {"pieles": 1.4, "plumas": 0.2}},
+        {"id": "plumas", "name": "Más plumas", "gathers": {"pieles": 0.6, "plumas": 1.0}}
+      ]},
     {"id": "sastreria", "name": "Sastrería", "text": "Ropa de tela, la que mejor deja moverse.", "stage": 22,
       "trade": {"name": "Sastre", "text": "Con lino hace armaduras y botas de tela.", "recipes": [
         {"makes": "ARMOR", "weight": "LIGHT", "work": 8, "cost": {"lino": 8}}
-      ]}},
+      ]},
+      "orders": [
+        {"id": "falta", "name": "Lo que haga falta"},
+        {"id": "armaduras", "name": "Antes armaduras", "slot": "ARMADURA"},
+        {"id": "botas", "name": "Antes botas", "slot": "BOTAS"}
+      ]},
     {"id": "peleteria", "name": "Peletería", "text": "Ropa de cuero, el término medio.", "stage": 28,
       "trade": {"name": "Peletero", "text": "Con pieles hace armaduras y botas de cuero.", "recipes": [
         {"makes": "ARMOR", "weight": "MEDIUM", "work": 8, "cost": {"pieles": 8}}
-      ]}},
+      ]},
+      "orders": [
+        {"id": "falta", "name": "Lo que haga falta"},
+        {"id": "armaduras", "name": "Antes armaduras", "slot": "ARMADURA"},
+        {"id": "botas", "name": "Antes botas", "slot": "BOTAS"}
+      ]},
     {"id": "flecheria", "name": "Flechería", "text": "Arcos, flechas, bastones y varitas.", "stage": 34,
       "trade": {"name": "Flechero", "text": "Talla arcos, bastones y varitas. Sus flechas hacen que los arcos peguen más.", "recipes": [
         {"makes": "WEAPON", "regions": ["arquero", "monje", "druida", "arcanista"], "work": 8, "cost": {"madera": 8}},
         {"makes": "ARROWS", "work": 4, "cost": {"madera": 2, "plumas": 2, "mineral": 1}}
-      ]}},
+      ]},
+      "orders": [
+        {"id": "falta", "name": "Lo que haga falta"},
+        {"id": "flechas", "name": "Antes flechas", "makes": "ARROWS"},
+        {"id": "armas", "name": "Antes armas", "makes": "WEAPON"}
+      ]},
     {"id": "embarcadero", "name": "Embarcadero", "text": "Pescado para la posada.", "stage": 42,
       "trade": {"name": "Pescador", "text": "Trae pescado.", "gathers": {"pescado": 0.8}}},
     {"id": "joyeria", "name": "Joyería", "text": "Los mejores amuletos.", "stage": 95,
       "trade": {"name": "Joyero", "text": "Con gemas hace amuletos.", "recipes": [
         {"makes": "AMULET", "work": 12, "cost": {"gemas": 3, "mineral": 4}}
-      ]}},
+      ]},
+      "orders": [
+        {"id": "amuletos", "name": "Amuletos"},
+        {"id": "torre", "name": "Guardar gemas para la torre", "saves": {"material": "gemas", "building": "torre"}, "text": "La joyería solo las gasta cuando llenan medio almacén."}
+      ]},
     {"id": "torre", "name": "Torre de encantar", "text": "Magia que se queda en el equipo.", "stage": 115,
       "trade": {"name": "Encantador", "text": "Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto.", "recipes": [
         {"makes": "ENCHANT", "work": 20, "cost": {"gemas": 2, "hierbas": 8}}
-      ]}}
+      ]},
+      "orders": [
+        {"id": "menos", "name": "Lo menos encantado"},
+        {"id": "armas", "name": "Las armas", "slot": "ARMA"},
+        {"id": "armadura", "name": "La armadura", "slot": "ARMADURA"},
+        {"id": "botas", "name": "Las botas", "slot": "BOTAS"},
+        {"id": "amuleto", "name": "El amuleto", "slot": "AMULETO"}
+      ]}
   ],
   "materials": [
     {"id": "madera", "name": "Madera"}, {"id": "mineral", "name": "Mineral"}, {"id": "gemas", "name": "Gemas"},

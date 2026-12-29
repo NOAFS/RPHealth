@@ -29,23 +29,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.noafs.andanza.BuildConfig
 import io.github.noafs.andanza.GameViewModel
 import io.github.noafs.andanza.core.DayTasks
-import io.github.noafs.andanza.core.Building
 import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.core.LevelRule
-import io.github.noafs.andanza.core.Stat
 import io.github.noafs.andanza.data.Save
 import io.github.noafs.andanza.data.emptySampleDay
 import io.github.noafs.andanza.link.LinkProblem
 import io.github.noafs.andanza.link.LinkState
 import io.github.noafs.andanza.link.UrdimbreLink
-import kotlin.math.ceil
 
 @Composable
-fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier) {
+fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier, open: (String) -> Unit) {
     val engine = model.engine
-    val content = engine.content
-    val seen = s.village.levelsSeen(model.today())
-    VillageScene(engine, s, model.today())
+    VillageScene(engine, s, model.today(), open = open)
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         engine.nextBuilding(s)?.let { next ->
             val cost = engine.buildingCost(s.village.levels[next.id] ?: 0)
@@ -62,38 +57,10 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
                 Bar(tr("Crecimiento", "Growth"), "${number(s.village.growth.coerceAtLeast(0.0))} / ${number(cost)}", s.village.growth / cost, Palette.moss, note)
             }
         }
-        Card(tr("Edificios", "Buildings")) {
-            Muted(tr("Se construyen solos, empezando por el más atrasado. Si quieres, elige tú el siguiente.", "They get built automatically, starting with the one furthest behind. If you like, choose the next one."))
-            val next = engine.nextBuilding(s)?.id
-            content.buildings.filter { engine.trades.canBuild(s, it) }.forEach { b ->
-                val level = s.village.levels[b.id] ?: 0
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Body(if (level == 0) tr("${b.name}, sin construir", "${b.name}, not built") else tr("${b.name}, nivel $level", "${b.name}, level $level"))
-                        Muted(b.text + if (level > 0 && b.stat != null) tr(" Ahora: ${effect(b, level)}.", " Now: ${effect(b, level)}.") else "")
-                        if (level > (seen[b.id] ?: 0)) Muted(tr("Terminado hoy. Mañana se quitan los andamios.", "Finished today. The scaffolding comes down tomorrow."))
-                    }
-                    when {
-                        level >= content.rules.buildingMaxLevel -> Muted(tr("Completo", "Complete"))
-                        b.id == next -> Text(tr("Siguiente", "Next"), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
-                        else -> TextButton(onClick = { val now = model.now(); model.manage { chooseBuilding(it, b.id, now) } }) { Text(tr("Elegir", "Choose")) }
-                    }
-                }
-            }
-            val waiting = content.buildings.count { !engine.trades.canBuild(s, it) }
-            if (waiting > 0) Muted(if (waiting == 1) tr("Queda uno por descubrir más adelante en el camino.", "One left to discover further along the road.") else tr("Quedan $waiting por descubrir más adelante en el camino.", "$waiting left to discover further along the road."))
-        }
-        TradesCard(model, s)
+        BuildingsCard(model, s, open)
         StoreCard(model, s)
         TasksCard(model, save, s)
     }
-}
-
-private fun effect(b: Building, level: Int): String {
-    val total = b.perLevel * level
-    val stat = b.stat ?: return ""
-    if (b.stat == Stat.PROVISIONS) return tr("una provisión cada ${if (total >= 1) "día o menos" else "${ceil(1 / total).toInt()} días"}", "one provision every ${if (total >= 1) "day or less" else "${ceil(1 / total).toInt()} days"}")
-    return if (b.stat == Stat.DAILY_ENERGY) tr("+${number(total)} al día", "+${number(total)} a day") else "${statName(stat)} ${percent(total)}"
 }
 
 @Composable

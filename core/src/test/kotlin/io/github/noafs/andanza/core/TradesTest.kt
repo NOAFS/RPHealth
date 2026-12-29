@@ -179,4 +179,89 @@ class TradesTest {
         assertEquals(4, after.arrows)
         assertEquals(0, engine.advance(s.copy(hpFraction = 1.0, weapons = emptyMap(), potions = 0), start + 600_000).let { it.arrows - 5 })
     }
+
+    /** Lo que hay hecho tras unos días moviéndose, con los encargos que se digan. */
+    private fun after(days: Long, s: GameState, vararg orders: Pair<String, String>): GameState {
+        var g = orders.fold(s) { g, (b, o) -> engine.order(g, b, o) }
+        for (d in 0 until days) g = move(engine.advance(g, start + d * day), 9_000.0, start + d * day)
+        return g
+    }
+
+    @Test
+    fun `el primer encargo es lo de siempre y los demas existen`() {
+        val plain = after(20, town())
+        val said = after(20, town(), *content.buildings.filter { it.orders.isNotEmpty() }.map { it.id to it.orders.first().id }.toTypedArray())
+        assertEquals(plain.copy(orders = said.orders), said)
+        for (b in content.buildings) {
+            assertEquals(b.id, b.orders.size, b.orders.map { it.id }.toSet().size)
+            assertTrue(b.id, b.orders.mapNotNull { it.saves }.all { save -> content.materials.any { it.id == save.material } && content.buildings.any { it.id == save.building } })
+            // Quien recoge otra cosa no recoge más.
+            val usual = b.trade?.gathers.orEmpty().values.sum()
+            for (o in b.orders) assertTrue("${b.id}, ${o.id}", o.gathers.values.sum() <= usual + 1e-9 && o.gathers.keys.all { it in b.trade!!.gathers })
+        }
+        assertEquals(emptyMap<String, String>(), engine.order(said, "mina", "gemas").let { g -> content.buildings.fold(g) { x, b -> engine.order(x, b.id, null) } }.orders)
+    }
+
+    @Test
+    fun `el encargo cambia que se recoge`() {
+        val usual = move(town(), 8_000.0).store
+        val gems = move(engine.order(town(), "mina", "gemas"), 8_000.0).store
+        assertTrue(gems.getValue("gemas") > usual.getValue("gemas") && gems.getValue("mineral") < usual.getValue("mineral"))
+    }
+
+    @Test
+    fun `el encargo cambia que se hace antes`() {
+        val rich = town().copy(store = content.materials.associate { it.id to 30.0 })
+        val alone = rich.copy(village = Village(levels = mapOf("sastreria" to 1)), neighbors = mapOf("ramiro" to emptyMap()), wears = Weight.LIGHT)
+        for ((o, slot) in listOf("armaduras" to Slot.ARMADURA, "botas" to Slot.BOTAS)) {
+            var g = engine.order(alone, "sastreria", o)
+            var d = 0L
+            while (g.gear.isEmpty()) g = move(g, 9_000.0, start + d++ * day)
+            assertEquals(setOf(slot), g.gear.keys)
+        }
+        val tower = rich.copy(village = Village(levels = mapOf("torre" to 1)), neighbors = mapOf("elvira" to mapOf("torre" to 200.0)), gear = Slot.entries.drop(1).associateWith { Item(it, 0, 1) }, store = mapOf("gemas" to 100.0, "hierbas" to 100.0))
+        for (slot in Slot.entries.drop(1)) {
+            val done = (1L..9L).map { after(it, tower, "torre" to slot.name.lowercase()).enchants }.first { it.isNotEmpty() }
+            assertEquals(setOf(slot), done.keys)
+        }
+    }
+
+    @Test
+    fun `cocinar para vender da oro y no provisiones`() {
+        val inn = town().copy(village = Village(levels = mapOf("posada" to 1)), neighbors = mapOf("olalla" to emptyMap()), store = mapOf("pescado" to 40.0, "grano" to 40.0), bench = mapOf("posada" to 8.0))
+        val usual = move(inn, 9_000.0)
+        val sold = move(engine.order(inn, "posada", "venta"), 9_000.0)
+        assertTrue(usual.provisions > 0 && sold.provisions == 0.0)
+        assertTrue(sold.gold > usual.gold)
+    }
+
+    @Test
+    fun `lo que se guarda para otro edificio no se gasta, salvo que sobre o no haya nadie`() {
+        val s = town().copy(village = Village(levels = mapOf("botica" to 1, "torre" to 1)), neighbors = mapOf("benita" to emptyMap(), "elvira" to emptyMap()), store = mapOf("hierbas" to 30.0))
+        assertTrue(after(6, s).potions > 0)
+        assertEquals(0, after(6, s, "botica" to "torre").potions)
+        assertTrue("sin encantador no se guarda", after(6, s.copy(neighbors = mapOf("benita" to emptyMap())), "botica" to "torre").potions > 0)
+        assertTrue("con medio almacén sobra", after(6, s.copy(store = mapOf("hierbas" to 70.0)), "botica" to "torre").potions > 0)
+    }
+
+    @Test
+    fun `el altar puede ir de una en una, y con mas de dos no sale a cuenta`() {
+        fun cursed(slot: Slot, level: Int) = Item(slot, 0, level, aura = Aura.CURSED, weight = Weight.LIGHT.takeIf { slot != Slot.AMULETO })
+        val gear = listOf(cursed(Slot.ARMADURA, 6), cursed(Slot.BOTAS, 6), cursed(Slot.AMULETO, 6))
+        val worst = engine.relics.worst(gear)
+        fun days(n: Int, order: String): List<Double> {
+            var g = engine.order(town().copy(neighbors = emptyMap(), gear = gear.take(n).associateBy { it.slot }), "altar", order)
+            val ends = mutableListOf<Double>()
+            while (ends.size < n) {
+                g = engine.advance(g, g.lastTick + 600_000L)
+                val left = g.gear.values.count { it.aura == Aura.CURSED }
+                repeat(n - ends.size - left) { ends += (g.lastTick - start) / 86_400_000.0 }
+                if (order == "peor" && n == 3 && left == 2) assertEquals(Aura.NORMAL, g.gear.getValue(worst.slot).aura)
+            }
+            return ends
+        }
+        assertEquals(days(2, "todas").average(), days(2, "peor").average(), 0.1)
+        assertTrue(days(3, "peor").first() < days(3, "todas").first())
+        assertTrue(days(3, "peor").average() > days(3, "todas").average())
+    }
 }
