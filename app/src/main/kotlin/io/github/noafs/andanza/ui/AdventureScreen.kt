@@ -30,6 +30,8 @@ import io.github.noafs.andanza.core.GameState
 import io.github.noafs.andanza.core.HeroStatus
 import io.github.noafs.andanza.core.Metric
 import io.github.noafs.andanza.core.Mission
+import java.time.LocalDate
+import io.github.noafs.andanza.core.Progress
 import io.github.noafs.andanza.data.Absence
 import io.github.noafs.andanza.data.HealthStatus
 import io.github.noafs.andanza.data.Save
@@ -184,20 +186,21 @@ private fun TodayCard(engine: Engine, s: GameState, day: DayLedger, date: String
         if (trained.isNotEmpty()) Muted(tr("Lo entrenado hoy sube $trained, para siempre.", "Today's training raises $trained, for good."))
         // Otro guiño, solo para el Umbrío.
         val isUmbral = engine.stats.calling(s).id == "umbrio"
-        Text(if (isUmbral) tr("Encargos para dejar de ser débil", "Errands to stop being weak") else tr("Encargos", "Errands"), style = MaterialTheme.typography.titleMedium)
+        Text(if (isUmbral) tr("Retos para dejar de ser débil", "Challenges to stop being weak") else tr("Retos", "Challenges"), style = MaterialTheme.typography.titleMedium)
         Muted(tr("Se cobran solos al cumplirlos.", "Rewards are collected automatically."))
-        engine.missionsFor(date).forEach { MissionRow(it, it.id in day.missionsDone, metric(it.metric)) }
+        val today = LocalDate.parse(date)
+        engine.missionsFor(s, today).forEach { MissionRow(it, it.id in day.missionsDone, engine.missions.progress(s, it, today)) }
     }
 }
 
 private fun sleepText(minutes: Double): String = if (minutes < 1) tr("Sin datos", "No data") else "${(minutes / 60).toInt()} h ${(minutes % 60).toInt()} min"
 
 @Composable
-private fun MissionRow(m: Mission, done: Boolean, now: Double) {
+private fun MissionRow(m: Mission, done: Boolean, p: Progress) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Body(m.text.replaceFirstChar { it.uppercase() }, Modifier.weight(1f).padding(end = 12.dp))
         Text(
-            if (done) tr("Hecho", "Done") else "${number(min(now, m.target))} / ${number(m.target)}${if (m.metric == Metric.SLEEP_MIN) " min" else ""}",
+            if (done) tr("Hecho", "Done") else if (p.target <= 0) tr("Pendiente", "To do") else "${number(min(p.now, p.target))} / ${number(p.target)}${if (m.metric == Metric.SLEEP_MIN) " min" else ""}",
             style = MaterialTheme.typography.bodyMedium,
             color = if (done) Palette.moss else Palette.muted,
         )

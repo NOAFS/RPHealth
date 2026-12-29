@@ -23,6 +23,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     val stats = Stats(content)
     val talents = Talents(content)
     val spells = Spells(content)
+    val missions = Missions(content)
     val relics = Relics(content, stats)
     val trades = Trades(content)
     val coach = Coach(this)
@@ -284,21 +285,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     fun energyCap(s: GameState): Double = (baseEnergy(s) + stats.stepEnergyMax) * rules.energyDaysStored
 
-    fun missionsFor(date: String): List<Mission> {
-        val rng = Rng(LocalDate.parse(date).toEpochDay() * 7919)
-        val pool = content.missions.toMutableList()
-        val first = pool.filter { it.metric == Metric.STEPS }.let { it[rng.nextInt(it.size)] }
-        pool.removeAll { it.metric == first.metric }
-        return buildList {
-            add(first)
-            repeat(2) {
-                if (pool.isEmpty()) return@repeat
-                val next = pool[rng.nextInt(pool.size)]
-                pool.removeAll { it.metric == next.metric }
-                add(next)
-            }
-        }
-    }
+    fun missionsFor(s: GameState, date: LocalDate): List<Mission> = missions.of(s, date)
 
     fun temperCap(s: GameState): Int = 3 + heroLevel(s)
 
@@ -363,23 +350,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             ledger = ledger.copy(energy = old.energy + add)
             s = s.copy(energy = min(max(s.energy, energyCap(s)), s.energy + add))
 
-            for (m in missionsFor(day.date)) {
-                if (m.id in ledger.missionsDone || (metrics[m.metric] ?: 0.0) < m.target) continue
-                ledger = ledger.copy(missionsDone = ledger.missionsDone + m.id)
-                val scale = 1 + s.bestStage / 10
-                s = s.copy(
-                    gold = s.gold + m.gold * scale, iron = s.iron + m.iron * scale,
-                    totals = s.totals.copy(missions = s.totals.missions + 1),
-                ).log(now, EventKind.MISSION, tr("Encargo cumplido: ${m.text}. +${m.gold * scale} de oro y +${m.iron * scale} de hierro.", "Errand done: ${m.text}. +${m.gold * scale} gold and +${m.iron * scale} iron."))
-            }
-
             if (!s.tasksEnabled && ledger.tasks == null) {
                 val growth = max(ledger.villageGrowth, rules.villageFromActivity * stats.activity(metrics))
                 s = work(s.grow(growth - ledger.villageGrowth, now, date), growth - ledger.worked, now)
                 ledger = ledger.copy(villageGrowth = growth, activityGrowth = growth, worked = max(ledger.worked, growth))
             }
         }
-        s = s.copy(days = s.days + (day.date to ledger))
+        s = settle(s.copy(days = s.days + (day.date to ledger)), date, today, now)
         if (!date.isBefore(LocalDate.parse(s.startDate))) {
             val habits = Metric.entries.associateWith { (s.totals.habits[it] ?: 0.0) + (metrics[it] ?: 0.0) - (old.metrics[it] ?: 0.0) }
             s = s.copy(totals = s.totals.copy(habits = habits.filterValues { it > 0 }))
@@ -391,6 +368,21 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             if (to > from) s = s.log(now, EventKind.HEALTH, tr("Lo entrenado sube su ${a.label(tr).lowercase()}: +${to - from}.", "Training raises ${a.label(tr).lowercase()}: +${to - from}."))
         }
         return tellSpells(before, s, now)
+    }
+
+    /** Fija los retos de un día reciente y paga, una sola vez, los que ya están. */
+    private fun settle(state: GameState, date: LocalDate, today: LocalDate, now: Long): GameState {
+        if (date.isBefore(today.minusDays(rules.energyDaysBack.toLong())) || date.isBefore(LocalDate.parse(state.startDate))) return state
+        val chosen = missionsFor(state, date)
+        val day = state.days.getValue(date.toString())
+        val fresh = chosen.filter { it.id !in day.missionsDone && missions.progress(state, it, date).isDone }
+        var s = state.copy(days = state.days + (date.toString() to day.copy(missions = chosen.map { it.id }, missionsDone = day.missionsDone + fresh.map { it.id })))
+        val scale = 1 + s.bestStage / 10
+        for (m in fresh) s = s.copy(
+            gold = s.gold + m.gold * scale, iron = s.iron + m.iron * scale,
+            totals = s.totals.copy(missions = s.totals.missions + 1),
+        ).log(now, EventKind.MISSION, tr("Reto cumplido: ${m.text}. +${m.gold * scale} de oro y +${m.iron * scale} de hierro.", "Challenge done: ${m.text}. +${m.gold * scale} gold and +${m.iron * scale} iron."))
+        return s
     }
 
     /** Cada tantas páginas apuntadas con etiquetas valen por un libro sin título. */
@@ -444,7 +436,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val growth = max(old.activityGrowth, taskGrowth(s, day))
             s = work(s.grow(growth - old.villageGrowth, now, date), growth - old.worked, now)
             s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth, worked = max(old.worked, growth))))
-            s = creditTags(s, day, date, today, now)
+            s = settle(creditTags(s, day, date, today, now), date, today, now)
         }
         return s
     }

@@ -33,7 +33,7 @@ The first fight begins right away. After that there is one every ten minutes whi
 
 | Tab | What's there |
 | --- | --- |
-| **Road** | The hero walking or fighting, the next enemy, energy and today's errands |
+| **Road** | The hero walking or fighting, the next enemy, energy and today's challenges |
 | **Hero** | Stats, gear, strange items, familiars, allies and advice |
 | **Talents** | The map of the nine regions |
 | **Books** | Spells, techniques and what you are reading. It appears once you turn on reading in *Settings* |

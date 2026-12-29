@@ -17,7 +17,7 @@ data class DayBar(val date: LocalDate, val parts: Map<Metric, Double>, val marks
     val total get() = parts.values.sum()
 }
 
-/** Un hábito hoy. [done] llega a 1 con lo que pide el encargo más fácil. */
+/** Un hábito hoy. [done] llega a 1 con lo que pide el reto del día o, si no hay, con lo de siempre. */
 data class Habit(val metric: Metric, val done: Double)
 
 /** Lo que cuentan los widgets de la partida. No la cambian. */
@@ -54,37 +54,46 @@ class Glances(private val engine: Engine) {
     /** Los hábitos que mueven el juego. La lectura, solo si la usa. */
     fun habits(s: GameState, today: LocalDate): List<Habit> {
         val now = s.days[today.toString()]?.metrics.orEmpty()
+        val asked = engine.missionsFor(s, today).associate { it.metric to it.target }
         return HABITS.filter { it != Metric.READING_PAGES || engine.hasReading(s) }
-            .map { m -> Habit(m, min(1.0, (now[m] ?: 0.0) / goal(m))) }
+            .map { m -> Habit(m, min(1.0, (now[m] ?: 0.0) / (asked[m] ?: goal(m)))) }
     }
 
-    private fun goal(m: Metric): Double = content.missions.filter { it.metric == m }.minOfOrNull { it.target } ?: PAGES
+    private fun goal(m: Metric): Double = content.rules.habitDone.getValue(m)
 
     /** Lo que tiene más a mano o, si hace días que no toca algo que hacía, eso. */
     fun suggestion(s: GameState, today: LocalDate): Line {
         val day = s.days[today.toString()] ?: DayLedger()
-        val closest = engine.missionsFor(today.toString())
+        val closest = engine.missionsFor(s, today)
             // Lo dormido ya no se puede cambiar hasta mañana.
-            .filter { it.id !in day.missionsDone && it.metric != Metric.SLEEP_MIN }
-            .map { it to (day.metrics[it.metric] ?: 0.0) / it.target }.maxByOrNull { it.second }
+            .filter { it.id !in day.missionsDone && it.metric != Metric.SLEEP_MIN && engine.missions.share(s, it, today) < 1 }
+            .map { it to engine.missions.share(s, it, today) }.maxByOrNull { it.second }
         if (closest == null || closest.second < NEARLY) forgotten(s, today)?.let { return it }
-        val (mission, share) = closest ?: return tr("Encargos cumplidos. Lo que hagas ahora va de regalo.", "Errands done. Anything else today is a bonus.").let { Line(it, it, Drawing.MISSION) }
-        val left = tr.number(ceil(mission.target * (1 - share)))
+        val (mission, share) = closest ?: return tr("Retos cumplidos. Lo que hagas ahora va de regalo.", "Challenges done. Anything else today is a bonus.").let { Line(it, it, Drawing.MISSION) }
+        val left = engine.missions.progress(s, mission, today).let { tr.number(ceil(it.target - it.now)) }
         val isOne = left == "1"
+        if (mission.kind == MissionKind.STREAK) return tr("Muévete hoy y serán varios días seguidos: un reto más.", "Move today and that's several days in a row: one more challenge.").let { Line(it, it, Drawing.EXERCISE) }
+        if (mission.kind == MissionKind.TASKS) return tr("Acaba tus tareas del día y cumples un reto.", "Finish today's tasks and a challenge is done.").let { quiet ->
+            Line(if (left == "0") quiet else tr("Con $left ${if (isOne) "tarea" else "tareas"} más cumples un reto.", "$left more ${if (isOne) "task" else "tasks"} will complete a challenge."), quiet, Drawing.MISSION)
+        }
         return when (mission.metric) {
             Metric.STEPS -> Line(
-                tr("Te faltan $left pasos para el encargo de hoy.", "$left more steps and today's errand is done."),
-                if (share >= 0.5) tr("Un paseo corto y cumples el encargo de hoy.", "A short walk and today's errand is done.") else tr("Un buen paseo cumple el encargo de hoy.", "A good walk will do today's errand."), Drawing.STEPS,
+                tr("Te faltan $left pasos para el reto de hoy.", "$left more steps and today's challenge is done."),
+                if (share >= 0.5) tr("Un paseo corto y cumples el reto de hoy.", "A short walk and today's challenge is done.") else tr("Un buen paseo cumple el reto de hoy.", "A good walk will complete today's challenge."), Drawing.STEPS,
             )
             Metric.RUN_MIN -> minutes(left, isOne, tr("carrera", "running"), Drawing.RUN)
             Metric.CALM_MIN -> minutes(left, isOne, tr("calma", "calm"), Drawing.CALM)
+            Metric.READING_PAGES -> Line(
+                tr("Con $left ${if (isOne) "página" else "páginas"} cumples un reto.", "$left ${if (isOne) "page" else "pages"} will complete a challenge."),
+                tr("Con un rato de lectura cumples un reto.", "A little reading will complete a challenge."), Drawing.READING,
+            )
             else -> minutes(left, isOne, tr("ejercicio", "exercise"), Drawing.EXERCISE)
         }
     }
 
     private fun minutes(left: String, isOne: Boolean, what: String, drawing: Drawing) = Line(
-        tr("Con $left ${if (isOne) "minuto" else "minutos"} de $what cumples un encargo.", "$left ${if (isOne) "minute" else "minutes"} of $what will do an errand."),
-        tr("Con un rato de $what cumples un encargo.", "A little $what will do an errand."), drawing,
+        tr("Con $left ${if (isOne) "minuto" else "minutos"} de $what cumples un reto.", "$left ${if (isOne) "minute" else "minutes"} of $what will complete a challenge."),
+        tr("Con un rato de $what cumples un reto.", "A little $what will complete a challenge."), drawing,
     )
 
     /** Algo que hacía y lleva unos días sin hacer. Lo que dejó hace mucho no se le recuerda. */
@@ -156,8 +165,8 @@ class Glances(private val engine: Engine) {
         val level = engine.heroLevel(s)
         if (EventKind.LEVEL in day.marks) both(tr("ha subido al nivel ${tr.number(level)}.", "your hero reached level ${tr.number(level)}."), Drawing.LEVEL, tr("ha subido de nivel.", "your hero leveled up."))
         if (EventKind.SPELL in day.marks) tr("Gracias a lo que lees, hoy ha aprendido algo nuevo.", "Thanks to your reading, your hero learned something new today.").let { add(Line(it, it, Drawing.SPELL)) }
-        val errands = day.missionsDone.size
-        if (errands > 0) both(if (errands == 1) tr("has cumplido un encargo.", "you did an errand.") else tr("has cumplido $errands encargos.", "you did $errands errands."), Drawing.MISSION, tr("has cumplido con los encargos.", "you did your errands."))
+        val challenges = day.missionsDone.size
+        if (challenges > 0) both(if (challenges == 1) tr("has cumplido un reto.", "you completed a challenge.") else tr("has cumplido $challenges retos.", "you completed $challenges challenges."), Drawing.MISSION, tr("has cumplido con los retos.", "you completed your challenges."))
         val fights = (engine.stats.stepEnergy(day.metrics) / engine.energyPerFight(s)).toInt()
         if (steps >= FEW_STEPS && fights > 1) add(Line(
             tr("Tus ${tr.number(steps)} pasos le dan energía para $fights combates.", "Your ${tr.number(steps)} steps give your hero energy for $fights fights."),
@@ -192,8 +201,6 @@ class Glances(private val engine: Engine) {
         /** Lo que sale en las barras, de abajo arriba. El sueño no: no se gana, da vida. */
         val IN_BARS = listOf(Metric.STEPS, Metric.EXERCISE_MIN, Metric.RUN_MIN, Metric.CALM_MIN, Metric.READING_PAGES)
 
-        /** Lo que hace falta para dar por hecha la lectura del día. */
-        private const val PAGES = 10.0
         private const val FULL_PAGES = 40.0
         private const val NEARLY = 0.8
         private const val FEW_STEPS = 1000.0

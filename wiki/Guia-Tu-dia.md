@@ -43,13 +43,24 @@ Entre medias es proporcional. Hasta que llegan los datos de anoche cuenta la noc
 
 La experiencia sale solo de ganar combates. Cada nivel da vida, defensa y un punto de stat. El punto va a la stat principal de tu clase. En *Héroe* puedes pasarlo a otra, y devolverlo, cuando quieras.
 
-## Encargos
+## Retos
 
-Tres al día, uno de ellos siempre de pasos. Se cobran solos en oro y hierro, y valen más cuanto más lejos estés en el camino.
+Tres al día, uno de ellos siempre de pasos. Se cobran solos en oro y hierro. Valen más cuanto más piden y cuanto más lejos estés en el camino.
 
-- Camina 5.000 pasos
-- Camina 8.000 pasos
-- Haz 20 minutos de ejercicio
-- Corre 20 minutos
-- Medita 10 minutos
-- Duerme 7 horas
+| Reto | Cuánto |
+| --- | --- |
+| Andar | 3.000, 5.000, 8.000, 10.000 o 12.000 pasos |
+| Ejercicio | 10, 20 o 30 minutos |
+| Correr | 10, 20 o 30 minutos |
+| Meditar | 5, 10 o 20 minutos |
+| Dormir | 7 u 8 horas |
+| Leer | 10, 20 o 40 páginas |
+| Tareas | Acabar las esenciales del día, o las esenciales y las importantes |
+| Días seguidos | Moverte tres días seguidos, con 5.000 pasos o 20 minutos de deporte. Sale el día en que puedes acabarlo |
+| Volver | Un poco de algo que hacías y llevas una semana sin hacer |
+
+- **Son de lo que tú haces.** Si no corres, no te pide correr. Si aún hay poco donde elegir, completa con dormir 7 horas o 10 minutos de ejercicio.
+- **Van a tu medida.** La cantidad es la que sueles hacer y, una de cada tres veces, la siguiente.
+- **Los ratos se suman.** Dos carreras de 10 minutos en el mismo día cumplen el reto de 20.
+- **No cambian durante el día.** Solo si tus tareas de hoy no tienen ninguna de las que pide, ese reto se cambia por otro.
+

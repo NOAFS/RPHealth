@@ -43,13 +43,24 @@ In between, it is proportional. Until last night's data arrives, the night befor
 
 Experience comes only from winning fights. Each level gives health, defense and one stat point. The point goes to your class's main stat. In *Hero* you can move it to another one, and back, whenever you like.
 
-## Errands
+## Challenges
 
-Three a day, one of them always about steps. They are paid automatically in gold and iron, and are worth more the further you are along the road.
+Three a day, one of them always about steps. They are paid automatically in gold and iron. They are worth more the more they ask, and the further you are along the road.
 
-- Walk 5,000 steps
-- Walk 8,000 steps
-- Do 20 minutes of exercise
-- Run for 20 minutes
-- Meditate for 10 minutes
-- Sleep 7 hours
+| Challenge | How much |
+| --- | --- |
+| Walk | 3,000, 5,000, 8,000, 10,000 or 12,000 steps |
+| Exercise | 10, 20 or 30 minutes |
+| Run | 10, 20 or 30 minutes |
+| Meditate | 5, 10 or 20 minutes |
+| Sleep | 7 or 8 hours |
+| Read | 10, 20 or 40 pages |
+| Tasks | Finish the day's essential ones, or the essential and important ones |
+| Days in a row | Move three days in a row, with 5,000 steps or 20 minutes of sport. It appears on the day you can finish it |
+| Get back to it | A little of something you used to do and haven't done for a week |
+
+- **They are about what you do.** If you don't run, it won't ask you to. If there is still little to choose from, it adds sleeping 7 hours or 10 minutes of exercise.
+- **They fit you.** The amount is what you usually do and, one time in three, the next one up.
+- **Short sessions add up.** Two 10-minute runs on the same day complete the 20-minute challenge.
+- **They don't change during the day.** Only if today's tasks include none of the ones it asks for is that challenge swapped for another.
+

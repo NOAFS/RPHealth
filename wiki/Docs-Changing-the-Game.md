@@ -12,7 +12,7 @@ Almost everything can be changed in [`content.json`](https://github.com/NOAFS/he
 | A zone, its monsters, boss or story | `zones` |
 | Buildings, professions and who works in them | `buildings`, `materials` and `neighbors` |
 | Familiars and allies | `familiars` and `allies` |
-| Spells, crafts and errands | `spells`, `crafts` and `missions` |
+| Spells, crafts and challenges | `spells`, `crafts` and `missions` |
 | A drawing | `Sprites.kt`, in `app` |
 | Music or a sound effect | `sound/Songs.kt`, in `app` |
 

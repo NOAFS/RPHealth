@@ -111,7 +111,8 @@ class AppTest {
         rule.mainClock.advanceTimeBy(1_000)
         shot("c-anda")
         rule.mainClock.autoAdvance = true
-        rule.onNodeWithText("Encargos").performScrollTo()
+        rule.onNodeWithText("Retos").assertExists()
+        rule.onNodeWithText("Camina ", substring = true).performScrollTo()
         shot("4-camino-hoy")
         model.manage { s -> s.copy(bestSince = LocalDate.parse(s.lastDate).minusDays(5).toString()) }
         waitText("Lleva 5 días sin llegar más lejos")

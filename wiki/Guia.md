@@ -25,7 +25,7 @@ Andanza es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea ca
 ## Capítulos
 
 1. [Primeros pasos](Guia-Primeros-pasos.md)
-2. [Tu día en el juego](Guia-Tu-dia.md): pasos, sueño, entrenamientos y encargos
+2. [Tu día en el juego](Guia-Tu-dia.md): pasos, sueño, entrenamientos y retos
 3. [Héroes](Guia-Heroes.md): las nueve clases
 4. [Talentos](Guia-Talentos.md): el mapa común
 5. [El camino](Guia-El-camino.md): zonas, jefes, combate y compañeros
@@ -36,4 +36,4 @@ Andanza es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea ca
 10. [Widgets](Guia-Widgets.md): el juego en tu pantalla de inicio
 11. [Preguntas](Guia-Preguntas.md)
 
-Los números son los de la versión 0.20.2. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.
+Los números son los de la versión 0.21.0. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.

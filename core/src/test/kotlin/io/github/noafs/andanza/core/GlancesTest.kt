@@ -38,10 +38,10 @@ class GlancesTest {
     }
 
     @Test
-    fun `propone el encargo mas cercano y cuanto falta`() {
-        val steps = engine.missionsFor(today.toString()).first { it.metric == Metric.STEPS }
+    fun `propone el reto mas cercano y cuanto falta`() {
+        val steps = engine.missionsFor(game(), today).first { it.metric == Metric.STEPS }
         val line = glances.suggestion(game(0 to mapOf(Metric.STEPS to steps.target - 800)), today)
-        assertEquals("Te faltan 800 pasos para el encargo de hoy.", line.text)
+        assertEquals("Te faltan 800 pasos para el reto de hoy.", line.text)
         assertFalse(line.quiet.any(Char::isDigit))
     }
 
