@@ -2,7 +2,7 @@
 
 # Status
 
-**Version 0.21.0, in development.** The game can be played from start to finish, but it hasn't been released. Expect changes.
+**Version 0.22.0, in development.** The game can be played from start to finish, but it hasn't been released. Expect changes.
 
 ## Working
 
@@ -16,8 +16,6 @@
 
 ## Before the first release
 
-- [ ] The final name. “Andanza” is provisional
-- [ ] The final app identifier, which can't be changed once published
 - [ ] The first signed version, tested on real phones for a while
 - [ ] F-Droid and Google Play listings
 

@@ -10,7 +10,7 @@
 
 ## Instalarlo
 
-Andanza aún no está en Google Play ni en F-Droid. Mientras se desarrolla, puedes instalar la versión de pruebas:
+RPHealth aún no está en Google Play ni en F-Droid. Mientras se desarrolla, puedes instalar la versión de pruebas:
 
 1. Entra en GitHub con tu cuenta y abre las [últimas compilaciones correctas](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
 2. Abre la más reciente y descarga el `.apk` que hay en *Artifacts*.

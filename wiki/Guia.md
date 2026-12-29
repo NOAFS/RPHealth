@@ -2,7 +2,7 @@
 
 # Guía del juego
 
-Andanza es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea cada diez minutos y se hace más fuerte con lo que haces en tu día. Puedes asomarte, decidir alguna cosa o no tocar nada: sigue adelante igual.
+RPHealth es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea cada diez minutos y se hace más fuerte con lo que haces en tu día. Puedes asomarte, decidir alguna cosa o no tocar nada: sigue adelante igual.
 
 <img src="../docs/img/es/road.png" alt="La pestaña Camino: el héroe anda con un aliado y un familiar" width="300"> <img src="../docs/img/es/fight.png" alt="Un combate contra un arrendajo chismoso" width="300">
 
@@ -36,4 +36,4 @@ Andanza es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea ca
 10. [Widgets](Guia-Widgets.md): el juego en tu pantalla de inicio
 11. [Preguntas](Guia-Preguntas.md)
 
-Los números son los de la versión 0.21.0. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.
+Los números son los de la versión 0.22.0. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.

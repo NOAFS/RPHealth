@@ -44,13 +44,3 @@ Every text exists in Spanish and English.
 ## Saved games
 
 Give every new field in `GameState` a default value, and existing games will still open. If a change makes that impossible, raise `GameState.VERSION`: the game sets aside saves from another version, without deleting them, and doesn't convert them.
-
-## Renaming the game
-
-“Andanza” is a working title. In this wiki and the front page it only appears as plain text, never in a page address or an image, so one command changes it everywhere:
-
-```
-git grep -lz Andanza -- README.md README.es.md wiki | xargs -0 sed -i 's/Andanza/NewName/g'
-```
-
-The app's name and identifier are changed separately, in `app`.

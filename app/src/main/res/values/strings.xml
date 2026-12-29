@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Andanza</string>
+    <string name="app_name" translatable="false">RPHealth</string>
     <!-- Los textos del juego van en el código. Estos los enseña Android al elegir un widget, en el idioma del teléfono. -->
     <string name="widget_hero">The hero</string>
     <string name="widget_hero_text">Today\u2019s gains and your last days</string>

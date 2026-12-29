@@ -44,13 +44,3 @@ Todo texto existe en español y en inglés.
 ## Partidas guardadas
 
 Da un valor por defecto a cada campo nuevo de `GameState` y las partidas existentes se seguirán abriendo. Si un cambio lo hace imposible, sube `GameState.VERSION`: el juego aparta las partidas de otra versión, sin borrarlas, y no las convierte.
-
-## Cambiar el nombre del juego
-
-«Andanza» es un nombre provisional. En esta wiki y en la portada solo aparece como texto, nunca en la dirección de una página ni en una imagen, así que una orden lo cambia en todas partes:
-
-```
-git grep -lz Andanza -- README.md README.es.md wiki | xargs -0 sed -i 's/Andanza/NombreNuevo/g'
-```
-
-El nombre y el identificador de la app se cambian aparte, en `app`.

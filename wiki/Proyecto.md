@@ -2,7 +2,7 @@
 
 # Documentación del proyecto
 
-Andanza es un juego nativo de Android escrito en Kotlin. Las reglas están en un módulo de Kotlin puro que no sabe nada de Android, y el contenido, en un solo archivo JSON.
+RPHealth es un juego nativo de Android escrito en Kotlin. Las reglas están en un módulo de Kotlin puro que no sabe nada de Android, y el contenido, en un solo archivo JSON.
 
 | Página | Para qué |
 | --- | --- |

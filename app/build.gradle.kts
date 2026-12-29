@@ -6,17 +6,17 @@ plugins {
 
 android {
     // Provisional: el identificador no se puede cambiar después de publicar en una tienda.
-    namespace = "io.github.noafs.andanza"
+    namespace = "io.github.noafs.rphealth"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "io.github.noafs.andanza"
+        applicationId = "io.github.noafs.rphealth"
         minSdk = 28
         targetSdk = 36
-        versionCode = 25
-        versionName = "0.21.0"
+        versionCode = 26
+        versionName = "0.22.0"
         // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
         // Identificador público del juego en Hardcover. Vacío: solo se puede entrar con una clave personal.
         buildConfigField("String", "HARDCOVER_CLIENT_ID", "\"\"")
