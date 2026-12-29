@@ -38,4 +38,5 @@ The test build installs next to the release one. In *Settings* it has tools to m
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 2. Update the documentation and this wiki.
-3. Merge into `main` and run the *Firmar una versión* workflow. The key only exists in GitHub's secrets: see [firma.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/firma.md).
+3. Write the release notes in `fastlane/metadata/android/{es-ES,en-US}/changelogs/<versionCode>.txt`.
+4. Merge into `main`, wait for CI and run the *Firmar una versión* workflow with the number of that CI run. The key only exists in GitHub's secrets: see [firma.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/firma.md).
