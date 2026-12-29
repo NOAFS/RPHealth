@@ -1,10 +1,10 @@
 🇪🇸 [Leer en español](Inicio.md)
 
-# Andanza wiki
+# RPHealth wiki
 
 <img src="../docs/img/en/fight.png" alt="A fight in the Deep Oakwood" width="300"> <img src="../docs/img/en/village.png" alt="The village" width="300">
 
-Andanza is an RPG for Android that plays itself, powered by what you do in your day.
+RPHealth is an RPG for Android that plays itself, powered by what you do in your day.
 
 | 🎮 [Game guide](Guide.md) | 🛠️ [Project documentation](Docs.md) |
 | --- | --- |
@@ -13,4 +13,4 @@ Andanza is an RPG for Android that plays itself, powered by what you do in your 
 | [Your day in the game](Guide-Your-Day.md) | [Changing the game](Docs-Changing-the-Game.md) |
 | [Questions](Guide-FAQ.md) | [Data and privacy](Docs-Data-and-Privacy.md) |
 
-The game is in development and isn't in any store yet. “Andanza” is a working title.
+The game is in development and isn't in any store yet.

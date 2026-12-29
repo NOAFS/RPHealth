@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="fastlane/metadata/android/en-US/images/icon.png" alt="A path climbing to a mountain top with a flag" width="96">
+<img src="fastlane/metadata/android/en-US/images/icon.png" alt="A campfire in stained glass with a heartbeat across it" width="96">
 
-# Andanza
+# RPHealth
 
 **An idle RPG for Android that runs on your real life.**<br>
 Walk, train, sleep and read. Your hero does the rest.
@@ -53,7 +53,7 @@ Your hero walks a long road alone, fights every ten minutes and gets stronger wi
 
 ## Try it
 
-The game is in development and **isn't on Google Play or F-Droid yet**. Its name is provisional too. You can install the test build on Android 9 or later:
+The game is in development and **isn't on Google Play or F-Droid yet**. You can install the test build on Android 9 or later:
 
 1. Signed in to GitHub, open the [latest successful builds](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
 2. Open the most recent one and download the `.apk` under *Artifacts*.

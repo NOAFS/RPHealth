@@ -12,7 +12,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-APP = "io.github.noafs.andanza"
+APP = "io.github.noafs.rphealth"
 OUT = Path("build/telefono")
 SDK = Path(os.environ["ANDROID_HOME"])
 ADB = str(SDK / "platform-tools/adb")

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="fastlane/metadata/android/es-ES/images/icon.png" alt="Un camino que sube a una montaña con una bandera en la cima" width="96">
+<img src="fastlane/metadata/android/es-ES/images/icon.png" alt="Una hoguera en vidriera con un latido que la cruza" width="96">
 
-# Andanza
+# RPHealth
 
 **Un RPG para Android que se juega solo con tu vida real.**<br>
 Camina, entrena, duerme y lee. Tu héroe hace el resto.
@@ -53,7 +53,7 @@ Tu héroe recorre solo un camino largo, pelea cada diez minutos y se hace más f
 
 ## Probarlo
 
-El juego está en desarrollo y **aún no está en Google Play ni en F-Droid**. El nombre también es provisional. Puedes instalar la versión de pruebas en Android 9 o posterior:
+El juego está en desarrollo y **aún no está en Google Play ni en F-Droid**. Puedes instalar la versión de pruebas en Android 9 o posterior:
 
 1. Con tu cuenta de GitHub, abre las [últimas compilaciones correctas](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
 2. Abre la más reciente y descarga el `.apk` que hay en *Artifacts*.

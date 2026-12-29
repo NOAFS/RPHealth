@@ -2,7 +2,7 @@
 
 # Estado
 
-**Versión 0.21.0, en desarrollo.** Se puede jugar de principio a fin, pero no está publicada. Puede cambiar.
+**Versión 0.22.0, en desarrollo.** Se puede jugar de principio a fin, pero no está publicada. Puede cambiar.
 
 ## Ya funciona
 
@@ -16,8 +16,6 @@
 
 ## Antes de la primera publicación
 
-- [ ] El nombre definitivo. «Andanza» es provisional
-- [ ] El identificador definitivo de la app, que no se puede cambiar una vez publicada
 - [ ] La primera versión firmada, probada un tiempo en móviles reales
 - [ ] Las fichas de F-Droid y Google Play
 

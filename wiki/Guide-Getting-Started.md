@@ -10,7 +10,7 @@
 
 ## Installing
 
-Andanza isn't on Google Play or F-Droid yet. While it is in development you can install the test build:
+RPHealth isn't on Google Play or F-Droid yet. While it is in development you can install the test build:
 
 1. Sign in to GitHub and open the [latest successful builds](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
 2. Open the most recent one and download the `.apk` under *Artifacts*.

@@ -85,6 +85,6 @@ jobs:
           notes() { gh api -H 'Accept: application/vnd.github.raw' "repos/$GH_REPO/contents/fastlane/metadata/android/$1/changelogs/$code.txt?ref=$commit"; }
           # La línea vacía evita que los guiones conviertan en título la línea de antes.
           { notes en-US; printf '\n\n---\n\n'; notes es-ES; printf '\n\n'; } > notas.md
-          mv firmado/juego.apk "andanza-$version.apk"
-          echo "SHA-256: \`$(sha256sum "andanza-$version.apk" | cut -d' ' -f1)\`" >> notas.md
-          gh release create "v$version" "andanza-$version.apk" --target "$commit" --prerelease --title "Andanza $version" --notes-file notas.md
+          mv firmado/juego.apk "rphealth-$version.apk"
+          echo "SHA-256: \`$(sha256sum "rphealth-$version.apk" | cut -d' ' -f1)\`" >> notas.md
+          gh release create "v$version" "rphealth-$version.apk" --target "$commit" --prerelease --title "RPHealth $version" --notes-file notas.md

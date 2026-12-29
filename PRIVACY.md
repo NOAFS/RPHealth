@@ -1,6 +1,6 @@
-# Política de privacidad de Andanza
+# Política de privacidad de RPHealth
 
-Andanza lee estos datos de Health Connect y los usa solo para el juego:
+RPHealth lee estos datos de Health Connect y los usa solo para el juego:
 
 | Dato | Para qué se usa |
 | --- | --- |
@@ -31,9 +31,9 @@ Si guardas una copia de la partida en un archivo o la conectas con tu nube (Next
 
 ---
 
-# Andanza privacy policy
+# RPHealth privacy policy
 
-Andanza reads this data from Health Connect and uses it only for the game:
+RPHealth reads this data from Health Connect and uses it only for the game:
 
 | Data | What it is used for |
 | --- | --- |

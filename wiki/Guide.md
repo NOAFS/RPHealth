@@ -2,7 +2,7 @@
 
 # Game guide
 
-Andanza is an RPG that plays itself. Your hero walks a long road, fights every ten minutes and gets stronger with what you do in your day. You can look in, make a few choices, or leave it alone: it keeps going either way.
+RPHealth is an RPG that plays itself. Your hero walks a long road, fights every ten minutes and gets stronger with what you do in your day. You can look in, make a few choices, or leave it alone: it keeps going either way.
 
 <img src="../docs/img/en/road.png" alt="The Road tab: the hero walking with an ally and a familiar" width="300"> <img src="../docs/img/en/fight.png" alt="A fight against a gossiping jay" width="300">
 
@@ -36,4 +36,4 @@ Andanza is an RPG that plays itself. Your hero walks a long road, fights every t
 10. [Widgets](Guide-Widgets.md): the game on your home screen
 11. [Questions](Guide-FAQ.md)
 
-Numbers are from version 0.21.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.
+Numbers are from version 0.22.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.

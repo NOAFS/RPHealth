@@ -88,5 +88,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
         run: |
-          mv firmado/juego.aab "andanza-$VERSION-google-play.aab"
-          gh release upload "v$VERSION" "andanza-$VERSION-google-play.aab"
+          mv firmado/juego.aab "rphealth-$VERSION-google-play.aab"
+          gh release upload "v$VERSION" "rphealth-$VERSION-google-play.aab"

@@ -45,7 +45,7 @@ En un archivo, o en Nextcloud u otro servidor WebDAV. Lleva la partida entera, l
 
 - El juego propone seis palabras al azar de una lista de 2.048. Se pueden copiar, pedir otras o escribir una propia de al menos 12 letras variadas.
 - La contraseña no se guarda en ningún sitio y nadie puede recuperarla.
-- Un solo archivo. La carpeta se elige recorriendo las del servidor (`PROPFIND`), y se escribe el nombre: se propone `andanza-partida`, y termina siempre en `.andanza`. Al cambiar una de las dos cosas, se mueve.
+- Un solo archivo. La carpeta se elige recorriendo las del servidor (`PROPFIND`), y se escribe el nombre: se propone `rphealth-partida`, y termina siempre en `.rphealth`. Al cambiar una de las dos cosas, se mueve.
 - Se sube al usar la app, como mucho cada 30 minutos, y se relee para comprobar que llegó.
 - Solo `https`, y no sigue redirecciones.
 - Si hay una copia que no subió este teléfono, pide su contraseña y pregunta cuál se queda. Quien no la sepa puede sustituirla.
@@ -58,13 +58,13 @@ En un archivo, o en Nextcloud u otro servidor WebDAV. Lleva la partida entera, l
 Usa el formato [age](https://age-encryption.org/v1). La que se guarda en un archivo depende solo de la contraseña:
 
 ```sh
-age -d andanza-2027-01-01.andanza | gunzip
+age -d rphealth-2027-01-01.rphealth | gunzip
 ```
 
 La de la nube se hace sin pedir la contraseña, así que es un zip con la clave que la abre, cifrada con esa contraseña. La clave es híbrida, ML-KEM-768 con X25519:
 
 ```sh
-unzip andanza-partida.andanza    # key.age y copy.age
+unzip rphealth-partida.rphealth    # key.age y copy.age
 age -d -o key.txt key.age        # pide la contraseña
 age -d -i key.txt copy.age | gunzip
 ```
