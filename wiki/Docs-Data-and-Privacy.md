@@ -6,7 +6,7 @@ With nothing connected, the game only reads Health Connect and never uses the in
 
 ## Health Connect
 
-Three permissions and an optional one, all read-only. The game works with any of them missing.
+Three permissions and two optional ones, all read-only. The game works with any of them missing.
 
 | Permission | What is read | What it does |
 | --- | --- | --- |
@@ -14,8 +14,9 @@ Three permissions and an optional one, all read-only. The game works with any of
 | Exercise | Type and duration | Strength, Agility and Intelligence |
 | Sleep | Duration | The hero's health that day |
 | Meditation, optional | Duration | Intelligence |
+| Reading in the background, optional | The same data, while the game is closed | Keeps the [widgets](Guide-Widgets.md) up to date |
 
-Daily totals are deleted after about 35 days. Nothing is written to Health Connect.
+Daily totals are deleted after about ten weeks. Nothing is written to Health Connect.
 
 ## Optional connections
 
@@ -31,7 +32,7 @@ Daily totals are deleted after about 35 days. Nothing is written to Health Conne
 
 ## Backups are encrypted
 
-A backup holds the whole game, the last month's daily health totals and your book titles. It is encrypted on the phone with a password that is not stored anywhere, so neither your server nor anyone who gets the file can read it. Nobody can recover that password, so write it down.
+A backup holds the whole game, the last ten weeks' daily health totals and your book titles. It is encrypted on the phone with a password that is not stored anywhere, so neither your server nor anyone who gets the file can read it. Nobody can recover that password, so write it down.
 
 It uses the open [age](https://age-encryption.org/v1) format, so you can also open it without the game: [here's how](https://github.com/NOAFS/healthConnect-game/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego) (in Spanish).
 

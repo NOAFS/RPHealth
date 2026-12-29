@@ -42,6 +42,7 @@ Your hero walks a long road alone, fights every ten minutes and gets stronger wi
 - **Loot with secrets.** Strange items to identify, blessings, and curses that only an altar can break.
 - **A village that works for you.** Sixteen buildings and thirteen professions, from farmer to enchanter.
 - **Company on the road.** Nine familiars and eight allies, and you can rename them all.
+- **Home screen widgets** with your hero, your habits and a good word every day.
 - **8-bit looks and five themes**, including AMOLED and e-ink. In English and Spanish.
 
 <div align="center">

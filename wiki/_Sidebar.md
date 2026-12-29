@@ -14,6 +14,7 @@
 - [Books and spells](Guide-Books.md)
 - [Connections](Guide-Connections.md)
 - [Tags](Guide-Tags.md)
+- [Widgets](Guide-Widgets.md)
 - [Questions](Guide-FAQ.md)
 
 **[Project docs](Docs.md)**
@@ -40,6 +41,7 @@
 - [Libros y hechizos](Guia-Libros.md)
 - [Conexiones](Guia-Conexiones.md)
 - [Etiquetas](Guia-Etiquetas.md)
+- [Widgets](Guia-Widgets.md)
 - [Preguntas](Guia-Preguntas.md)
 
 **[El proyecto](Proyecto.md)**

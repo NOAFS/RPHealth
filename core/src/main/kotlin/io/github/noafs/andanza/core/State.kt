@@ -115,6 +115,8 @@ data class DayLedger(
     val crafts: Map<String, Double> = emptyMap(),
     /** Lo más que ha crecido el poblado ese día, que ya se ha trabajado. Desmarcar y volver a marcar no da más trabajo. */
     val worked: Double = 0.0,
+    /** Lo grande que pasó ese día: subir de nivel, vencer a un jefe o aprender de un libro. */
+    val marks: Set<EventKind> = emptySet(),
 )
 
 @Serializable
@@ -138,7 +140,7 @@ data class Village(
 }
 
 @Serializable
-data class Totals(val victories: Int = 0, val defeats: Int = 0, val goldEarned: Long = 0, val missions: Int = 0, val secrets: Int = 0, val traps: Int = 0)
+data class Totals(val victories: Int = 0, val defeats: Int = 0, val goldEarned: Long = 0, val missions: Int = 0, val secrets: Int = 0, val traps: Int = 0, /** Lo hecho desde que empezó. */ val habits: Map<Metric, Double> = emptyMap())
 
 @Serializable
 enum class HeroStatus { FIGHTING, RESTING, CAMPING }

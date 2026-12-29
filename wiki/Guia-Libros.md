@@ -10,6 +10,11 @@ Cada libro que terminas le enseña algo al héroe y hace más fácil identificar
 
 - **[Hardcover](https://hardcover.app)**, si conectas tu cuenta.
 - **Una etiqueta de lectura en Urdimbre**: cada 300 páginas valen por un libro.
+- **A mano**: al terminar un libro, pones el título y las páginas. Uno cada 3 días como mucho.
+
+Se eligen en *Ajustes*, en **Lectura**. Sin ninguna activada, la pestaña *Libros* no sale.
+
+Si te equivocas con un libro a mano, bórralo en *Libros*: se va también lo que enseñó. Si usas Hardcover y además apuntas a mano, el mismo título cuenta una vez.
 
 Solo cuenta lo que leas después de conectar. Mira [Conexiones](Guia-Conexiones.md).
 

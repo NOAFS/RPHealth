@@ -1,5 +1,8 @@
 package io.github.noafs.andanza.core
 
+import java.text.NumberFormat
+import java.util.Locale
+import kotlin.math.floor
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -11,6 +14,9 @@ enum class Language(val code: String, val label: String) {
     ES("es", "Español"), EN("en", "English");
 
     operator fun invoke(es: String, en: String) = if (this == ES) es else en
+
+    /** Sin decimales y con los miles separados. */
+    fun number(v: Number): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag(this("es-ES", "en-US"))).format(floor(v.toDouble()))
 
     companion object {
         fun of(code: String?): Language? = entries.firstOrNull { it.code == code }

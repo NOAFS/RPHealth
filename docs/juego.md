@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.19.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.20.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -13,7 +13,7 @@ Los números son los de la 0.19.0 y salen de [`content.json`](../core/src/main/r
 | El ejercicio que elijas | Fuerza | 2,5 puntos por minuto, hasta 90 minutos al día |
 | Correr | Agilidad | 2,5 puntos por minuto, hasta 90 minutos |
 | Meditar | Inteligencia | 4 puntos por minuto, hasta 45 minutos |
-| Terminar un libro | Un hechizo o una técnica | Con Hardcover, o 300 páginas apuntadas en Urdimbre |
+| Terminar un libro | Un hechizo o una técnica | Con Hardcover, apuntándolo a mano, o 300 páginas apuntadas en Urdimbre |
 | Cumplir tareas | El poblado crece | Esenciales 6, importantes 3, opcionales 1 al día |
 
 - Las stats nunca bajan, y cada nivel cuesta más que el anterior: 20 · nivel^1,5 puntos.
@@ -111,7 +111,20 @@ Las armas ligeras dan tres golpes cada dos turnos, con más críticos. Las media
 Cada libro terminado enseña un hechizo o una técnica, a elegir, y ayuda a identificar. Si no se elige, los magos aprenden hechizos y los demás, técnicas.
 
 - **Técnicas.** Tres por clase. Después, cada libro las mejora un 8 %.
+- **De dónde salen.** Se elige en Ajustes, en «Lectura»: Hardcover, una etiqueta de Urdimbre o a mano. Todo está apagado al empezar, y la pestaña Libros solo sale con alguna vía activada o con libros ya terminados.
+- **A mano.** Título y páginas, un libro cada 3 días como mucho. Se puede borrar, y con él lo que enseñó. El mismo título no cuenta dos veces, tampoco si llega por Hardcover. Con los libros a mano o con Hardcover, las páginas de las etiquetas no forman libros sin título.
 - **Hechizos.** Doce, en este orden: Ascua, Aliento, Velo, Desgana, Centella, Savia, Muralla de aire, Mal de ojo, Cometa, Manantial, Eclipse, Nombre verdadero. Después, cada libro da uno propio, «Eco de» y su título. Se llevan de 2 a 5 a la vez.
+
+## Widgets
+
+Cuatro, para la pantalla de inicio. Cada uno responde a una pregunta y enseña una sola frase a la vez.
+
+| Widget | Qué enseña |
+| --- | --- |
+| El héroe | Su dibujo, lo ganado hoy y los últimos 7 días en barras: abajo la energía de los pasos, encima lo entrenado. Una estrella señala los días en que subió de nivel, cayó un jefe o aprendió de un libro. Más alto, también las últimas 4 semanas |
+| Hoy puedes | Los hábitos de hoy en iconos, y una frase con el encargo más cercano. Si hace de 4 a 14 días que no se hace algo que antes sí, propone eso, salvo que falte menos de un 20 % para un encargo |
+| Bien hecho | Una frase que cambia cada 4 horas: si la última semana mejora a las de antes, o lo conseguido hoy. Si no hay nada de eso, lo que se lleva hecho desde el principio. Nunca dice que se ha ido a peor |
+| El grande | El héroe con lo de hoy, los iconos y la frase de «Bien hecho» |
 
 ## El poblado
 

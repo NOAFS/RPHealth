@@ -115,7 +115,7 @@ private fun FileCard(model: GameViewModel, hasGame: Boolean) {
             }
             is FileNews.Found, null -> Unit
         }
-        if (hasGame) Muted(tr("Lleva también tus totales diarios de salud del último mes y los títulos de tus libros. Va cifrada: sin la contraseña no se puede abrir.", "It also holds your daily health totals from the last month and your book titles. It is encrypted: without the password it can't be opened."))
+        if (hasGame) Muted(tr("Lleva también tus totales diarios de salud de las últimas diez semanas y los títulos de tus libros. Va cifrada: sin la contraseña no se puede abrir.", "It also holds your daily health totals from the last ten weeks and your book titles. It is encrypted: without the password it can't be opened."))
         if (canGoBack) LinkButton(tr("Volver a la partida de antes de recuperar", "Go back to the game from before restoring")) { model.goBack() }
     }
     (news as? FileNews.Found)?.let { found ->
@@ -230,7 +230,7 @@ private fun CloudForm(model: GameViewModel, problem: CloudProblem?, addressState
         MainButton(tr("Conectar con Nextcloud", "Connect to Nextcloud"), enabled = address.isNotBlank(), onClick = onNextcloud)
         LinkButton(tr("Uso otro servidor WebDAV", "I use another WebDAV server")) { other = true }
     }
-    Muted(tr("La copia lleva la partida entera, también tus totales diarios de salud del último mes, y va directa a tu servidor, cifrada con una contraseña que eliges tú.", "The copy holds the whole game, including your daily health totals from the last month, and goes straight to your server, encrypted with a password you choose."))
+    Muted(tr("La copia lleva la partida entera, también tus totales diarios de salud de las últimas diez semanas, y va directa a tu servidor, cifrada con una contraseña que eliges tú.", "The copy holds the whole game, including your daily health totals from the last ten weeks, and goes straight to your server, encrypted with a password you choose."))
 }
 
 private fun folderText(folder: String) = if (folder.isEmpty()) tr("la principal", "the main one") else folder.replace("/", " / ")

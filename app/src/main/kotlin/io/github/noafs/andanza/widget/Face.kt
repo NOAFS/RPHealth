@@ -1,0 +1,337 @@
+package io.github.noafs.andanza.widget
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Paint as TextPaint
+import android.graphics.Typeface
+import android.text.format.DateFormat
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
+import io.github.noafs.andanza.R
+import io.github.noafs.andanza.core.DayBar
+import io.github.noafs.andanza.core.Drawing
+import io.github.noafs.andanza.core.Engine
+import io.github.noafs.andanza.core.GameState
+import io.github.noafs.andanza.core.Glances
+import io.github.noafs.andanza.core.Line
+import io.github.noafs.andanza.core.Metric
+import io.github.noafs.andanza.tr
+import io.github.noafs.andanza.ui.Inks
+import io.github.noafs.andanza.ui.Sprite
+import io.github.noafs.andanza.ui.Tint
+import io.github.noafs.andanza.ui.glanceIcons
+import io.github.noafs.andanza.ui.grays
+import io.github.noafs.andanza.ui.heroSprites
+import io.github.noafs.andanza.ui.heroTints
+import io.github.noafs.andanza.ui.sprite
+import java.time.LocalDate
+import java.util.Date
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+
+/** Lo que enseñan los widgets, dibujado entero con los píxeles y las letras del juego. Las medidas van en dp. */
+class Face(private val context: Context, private val engine: Engine, private val s: GameState?, private val now: Long, private val inks: Inks, private val isQuiet: Boolean) {
+    private val glances = Glances(engine)
+    private val today: LocalDate = engine.dateOf(now)
+    private val arcade = ResourcesCompat.getFont(context, R.font.press_start_2p) ?: Typeface.MONOSPACE
+    private val terminal = ResourcesCompat.getFont(context, R.font.vt323) ?: Typeface.MONOSPACE
+
+    /** Con el juego sin abrir hoy, lo que falta por hacer no se sabe. */
+    private val isOld = s != null && s.lastDate < today.toString()
+
+    private fun Line.shown() = if (isQuiet) quiet else text
+
+    private fun suggestion(s: GameState): Line =
+        if (isOld) tr("Abre el juego y verás lo de hoy.", "Open the game to see today.").let { Line(it, it, Drawing.ROAD) } else glances.suggestion(s, today)
+
+    private fun praise(s: GameState): Line = glances.praise(s, today, (now / TURN_MILLIS).toInt())
+
+    private fun gained(s: GameState): List<String> = glances.gained(s, today).map { it.shown() }
+        .ifEmpty { listOf(if (isOld) tr("Abre el juego y verás lo de hoy", "Open the game to see today") else tr("Hoy, nada todavía", "Nothing yet today")) }
+
+    /** Lo mismo, para quien no ve la pantalla. */
+    fun reading(kind: WidgetKind): String {
+        val s = s ?: return START
+        fun hero() = "${s.heroName}. ${gained(s).joinToString(". ")}."
+        fun habits() = glances.habits(s, today).filter { it.done >= 1 }.joinToString { habitName(it.metric) }.let { if (it.isEmpty()) "" else tr("Hecho hoy: $it. ", "Done today: $it. ") }
+        return when (kind) {
+            WidgetKind.HERO -> hero()
+            WidgetKind.TODAY -> habits() + suggestion(s).shown()
+            WidgetKind.PRAISE -> praise(s).shown()
+            WidgetKind.BIG -> "${hero()} ${habits()}${praise(s).shown()}"
+        }
+    }
+
+    fun draw(kind: WidgetKind, width: Float, height: Float, scale: Float): Bitmap {
+        val bitmap = createBitmap(max(1, (width * scale).toInt()), max(1, (height * scale).toInt()))
+        val size = Size(bitmap.width.toFloat(), bitmap.height.toFloat())
+        CanvasDrawScope().draw(Density(scale), LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()), size) { Pen(this, scale).face(kind, width, height) }
+        return bitmap
+    }
+
+    private fun Pen.face(kind: WidgetKind, width: Float, height: Float) {
+        frame(width, height)
+        val box = Box(PAD, PAD, width - 2 * PAD, height - 2 * PAD)
+        if (s == null) return phrase(Line(START, START, Drawing.ROAD), box)
+        when (kind) {
+            WidgetKind.HERO -> hero(s, box)
+            WidgetKind.TODAY -> {
+                val icons = min(46f, box.h * 0.4f)
+                habits(s, box.top(icons))
+                phrase(suggestion(s), box.below(icons + GAP), withDrawing = false)
+            }
+            WidgetKind.PRAISE -> phrase(praise(s), box)
+            WidgetKind.BIG -> {
+                val top = min(76f, box.h * 0.42f)
+                val icons = min(44f, box.h * 0.2f)
+                portrait(s, box.top(top))
+                habits(s, box.below(top + GAP).top(icons))
+                phrase(praise(s), box.below(top + icons + 2 * GAP))
+            }
+        }
+        if (kind != WidgetKind.PRAISE && !isOld && now - s.lastTick > STALE_MILLIS) stamp(s.lastTick, box)
+    }
+
+    /** Bajo, el dibujo a un lado y la semana al otro. Alto, uno encima de otro y además el último mes. */
+    private fun Pen.hero(s: GameState, box: Box) {
+        if (box.h < TALL) {
+            val left = if (box.w < NARROW) box.w * 0.35f else min(box.w * 0.52f, 190f)
+            portrait(s, box.copy(w = left))
+            return week(s, Box(box.x + left + GAP, box.y, box.w - left - GAP, box.h))
+        }
+        val top = min(76f, box.h * 0.36f)
+        portrait(s, box.top(top))
+        val rest = box.below(top + GAP)
+        val half = (rest.h - GAP) / 2
+        week(s, rest.top(half))
+        month(s, rest.below(half + GAP))
+    }
+
+    private fun Pen.portrait(s: GameState, box: Box) {
+        // Si apenas hay sitio, solo el dibujo.
+        val isAlone = box.w < 90
+        val h = min(min(box.h, 82f), box.w * (if (isAlone) 1f else 0.45f) * 24 / 20)
+        val w = h * 20 / 24
+        rect(inks.backdrop, box.x, box.y, w, h)
+        image(heroSprites[s.heroId] ?: heroSprites.values.first(), heroTints[s.heroId] ?: heroTints.values.first(), Box(box.x + 3, box.y + 3, w - 6, h - 6), isPicture = true)
+        if (isAlone) return
+        val x = box.x + w + GAP
+        val name = line(s.heroName, arcade, inks.ochre, x, box.y, box.w - w - GAP, 11f)
+        val lines = gained(s)
+        val rest = Box(x, box.y + name + 4, box.w - w - GAP, h - name - 4)
+        if (lines.size == 1) return paragraph(lines.single(), inks.parchment, rest)
+        val each = min(19f, rest.h / lines.size)
+        lines.forEachIndexed { i, text -> line(text, terminal, inks.parchment, x, rest.y + i * each, rest.w, each) }
+    }
+
+    private fun Pen.week(s: GameState, box: Box) {
+        val bars = glances.bars(s, today, 7)
+        val days = tr("LMXJVSD", "MTWTFSS")
+        val letters = 14f
+        chart(bars, box.copy(h = box.h - letters), 4f)
+        val each = box.w / bars.size
+        bars.forEachIndexed { i, b ->
+            val isToday = i == bars.lastIndex
+            line(days[b.date.dayOfWeek.value - 1].toString(), terminal, if (isToday) inks.ochre else inks.muted, box.x + i * each, box.y + box.h - letters + 1, each, 15f, isCentered = true)
+        }
+    }
+
+    private fun Pen.month(s: GameState, box: Box) {
+        val title = line(tr("Últimas 4 semanas", "Last 4 weeks"), terminal, inks.muted, box.x, box.y, box.w, 15f)
+        chart(glances.bars(s, today, 28), box.below(title + 2), 3f)
+    }
+
+    /** Abajo la energía y encima lo entrenado, en bloques. La estrella señala los días en que pasó algo grande. */
+    private fun Pen.chart(bars: List<DayBar>, box: Box, block: Float) {
+        val each = box.w / bars.size
+        val star = min(9f, each)
+        val room = box.h - star - 2
+        val count = max(1, (room / block).toInt())
+        val most = max(1.0, bars.maxOf { it.energy + it.training })
+        fun blocks(v: Double) = if (v <= 0) 0 else max(1, (v / most * count).toInt())
+        bars.forEachIndexed { i, b ->
+            val x = box.x + i * each
+            val w = each - max(1.5f, each * 0.2f)
+            val energy = min(count, blocks(b.energy))
+            val training = min(count - energy, blocks(b.training))
+            rect(inks.line, x, box.y + box.h - 1, w, 1f)
+            for (n in 0 until energy + training) rect(if (n < energy) inks.moss else inks.sky, x, box.y + box.h - 2 - (n + 1) * block + 1, w, block - 1)
+            if (b.marks.isNotEmpty()) image(STAR, Tint(inks.ochre, inks.ochre, inks.ochre), Box(x + (w - star) / 2, box.y + box.h - 3 - (energy + training) * block - star, star, star))
+        }
+    }
+
+    /** Encendido, hecho. Con algo de barra, a medias. */
+    private fun Pen.habits(s: GameState, box: Box) {
+        val habits = glances.habits(s, today)
+        val each = min(box.w / habits.size, box.h * 1.5f)
+        habits.forEachIndexed { i, h ->
+            val w = min(box.h, each - 4)
+            val x = box.x + i * each
+            val isDone = h.done >= 1
+            rect(if (isDone) inks.moss else inks.line, x, box.y, w, box.h)
+            if (!isDone) rect(inks.cardHigh, x + 1.5f, box.y + 1.5f, w - 3, box.h - 3)
+            val color = if (isDone) inks.onAccent else if (h.done > 0) inks.ochre else inks.muted
+            image(glanceIcons.getValue(drawing(h.metric)), Tint(color, color, color), Box(x + 5, box.y + 4, w - 10, box.h - 11))
+            if (!isDone && h.done > 0) rect(inks.ochre, x + 4, box.y + box.h - 5.5f, max(2f, (w - 8) * h.done.toFloat()), 2.5f)
+        }
+    }
+
+    private fun Pen.phrase(line: Line, box: Box, withDrawing: Boolean = true) {
+        if (!withDrawing) return paragraph(line.shown(), inks.parchment, box)
+        val side = min(min(box.h, 46f), box.w * 0.25f)
+        val y = box.y + (box.h - side) / 2
+        rect(inks.cardHigh, box.x, y, side, side)
+        val color = when (line.drawing) {
+            Drawing.STEPS, Drawing.MISSION, Drawing.ROAD, Drawing.EXERCISE -> inks.moss
+            Drawing.BOSS -> inks.clay
+            Drawing.LEVEL -> inks.ochre
+            Drawing.SPELL, Drawing.CALM, Drawing.SLEEP -> inks.violet
+            Drawing.RUN, Drawing.READING -> inks.sky
+        }
+        image(glanceIcons.getValue(line.drawing), Tint(color, color, color), Box(box.x + 5, y + 5, side - 10, side - 10))
+        paragraph(line.shown(), inks.parchment, Box(box.x + side + GAP, box.y, box.w - side - GAP, box.h))
+    }
+
+    /** De cuándo es lo que se ve, si ya tiene unas horas. */
+    private fun Pen.stamp(time: Long, box: Box) {
+        val text = DateFormat.getTimeFormat(context).format(Date(time))
+        val w = widthOf(text, terminal, 13f)
+        rect(inks.card, box.x + box.w - w - 2, box.y - 6, w + 4, 13f)
+        line(text, terminal, inks.muted, box.x + box.w - w, box.y - 7, w + 2, 13f)
+    }
+
+    /** Escribe y dibuja en dp sobre píxeles enteros. */
+    private inner class Pen(private val scope: DrawScope, private val scale: Float) {
+        private val paint = TextPaint().apply { isAntiAlias = true }
+
+        fun rect(color: Color, x: Float, y: Float, w: Float, h: Float) {
+            if (w <= 0 || h <= 0) return
+            val left = floor(x * scale)
+            val top = floor(y * scale)
+            scope.drawRect(color, Offset(left, top), Size(max(1f, floor((x + w) * scale) - left), max(1f, floor((y + h) * scale) - top)))
+        }
+
+        /** El marco de las tarjetas del juego, con las esquinas en escalera. */
+        fun frame(w: Float, h: Float) {
+            val step = 3f
+            fun stairs(color: Color, inset: Float) {
+                val (x, y) = inset to inset
+                val (ww, hh) = w - 2 * inset to h - 2 * inset
+                rect(color, x + 2 * step, y, ww - 4 * step, hh)
+                rect(color, x + step, y + step, ww - 2 * step, hh - 2 * step)
+                rect(color, x, y + 2 * step, ww, hh - 4 * step)
+            }
+            stairs(inks.line, 0f)
+            stairs(inks.card, 2f)
+        }
+
+        /** En el centro y tan grande como quepa. Los dibujos con sus propios colores van en grises en tinta electrónica. */
+        fun image(s: Sprite, tint: Tint, box: Box, isPicture: Boolean = false) {
+            if (box.w <= 0 || box.h <= 0) return
+            // En píxeles enteros si caben al menos dos por punto: más pequeño, importa más llenar el sitio.
+            val exact = min(box.w * scale / s.width, box.h * scale / s.height)
+            val pixel = if (exact >= 2) floor(exact) else exact
+            val at = Offset(floor((box.x + box.w / 2) * scale - s.width * pixel / 2), floor((box.y + box.h / 2) * scale - s.height * pixel / 2))
+            val isGray = isPicture && inks.isGray
+            val canvas = scope.drawContext.canvas
+            if (isGray) canvas.saveLayer(Rect(Offset.Zero, scope.size), Paint().apply { colorFilter = grays })
+            scope.sprite(s, tint, at, pixel)
+            if (isGray) canvas.restore()
+        }
+
+        fun widthOf(text: String, face: Typeface, size: Float): Float = paint.run { typeface = face; textSize = size * scale; measureText(text) / scale }
+
+        /** Una línea que se encoge si no cabe. Devuelve lo que ocupa de alto. */
+        fun line(text: String, face: Typeface, color: Color, x: Float, y: Float, w: Float, size: Float, isCentered: Boolean = false): Float {
+            val fit = min(size, size * w / max(1f, widthOf(text, face, size)))
+            val shown = if (fit >= SMALLEST || text.length < 4) text else cut(text, face, w)
+            val real = if (fit >= SMALLEST || text.length < 4) fit else SMALLEST
+            val left = if (isCentered) x + (w - widthOf(shown, face, real)) / 2 else x
+            write(shown, face, color, left, y, real)
+            return size
+        }
+
+        private fun cut(text: String, face: Typeface, w: Float) = text.indices.reversed().map { text.take(it).trimEnd() + "…" }.firstOrNull { widthOf(it, face, SMALLEST) <= w } ?: "…"
+
+        private fun write(text: String, face: Typeface, color: Color, x: Float, y: Float, size: Float) {
+            paint.typeface = face
+            paint.textSize = size * scale
+            paint.color = color.toArgb()
+            scope.drawContext.canvas.nativeCanvas.drawText(text, x * scale, y * scale - paint.fontMetrics.ascent, paint)
+        }
+
+        /** Varias líneas, con la letra más grande que quepa, centradas a lo alto. */
+        fun paragraph(text: String, color: Color, box: Box) {
+            val largest = (box.h / 4).coerceIn(LARGEST, LARGEST * 1.4f) * min(1.3f, context.resources.configuration.fontScale)
+            var size = largest
+            var lines = wrap(text, box.w, size)
+            while (size > SMALLEST && (lines.size * size > box.h || lines.any { widthOf(it, terminal, size) > box.w })) {
+                size -= 1
+                lines = wrap(text, box.w, size)
+            }
+            val most = max(1, (box.h / size).toInt())
+            if (lines.size > most) lines = lines.take(most - 1) + cut(lines.drop(most - 1).joinToString(" ") + "  ", terminal, box.w)
+            val top = box.y + max(0f, (box.h - lines.size * size) / 2)
+            lines.forEachIndexed { i, l -> write(l, terminal, color, box.x, top + i * size, size) }
+        }
+
+        private fun wrap(text: String, w: Float, size: Float): List<String> = text.split(' ').fold(emptyList()) { lines, word ->
+            val longer = lines.lastOrNull()?.let { "$it $word" }
+            if (longer != null && widthOf(longer, terminal, size) <= w) lines.dropLast(1) + longer else lines + word
+        }
+    }
+
+    private data class Box(val x: Float, val y: Float, val w: Float, val h: Float) {
+        fun top(height: Float) = copy(h = height)
+        fun below(height: Float) = copy(y = y + height, h = h - height)
+    }
+
+    private companion object {
+        const val PAD = 10f
+        const val GAP = 7f
+
+        /** Desde esta altura cabe también el último mes. */
+        const val TALL = 160f
+        const val NARROW = 230f
+        const val LARGEST = 21f
+        const val SMALLEST = 11f
+
+        /** Cada cuánto cambia la frase de «Bien hecho», si hay varias. */
+        const val TURN_MILLIS = 4 * 3_600_000L
+        const val STALE_MILLIS = 3 * 3_600_000L
+        val START get() = tr("Abre el juego para empezar.", "Open the game to start.")
+        val STAR = Sprite("...a...", "...a...", "aaaaaaa", ".aaaaa.", "..aaa..", ".aa.aa.", ".a...a.")
+
+        fun drawing(m: Metric) = when (m) {
+            Metric.STEPS -> Drawing.STEPS
+            Metric.EXERCISE_MIN -> Drawing.EXERCISE
+            Metric.RUN_MIN -> Drawing.RUN
+            Metric.CALM_MIN -> Drawing.CALM
+            Metric.SLEEP_MIN -> Drawing.SLEEP
+            Metric.READING_PAGES -> Drawing.READING
+        }
+
+        fun habitName(m: Metric) = when (m) {
+            Metric.STEPS -> tr("pasos", "steps")
+            Metric.EXERCISE_MIN -> tr("ejercicio", "exercise")
+            Metric.RUN_MIN -> tr("carrera", "running")
+            Metric.CALM_MIN -> tr("calma", "calm")
+            Metric.SLEEP_MIN -> tr("sueño", "sleep")
+            Metric.READING_PAGES -> tr("lectura", "reading")
+        }
+    }
+}

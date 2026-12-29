@@ -1,0 +1,3 @@
+• Widgets para la pantalla de inicio: el héroe y tus últimos días, lo que tienes más cerca hoy, y una frase buena sobre lo que has hecho.
+• Apunta a mano los libros que terminas. La lectura se elige ahora en Ajustes.
+• La pestaña Libros solo sale si usas la lectura.

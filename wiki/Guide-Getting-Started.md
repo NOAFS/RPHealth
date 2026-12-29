@@ -36,7 +36,7 @@ The first fight begins right away. After that there is one every ten minutes whi
 | **Road** | The hero walking or fighting, the next enemy, energy and today's errands |
 | **Hero** | Stats, gear, strange items, familiars, allies and advice |
 | **Talents** | The map of the nine regions |
-| **Books** | Spells, techniques and what you are reading |
+| **Books** | Spells, techniques and what you are reading. It appears once you turn on reading in *Settings* |
 | **Village** | The valley, the details of each building, storehouse and tasks |
 | **Log** | Everything that has happened, fight by fight |
 

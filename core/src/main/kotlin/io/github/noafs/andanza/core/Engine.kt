@@ -353,8 +353,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         fun gained(m: Metric, cap: Double) = min(metrics[m] ?: 0.0, cap) - min(old.metrics[m] ?: 0.0, cap)
         val pages = gained(Metric.READING_PAGES, rules.pagesPerDayCap)
         s = s.copy(library = s.library.copy(pages = s.library.pages + pages))
-        // Con una biblioteca conectada, los hechizos y técnicas salen de los libros de verdad.
-        if (pages > 0 && s.library.since == null) s = readLoose(s, pages, day.date)
+        // Con una biblioteca conectada o apuntando los libros a mano, los hechizos y técnicas salen de los libros de verdad.
+        if (pages > 0 && s.library.since == null && !s.library.byHand) s = readLoose(s, pages, day.date)
 
         // La energía solo se recarga con días recientes; los antiguos cuentan para las stats y nada más.
         val recent = !date.isBefore(today.minusDays(rules.energyDaysBack.toLong()))
@@ -380,6 +380,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             }
         }
         s = s.copy(days = s.days + (day.date to ledger))
+        if (!date.isBefore(LocalDate.parse(s.startDate))) {
+            val habits = Metric.entries.associateWith { (s.totals.habits[it] ?: 0.0) + (metrics[it] ?: 0.0) - (old.metrics[it] ?: 0.0) }
+            s = s.copy(totals = s.totals.copy(habits = habits.filterValues { it > 0 }))
+        }
 
         for (a in Attribute.entries) {
             val from = stats.trained(before.attributePoints[a] ?: 0.0)
@@ -476,7 +480,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val before = s
         for (b in books) {
             val on = b.finishedOn ?: continue
-            if (on < since || s.library.books.any { it.bookId == b.bookId }) continue
+            if (on < since || s.library.books.any { it.bookId == b.bookId || it.byHand && sameTitle(it.title, b.title) }) continue
             s = s.copy(library = s.library.copy(books = s.library.books + spells.fromBook(s, b, on)))
         }
         return tellSpells(before, s, now)
@@ -511,6 +515,40 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     /** Lo aprendido se queda. Al volver a conectar se toma nota otra vez de por dónde va cada libro. */
     fun disconnectReading(s: GameState) = s.copy(library = s.library.copy(since = null, lastDay = null, open = emptyList(), seen = emptyMap()))
+
+    /** Si hay de dónde sacar libros, o ya hay alguno. */
+    fun hasReading(s: GameState): Boolean = s.library.run { byHand || since != null || books.isNotEmpty() } || readsWithTags(s)
+
+    /** Comparte desde su app de tareas una etiqueta que cuenta como lectura. */
+    fun readsWithTags(s: GameState): Boolean = s.tasksEnabled && lastTasks(s)?.tags.orEmpty()
+        .any { tag -> !tag.kept && content.crafts.any { it.id == tagRule(s, tag).craft && it.metric == Metric.READING_PAGES } }
+
+    /** El primer día en que se puede apuntar otro libro a mano, o null si ya se puede. */
+    fun nextByHand(s: GameState, now: Long): LocalDate? = s.library.books.filter { it.byHand }.maxOfOrNull { it.on }
+        ?.let { LocalDate.parse(it).plusDays(rules.daysPerHandBook.toLong()) }?.takeIf { it.isAfter(dateOf(now)) }
+
+    fun hasBook(s: GameState, title: String): Boolean = s.library.books.any { sameTitle(it.title, title) }
+
+    /** Un libro terminado que apunta la persona. Enseña lo mismo que cualquier otro. */
+    fun addBook(s: GameState, title: String, pages: Int, now: Long): GameState {
+        val name = title.trim()
+        if (!s.library.byHand || name.isEmpty() || hasBook(s, name) || nextByHand(s, now) != null) return s
+        val book = spells.fromBook(s, BookRead("", "a-mano-$now", name, pages, 0.0), dateOf(now).toString()).copy(byHand = true)
+        return tellSpells(s, s.copy(library = s.library.copy(books = s.library.books + book)), now)
+    }
+
+    /** Quita un libro apuntado a mano, y con él lo que enseñó. */
+    fun removeBook(s: GameState, bookId: String): GameState {
+        val without = s.copy(library = s.library.copy(books = s.library.books.filterNot { it.byHand && it.bookId == bookId }))
+        val known = spells.known(without).map { it.id }.toSet()
+        return without.copy(library = without.library.copy(chosen = without.library.chosen.filter { it in known }))
+    }
+
+    /** Sin fijarse en mayúsculas, tildes ni signos. */
+    private fun sameTitle(a: String, b: String): Boolean {
+        fun String.bare() = plain(this).filter(Char::isLetterOrDigit).ifEmpty { trim() }
+        return a.bare() == b.bare()
+    }
 
     /** Qué se saca de un libro ya terminado: su hechizo o una técnica del personaje de ahora. */
     fun studyBook(s: GameState, bookId: String, technique: Boolean): GameState =
@@ -1137,6 +1175,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     private fun cleanName(name: String): String? = name.replace(Regex("[\\s\\p{Cntrl}]+"), " ").trim().take(MAX_NAME).trim().ifEmpty { null }
 
     private fun GameState.log(time: Long, kind: EventKind, text: String): GameState {
+        if (kind !in BIG) return write(time, kind, text)
+        val key = dateOf(time).toString()
+        val day = days[key] ?: DayLedger()
+        return copy(days = days + (key to day.copy(marks = day.marks + kind))).write(time, kind, text)
+    }
+
+    private fun GameState.write(time: Long, kind: EventKind, text: String): GameState {
         val last = chronicle.lastOrNull()
         val next = if (last != null && last.kind == kind && last.text == text) {
             chronicle.dropLast(1) + last.copy(time = time, count = last.count + 1)
@@ -1152,9 +1197,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     companion object {
         const val BOSS = "jefe"
         const val MAX_NAME = 20
-        private const val KEEP_DAYS = 35L
+        private const val KEEP_DAYS = 70L
         private val MARKS = Regex("\\p{M}+")
         private val NOT_LETTERS = Regex("[^\\p{L}]+")
+        /** Lo que se señala en el día en que pasó. */
+        private val BIG = setOf(EventKind.LEVEL, EventKind.VICTORY, EventKind.SPELL)
         private const val MAX_EVENTS = 150
         private const val MAX_FIGHTS = 120
         private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP, EventKind.WORK, EventKind.LEVEL)

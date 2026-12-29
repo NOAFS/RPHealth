@@ -1,6 +1,6 @@
 # Documentación de Andanza
 
-Describe la versión 0.19.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.20.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -37,6 +37,7 @@ Todas son de diciembre de 2026.
 | 0.18.0 | [20](https://github.com/NOAFS/healthConnect-game/pull/20) | Música y efectos, explorador de carpetas para la copia, etiquetas en los dos idiomas y edificios con andamios |
 | 0.18.1 | [20](https://github.com/NOAFS/healthConnect-game/pull/20) | Meditación de otras apps, con un permiso opcional |
 | 0.19.0 | [21](https://github.com/NOAFS/healthConnect-game/pull/21) | El poblado es un valle, cada edificio tiene su ficha y admite encargos |
+| 0.20.0 | [22](https://github.com/NOAFS/healthConnect-game/pull/22) | Libros a mano, sección de lectura en Ajustes y widgets |
 
 ## Mantenerla al día
 

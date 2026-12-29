@@ -45,7 +45,7 @@ Cuentan hasta **45 minutos al día**, y cada 10 minutos dan 40 puntos de Intelig
 
 ## Leer
 
-Cada vez que completas algo con una etiqueta de lectura son 10 páginas, y también se cambia en *Poblado*. Cada 300 páginas valen por un [libro](Guia-Libros.md), si no tienes conectado Hardcover.
+Cada vez que completas algo con una etiqueta de lectura son 10 páginas, y también se cambia en *Poblado*. Cada 300 páginas valen por un [libro](Guia-Libros.md), si no tienes conectado Hardcover ni apuntas tus libros a mano.
 
 ## Los demás oficios
 

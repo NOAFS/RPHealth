@@ -62,6 +62,7 @@ import io.github.noafs.andanza.core.Spell
 import io.github.noafs.andanza.core.SpellEffect
 import io.github.noafs.andanza.core.Stat
 import io.github.noafs.andanza.data.Save
+import io.github.noafs.andanza.reading.ReadingState
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -86,7 +87,12 @@ fun GameApp(model: GameViewModel) {
                 current == null -> Box(Modifier.fillMaxSize())
                 chosen == null -> ChooseLanguage(model::speak)
                 current.game == null -> ChooseHero(model) { id, name -> tab = Tab.CAMINO; settings = false; model.start(id, name) }
-                else -> Game(model, current, current.game, tab, settings) { t, open -> tab = t; settings = open }
+                else -> {
+                    val reading by model.reading.collectAsStateWithLifecycle()
+                    // Quien no usa la lectura no ve una pestaña vacía.
+                    val tabs = if (reading is ReadingState.Connected || model.engine.hasReading(current.game)) Tab.entries else Tab.entries - Tab.LIBROS
+                    Game(model, current, current.game, tabs, if (tab in tabs) tab else Tab.CAMINO, settings) { t, open -> tab = t; settings = open }
+                }
             }
         }
     }
@@ -126,7 +132,7 @@ private fun ChooseLanguage(pick: (Language) -> Unit) {
 }
 
 @Composable
-private fun Game(model: GameViewModel, save: Save, state: GameState, tab: Tab, settings: Boolean, go: (Tab, Boolean) -> Unit) {
+private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<Tab>, tab: Tab, settings: Boolean, go: (Tab, Boolean) -> Unit) {
     Music(model, state, tab.takeUnless { settings })
     // El edificio cuya ficha está abierta.
     var building by rememberSaveable(tab, settings) { mutableStateOf<String?>(null) }
@@ -135,7 +141,7 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tab: Tab, s
     Scaffold(
         bottomBar = {
             Row(Modifier.fillMaxWidth().background(Palette.card).drawBehind { drawRect(Palette.line, size = Size(size.width, 2.dp.toPx())) }.navigationBarsPadding()) {
-                Tab.entries.forEach { t ->
+                tabs.forEach { t ->
                     val selected = t == tab && !settings
                     NavItem(t.label, t.icon, selected) { go(t, false) }
                 }

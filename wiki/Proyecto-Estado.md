@@ -2,7 +2,7 @@
 
 # Estado
 
-**Versión 0.19.0, en desarrollo.** Se puede jugar de principio a fin, pero no está publicada. Puede cambiar.
+**Versión 0.20.0, en desarrollo.** Se puede jugar de principio a fin, pero no está publicada. Puede cambiar.
 
 ## Ya funciona
 
@@ -11,6 +11,7 @@
 - El poblado, con 16 edificios y 13 profesiones
 - Health Connect, Hardcover, Nextcloud y WebDAV
 - La conexión con Urdimbre, por este lado. La parte de Urdimbre está en camino
+- Cuatro widgets para la pantalla de inicio
 - Español e inglés, cinco temas
 
 ## Antes de la primera publicación

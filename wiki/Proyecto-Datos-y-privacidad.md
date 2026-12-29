@@ -6,7 +6,7 @@ Sin conectar nada, el juego solo lee Health Connect y nunca usa internet. Esta p
 
 ## Health Connect
 
-Tres permisos y uno opcional, todos solo de lectura. El juego funciona aunque falte alguno.
+Tres permisos y dos opcionales, todos solo de lectura. El juego funciona aunque falte alguno.
 
 | Permiso | Qué se lee | Qué hace |
 | --- | --- | --- |
@@ -14,8 +14,9 @@ Tres permisos y uno opcional, todos solo de lectura. El juego funciona aunque fa
 | Ejercicio | Tipo y duración | Fuerza, Agilidad e Inteligencia |
 | Sueño | Duración | La vida del héroe ese día |
 | Meditación, opcional | Duración | Inteligencia |
+| Leer en segundo plano, opcional | Lo mismo, con el juego cerrado | Tener al día los [widgets](Guia-Widgets.md) |
 
-Los totales diarios se borran a los 35 días, más o menos. No se escribe nada en Health Connect.
+Los totales diarios se borran a las diez semanas, más o menos. No se escribe nada en Health Connect.
 
 ## Conexiones opcionales
 
@@ -31,7 +32,7 @@ Los totales diarios se borran a los 35 días, más o menos. No se escribe nada e
 
 ## Las copias van cifradas
 
-Una copia lleva la partida entera, los totales diarios de salud del último mes y los títulos de tus libros. Se cifra en el teléfono con una contraseña que no se guarda en ningún sitio, así que ni tu servidor ni quien consiga el archivo pueden leerla. Nadie puede recuperar esa contraseña: apúntala.
+Una copia lleva la partida entera, los totales diarios de salud de las últimas diez semanas y los títulos de tus libros. Se cifra en el teléfono con una contraseña que no se guarda en ningún sitio, así que ni tu servidor ni quien consiga el archivo pueden leerla. Nadie puede recuperar esa contraseña: apúntala.
 
 Usa el formato abierto [age](https://age-encryption.org/v1), así que también se puede abrir sin el juego: [aquí se explica cómo](https://github.com/NOAFS/healthConnect-game/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego).
 

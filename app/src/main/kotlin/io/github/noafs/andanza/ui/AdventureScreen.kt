@@ -33,13 +33,11 @@ import io.github.noafs.andanza.core.Mission
 import io.github.noafs.andanza.data.Absence
 import io.github.noafs.andanza.data.HealthStatus
 import io.github.noafs.andanza.data.Save
-import java.text.NumberFormat
-import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-fun number(v: Number): String = NumberFormat.getIntegerInstance(tr("es-ES", "en-US").let(Locale::forLanguageTag)).format(floor(v.toDouble()))
+fun number(v: Number): String = language.number(v)
 
 @Composable
 fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier, openChronicle: () -> Unit) {

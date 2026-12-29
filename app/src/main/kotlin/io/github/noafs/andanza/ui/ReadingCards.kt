@@ -19,12 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,8 @@ import io.github.noafs.andanza.reading.Hardcover
 import io.github.noafs.andanza.reading.ReadingProblem
 import io.github.noafs.andanza.reading.ReadingState
 import io.github.noafs.andanza.tr
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 /** Los libros: lo que se está leyendo, los terminados y lo que se saca de ellos. */
@@ -44,11 +48,11 @@ import kotlin.math.roundToInt
 fun BooksScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
     val state by model.reading.collectAsStateWithLifecycle()
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (state is ReadingState.Connected) NowReadingCard(model, s) else if (s.library.loose > 0) LooseCard(model, s)
+        if (s.library.byHand) HandCard(model, s)
+        if (state is ReadingState.Connected) NowReadingCard(model, s) else if (!s.library.byHand && model.engine.readsWithTags(s)) LooseCard(model, s)
         TechniquesCard(model, s)
         SpellsCard(model, s)
         FinishedCard(model, s)
-        ReadingCard(model)
     }
 }
 
@@ -75,6 +79,37 @@ private fun NowReadingCard(model: GameViewModel, s: GameState) {
     }
 }
 
+/** Los campos van en la propia ficha y salen al pedirlos. */
+@Composable
+private fun HandCard(model: GameViewModel, s: GameState) {
+    var writing by rememberSaveable { mutableStateOf(false) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var pages by rememberSaveable { mutableStateOf("") }
+    val next = model.engine.nextByHand(s, model.now())
+    Card(tr("Tus libros", "Your books")) {
+        if (next != null) {
+            val days = ChronoUnit.DAYS.between(LocalDate.parse(model.today()), next)
+            Body(if (days == 1L) tr("Podrás apuntar el próximo mañana.", "You can log the next one tomorrow.") else tr("Podrás apuntar el próximo dentro de $days días.", "You can log the next one in $days days."))
+        } else if (writing) {
+            val isRepeated = title.isNotBlank() && model.engine.hasBook(s, title)
+            OutlinedTextField(title, { title = it.take(MAX_TITLE) }, Modifier.fillMaxWidth(), label = { Text(tr("Título", "Title")) }, singleLine = true, shape = pixelCorners, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+            OutlinedTextField(pages, { pages = it.filter(Char::isDigit).take(4) }, Modifier.fillMaxWidth(), label = { Text(tr("Páginas", "Pages")) }, singleLine = true, shape = pixelCorners, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            if (isRepeated) Text(tr("Ese libro ya lo tiene.", "They already have that book."), style = MaterialTheme.typography.bodyMedium, color = Palette.clay)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MainButton(tr("Apuntarlo", "Log it"), enabled = title.isNotBlank() && (pages.toIntOrNull() ?: 0) > 0 && !isRepeated) {
+                    val (name, size) = title to pages.toInt()
+                    model.manage { addBook(it, name, size, model.now()) }
+                    writing = false; title = ""; pages = ""
+                }
+                TextButton(onClick = tapped { writing = false }) { Text(tr("Cancelar", "Cancel")) }
+            }
+        } else MainButton(tr("He terminado un libro", "I finished a book")) { writing = true }
+        Muted(nextBook(model, s))
+    }
+}
+
+private const val MAX_TITLE = 120
+
 /** Lectura apuntada solo con etiquetas de tareas. */
 @Composable
 private fun LooseCard(model: GameViewModel, s: GameState) {
@@ -96,6 +131,8 @@ private fun FinishedCard(model: GameViewModel, s: GameState) {
     val mine = content.hero(s.heroId).id
     Card(tr("Libros terminados", "Finished books")) {
         Muted(tr("Cada uno enseña un hechizo o una técnica de clase, y hace más fácil identificar objetos para siempre.", "Each one teaches a spell or a class technique, and makes identifying items easier for good."))
+        // El que se está a punto de borrar.
+        var leaving by remember { mutableStateOf<String?>(null) }
         books.reversed().forEach { b ->
             val title = b.title.ifEmpty { tr("Libro sin título", "Untitled book") }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -106,6 +143,13 @@ private fun FinishedCard(model: GameViewModel, s: GameState) {
                     b.technique?.takeIf { it != mine }?.let { Choice(tr("Técnica de ${className(it)}", "${className(it)} technique"), true) { } }
                     Choice(tr("Técnica de ${className(mine)}", "${className(mine)} technique"), b.technique == mine, Modifier.semantics { contentDescription = tr("Técnica de $title", "Technique from $title") }) { model.manage { studyBook(it, b.bookId, technique = true) } }
                 }
+                if (b.byHand && leaving == b.bookId) {
+                    Muted(tr("Se irá también lo que enseñó.", "What it taught will go too."))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SideButton(tr("Borrar", "Delete"), Modifier.semantics { contentDescription = tr("Borrar $title", "Delete $title") }) { model.manage { removeBook(it, b.bookId) } }
+                        TextButton(onClick = tapped { leaving = null }) { Text(tr("Cancelar", "Cancel")) }
+                    }
+                } else if (b.byHand) LinkButton(tr("Me equivoqué, borrarlo", "My mistake, delete it")) { leaving = b.bookId }
             }
         }
     }
@@ -166,18 +210,41 @@ fun spellText(s: Spell): String {
     }
 }
 
+/** Las tres maneras de que el héroe aprenda de los libros. Todas están apagadas hasta que la persona quiera. */
 @Composable
-fun ReadingCard(model: GameViewModel) {
+fun ReadingCard(model: GameViewModel, s: GameState) {
     val state by model.reading.collectAsStateWithLifecycle()
+    Card(tr("Lectura", "Reading")) {
+        Body(tr("Cada libro que termines enseña un hechizo o una técnica, y ayuda a identificar objetos. Elige de dónde salen. Con alguna de estas tres vías aparece la pestaña Libros.", "Every book you finish teaches a spell or a technique, and helps to identify items. Choose where they come from. Any of these three ways brings up the Books tab."))
+        Way(tr("Con Hardcover", "With Hardcover"))
+        HardcoverPart(model, state)
+        Way(tr("Con tus tareas", "With your tasks"))
+        if (model.engine.readsWithTags(s)) Body(tr("Activada. Lo que marcas en Urdimbre con una etiqueta de lectura cuenta como páginas.", "On. What you tick in Urdimbre with a reading tag counts as pages."))
+        else Muted(tr("En Urdimbre, comparte una etiqueta como «Leer» y aquí contará como páginas. Urdimbre se conecta en Poblado.", "In Urdimbre, share a tag such as “Read” and it will count as pages here. Urdimbre is connected in Village."))
+        Way(tr("A mano", "By hand"))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val text = tr("Apuntar yo mis libros", "Log my books myself")
+            Body(text, Modifier.weight(1f))
+            Toggle(s.library.byHand, onChange = { on -> model.manage { it.copy(library = it.library.copy(byHand = on)) } }, Modifier.semantics { contentDescription = text })
+        }
+        val days = model.engine.content.rules.daysPerHandBook
+        Muted(tr("En Libros saldrá un botón para apuntar cada libro que termines, uno cada $days días como mucho. Si te equivocas, se puede borrar.", "Books will have a button to log each book you finish, one every $days days at most. If you make a mistake, you can delete it."))
+    }
+}
+
+@Composable
+private fun Way(name: String) = Text(name, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun HardcoverPart(model: GameViewModel, state: ReadingState) {
     val context = LocalContext.current
     fun open(page: String) = try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page))) } catch (_: ActivityNotFoundException) { }
-    when (val now = state) {
-        is ReadingState.Off -> Card(tr("Que aprenda de lo que lees", "Learn from what you read")) {
+    when (state) {
+        is ReadingState.Off -> {
             var typing by remember { mutableStateOf(!model.canSignInToHardcover) }
             var key by remember { mutableStateOf("") }
-            now.problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
-            Body(tr("Cada libro que termines enseña un hechizo o una técnica, y ayuda a identificar objetos. El progreso se lee de tu cuenta de Hardcover.", "Every book you finish teaches a spell or a technique, and helps to identify items. Progress is read from your Hardcover account."))
-            Muted(tr("El juego se lo pregunta a Hardcover por internet y no le envía nada de tu salud ni de tu partida.", "The game asks Hardcover over the internet and sends it nothing about your health or your game."))
+            state.problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
+            Muted(tr("El juego le pregunta a tu cuenta de Hardcover, por internet, por dónde vas. No le envía nada de tu salud ni de tu partida.", "The game asks your Hardcover account, over the internet, how far you are. It sends it nothing about your health or your game."))
             if (model.canSignInToHardcover) MainButton(tr("Conectar con Hardcover", "Connect to Hardcover"), onClick = model::connectHardcover)
             if (typing) {
                 OutlinedTextField(
@@ -189,14 +256,14 @@ fun ReadingCard(model: GameViewModel) {
                 Muted(tr("Al crearla, marca «read:me:content» y «read:library».", "When creating it, tick “read:me:content” and “read:library”."))
             } else LinkButton(tr("Tengo una clave personal", "I have a personal key")) { typing = true }
         }
-        is ReadingState.Waiting -> Card(tr("Acepta en Hardcover", "Accept on Hardcover")) {
+        is ReadingState.Waiting -> {
             Body(tr("Comprueba que la web enseña este código y acéptalo:", "Check that the website shows this code and accept it:"))
-            Text(now.code, style = MaterialTheme.typography.displaySmall, color = Palette.ochre)
-            MainButton(tr("Abrir Hardcover", "Open Hardcover")) { open(now.page) }
+            Text(state.code, style = MaterialTheme.typography.displaySmall, color = Palette.ochre)
+            MainButton(tr("Abrir Hardcover", "Open Hardcover")) { open(state.page) }
             LinkButton(tr("Cancelar", "Cancel"), model::cancelHardcover)
         }
-        is ReadingState.Connected -> Card("Hardcover") {
-            now.problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
+        is ReadingState.Connected -> {
+            state.problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
             Body(tr("Conectado con Hardcover. Cuentan los libros que termines y las páginas que apuntes allí desde que conectaste.", "Connected to Hardcover. Books you finish and pages you log there since you connected count."))
             LinkButton(tr("Desconectar", "Disconnect"), model::disconnectHardcover)
         }

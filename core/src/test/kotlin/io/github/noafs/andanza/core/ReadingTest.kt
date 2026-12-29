@@ -3,6 +3,7 @@ package io.github.noafs.andanza.core
 import java.time.LocalDate
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -13,6 +14,8 @@ class ReadingTest {
     private fun game(hero: String = "tinta") = engine.newGame(hero, at(0), seed = 7)
     private fun book(read: Double, id: String = "1", started: Long? = -30, finished: Long? = null, pages: Int = 400) =
         BookRead(id, "libro$id", "Título $id", pages, read, started?.let { day0.plusDays(it).toString() }, finished?.let { day0.plusDays(it).toString() })
+
+    private fun taught(spell: String) = engine.content.spells.first { it.id == spell }.let { BookSpell(spell, spell, day0.toString(), it.effect, it.value, spell) }
 
     private fun GameState.read(day: Long, vararg books: BookRead) = engine.creditReading(engine.advance(this, at(day)), books.toList(), at(day))
 
@@ -65,7 +68,7 @@ class ReadingTest {
     @Test
     fun `cuando no quedan hechizos comunes el libro da uno propio`() {
         val all = engine.content.spells.map { it.id }
-        val s = game().let { it.copy(library = it.library.copy(learned = all)) }.read(0).read(1, book(400.0, started = 1, finished = 1))
+        val s = game().let { it.copy(library = it.library.copy(books = all.map(::taught))) }.read(0).read(1, book(400.0, started = 1, finished = 1))
         assertEquals("sin hechizos comunes, prefiere una técnica", listOf("tinta-1"), engine.spells.techniques(s).map { it.id })
         assertEquals("Eco de «Título 1»", engine.spells.known(engine.studyBook(s, "libro1", technique = false)).last().name)
         assertEquals(null, engine.spells.next(s))
@@ -90,13 +93,13 @@ class ReadingTest {
 
     @Test
     fun `los hechizos elegidos van primero y no pasan del limite`() {
-        var s = game().let { it.copy(library = it.library.copy(learned = listOf("ascua", "aliento"))) }
+        var s = game().let { it.copy(library = it.library.copy(books = listOf(taught("ascua"), taught("aliento")))) }
         assertEquals(2, engine.spells.active(s).map { it.effect }.toSet().size)
         for (spell in engine.spells.known(s)) s = engine.toggleSpell(s, spell.id)
         assertEquals(listOf("ascua", "aliento"), engine.spells.active(s).map { it.id })
-        s = s.copy(library = s.library.copy(learned = s.library.learned + "savia"))
+        s = s.copy(library = s.library.copy(books = s.library.books + taught("savia")))
         assertEquals("con tres libros cabe otro", 3, engine.spells.slots(s))
-        s = s.copy(library = s.library.copy(learned = s.library.learned - "savia"))
+        s = s.copy(library = s.library.copy(books = s.library.books - taught("savia")))
         s = engine.toggleSpell(s, "ascua")
         assertEquals("aliento", engine.spells.active(s).first().id)
         assertEquals(2, engine.spells.active(s).size)
@@ -136,5 +139,58 @@ class ReadingTest {
         assertEquals(1, s.library.books.size)
         val back = s.read(20, book(50.0, "9", started = 10))
         assertEquals(s.library.pages, back.library.pages, 0.0)
+    }
+
+    private fun GameState.byHand() = copy(library = library.copy(byHand = true))
+
+    @Test
+    fun `un libro apuntado a mano ensena como los demas`() {
+        val s = game().byHand()
+        val one = engine.addBook(s, " Dune ", 700, at(0))
+        assertEquals(listOf("ascua"), engine.spells.known(one).map { it.id })
+        assertTrue(one.chronicle.any { it.kind == EventKind.SPELL && "De «Dune»" in it.text })
+        assertTrue(EventKind.SPELL in one.days.getValue(day0.toString()).marks)
+        assertEquals("sin activarlo no se puede", game(), engine.addBook(game(), "Dune", 700, at(0)))
+    }
+
+    @Test
+    fun `a mano se apunta un libro cada tres dias`() {
+        val one = engine.addBook(game().byHand(), "Uno", 100, at(0))
+        assertEquals(day0.plusDays(3), engine.nextByHand(one, at(2)))
+        assertEquals(1, engine.addBook(one, "Dos", 100, at(2)).library.books.size)
+        assertEquals(2, engine.addBook(one, "Dos", 100, at(3)).library.books.size)
+        assertEquals("el mismo no vale dos veces", 1, engine.addBook(one, "¡UNO!", 100, at(3)).library.books.size)
+    }
+
+    @Test
+    fun `borrar un libro a mano se lleva lo que enseno`() {
+        val s = game().byHand()
+        val one = engine.addBook(s, "Uno", 100, at(0)).let { engine.toggleSpell(it, "ascua") }
+        val gone = engine.removeBook(one, one.library.books.single().bookId)
+        assertEquals(s.library, gone.library)
+        assertEquals("y se puede apuntar el bueno", 1, engine.addBook(gone, "Dos", 100, at(0)).library.books.size)
+        val real = game().read(0).read(2, book(200.0, started = 1, finished = 2))
+        assertEquals("los de Hardcover no se borran", real.library, engine.removeBook(real, real.library.books.single().bookId).library)
+    }
+
+    @Test
+    fun `el mismo libro por Hardcover y a mano cuenta una vez`() {
+        val s = engine.addBook(game().byHand().read(0), "titulo 1", 400, at(0)).read(2, book(400.0, started = 1, finished = 2))
+        assertEquals(1, s.library.books.size)
+        val other = game().byHand().read(0).read(2, book(400.0, started = 1, finished = 2))
+        assertEquals(1, engine.addBook(other, "Título 1", 400, at(2)).library.books.size)
+    }
+
+    @Test
+    fun `hay lectura solo con alguna via o con libros`() {
+        assertFalse(engine.hasReading(game()))
+        assertTrue(engine.hasReading(game().byHand()))
+        assertTrue(engine.hasReading(game().read(0)))
+        val book = engine.addBook(game().byHand(), "Uno", 100, at(0))
+        assertTrue("los libros se quedan", engine.hasReading(book.copy(library = book.library.copy(byHand = false))))
+        val tasks = engine.connectTasks(game(), Urdimbre.defaultRules, at(0))
+        fun tagged(name: String) = engine.creditTasks(tasks, listOf(DayTasks(day0.toString(), emptyList(), tags = listOf(TaskTag("t", name, 1, 0)))), at(0))
+        assertTrue(engine.hasReading(tagged("Leer")))
+        assertFalse(engine.hasReading(tagged("Correr")))
     }
 }

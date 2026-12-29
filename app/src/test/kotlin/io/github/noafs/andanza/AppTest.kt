@@ -126,7 +126,8 @@ class AppTest {
         shot("6-heroe-abajo")
 
         model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "picaro")), appraisal = Appraisal(100.0, 20.0)) }
-        rule.waitUntil(5_000) { model.save.value!!.game!!.unknown.size == 2 }
+        // La partida cambia un momento antes que la pantalla.
+        rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription("Arriesgarse con Botas extrañas de cuero")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performScrollTo()
         shot("5b-extranos")
         rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performClick()
@@ -152,7 +153,28 @@ class AppTest {
         rule.onNodeWithText("Guardar").performScrollTo().performClick()
         waitText("Koldo, nivel")
 
-        rule.onNodeWithText("Libros").performClick()
+        rule.onNode(hasText("Libros") and isSelectable()).assertDoesNotExist()
+        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Apuntar yo mis libros").performScrollTo().performClick()
+        shot("6a-ajustes-lectura")
+        rule.onNodeWithText("Ocultar las cifras").performScrollTo()
+        shot("6a-ajustes-widgets")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Libros") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasText("Libros") and isSelectable()).performClick()
+        rule.onNodeWithText("He terminado un libro").performClick()
+        rule.onNodeWithText("Apuntarlo").assertIsNotEnabled()
+        rule.onNodeWithText("Título").performTextInput("Dune")
+        rule.onNodeWithText("Páginas").performTextInput("700")
+        shot("6a-a-mano")
+        rule.onNodeWithText("Apuntarlo").performClick()
+        waitText("dentro de 3 días")
+        rule.onNodeWithText("Me equivoqué, borrarlo").performScrollTo().performClick()
+        shot("6a-borrar")
+        rule.onNodeWithContentDescription("Borrar Dune").performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.library.books.isEmpty() }
+        waitText("He terminado un libro")
+
+        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
         fakeHardcover.read = 100
         rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
         shot("6a-lectura")
@@ -160,8 +182,10 @@ class AppTest {
         waitText("Conectado con Hardcover")
         rule.waitUntil(5_000) { model.save.value!!.game!!.library.since != null }
         assertEquals(0.0, model.save.value!!.game!!.library.pages, 0.0)
+        waitText("Desconectar")
+        rule.onNode(hasText("Libros") and isSelectable()).performClick()
         val today = model.today()
-        model.manage { it.copy(library = it.library.copy(learned = listOf("ascua", "centella"), books = listOf(BookSpell("5", "El nombre del viento", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Libro de prueba", today, SpellEffect.WEAKEN, 0.1)))) }
+        model.manage { it.copy(library = it.library.copy(books = listOf(BookSpell("8", "Uno", today, SpellEffect.BOLT, 0.35, "ascua"), BookSpell("9", "Dos", today, SpellEffect.BOLT, 0.55, "centella"), BookSpell("5", "El nombre del viento", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Libro de prueba", today, SpellEffect.WEAKEN, 0.1)))) }
         waitText("Eco de «Libro de prueba»")
         rule.onNodeWithContentDescription("Técnica de Libro de prueba").performScrollTo().performClick()
         waitText("Técnicas de Pícaro")
@@ -172,7 +196,6 @@ class AppTest {
         shot("6a-libros")
         rule.onNodeWithContentDescription("Fijar Centella").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.library.chosen == listOf("centella") }
-        rule.onNodeWithText("Desconectar").performScrollTo()
         shot("6a-hechizos")
 
         rule.onNodeWithText("Talentos").performClick()
@@ -415,7 +438,7 @@ class AppTest {
             s.copy(
                 heroId = "osario", region = "umbrio", raised = setOf("linde/0", "linde/jefe"),
                 unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM)), gear = s.gear + (Slot.AMULETO to Item(Slot.AMULETO, 2, 20, aura = Aura.CURSED)),
-                library = s.library.copy(learned = listOf("ascua"), loose = 40.0, books = listOf(BookSpell("5", "Another book", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Test book", today, SpellEffect.WEAKEN, 0.1))), crafts = mapOf("musica" to 9.0),
+                library = s.library.copy(loose = 40.0, books = listOf(BookSpell("5", "Another book", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Test book", today, SpellEffect.WEAKEN, 0.1))), crafts = mapOf("musica" to 9.0),
             )
         }
         model.setSampleMode(true)

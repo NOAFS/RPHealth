@@ -2,7 +2,7 @@
 
 # Status
 
-**Version 0.19.0, in development.** The game can be played from start to finish, but it hasn't been released. Expect changes.
+**Version 0.20.0, in development.** The game can be played from start to finish, but it hasn't been released. Expect changes.
 
 ## Working
 
@@ -11,6 +11,7 @@
 - The village, with 16 buildings and 13 professions
 - Health Connect, Hardcover, Nextcloud and WebDAV
 - The connection with Urdimbre, on this side. Urdimbre's side is still on its way
+- Four home screen widgets
 - Spanish and English, five themes
 
 ## Before the first release

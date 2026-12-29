@@ -369,6 +369,8 @@ data class Rules(
     val curseSticksPerBook: Double,
     /** Páginas que hacen un libro si solo se cuentan por etiquetas, sin saber de qué libro son. */
     val looseBookPages: Double,
+    /** Cada cuántos días se puede apuntar un libro a mano. */
+    val daysPerHandBook: Int,
     val booksPerSpellSlot: Int,
     /** Energía que da cada provisión, y cuántas caben sin huerto y por cada nivel del huerto. */
     val provisionEnergy: Double,

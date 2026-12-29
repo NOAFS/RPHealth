@@ -11,7 +11,12 @@ enum class Theme(val code: String, private val es: String, private val en: Strin
 }
 
 /** Cómo se ve el juego en este teléfono. No va con la partida. */
-data class Look(val theme: Theme = Theme.DARK, val animations: Boolean = true)
+data class Look(
+    val theme: Theme = Theme.DARK,
+    val animations: Boolean = true,
+    /** Los widgets no enseñan cifras: la pantalla de inicio la ve cualquiera. */
+    val quietWidgets: Boolean = false,
+)
 
 /** Se cambia con [AndanzaApp.show]. */
 val chosenLook = MutableStateFlow(Look())
