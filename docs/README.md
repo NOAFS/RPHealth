@@ -40,7 +40,7 @@ Todas son de diciembre de 2026.
 | 0.20.0 | [22](https://github.com/NOAFS/healthConnect-game/pull/22) | Libros a mano, sección de lectura en Ajustes y widgets |
 | 0.20.1 | [22](https://github.com/NOAFS/healthConnect-game/pull/22) | Widget «El día» y esquinas que encajan con las de Android |
 | 0.20.2 | [22](https://github.com/NOAFS/healthConnect-game/pull/22) | Icono nuevo: el camino a la montaña |
-| 0.21.0 | PRNUM | Retos del día a la medida de cada uno, en varias cantidades |
+| 0.21.0 | [23](https://github.com/NOAFS/healthConnect-game/pull/23) | Retos del día a la medida de cada uno, en varias cantidades |
 
 ## Mantenerla al día
 
