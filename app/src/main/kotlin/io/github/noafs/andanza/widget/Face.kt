@@ -39,12 +39,14 @@ import io.github.noafs.andanza.ui.heroTints
 import io.github.noafs.andanza.ui.sprite
 import java.time.LocalDate
 import java.util.Date
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /** Lo que enseñan los widgets, dibujado entero con los píxeles y las letras del juego. Las medidas van en dp. */
-class Face(private val context: Context, private val engine: Engine, private val s: GameState?, private val now: Long, private val inks: Inks, private val isQuiet: Boolean) {
+class Face(private val context: Context, private val engine: Engine, private val s: GameState?, private val now: Long, private val inks: Inks, private val isQuiet: Boolean, private val radius: Float) {
     private val glances = Glances(engine)
     private val today: LocalDate = engine.dateOf(now)
     private val arcade = ResourcesCompat.getFont(context, R.font.press_start_2p) ?: Typeface.MONOSPACE
@@ -73,6 +75,7 @@ class Face(private val context: Context, private val engine: Engine, private val
             WidgetKind.TODAY -> habits() + suggestion(s).shown()
             WidgetKind.PRAISE -> praise(s).shown()
             WidgetKind.BIG -> "${hero()} ${habits()}${praise(s).shown()}"
+            WidgetKind.DAY -> "${hero()} ${habits()}${suggestion(s).shown()}"
         }
     }
 
@@ -85,7 +88,9 @@ class Face(private val context: Context, private val engine: Engine, private val
 
     private fun Pen.face(kind: WidgetKind, width: Float, height: Float) {
         frame(width, height)
-        val box = Box(PAD, PAD, width - 2 * PAD, height - 2 * PAD)
+        // Con esquinas muy curvas, lo de dentro se aparta un poco de ellas.
+        val pad = PAD + max(0f, radius - 16) / 3
+        val box = Box(pad, pad, width - 2 * pad, height - 2 * pad)
         if (s == null) return phrase(Line(START, START, Drawing.ROAD), box)
         when (kind) {
             WidgetKind.HERO -> hero(s, box)
@@ -101,6 +106,14 @@ class Face(private val context: Context, private val engine: Engine, private val
                 portrait(s, box.top(top))
                 habits(s, box.below(top + GAP).top(icons))
                 phrase(praise(s), box.below(top + icons + 2 * GAP))
+            }
+            WidgetKind.DAY -> {
+                val icons = min(40f, box.h * 0.19f)
+                val words = min(56f, box.h * 0.25f)
+                val top = box.h - icons - words - 2 * GAP
+                hero(s, box.top(top))
+                habits(s, box.below(top + GAP).top(icons))
+                phrase(suggestion(s), box.below(top + icons + 2 * GAP), withDrawing = false)
             }
         }
         if (kind != WidgetKind.PRAISE && !isOld && now - s.lastTick > STALE_MILLIS) stamp(s.lastTick, box)
@@ -179,14 +192,15 @@ class Face(private val context: Context, private val engine: Engine, private val
         val habits = glances.habits(s, today)
         val each = min(box.w / habits.size, box.h * 1.5f)
         habits.forEachIndexed { i, h ->
-            val w = min(box.h, each - 4)
+            val side = min(box.h, each - 4)
             val x = box.x + i * each
+            val y = box.y + (box.h - side) / 2
             val isDone = h.done >= 1
-            rect(if (isDone) inks.moss else inks.line, x, box.y, w, box.h)
-            if (!isDone) rect(inks.cardHigh, x + 1.5f, box.y + 1.5f, w - 3, box.h - 3)
+            rect(if (isDone) inks.moss else inks.line, x, y, side, side)
+            if (!isDone) rect(inks.cardHigh, x + 1.5f, y + 1.5f, side - 3, side - 3)
             val color = if (isDone) inks.onAccent else if (h.done > 0) inks.ochre else inks.muted
-            image(glanceIcons.getValue(drawing(h.metric)), Tint(color, color, color), Box(x + 5, box.y + 4, w - 10, box.h - 11))
-            if (!isDone && h.done > 0) rect(inks.ochre, x + 4, box.y + box.h - 5.5f, max(2f, (w - 8) * h.done.toFloat()), 2.5f)
+            image(glanceIcons.getValue(drawing(h.metric)), Tint(color, color, color), Box(x + 5, y + 4, side - 10, side - 11))
+            if (!isDone && h.done > 0) rect(inks.ochre, x + 4, y + side - 5.5f, max(2f, (side - 8) * h.done.toFloat()), 2.5f)
         }
     }
 
@@ -225,18 +239,25 @@ class Face(private val context: Context, private val engine: Engine, private val
             scope.drawRect(color, Offset(left, top), Size(max(1f, floor((x + w) * scale) - left), max(1f, floor((y + h) * scale) - top)))
         }
 
-        /** El marco de las tarjetas del juego, con las esquinas en escalera. */
+        /** El marco de las tarjetas del juego. La escalera de las esquinas va por dentro de la curva con la que recorta Android. */
         fun frame(w: Float, h: Float) {
             val step = 3f
-            fun stairs(color: Color, inset: Float) {
-                val (x, y) = inset to inset
-                val (ww, hh) = w - 2 * inset to h - 2 * inset
-                rect(color, x + 2 * step, y, ww - 4 * step, hh)
-                rect(color, x + step, y + step, ww - 2 * step, hh - 2 * step)
-                rect(color, x, y + 2 * step, ww, hh - 4 * step)
+            val rows = ceil(radius / step).toInt()
+            // Lo que se mete cada peldaño, de arriba abajo.
+            fun inset(row: Int): Float = if (row >= rows) 0f else (radius - row * step).let { up -> ceil((radius - sqrt(max(0f, radius * radius - up * up))) / step) * step }
+            fun fill(color: Color, edge: Float) {
+                for (row in 0..rows) {
+                    // Por dentro, el borde sigue también el peldaño de arriba.
+                    val x = if (edge == 0f) inset(row) else max(inset(row) + edge, if (row == 0) w else inset(row - 1))
+                    val y = max(edge, row * step)
+                    val tall = if (row == rows) h - 2 * y else (row + 1) * step - y
+                    if (x >= w / 2) continue
+                    rect(color, x, y, w - 2 * x, tall)
+                    if (row < rows) rect(color, x, h - y - tall, w - 2 * x, tall)
+                }
             }
-            stairs(inks.line, 0f)
-            stairs(inks.card, 2f)
+            fill(inks.line, 0f)
+            fill(inks.card, 2f)
         }
 
         /** En el centro y tan grande como quepa. Los dibujos con sus propios colores van en grises en tinta electrónica. */

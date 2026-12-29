@@ -10,4 +10,6 @@
     <string name="widget_praise_text">A good word about what you have done</string>
     <string name="widget_big">The big one</string>
     <string name="widget_big_text">The hero, your habits and a good word</string>
+    <string name="widget_day">The day</string>
+    <string name="widget_day_text">The hero, your last days and what is left today</string>
 </resources>

@@ -36,4 +36,4 @@ Andanza es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea ca
 10. [Widgets](Guia-Widgets.md): el juego en tu pantalla de inicio
 11. [Preguntas](Guia-Preguntas.md)
 
-Los números son los de la versión 0.20.0. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.
+Los números son los de la versión 0.20.1. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.

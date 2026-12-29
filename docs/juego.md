@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.20.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.20.1 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -117,7 +117,7 @@ Cada libro terminado enseña un hechizo o una técnica, a elegir, y ayuda a iden
 
 ## Widgets
 
-Cuatro, para la pantalla de inicio. Cada uno responde a una pregunta y enseña una sola frase a la vez.
+Cinco, para la pantalla de inicio. Cada uno enseña una sola frase a la vez.
 
 | Widget | Qué enseña |
 | --- | --- |
@@ -125,6 +125,7 @@ Cuatro, para la pantalla de inicio. Cada uno responde a una pregunta y enseña u
 | Hoy puedes | Los hábitos de hoy en iconos, y una frase con el encargo más cercano. Si hace de 4 a 14 días que no se hace algo que antes sí, propone eso, salvo que falte menos de un 20 % para un encargo |
 | Bien hecho | Una frase que cambia cada 4 horas: si la última semana mejora a las de antes, o lo conseguido hoy. Si no hay nada de eso, lo que se lleva hecho desde el principio. Nunca dice que se ha ido a peor |
 | El grande | El héroe con lo de hoy, los iconos y la frase de «Bien hecho» |
+| El día | «El héroe» con sus barras y «Hoy puedes», en uno. Más alto, también las últimas 4 semanas |
 
 ## El poblado
 

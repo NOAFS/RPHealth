@@ -8,4 +8,6 @@
     <string name="widget_praise_text">Una frase buena sobre lo que has hecho</string>
     <string name="widget_big">El grande</string>
     <string name="widget_big_text">El héroe, tus hábitos y una frase buena</string>
+    <string name="widget_day">El día</string>
+    <string name="widget_day_text">El héroe, tus últimos días y lo que te falta hoy</string>
 </resources>

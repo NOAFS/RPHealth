@@ -1,0 +1,2 @@
+• New widget, “The day”: the hero with your last days, your habits and what is left today.
+• Widget corners now fit Android's own, and icons no longer stretch.

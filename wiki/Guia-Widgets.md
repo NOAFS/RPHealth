@@ -4,7 +4,7 @@
 
 El juego en la pantalla de inicio del teléfono. Al tocar un widget se abre.
 
-<img src="../docs/img/es/widgets.png" alt="Los cuatro widgets" width="420">
+<img src="../docs/img/es/widgets.png" alt="Los cinco widgets" width="420">
 
 | Widget | Qué enseña |
 | --- | --- |
@@ -12,6 +12,7 @@ El juego en la pantalla de inicio del teléfono. Al tocar un widget se abre.
 | **Hoy puedes** | Tus hábitos de hoy, y lo que tienes más cerca |
 | **Bien hecho** | Una frase buena sobre lo que has hecho |
 | **El grande** | El héroe, tus hábitos y la frase de «Bien hecho» |
+| **El día** | «El héroe» y «Hoy puedes» en uno: tus barras, tus hábitos y lo que te falta |
 
 ## Cómo se leen
 

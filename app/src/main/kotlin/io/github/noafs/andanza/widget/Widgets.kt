@@ -36,7 +36,10 @@ enum class WidgetKind(private val es: String, private val en: String, val provid
     PRAISE("Bien hecho", "Well done", PraiseWidget::class.java),
 
     /** Un poco de los tres. */
-    BIG("El grande", "The big one", BigWidget::class.java);
+    BIG("El grande", "The big one", BigWidget::class.java),
+
+    /** ¿Cómo va el héroe, y qué me falta hoy? */
+    DAY("El día", "The day", DayWidget::class.java);
 
     val label get() = tr(es, en)
 }
@@ -45,6 +48,7 @@ class HeroWidget : Widget(WidgetKind.HERO)
 class TodayWidget : Widget(WidgetKind.TODAY)
 class PraiseWidget : Widget(WidgetKind.PRAISE)
 class BigWidget : Widget(WidgetKind.BIG)
+class DayWidget : Widget(WidgetKind.DAY)
 
 /** Android lo despierta al ponerlo, más o menos cada hora y al cambiarlo de tamaño. */
 abstract class Widget(private val kind: WidgetKind) : AppWidgetProvider() {
@@ -99,7 +103,7 @@ private fun draw(app: AndanzaApp, manager: AppWidgetManager, kind: WidgetKind, i
     val look = chosenLook.value
     val isNight = app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val now = app.repository.now()
-    val face = Face(app, app.repository.engine, app.repository.save.value?.game, now, inksFor(look.theme, isNight), look.quietWidgets)
+    val face = Face(app, app.repository.engine, app.repository.save.value?.game, now, inksFor(look.theme, isNight), look.quietWidgets, radiusFor(app))
     val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     for (id in ids) {
         val sizes = sizesOf(manager.getAppWidgetOptions(id))
@@ -131,6 +135,13 @@ private fun sizesOf(options: Bundle): List<SizeF> {
     val lying = size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
     return listOf(upright, lying).filter { it.width > 0 && it.height > 0 }.distinct().ifEmpty { listOf(USUAL) }
 }
+
+/** Desde Android 12, la pantalla de inicio recorta las esquinas con esta curva, en dp. */
+private fun radiusFor(app: AndanzaApp): Float = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) SQUARE else
+    app.resources.run { getDimension(android.R.dimen.system_app_widget_background_radius) / displayMetrics.density }.coerceIn(SQUARE, 28f)
+
+/** Un par de peldaños, como las tarjetas del juego. */
+private const val SQUARE = 6f
 
 private val USUAL = SizeF(320f, 120f)
 

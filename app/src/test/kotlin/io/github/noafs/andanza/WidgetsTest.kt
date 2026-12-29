@@ -41,7 +41,7 @@ class WidgetsTest {
     private val app = ApplicationProvider.getApplicationContext<TestApp>()
     private val today = LocalDate.of(2027, 3, 20)
     private val now = today.atTime(19, 30).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    private val sizes = mapOf(WidgetKind.HERO to (340f to 110f), WidgetKind.TODAY to (340f to 110f), WidgetKind.PRAISE to (340f to 64f), WidgetKind.BIG to (340f to 200f))
+    private val sizes = mapOf(WidgetKind.HERO to (340f to 110f), WidgetKind.TODAY to (340f to 110f), WidgetKind.PRAISE to (340f to 64f), WidgetKind.BIG to (340f to 200f), WidgetKind.DAY to (340f to 200f))
 
     @After fun back() { chosenLanguage.value = null; chosenLook.value = Look() }
 
@@ -71,7 +71,7 @@ class WidgetsTest {
             val engine = Engine(Content.of(l))
             for (kind in WidgetKind.entries) {
                 val (w, h) = sizes.getValue(kind)
-                fun face(s: GameState?, theme: Theme = Theme.DARK, isQuiet: Boolean = false, at: Long = now) = Face(app, engine, s, at, inksFor(theme, true), isQuiet)
+                fun face(s: GameState?, theme: Theme = Theme.DARK, isQuiet: Boolean = false, radius: Float = 6f, at: Long = now) = Face(app, engine, s, at, inksFor(theme, true), isQuiet, radius)
                 val s = game(engine)
                 save("${kind.name.lowercase()}-${l.code}", face(s).draw(kind, w, h, 2f))
                 if (l == Language.ES) {
@@ -80,6 +80,7 @@ class WidgetsTest {
                     save("${kind.name.lowercase()}-tinta", face(s, Theme.EINK).draw(kind, w, h, 2f))
                     save("${kind.name.lowercase()}-sin-cifras", face(s, Theme.LIGHT, isQuiet = true).draw(kind, w, h, 2f))
                     save("${kind.name.lowercase()}-ayer", face(s, at = now + 86_400_000).draw(kind, w, h, 2f))
+                    save("${kind.name.lowercase()}-curva", face(s, Theme.LIGHT, radius = 24f).draw(kind, w, h, 2f))
                     save("${kind.name.lowercase()}-vacio", face(null).draw(kind, w, h, 2f))
                 }
                 assertFalse(face(s, isQuiet = true).reading(kind).any(Char::isDigit))

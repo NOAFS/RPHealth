@@ -4,7 +4,7 @@
 
 The game on your phone's home screen. Tap a widget to open it.
 
-<img src="../docs/img/en/widgets.png" alt="The four widgets" width="420">
+<img src="../docs/img/en/widgets.png" alt="The five widgets" width="420">
 
 | Widget | What it shows |
 | --- | --- |
@@ -12,6 +12,7 @@ The game on your phone's home screen. Tap a widget to open it.
 | **Today you can** | Today's habits, and what is closest |
 | **Well done** | A good word about what you have done |
 | **The big one** | The hero, your habits and the “Well done” line |
+| **The day** | “The hero” and “Today you can” in one: your bars, your habits and what is left |
 
 ## Reading them
 
