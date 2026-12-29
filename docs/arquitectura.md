@@ -59,7 +59,7 @@ flowchart LR
 | `reading/` | Hardcover |
 | `backup/` | Copia en archivo, Nextcloud y WebDAV, y su cifrado (`Sealer.kt`) |
 | `net/` | Internet y el registro de la versión de pruebas |
-| `ui/` | Pestañas Camino, Héroe, Talentos, Libros, Poblado y Crónica. `Sprites.kt` tiene todos los dibujos |
+| `ui/` | Pestañas Camino, Héroe, Talentos, Libros, Poblado y Crónica. `Sprites.kt` tiene los dibujos, `Valley.kt` pinta el valle y `BuildingSheet.kt` es la ficha de un edificio |
 
 ## Archivos en el teléfono
 

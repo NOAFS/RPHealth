@@ -1,0 +1,3 @@
+• El poblado es ahora un valle, con cada edificio en su sitio: la mina en la montaña, el embarcadero en el lago.
+• Toca un edificio para ver qué hace, quién trabaja y qué hacer con él.
+• Encargos: di qué hacer primero en cada edificio. Si no tocas nada, todo sigue solo.

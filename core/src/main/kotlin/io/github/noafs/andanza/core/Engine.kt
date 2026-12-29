@@ -579,16 +579,20 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         if (amount <= 0) return state
         val rng = Rng(state.rng)
         var s = state
-        for ((b, n) in trades.workers(state)) {
+        val workers = trades.workers(state)
+        for ((b, n) in workers) {
             val trade = b.trade ?: continue
+            val order = trades.order(s, b)
             val level = trades.level(s, n, b)
             val done = amount * trades.pace(s, n, b)
-            s = s.copy(store = s.store + trade.gathers.mapValues { (m, each) -> min(rules.storeMax, (s.store[m] ?: 0.0) + each * done) })
+            s = s.copy(store = s.store + (order?.gathers?.ifEmpty { null } ?: trade.gathers).mapValues { (m, each) -> min(rules.storeMax, (s.store[m] ?: 0.0) + each * done) })
             if (trade.recipes.isNotEmpty()) {
                 var bench = (s.bench[b.id] ?: 0.0) + done
                 while (true) {
-                    val wanted = trade.recipes.filter { trades.canPay(s, it) && it.work <= bench }.mapNotNull { r -> plan(s, r, level)?.let { r to it } }
-                    val spare = if (wanted.isEmpty()) trade.recipes.filter { trades.hasPlenty(s, it) && it.work <= bench } else emptyList()
+                    val open = trade.recipes.filter { trades.canPay(s, it) && it.work <= bench && trades.isFree(s, b, it, workers.keys) }
+                    val useful = if (order?.sells == true) emptyList() else open.mapNotNull { r -> plan(s, r, level, order?.slot)?.let { r to it } }
+                    val wanted = useful.filter { it.first.makes == order?.makes }.ifEmpty { useful }
+                    val spare = if (wanted.isEmpty()) open.filter { order?.sells == true || trades.hasPlenty(s, it) } else emptyList()
                     if (wanted.isEmpty() && spare.isEmpty()) break
                     val recipe: Recipe
                     if (wanted.isNotEmpty()) {
@@ -615,12 +619,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return s.copy(rng = rng.state)
     }
 
-    /** Qué haría con [recipe] que le sirva al héroe, o null si ahora no le mejora nada. */
-    private fun plan(s: GameState, recipe: Recipe, level: Int): ((GameState, Neighbor, Long, Rng) -> GameState)? {
+    /** Qué haría con [recipe] que le sirva al héroe, o null si ahora no le mejora nada. Si puede, para el hueco [first]. */
+    private fun plan(s: GameState, recipe: Recipe, level: Int, first: Slot? = null): ((GameState, Neighbor, Long, Rng) -> GameState)? {
         fun piece(slot: Slot, region: String? = null) = Item(slot, trades.madeRarity(level), min(1 + s.bestStage / 2, trades.madeLevel(level)), region, weight = recipe.weight)
         /** Solo merece la pena si se nota. */
         fun best(options: List<Item>): ((GameState, Neighbor, Long, Rng) -> GameState)? {
-            val item = options.filter { worn(s, it)?.aura != Aura.CURSED }.map { it to power(s, it) / (rival(s, it)?.let { r -> power(s, r) } ?: 1.0) }.filter { it.second >= 1.08 }.maxByOrNull { it.second }?.first ?: return null
+            val better = options.filter { worn(s, it)?.aura != Aura.CURSED }.map { it to power(s, it) / (rival(s, it)?.let { r -> power(s, r) } ?: 1.0) }.filter { it.second >= 1.08 }
+            val item = better.filter { it.first.slot == first }.ifEmpty { better }.maxByOrNull { it.second }?.first ?: return null
             return { g, n, now, rng ->
                 val lucky = item.rarity < content.rarities.lastIndex && rng.nextDouble() < rules.luckyPiece
                 val made = if (lucky) item.copy(rarity = item.rarity + 1) else item
@@ -635,7 +640,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             Product.POTION -> if (s.potions >= rules.potionsMax) null else { g, _, _, _ -> g.copy(potions = g.potions + 1) }
             Product.ARROWS -> if (s.arrows + rules.arrowsPerBatch > rules.arrowsMax || s.weapons.values.none(::usesArrows)) null else { g, _, _, _ -> g.copy(arrows = g.arrows + rules.arrowsPerBatch) }
             Product.ENCHANT -> {
-                val slot = Slot.entries.filter { it in s.gear || it == Slot.ARMA && s.weapons.isNotEmpty() }.minByOrNull { s.enchants[it] ?: 0 } ?: return null
+                val worn = Slot.entries.filter { it in s.gear || it == Slot.ARMA && s.weapons.isNotEmpty() }
+                val slot = worn.firstOrNull { it == first && (s.enchants[it] ?: 0) < trades.enchantCap(level) } ?: worn.minByOrNull { s.enchants[it] ?: 0 } ?: return null
                 val now = s.enchants[slot] ?: 0
                 if (now >= trades.enchantCap(level)) null
                 else { g, n, time, _ -> g.copy(enchants = g.enchants + (slot to now + 1)).log(time, EventKind.WORK, tr("${shortName(g, n)} encanta ${slotName(slot)}: +${now + 1}.", "${shortName(g, n)} enchants the ${slot.label(tr).lowercase()}: +${now + 1}.")) }
@@ -648,6 +654,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** Pone a alguien en un edificio, y deja el que tuviera. Con null, que se repartan solos. */
     fun post(s: GameState, building: String, neighbor: String?): GameState =
         s.copy(posts = s.posts.filterValues { it != neighbor } - building + listOfNotNull(neighbor?.let { building to it }))
+
+    /** Qué hace primero un edificio. Con null, lo de siempre. */
+    fun order(s: GameState, building: String, order: String?): GameState = s.copy(orders = s.orders - building + listOfNotNull(order?.let { building to it }))
 
     /** El peso que prefiere la persona. Se cambia en el momento si tiene algo guardado. */
     fun wear(s: GameState, weight: Weight?): GameState = dress(s.copy(wears = weight))
@@ -963,10 +972,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     private fun study(state: GameState, time: Long, rng: Rng): GameState {
         var s = state
         // Sin altar, una maldición no se va.
-        if (relics.curses(s).isNotEmpty() && content.buildings.any { it.stat == Stat.CURSE && (s.village.levels[it.id] ?: 0) > 0 }) {
-            val step = rules.minutesPerFight / (1440 * rules.curseDays) * multiplier(s, Stat.CURSE)
-            for (item in s.gear.values + s.weapons.values) {
-                if (item.aura != Aura.CURSED) continue
+        val altar = content.buildings.firstOrNull { it.stat == Stat.CURSE && (s.village.levels[it.id] ?: 0) > 0 }
+        val cursed = (s.gear.values + s.weapons.values).filter { it.aura == Aura.CURSED }
+        if (cursed.isNotEmpty() && altar != null) {
+            // De una en una, la peor va el doble de rápido y las demás esperan: con dos se tarda lo mismo de media, con más, algo más.
+            val isAlone = cursed.size > 1 && trades.order(s, altar)?.oneByOne == true
+            val step = rules.minutesPerFight / (1440 * rules.curseDays) * multiplier(s, Stat.CURSE) * if (isAlone) 2 else 1
+            for (item in if (isAlone) listOf(relics.worst(cursed)) else cursed) {
                 val lifted = item.lifted + step
                 if (lifted < 1) { s = wear(s, item.copy(lifted = lifted)); continue }
                 val clean = item.copy(aura = Aura.NORMAL, lifted = 0.0, covers = null)

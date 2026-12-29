@@ -37,7 +37,7 @@ El primer combate empieza enseguida. Después hay uno cada diez minutos, mientra
 | **Héroe** | Stats, equipo, objetos extraños, familiares, aliados y consejos |
 | **Talentos** | El mapa de las nueve zonas |
 | **Libros** | Hechizos, técnicas y lo que estás leyendo |
-| **Poblado** | Edificios, profesiones, almacén y tareas |
+| **Poblado** | El valle, la ficha de cada edificio, almacén y tareas |
 | **Crónica** | Todo lo que ha pasado, combate a combate |
 
 ## Decisiones que merecen la pena
@@ -46,4 +46,4 @@ Ninguna es obligatoria. Si quieres opinar, empieza por estas:
 
 - En *Ajustes*, marca **qué ejercicio sube la Fuerza**. De partida cuentan las pesas.
 - En *Talentos*, marca un talento como **meta**. El héroe irá hacia él.
-- En *Poblado*, elige el **próximo edificio**.
+- En *Poblado*, toca un edificio y elige que sea el **próximo en obras**, o dale un **encargo**.

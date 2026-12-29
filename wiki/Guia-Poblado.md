@@ -2,9 +2,11 @@
 
 # El poblado
 
-El poblado crece solo, y cada edificio ayuda al héroe.
+El poblado crece solo, y cada edificio ayuda al héroe. Está en un valle: la mina en la montaña, el aserradero en el bosque, el embarcadero en el lago. Lo que aún no has descubierto se ve como monte o bosque.
 
-<img src="../docs/img/es/village.png" alt="El poblado" width="300"> <img src="../docs/img/es/professions.png" alt="Gente trabajando" width="300">
+Toca un edificio, en el valle o en la lista de debajo, para abrir su **ficha**: qué hace, su nivel, quién trabaja y qué se le puede encargar.
+
+<img src="../docs/img/es/village.png" alt="El poblado" width="300"> <img src="../docs/img/es/building.png" alt="La ficha de la mina, con su encargo" width="300">
 
 ## Crecer
 
@@ -35,6 +37,32 @@ El poblado crece solo, y cada edificio ayuda al héroe.
 | **Embarcadero** | Pescado para la posada. | — | 42 |
 | **Joyería** | Los mejores amuletos. | — | 95 |
 | **Torre de encantar** | Magia que se queda en el equipo. | — | 115 |
+
+## Encargos
+
+En la ficha de casi todos los edificios puedes decir qué hacer primero. Es opcional: si no tocas nada, hacen lo de siempre.
+
+| Edificio | Lo de siempre | También puede |
+| --- | --- | --- |
+| **Huerto** | De todo un poco | Más grano; Más lino; Más hierbas |
+| **Forja** | Lo que haga falta | Antes armas; Antes armaduras y botas |
+| **Posada** | Provisiones para el camino | Comidas para vender |
+| **Botica** | Pociones | Guardar hierbas para la torre |
+| **Altar** | Todas a la vez | Primero la peor |
+| **Aserradero** | Para quien la pida | Primero para la forja; Primero para la flechería |
+| **Mina** | Mineral y alguna gema | Buscar gemas, con menos mineral |
+| **Establo** | Pieles y plumas | Más pieles; Más plumas |
+| **Sastrería** | Lo que haga falta | Antes armaduras; Antes botas |
+| **Peletería** | Lo que haga falta | Antes armaduras; Antes botas |
+| **Flechería** | Lo que haga falta | Antes flechas; Antes armas |
+| **Joyería** | Amuletos | Guardar gemas para la torre |
+| **Torre de encantar** | Lo menos encantado | Las armas; La armadura; Las botas; El amuleto |
+
+- **Cambian en qué se trabaja, nunca cuánto.** Lo que pidas de más se pierde de otra cosa, y no atraen vecinos antes.
+- **«Antes»** quiere decir que va delante. Si de eso no hace falta nada, se hace lo demás.
+- **«Guardar» y «Primero para»** reservan un material. Los demás solo lo gastan cuando llena medio almacén, o si no hay nadie trabajando donde se guarda.
+- **«Primero la peor»** deshace una maldición el doble de rápido, y las demás esperan. Con tres o más se tarda más en quitarlas todas.
+- La ermita, la atalaya y el embarcadero no tienen encargos: hacen una sola cosa.
 
 ## Gente y profesiones
 

@@ -47,7 +47,15 @@ class Trades(private val content: Content) {
     fun canPay(s: GameState, r: Recipe) = r.cost.all { (m, c) -> (s.store[m] ?: 0.0) + 1e-9 >= c }
 
     /** Con medio almacén lleno de lo que pide, puede gastarlo en algo para vender. */
-    fun hasPlenty(s: GameState, r: Recipe) = r.cost.keys.all { (s.store[it] ?: 0.0) >= rules.storeMax / 2 }
+    fun hasPlenty(s: GameState, r: Recipe) = r.cost.keys.all { isPlenty(s, it) }
+    private fun isPlenty(s: GameState, material: String) = (s.store[material] ?: 0.0) >= rules.storeMax / 2
+
+    /** El encargo elegido, o null si hace lo de siempre. */
+    fun order(s: GameState, b: Building): Order? = s.orders[b.id]?.let { id -> b.orders.firstOrNull { it.id == id } }
+
+    /** Si [b] puede gastar lo que pide [r] sin quitárselo a quien lo tiene guardado. */
+    fun isFree(s: GameState, b: Building, r: Recipe, busy: Set<Building>): Boolean =
+        content.buildings.mapNotNull { order(s, it)?.saves }.all { it.material !in r.cost || it.building == b.id || busy.none { w -> w.id == it.building } || isPlenty(s, it.material) }
 
     fun madeLevel(level: Int): Int = rules.madeLevelBase + rules.madeLevelPerLevel * (level - 1)
     fun madeRarity(level: Int): Int = min(content.rarities.lastIndex - 1, level / rules.levelsPerRarity)

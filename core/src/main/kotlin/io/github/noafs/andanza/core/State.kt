@@ -220,6 +220,8 @@ data class GameState(
     val vacancy: Int = 0,
     /** Quién trabaja en cada edificio, si lo ha elegido la persona. Los demás se reparten solos. */
     val posts: Map<String, String> = emptyMap(),
+    /** El encargo de cada edificio, si la persona ha elegido uno. */
+    val orders: Map<String, String> = emptyMap(),
     /** Trabajo hecho de la pieza que hay a medias en cada edificio. */
     val bench: Map<String, Double> = emptyMap(),
     val store: Map<String, Double> = emptyMap(),

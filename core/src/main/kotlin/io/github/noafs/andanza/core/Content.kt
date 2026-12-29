@@ -200,10 +200,12 @@ data class Familiar(val id: String, val name: String, val text: String, val stat
 /**
  * [perLevel] se suma por nivel; en DAILY_ENERGY y PROVISIONS es cantidad al día, en el resto fracción del multiplicador.
  * Si tiene [trade], puede trabajar alguien dentro. No se construye hasta llegar por primera vez a [stage].
+ * De [orders], el primero es lo que hace si nadie dice nada.
  */
 @Serializable
 data class Building(
     val id: String, val name: String, val text: String, val stat: Stat? = null, val perLevel: Double = 0.0, val trade: Trade? = null, val stage: Int = 0,
+    val orders: List<Order> = emptyList(),
 )
 
 /** Una profesión: lo que recoge con cada jornada de trabajo y lo que sabe hacer con lo que hay en el almacén. */
@@ -216,6 +218,20 @@ enum class Product { ARMOR, WEAPON, AMULET, MEAL, POTION, ARROWS, ENCHANT }
 /** Con [work] de trabajo y los materiales de [cost] sale una pieza. [weight] es para la ropa y [regions] para las armas. */
 @Serializable
 data class Recipe(val makes: Product, val work: Double, val cost: Map<String, Double>, val weight: Weight? = null, val regions: List<String> = emptyList())
+
+/**
+ * Un encargo: a qué se dedica primero un edificio. Cambia en qué se va el trabajo, nunca cuánto hay. [gathers] sustituye a lo que
+ * se recoge, [makes] y [slot] dicen qué pieza va antes, [sells] trabaja solo para vender y [oneByOne] va con una maldición cada vez.
+ */
+@Serializable
+data class Order(
+    val id: String, val name: String, val text: String = "", val gathers: Map<String, Double> = emptyMap(), val makes: Product? = null, val slot: Slot? = null,
+    val saves: Saving? = null, val sells: Boolean = false, val oneByOne: Boolean = false,
+)
+
+/** Mientras haya alguien trabajando en [building], los demás solo gastan [material] si sobra. */
+@Serializable
+data class Saving(val material: String, val building: String)
 
 @Serializable
 data class Material(val id: String, val name: String)
