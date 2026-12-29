@@ -9,23 +9,32 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+          cache: gradle
+      - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - name: Comprobar que la versión tiene sus notas en los dos idiomas
+        run: |
+          code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          for language in en-US es-ES; do test -s "fastlane/metadata/android/$language/changelogs/$code.txt"; done
       - name: Poner la versión en el nombre del APK
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           test -n "$version"
           cp app/build/outputs/apk/debug/app-debug.apk "andanza-$version.apk"
       # Sin comprimir, para que en el teléfono se descargue el APK y no un zip.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: andanza-*.apk
           archive: false
+      # Lo que prueba release-on-phones y firma después firmar.yml, sin volver a compilar.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sin-firmar
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
 
   phones:
     runs-on: ubuntu-latest
@@ -35,12 +44,12 @@ jobs:
       matrix:
         device: [api30, api34]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+          cache: gradle
       - name: Permitir la aceleración de los teléfonos virtuales
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -52,8 +61,39 @@ jobs:
       - name: Mostrar qué ha fallado
         if: failure()
         run: find app/build/outputs/androidTest-results -name 'TEST-*.xml' -exec grep -A15 '<failure' {} +
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: informe-${{ matrix.device }}
           path: app/build/reports/androidTests
+
+  # El mismo APK que se firmará: recortado, a diferencia del que usan las demás pruebas.
+  release-on-phones:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sin-firmar
+          path: sin-firmar
+      - name: Permitir la aceleración de los teléfonos virtuales
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Aceptar las licencias del SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - run: python3 tools/abrir-version.py ${{ matrix.api }} sin-firmar/app-release-unsigned.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: version-api${{ matrix.api }}
+          path: |
+            build/telefono/*.txt
+            build/telefono/*.png

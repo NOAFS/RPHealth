@@ -1,0 +1,4 @@
+• Backups are encrypted with a password that only you have. Write it down: nobody can recover it.
+• If you stop, so does the hero, and the game tells you which habit would help most.
+• With no sleep data they fight with 50% of their health. You can change it in Settings.
+• A margin of error for must-do tasks, if you turn it on in Village.

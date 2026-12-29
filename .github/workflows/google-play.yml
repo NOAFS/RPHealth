@@ -1,0 +1,92 @@
+name: Archivo para Google Play
+# Google Play pide un AAB en vez del APK. Lo compila a partir de una versión ya publicada, lo firma con la clave del juego y lo
+# deja en esa misma versión. Ver docs/firma.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versión ya publicada, como 0.17.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew :app:bundleRelease
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sin-firmar
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 7
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    steps:
+      # Aquí no se ejecuta nada del repositorio, para que nada más vea la clave.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sin-firmar
+          path: sin-firmar
+      - env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          umask 077
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::error::Faltan los secretos SIGNING_KEY y SIGNING_PASSWORD. Ver docs/firma.md."; exit 1
+          fi
+          key="$RUNNER_TEMP/juego.p12"
+          trap 'rm -f "$key"' EXIT
+          printf %s "$SIGNING_KEY" | base64 -d > "$key" ||
+            { echo "::error::SIGNING_KEY no es el texto exacto de for-github.txt. Cópialo otra vez desde un editor de texto."; exit 1; }
+          mkdir firmado
+          jarsigner -keystore "$key" -storetype PKCS12 -storepass:env SIGNING_PASSWORD -sigalg SHA256withRSA \
+            -digestalg SHA-256 -signedjar firmado/juego.aab sin-firmar/app-release.aab juego > /dev/null
+          jarsigner -verify firmado/juego.aab > comprobado.txt
+          grep '^jar verified' comprobado.txt
+          keytool -printcert -jarfile firmado/juego.aab > certificado.txt
+          # Google Play quiere una sola firma.
+          [ "$(grep -c '^Signer #' certificado.txt)" = 1 ]
+          grep 'SHA256:' certificado.txt
+          sha256sum firmado/juego.aab
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmado
+          path: firmado/juego.aab
+          retention-days: 30
+
+  # Aparte, para que lo que puede escribir en el repositorio nunca tenga la clave.
+  publish:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firmado
+          path: firmado
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          mv firmado/juego.aab "andanza-$VERSION-google-play.aab"
+          gh release upload "v$VERSION" "andanza-$VERSION-google-play.aab"
