@@ -8,6 +8,7 @@ import io.github.noafs.andanza.core.Language
 import io.github.noafs.andanza.language
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.size
 import io.github.noafs.andanza.sound.Effect
 import io.github.noafs.andanza.sound.Volume
@@ -157,6 +158,8 @@ private fun WidgetsCard(model: GameViewModel) {
         if (remember { canPin(context) }) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WidgetKind.entries.forEach { w -> SideButton(w.label, Modifier.semantics { contentDescription = tr("Poner el widget ${w.label}", "Add the ${w.label} widget") }) { pin(context, w) } }
         }
+        Muted(tr("En las barras y en los iconos, cada cosa tiene su color:", "In the bars and icons, each thing has its own color:"))
+        BarColors(inksFor(look.theme, isSystemInDarkTheme()))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             val text = tr("Ocultar las cifras", "Hide the figures")
             Body(text, Modifier.weight(1f))

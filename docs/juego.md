@@ -121,11 +121,13 @@ Cinco, para la pantalla de inicio. Cada uno enseña una sola frase a la vez.
 
 | Widget | Qué enseña |
 | --- | --- |
-| El héroe | Su dibujo, lo ganado hoy y los últimos 7 días en barras: abajo la energía de los pasos, encima lo entrenado. Una estrella señala los días en que subió de nivel, cayó un jefe o aprendió de un libro. Más alto, también las últimas 4 semanas |
+| El héroe | Su dibujo, lo ganado hoy y los últimos 7 días en barras: un color por hábito (pasos, ejercicio, carrera, calma y lectura), el mismo que en su icono. Una estrella señala los días en que subió de nivel, cayó un jefe o aprendió de un libro. Más alto, también las últimas 4 semanas |
 | Hoy puedes | Los hábitos de hoy en iconos, y una frase con el encargo más cercano. Si hace de 4 a 14 días que no se hace algo que antes sí, propone eso, salvo que falte menos de un 20 % para un encargo |
 | Bien hecho | Una frase que cambia cada 4 horas: si la última semana mejora a las de antes, o lo conseguido hoy. Si no hay nada de eso, lo que se lleva hecho desde el principio. Nunca dice que se ha ido a peor |
 | El grande | El héroe con lo de hoy, los iconos y la frase de «Bien hecho» |
 | El día | «El héroe» con sus barras y «Hoy puedes», en uno. Más alto, también las últimas 4 semanas |
+
+En las barras, un hábito llena su parte con 15.000 pasos, 40 minutos o 40 páginas. El sueño no sale, porque no se gana: da vida. En tinta electrónica no hay colores, y cada hábito parte sus bloques en un número distinto de trozos.
 
 ## El poblado
 

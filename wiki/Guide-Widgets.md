@@ -16,8 +16,8 @@ The game on your phone's home screen. Tap a widget to open it.
 
 ## Reading them
 
-- **Bars.** Green is the energy from your steps. Blue is what you trained, ran or meditated. A **star** marks the days when the hero leveled up, beat a boss or learned from a book.
-- **Icons.** Steps, exercise, running, calm and sleep, plus reading if you use it. Green means done. A small line means halfway.
+- **Bars.** One color for each thing: green, steps; red, exercise; blue, running; purple, calm; ochre, reading. The more you do, the more blocks. On e-ink, each one splits its blocks into more pieces. You can also see this in *Settings*, under **Widgets**. A **star** marks the days when the hero leveled up, beat a boss or learned from a book.
+- **Icons.** Steps, exercise, running, calm and sleep, plus reading if you use it. Filled with its color means done. A small line means halfway. Sleep is gray, because it isn't in the bars.
 - **“Today you can”** tells you what is left for the closest errand. If you haven't done something you used to do for a few days, it suggests that.
 - **“Well done”** changes every four hours. It compares your week with the ones before, and only speaks up if you have improved.
 

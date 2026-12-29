@@ -23,12 +23,12 @@ class GlancesTest {
 
     @Test
     fun `las barras acaban hoy y senalan lo grande`() {
-        val s = game(0 to mapOf(Metric.STEPS to 15000.0), 1 to mapOf(Metric.RUN_MIN to 80.0)).let { s -> s.copy(days = s.days + (today.toString() to s.days.getValue(today.toString()).copy(marks = setOf(EventKind.LEVEL)))) }
+        val s = game(0 to mapOf(Metric.STEPS to 15000.0), 1 to mapOf(Metric.RUN_MIN to 80.0, Metric.CALM_MIN to 20.0, Metric.SLEEP_MIN to 450.0)).let { s -> s.copy(days = s.days + (today.toString() to s.days.getValue(today.toString()).copy(marks = setOf(EventKind.LEVEL)))) }
         val bars = glances.bars(s, today, 7)
         assertEquals(7, bars.size)
-        assertEquals(DayBar(today, 1.0, 0.0, setOf(EventKind.LEVEL)), bars.last())
-        assertEquals(1.0, bars[5].training, 0.0)
-        assertEquals(0.0, bars[0].energy, 0.0)
+        assertEquals(DayBar(today, mapOf(Metric.STEPS to 1.0), setOf(EventKind.LEVEL)), bars.last())
+        assertEquals(mapOf(Metric.RUN_MIN to 1.0, Metric.CALM_MIN to 0.5), bars[5].parts)
+        assertEquals(0.0, bars[0].total, 0.0)
     }
 
     @Test

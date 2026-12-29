@@ -54,6 +54,8 @@ class WidgetsTest {
                 put(Metric.SLEEP_MIN, 450.0)
                 if (back == 0L || r.nextInt(3) == 0) put(Metric.RUN_MIN, 40.0)
                 if (r.nextInt(4) == 0 && back > 5) put(Metric.EXERCISE_MIN, 30.0)
+                if (back % 3 == 1L) put(Metric.READING_PAGES, 25.0)
+                if (back == 2L) put(Metric.EXERCISE_MIN, 45.0)
                 if (back in 1..6 || r.nextInt(4) == 0) put(Metric.CALM_MIN, 12.0)
             }
             val marks = if (back == 0L) setOf(EventKind.VICTORY) else if (back % 6 == 1L) setOf(EventKind.LEVEL) else emptySet()

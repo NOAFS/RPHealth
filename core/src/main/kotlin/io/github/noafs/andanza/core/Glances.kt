@@ -12,8 +12,10 @@ enum class Drawing { STEPS, EXERCISE, RUN, CALM, SLEEP, READING, BOSS, LEVEL, SP
 /** Una frase para la pantalla de inicio. [quiet] dice lo mismo sin cifras, porque esa pantalla la ve cualquiera. */
 data class Line(val text: String, val quiet: String, val drawing: Drawing)
 
-/** Lo que dio un día, de 0 a 1 cada parte, y lo grande que pasó. */
-data class DayBar(val date: LocalDate, val energy: Double, val training: Double, val marks: Set<EventKind>)
+/** Lo hecho un día, de 0 a 1 cada hábito, y lo grande que pasó. */
+data class DayBar(val date: LocalDate, val parts: Map<Metric, Double>, val marks: Set<EventKind>) {
+    val total get() = parts.values.sum()
+}
 
 /** Un hábito hoy. [done] llega a 1 con lo que pide el encargo más fácil. */
 data class Habit(val metric: Metric, val done: Double)
@@ -27,7 +29,15 @@ class Glances(private val engine: Engine) {
     fun bars(s: GameState, today: LocalDate, count: Int): List<DayBar> = (count - 1 downTo 0).map { back ->
         val date = today.minusDays(back.toLong())
         val day = s.days[date.toString()] ?: DayLedger()
-        DayBar(date, engine.stats.stepEnergy(day.metrics) / engine.stats.stepEnergyMax, engine.stats.activity(day.metrics - Metric.STEPS), day.marks)
+        val parts = IN_BARS.associateWith { m -> min(1.0, (day.metrics[m] ?: 0.0) / full(m)) }.filterValues { it > 0 }
+        DayBar(date, parts, day.marks)
+    }
+
+    /** Con cuánto se llena la parte de cada hábito en la barra de un día. */
+    private fun full(m: Metric): Double = when (m) {
+        Metric.STEPS -> content.rules.stepsCap
+        Metric.READING_PAGES -> FULL_PAGES
+        else -> content.rules.activeDay.getValue(m)
     }
 
     /** Lo ganado hoy, en pocas palabras y de más a menos corriente. */
@@ -178,25 +188,29 @@ class Glances(private val engine: Engine) {
         ))
     }
 
-    private companion object {
+    companion object {
+        /** Lo que sale en las barras, de abajo arriba. El sueño no: no se gana, da vida. */
+        val IN_BARS = listOf(Metric.STEPS, Metric.EXERCISE_MIN, Metric.RUN_MIN, Metric.CALM_MIN, Metric.READING_PAGES)
+
         /** Lo que hace falta para dar por hecha la lectura del día. */
-        const val PAGES = 10.0
-        const val NEARLY = 0.8
-        const val FEW_STEPS = 1000.0
-        const val WEEKS = 8
-        val FORGOTTEN = 4..14
+        private const val PAGES = 10.0
+        private const val FULL_PAGES = 40.0
+        private const val NEARLY = 0.8
+        private const val FEW_STEPS = 1000.0
+        private const val WEEKS = 8
+        private val FORGOTTEN = 4..14
 
         /** El orden en que se enseñan. */
-        val HABITS = listOf(Metric.STEPS, Metric.EXERCISE_MIN, Metric.RUN_MIN, Metric.CALM_MIN, Metric.SLEEP_MIN, Metric.READING_PAGES)
-        const val KM_PER_STEP = 0.0007
+        private val HABITS = listOf(Metric.STEPS, Metric.EXERCISE_MIN, Metric.RUN_MIN, Metric.CALM_MIN, Metric.SLEEP_MIN, Metric.READING_PAGES)
+        private const val KM_PER_STEP = 0.0007
 
         /** Kilómetros, a ojo de pájaro entre ciudades. */
-        val WALKS_ES = listOf(
+        private val WALKS_ES = listOf(
             5.0 to "lo que rodea una ciudad pequeña", 21.1 to "una media maratón", 42.2 to "una maratón", 70.0 to "de Madrid a Toledo", 160.0 to "de Madrid a Valladolid",
             300.0 to "de Madrid a Valencia", 505.0 to "de Madrid a Lisboa", 780.0 to "el Camino de Santiago entero", 1055.0 to "de Madrid a París", 1365.0 to "de Madrid a Roma", 1870.0 to "de Madrid a Berlín",
             2370.0 to "de Madrid a Atenas", 3440.0 to "de Madrid a Moscú", 5770.0 to "de Madrid a Nueva York",
         )
-        val WALKS_EN = listOf(
+        private val WALKS_EN = listOf(
             5.0 to "around a small town", 21.1 to "a half marathon", 42.2 to "a marathon", 83.0 to "from London to Oxford", 160.0 to "from London to Birmingham",
             345.0 to "from London to Paris", 535.0 to "from London to Edinburgh", 780.0 to "the whole Camino de Santiago", 930.0 to "from London to Berlin", 1435.0 to "from London to Rome",
             2390.0 to "from London to Athens", 3500.0 to "the whole Appalachian Trail", 5570.0 to "from London to New York",

@@ -16,8 +16,8 @@ El juego en la pantalla de inicio del teléfono. Al tocar un widget se abre.
 
 ## Cómo se leen
 
-- **Las barras.** En verde, la energía de tus pasos. En azul, lo entrenado, corrido o meditado. Una **estrella** señala los días en que el héroe subió de nivel, venció a un jefe o aprendió de un libro.
-- **Los iconos.** Pasos, ejercicio, carrera, calma y sueño, y lectura si la usas. En verde, hecho. Con una rayita, a medias.
+- **Las barras.** Un color para cada cosa: verde, pasos; rojo, ejercicio; azul, carrera; morado, calma; ocre, lectura. Cuanto más haces, más bloques. En tinta electrónica, cada una parte sus bloques en más trozos. Lo tienes también en *Ajustes*, en **Widgets**. Una **estrella** señala los días en que el héroe subió de nivel, venció a un jefe o aprendió de un libro.
+- **Los iconos.** Pasos, ejercicio, carrera, calma y sueño, y lectura si la usas. Con el fondo de su color, hecho. Con una rayita, a medias. El sueño va en gris, porque no sale en las barras.
 - **«Hoy puedes»** te dice lo que falta para el encargo más cercano. Si llevas unos días sin hacer algo que hacías, te lo propone.
 - **«Bien hecho»** cambia cada cuatro horas. Compara tu semana con las de antes, y solo habla si has mejorado.
 

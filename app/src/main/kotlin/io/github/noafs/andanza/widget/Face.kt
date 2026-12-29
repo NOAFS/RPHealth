@@ -32,10 +32,14 @@ import io.github.noafs.andanza.tr
 import io.github.noafs.andanza.ui.Inks
 import io.github.noafs.andanza.ui.Sprite
 import io.github.noafs.andanza.ui.Tint
+import io.github.noafs.andanza.ui.drawing
 import io.github.noafs.andanza.ui.glanceIcons
 import io.github.noafs.andanza.ui.grays
+import io.github.noafs.andanza.ui.habit
 import io.github.noafs.andanza.ui.heroSprites
 import io.github.noafs.andanza.ui.heroTints
+import io.github.noafs.andanza.ui.of
+import io.github.noafs.andanza.ui.pieces
 import io.github.noafs.andanza.ui.sprite
 import java.time.LocalDate
 import java.util.Date
@@ -69,7 +73,7 @@ class Face(private val context: Context, private val engine: Engine, private val
     fun reading(kind: WidgetKind): String {
         val s = s ?: return START
         fun hero() = "${s.heroName}. ${gained(s).joinToString(". ")}."
-        fun habits() = glances.habits(s, today).filter { it.done >= 1 }.joinToString { habitName(it.metric) }.let { if (it.isEmpty()) "" else tr("Hecho hoy: $it. ", "Done today: $it. ") }
+        fun habits() = glances.habits(s, today).filter { it.done >= 1 }.joinToString { it.metric.habit }.let { if (it.isEmpty()) "" else tr("Hecho hoy: $it. ", "Done today: $it. ") }
         return when (kind) {
             WidgetKind.HERO -> hero()
             WidgetKind.TODAY -> habits() + suggestion(s).shown()
@@ -168,23 +172,30 @@ class Face(private val context: Context, private val engine: Engine, private val
         chart(glances.bars(s, today, 28), box.below(title + 2), 3f)
     }
 
-    /** Abajo la energía y encima lo entrenado, en bloques. La estrella señala los días en que pasó algo grande. */
+    /** Un bloque del color de cada hábito por cada poco que se ha hecho. La estrella señala los días en que pasó algo grande. */
     private fun Pen.chart(bars: List<DayBar>, box: Box, block: Float) {
         val each = box.w / bars.size
         val star = min(9f, each)
-        val room = box.h - star - 2
-        val count = max(1, (room / block).toInt())
-        val most = max(1.0, bars.maxOf { it.energy + it.training })
-        fun blocks(v: Double) = if (v <= 0) 0 else max(1, (v / most * count).toInt())
+        val count = max(1, ((box.h - star - 2) / block).toInt())
+        val most = max(1.0, bars.maxOf { it.total })
         bars.forEachIndexed { i, b ->
             val x = box.x + i * each
             val w = each - max(1.5f, each * 0.2f)
-            val energy = min(count, blocks(b.energy))
-            val training = min(count - energy, blocks(b.training))
             rect(inks.line, x, box.y + box.h - 1, w, 1f)
-            for (n in 0 until energy + training) rect(if (n < energy) inks.moss else inks.sky, x, box.y + box.h - 2 - (n + 1) * block + 1, w, block - 1)
-            if (b.marks.isNotEmpty()) image(STAR, Tint(inks.ochre, inks.ochre, inks.ochre), Box(x + (w - star) / 2, box.y + box.h - 3 - (energy + training) * block - star, star, star))
+            val blocks = share(b.parts, max(b.parts.size, (b.total / most * count).toInt()).coerceAtMost(count))
+            blocks.forEachIndexed { n, m ->
+                val piece = w / inks.pieces(m)
+                repeat(inks.pieces(m)) { rect(inks.of(m), x + it * piece, box.y + box.h - 2 - (n + 1) * block + 1, if (inks.pieces(m) == 1) w else piece - 1, block - 1) }
+            }
+            if (b.marks.isNotEmpty()) image(STAR, Tint(inks.ochre, inks.ochre, inks.ochre), Box(x + (w - star) / 2, box.y + box.h - 3 - blocks.size * block - star, star, star))
         }
+    }
+
+    /** Reparte [count] bloques según lo que pesa cada hábito. Mientras quepan, ninguno se queda sin el suyo. */
+    private fun share(parts: Map<Metric, Double>, count: Int): List<Metric> {
+        val given = parts.keys.associateWith { 0 }.toMutableMap()
+        repeat(count) { parts.maxByOrNull { (m, v) -> given.getValue(m).let { if (it == 0) v + parts.size else v / (it + 1) } }?.let { given[it.key] = given.getValue(it.key) + 1 } }
+        return given.flatMap { (m, n) -> List(n) { m } }
     }
 
     /** Encendido, hecho. Con algo de barra, a medias. */
@@ -196,11 +207,12 @@ class Face(private val context: Context, private val engine: Engine, private val
             val x = box.x + i * each
             val y = box.y + (box.h - side) / 2
             val isDone = h.done >= 1
-            rect(if (isDone) inks.moss else inks.line, x, y, side, side)
+            val hue = inks.of(h.metric)
+            rect(if (isDone) hue else inks.line, x, y, side, side)
             if (!isDone) rect(inks.cardHigh, x + 1.5f, y + 1.5f, side - 3, side - 3)
-            val color = if (isDone) inks.onAccent else if (h.done > 0) inks.ochre else inks.muted
-            image(glanceIcons.getValue(drawing(h.metric)), Tint(color, color, color), Box(x + 5, y + 4, side - 10, side - 11))
-            if (!isDone && h.done > 0) rect(inks.ochre, x + 4, y + side - 5.5f, max(2f, (side - 8) * h.done.toFloat()), 2.5f)
+            val color = if (isDone) inks.onAccent else if (h.done > 0) hue else inks.muted
+            image(glanceIcons.getValue(h.metric.drawing), Tint(color, color, color), Box(x + 5, y + 4, side - 10, side - 11))
+            if (!isDone && h.done > 0) rect(hue, x + 4, y + side - 5.5f, max(2f, (side - 8) * h.done.toFloat()), 2.5f)
         }
     }
 
@@ -336,23 +348,5 @@ class Face(private val context: Context, private val engine: Engine, private val
         const val STALE_MILLIS = 3 * 3_600_000L
         val START get() = tr("Abre el juego para empezar.", "Open the game to start.")
         val STAR = Sprite("...a...", "...a...", "aaaaaaa", ".aaaaa.", "..aaa..", ".aa.aa.", ".a...a.")
-
-        fun drawing(m: Metric) = when (m) {
-            Metric.STEPS -> Drawing.STEPS
-            Metric.EXERCISE_MIN -> Drawing.EXERCISE
-            Metric.RUN_MIN -> Drawing.RUN
-            Metric.CALM_MIN -> Drawing.CALM
-            Metric.SLEEP_MIN -> Drawing.SLEEP
-            Metric.READING_PAGES -> Drawing.READING
-        }
-
-        fun habitName(m: Metric) = when (m) {
-            Metric.STEPS -> tr("pasos", "steps")
-            Metric.EXERCISE_MIN -> tr("ejercicio", "exercise")
-            Metric.RUN_MIN -> tr("carrera", "running")
-            Metric.CALM_MIN -> tr("calma", "calm")
-            Metric.SLEEP_MIN -> tr("sueño", "sleep")
-            Metric.READING_PAGES -> tr("lectura", "reading")
-        }
     }
 }
