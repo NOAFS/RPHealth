@@ -21,7 +21,28 @@ GitHub: ni el repositorio ni quien escribe el código, tampoco una IA, la ven nu
 
 ## Cada versión
 
-En [Actions, «Firmar una versión»](https://github.com/NOAFS/healthConnect-game/actions/workflows/firmar.yml), pulsar «Run workflow» en `main`.
-Pasa las pruebas, compila la versión de publicar, la firma y deja dos archivos: el `.apk`, para instalar, y el `.aab`, para Google Play.
+1. Unir los cambios en `main` y esperar a que [CI](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml) acabe bien. Compila la versión de publicar, la guarda sin firmar y comprueba en teléfonos virtuales que abre, empieza una partida y la conserva al actualizar.
+2. Copiar el número de esa ejecución: es el que va detrás de `/actions/runs/` en su dirección.
+3. En [Actions, «Firmar una versión»](https://github.com/NOAFS/healthConnect-game/actions/workflows/firmar.yml), pulsar «Run workflow» en `main` y pegar el número.
+
+El flujo comprueba que ese APK salió de `main` en este repositorio, lo firma sin volver a compilarlo y lo deja en
+[Releases](https://github.com/NOAFS/healthConnect-game/releases) como versión de prueba, con sus notas en los dos idiomas y su huella SHA-256.
+Las notas salen de `fastlane/metadata/android/<idioma>/changelogs/<versionCode>.txt`.
+
+Si firma pero no publica, con un error 403, es que ese commit tiene otros flujos que los de `main`: GitHub no deja que un flujo
+cree ahí una versión. Hay que repetir con la ejecución de CI del último commit de `main`.
+
+F-Droid podrá ofrecer el juego con esta misma firma si, al compilarlo, le sale idéntico.
+
+## Para Google Play
+
+Google Play pide otro archivo, un `.aab`. Con la versión ya publicada, lanzar
+[«Archivo para Google Play»](https://github.com/NOAFS/healthConnect-game/actions/workflows/google-play.yml) en `main` y poner su número, como `0.17.0`.
+Lo compila a partir de esa versión, lo firma y lo añade a la misma página de Releases.
+
+## Cómo se protege la clave
+
+- Solo la ven los pasos de firmar, que no ejecutan nada del repositorio. Los que publican van aparte y no la tienen.
+- Las piezas de terceros de los flujos están fijadas por su commit, para que nadie pueda cambiarlas sin que se note.
 
 La versión de publicar y la de pruebas son dos apps distintas para Android. La partida se pasa de una a otra con la copia de Ajustes.

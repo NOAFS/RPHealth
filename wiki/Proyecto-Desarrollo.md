@@ -38,4 +38,5 @@ La versión de pruebas se instala junto a la de publicar. En *Ajustes* trae herr
 
 1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
 2. Pon al día la documentación y esta wiki.
-3. Une los cambios en `main` y lanza el flujo *Firmar una versión*. La clave solo existe en los secretos de GitHub: mira [firma.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/firma.md).
+3. Escribe las notas de la versión en `fastlane/metadata/android/{es-ES,en-US}/changelogs/<versionCode>.txt`.
+4. Une los cambios en `main`, espera a CI y lanza el flujo *Firmar una versión* con el número de esa ejecución. La clave solo existe en los secretos de GitHub: mira [firma.md](https://github.com/NOAFS/healthConnect-game/blob/main/docs/firma.md).
