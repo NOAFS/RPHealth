@@ -57,11 +57,14 @@ def screen():
 
 
 def dump():
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+    # Sin borrar la lectura anterior, si esta falla se tomaría por buena una pantalla que ya no está.
+    adb("shell", "rm", "-f", "/sdcard/ui.xml")
+    said = adb("shell", "uiautomator dump /sdcard/ui.xml 2>&1", check=False).strip()
     text = adb("shell", "cat", "/sdcard/ui.xml", check=False)
     try:
         return list(ET.fromstring(text).iter("node"))
     except ET.ParseError:
+        print(f"No se ha podido leer la pantalla: {said}", flush=True)
         return []
 
 
@@ -136,6 +139,10 @@ def main(api, unsigned):
         crashes = adb("logcat", "-d", "-b", "crash")
         if APP in crashes:
             sys.exit(f"Se ha cerrado sola:\n{crashes}")
+    except SystemExit:
+        # Android solo deja leer la pantalla cuando se está quieta: esto dice qué no para.
+        print(adb("shell", "timeout 5 uiautomator events 2>&1 | head -30; dumpsys window | grep mCurrentFocus", check=False), flush=True)
+        raise
     finally:
         (OUT / "registro.txt").write_text(adb("logcat", "-d", check=False))
         (OUT / "pantalla.png").write_bytes(subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
