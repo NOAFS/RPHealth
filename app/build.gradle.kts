@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.noafs.rphealth"
         minSdk = 28
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.25.0"
+        versionCode = 30
+        versionName = "0.25.1"
         // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
         // Identificador público del juego en Hardcover. No es una clave.
         buildConfigField("String", "HARDCOVER_CLIENT_ID", "\"40c71947-2b46-4d1d-a1a1-dadac4123393\"")

@@ -62,7 +62,7 @@ Se recompone cuando parece vencido. **Segundo aliento**: Una vez por combate, ca
 
 *Tiene más amigos de los que se ven.*
 
-Ropa oscura y ceñida, una daga hacia abajo y un brillo morado en la mano. Lo que vence se levanta y le sigue. **Séquito**: Levanta a los que vence y pelean a su lado: un golpe extra del 10 % cada turno, que crece con cada uno. Los jefes son sus capitanes.
+La cara a oscuras, con los ojos morados encendidos, ropa ceñida, una daga hacia abajo y un brillo morado en la mano. Lo que vence se levanta y le sigue. **Séquito**: Levanta a los que vence y pelean a su lado: un golpe extra del 10 % cada turno, que crece con cada uno. Los jefes son sus capitanes.
 
 ### Druida
 
