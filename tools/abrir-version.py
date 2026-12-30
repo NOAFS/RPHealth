@@ -65,9 +65,20 @@ def find(text):
     sys.exit(f"No se ve «{text}». Lo que hay: {seen}")
 
 
-def touch(text):
-    adb("shell", "input", "tap", *find(text))
-    time.sleep(2)
+def touch(text, then=None):
+    """Toca ese texto. Con [then], lo repite mientras no se vea: un teléfono recién arrancado puede perder el primer toque."""
+    for turn in range(3):
+        adb("shell", "input", "tap", *find(text))
+        time.sleep(2)
+        if then is None:
+            return
+        for _ in range(5):
+            seen = [node.get("text", "") for node in screen()]
+            if any(then in words for words in seen):
+                return
+            time.sleep(2)
+        print(f"Toque {turn + 1} en «{text}» sin efecto", flush=True)
+    sys.exit(f"Tocar «{text}» no lleva a «{then}». Lo que hay: {sorted(set(filter(None, seen)))}")
 
 
 def start():
@@ -84,7 +95,7 @@ def main(api, unsigned):
     try:
         adb("install", apk)
         start()
-        touch("Español")
+        touch("Español", then="Nombre")
         touch("Nombre")
         adb("shell", "input", "text", "Maite")
         # Quita el teclado, que puede tapar el botón.
