@@ -109,7 +109,7 @@ class BalanceTest {
             stages += s.bestStage
         }
         val marks = listOf(1, 3, 7, 14, 30, 60, 90, 180, 240, 365).filter { it <= stages.size }.joinToString { "día $it: ${stages[it - 1]}" }
-        println("${life.first()[Metric.STEPS]?.toInt() ?: 0} pasos, $hero: $marks | nivel ${engine.heroLevel(s)}, energía ${s.energy.toInt()}, derrotas ${s.totals.defeats}, poblado ${s.village.levels}, ropa ${wears ?: "suya"} ${s.gear.mapValues { "${it.value.rarity}/${it.value.level}" }}, profesiones ${engine.trades.workers(s).map { (b, n) -> "${b.id} ${engine.trades.level(s, n, b)}" }}, almacén ${s.store.mapValues { it.value.toInt() }}, pociones ${s.potions}, flechas ${s.arrows}, encantos ${s.enchants}")
+        println("${life.first()[Metric.STEPS]?.toInt() ?: 0} pasos, $hero: $marks | nivel ${engine.heroLevel(s)}, energía ${s.energy.toInt()}, derrotas ${s.totals.defeats}, poblado ${s.village.levels}, ropa ${wears ?: "suya"} ${s.gear.mapValues { "${it.value.rarity}/${it.value.level}" }}, profesiones ${engine.trades.workers(s).map { (b, n) -> "${b.id} ${engine.trades.level(s, n, b)}" }}, almacén ${s.store.mapValues { it.value.toInt() }}, pociones ${s.potions}, flechas ${s.fletching}, encantos ${s.enchants}")
         return stages
     }
 }

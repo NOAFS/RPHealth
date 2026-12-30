@@ -10,7 +10,9 @@ import kotlin.math.sqrt
 data class RegionProgress(val points: Double = 0.0, val learned: List<String> = emptyList())
 
 /** Los talentos que van al combate, ya sumados. */
-class Loadout(val talents: List<Talent>, val effects: Map<Stat, Double>, val specials: Map<SpecialType, Double>)
+class Loadout(val talents: List<Talent>, val effects: Map<Stat, Double>, val specials: List<Special>) {
+    fun of(type: SpecialType): Double = specials.sumOf { if (it.type == type) it.value else 0.0 }
+}
 
 /**
  * El mapa de talentos: nueve zonas abiertas a cualquier héroe. Cada nivel de una zona enseña un talento.
@@ -191,19 +193,21 @@ class Talents(private val content: Content) {
         val rest = (known - chosen.toSet()).sortedByDescending { score(s, it) }.filter { score(s, it) > 0 }
         val active = chosen + rest.take(slots - chosen.size)
         val effects = mutableMapOf<Stat, Double>()
-        val specials = mutableMapOf<SpecialType, Double>()
+        val specials = mutableListOf<Special>()
         for (t in active) {
             val mastery = mastery(s, regionOf(t.id)!!.id)
-            t.effects.forEach { (stat, v) -> effects.merge(stat, if (stat == Stat.DAILY_ENERGY || v * goodSign(stat) < 0) v else v * mastery, Double::plus) }
-            t.special?.let { specials[it.type] = it.value }
+            t.effects.forEach { (stat, v) -> effects.merge(stat, if (v < 0) v else v * mastery, Double::plus) }
+            // Lo que se cuenta de uno en uno no crece.
+            specials += t.specials.map { if (it.value < 1) it.copy(value = it.value * mastery) else it }
         }
         return Loadout(active, effects, specials)
     }
 
     private fun score(s: GameState, t: Talent): Double {
         val mastery = mastery(s, regionOf(t.id)!!.id)
-        val special = if (t.special == null) 0.0 else SPECIAL_WEIGHT
-        return special + mastery * t.effects.entries.sumOf { (stat, v) -> v * weight(stat, s.stance) }
+        // A igualdad, los de su clase: cada una pelea a su manera.
+        val own = if (regionOf(t.id)!!.id == content.hero(s.heroId).region) OWN else 1.0
+        return own * mastery * (t.worth + t.effects.entries.sumOf { (stat, v) -> v * weight(stat, s.stance) })
     }
 
     private fun weight(stat: Stat, stance: Stance): Double = when (stat) {
@@ -213,17 +217,11 @@ class Talents(private val content: Content) {
         Stat.HEAL -> 0.35
         Stat.CRIT -> if (stance == Stance.AUDAZ) 0.3 else 0.2
         Stat.DODGE -> 0.2
-        Stat.LOOT, Stat.GOLD, Stat.FAMILIAR -> 0.12
-        Stat.ENERGY_COST -> -0.5
-        Stat.FORGE_COST, Stat.REST -> -0.2
-        Stat.DAILY_ENERGY -> 0.008
-        Stat.CURSE, Stat.PROVISIONS, Stat.PERCEPTION -> 0.0
+        // Los talentos no los tocan.
+        else -> 0.0
     }
 
-    /** En los costes, lo bueno es que bajen. */
-    private fun goodSign(stat: Stat) = if (weight(stat, Stance.EQUILIBRADA) < 0) -1 else 1
-
     private companion object {
-        const val SPECIAL_WEIGHT = 0.12
+        const val OWN = 1.25
     }
 }

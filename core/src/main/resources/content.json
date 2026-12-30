@@ -113,9 +113,12 @@
     "potionsMax": 5,
     "potionBelow": 0.5,
     "potionHeal": 0.4,
-    "arrowsPerBatch": 12,
-    "arrowsMax": 99,
-    "arrowBonus": 0.1,
+    "rareArrows": 6,
+    "arrowBonus": 0.02,
+    "arrowsBest": 10,
+    "libraryBase": 5,
+    "libraryMost": 20,
+    "talentEdition": 1,
     "enchantBonus": 0.03,
     "enchantMax": 10,
     "ownWeightChance": 0.5
@@ -126,12 +129,14 @@
     {"metric": "CALM_MIN", "attribute": "INTELIGENCIA", "per": 1, "points": 4.0, "dailyCap": 45}
   ],
   "resources": [
-    {"id": "furia", "name": "Furia", "text": "Empieza vacía y sube con cada golpe, dado o recibido.", "start": 0, "perTurn": 0, "perHit": 10, "perWound": 10, "cost": 50},
-    {"id": "resistencia", "name": "Resistencia", "text": "Empieza llena y se recupera poco a poco.", "start": 100, "perTurn": 12, "perHit": 0, "perWound": 0, "cost": 40},
-    {"id": "concentracion", "name": "Concentración", "text": "Se recupera deprisa, y recibir un golpe corta parte.", "start": 60, "perTurn": 18, "perHit": 0, "perWound": -3, "cost": 45},
-    {"id": "espiritu", "name": "Espíritu", "text": "Sube con calma y se guarda para cuando hace falta.", "start": 50, "perTurn": 14, "perHit": 0, "perWound": 0, "cost": 50},
-    {"id": "fe", "name": "Fe", "text": "Crece poco a poco, y más con cada golpe que da.", "start": 40, "perTurn": 8, "perHit": 6, "perWound": 0, "cost": 45},
-    {"id": "mana", "name": "Maná", "text": "Empieza lleno. Con él lanza sus hechizos y los que aprende de los libros.", "start": 100, "perTurn": 10, "perHit": 0, "perWound": 0, "cost": 35, "casts": true}
+    {"id": "furia", "name": "Furia", "text": "Empieza vacía y sube con cada golpe, dado o recibido.", "start": 0, "perHit": 10, "perWound": 10, "cost": 50},
+    {"id": "destreza", "name": "Destreza", "text": "Sube cada turno estudiando al enemigo, y más con cada reparo perfecto. Llena, la gasta entera, y contra el mismo enemigo la siguiente se llena antes.", "start": 20, "perTurn": 22, "perDodge": 20, "cost": 100, "parry": 0.05, "learns": 0.1, "halfway": true},
+    {"id": "fe", "name": "Fe", "text": "Sube cada turno. Al llenarse, la gasta entera.", "start": 30, "perTurn": 20, "cost": 100, "halfway": true},
+    {"id": "carcaj", "name": "Carcaj", "text": "Seis flechas, y cada turno que dispara gasta una. Vacío, pierde un turno en recuperarlas todas. Un crítico recupera la suya, y cada tercera flecha es la habilidad.", "start": 6, "cost": 1, "full": 6, "way": "QUIVER"},
+    {"id": "combo", "name": "Combo", "text": "Un punto con cada golpe que da, hasta cinco. La habilidad los gasta todos.", "start": 0, "perHit": 1, "cost": 5, "full": 5},
+    {"id": "qi", "name": "Qi", "text": "Se llena respirando, cada turno, y más con cada golpe que esquiva. Llena, la gasta entera.", "start": 30, "perTurn": 25, "perDodge": 20, "cost": 100, "halfway": true},
+    {"id": "luna", "name": "Luna", "text": "Crece cada turno, y más con cada golpe que esquiva. Llena, danza y se convierte en lince mientras mengua.", "start": 30, "perTurn": 25, "perDodge": 15, "cost": 100, "way": "MOON", "halfway": true},
+    {"id": "mana", "name": "Maná", "text": "Empieza lleno. Con él lanza sus hechizos y los que aprende de los libros.", "start": 100, "perTurn": 10, "cost": 35, "casts": true}
   ],
   "heroes": [
     {"id": "yunque", "region": "barbaro", "text": "Forja, bebe y discute, en ese orden.", "resource": "furia", "wears": "HEAVY",
@@ -142,65 +147,90 @@
         {"id": "yunque-2", "name": "Hachazo", "effect": "BOLT", "value": 0.85},
         {"id": "yunque-3", "name": "Ira sin fondo", "effect": "BOLT", "value": 1.1}
       ]},
-    {"id": "filo", "region": "duelista", "text": "Saluda antes y después. Durante, no.", "resource": "resistencia", "wears": "MEDIUM",
-      "fighting": {"attack": 1, "life": 1, "reach": 0, "fromBoss": 0.85, "text": "Los combates del camino le cansan. Donde se luce es ante un jefe."},
-      "skill": {"id": "filo", "name": "Estocada", "effect": "BOLT", "value": 0.45},
+    {"id": "filo", "region": "duelista", "text": "Saluda antes y después. Durante, no.", "resource": "destreza", "wears": "MEDIUM",
+      "fighting": {"attack": 0.83, "life": 1, "reach": 0, "fromBoss": 0.92, "text": "Los combates del camino le cansan. Donde se luce es ante un jefe."},
+      "skill": {"id": "filo", "name": "Estocada de cuarto de círculo", "effect": "BOLT", "value": 0.6, "crit": true},
+      "moves": [
+        {"id": "pomo", "name": "Golpe con el pomo", "text": "Cuando le queda poca vida. Hace poco daño, pero aturde: el enemigo pega menos ese turno.", "at": "HURT", "below": 0.35, "power": 0.7, "daze": 0.35},
+        {"id": "estocada", "name": "Estocada", "text": "Contra enemigos muy protegidos: atraviesa buena parte de la defensa.", "at": "ARMORED", "pierce": 0.6, "power": 0.95},
+        {"id": "tajo", "name": "Tajo", "text": "El ataque que más daño hace, contra los demás.", "power": 1.05}
+      ],
       "techniques": [
-        {"id": "filo-1", "name": "Finta", "effect": "SHIELD", "value": 0.55},
-        {"id": "filo-2", "name": "Doble tajo", "effect": "BOLT", "value": 0.75},
-        {"id": "filo-3", "name": "Estocada maestra", "effect": "BOLT", "value": 1.0}
+        {"id": "filo-1", "name": "Movimiento de conclusión", "effect": "SHIELD", "value": 0.55},
+        {"id": "filo-2", "name": "Sagita", "effect": "BOLT", "value": 0.75},
+        {"id": "filo-3", "name": "Treta doble", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "egida", "region": "paladin", "text": "Da su palabra y luego la cumple.", "resource": "fe", "wears": "HEAVY",
-      "fighting": {"attack": 0.83, "life": 1, "reach": 0, "fromBoss": 0.7, "text": "Pega menos y tarda en vencer a cualquiera. A cambio, nadie resiste a un jefe como él."},
-      "skill": {"id": "egida", "name": "Escudo de luz", "effect": "SHIELD", "value": 0.5},
+      "fighting": {"attack": 0.75, "life": 0.96, "reach": 0, "fromBoss": 0.76, "text": "Pega menos y tarda en vencer a cualquiera. A cambio, nadie resiste a un jefe como él."},
+      "skill": {"id": "egida", "name": "Luz divina", "effect": "BOLT", "value": 1.1, "heal": 0.07},
       "techniques": [
         {"id": "egida-1", "name": "Imponer las manos", "effect": "HEAL", "value": 0.1},
         {"id": "egida-2", "name": "Juicio", "effect": "BOLT", "value": 0.8},
         {"id": "egida-3", "name": "Promesa", "effect": "SHIELD", "value": 0.75}
       ]},
-    {"id": "tejo", "region": "arquero", "text": "Cuenta los pasos hasta todo lo que ve.", "resource": "concentracion", "wears": "MEDIUM",
+    {"id": "tejo", "region": "arquero", "text": "Cuenta los pasos hasta todo lo que ve.", "resource": "carcaj", "wears": "MEDIUM",
       "fighting": {"attack": 1.12, "life": 0.65, "reach": 2, "fromBoss": 1, "text": "Los enemigos normales tardan dos turnos en llegar a su lado. Un jefe llega mucho antes, y su vida es poca."},
-      "skill": {"id": "tejo", "name": "Tiro certero", "effect": "BOLT", "value": 0.45},
+      "skill": {"id": "tejo", "name": "Tiro certero", "effect": "BOLT", "value": 1.0},
+      "rare": [
+        {"id": "perforante", "name": "Flecha perforante", "text": "Contra enemigos muy protegidos: atraviesa la armadura y la deja rota dos turnos.", "at": "ARMORED", "pierce": 0.6, "breaks": 0.35},
+        {"id": "fuego", "name": "Flecha de fuego", "text": "Cuando al enemigo le queda mucha vida: golpea y quema tres turnos.", "at": "FRESH", "below": 0.6, "burn": 0.12, "turns": 3}
+      ],
       "techniques": [
         {"id": "tejo-1", "name": "Flecha al pie", "effect": "WEAKEN", "value": 0.06},
         {"id": "tejo-2", "name": "Tiro doble", "effect": "BOLT", "value": 0.75},
         {"id": "tejo-3", "name": "Flecha que silba", "effect": "BOLT", "value": 1.0}
       ]},
-    {"id": "zarza", "region": "picaro", "text": "Nadie oye sus pasos.", "resource": "concentracion", "wears": "MEDIUM",
-      "fighting": {"attack": 1.25, "life": 0.65, "reach": 2, "fromBoss": 1, "text": "Golpea fuerte y pasa dos turnos sin que un enemigo normal le encuentre. Un jefe sí le ve, y aguanta poco."},
-      "skill": {"id": "zarza", "name": "Puñalada", "effect": "BOLT", "value": 0.45},
+    {"id": "zarza", "region": "picaro", "text": "Nadie oye sus pasos.", "resource": "combo", "wears": "MEDIUM",
+      "fighting": {"attack": 1.29, "life": 0.65, "reach": 2, "fromBoss": 1, "text": "Golpea fuerte y pasa dos turnos sin que un enemigo normal le encuentre. Un jefe sí le ve, y aguanta poco."},
+      "skill": {"id": "zarza", "name": "Puñalada", "effect": "BOLT", "value": 0.8},
       "techniques": [
         {"id": "zarza-1", "name": "Bomba de humo", "effect": "SHIELD", "value": 0.6},
         {"id": "zarza-2", "name": "Filo envenenado", "effect": "WEAKEN", "value": 0.07},
         {"id": "zarza-3", "name": "Por la espalda", "effect": "BOLT", "value": 1.0}
       ]},
-    {"id": "rocio", "region": "monje", "text": "No tiene prisa nunca.", "resource": "espiritu", "wears": "LIGHT",
-      "fighting": {"attack": 1, "life": 1, "reach": 0, "fromBoss": 0.85, "text": "Los combates del camino se le hacen largos, pero ante un jefe no pierde la calma y aguanta más."},
-      "skill": {"id": "rocio", "name": "Palma serena", "effect": "HEAL", "value": 0.08},
+    {"id": "rocio", "region": "monje", "text": "No tiene prisa nunca.", "resource": "qi", "wears": "LIGHT",
+      "fighting": {"attack": 0.96, "life": 1, "reach": 0, "fromBoss": 0.85, "text": "Los combates del camino se le hacen largos, pero ante un jefe no pierde la calma y aguanta más."},
+      "skill": {"id": "rocio", "name": "Dragón", "effect": "BOLT", "value": 1.1, "heal": 0.07},
+      "moves": [
+        {"id": "serpiente", "name": "Serpiente", "text": "Cuando le queda poca vida: golpea y se cura.", "at": "HURT", "below": 0.45, "power": 0.8, "heal": 0.035},
+        {"id": "leopardo", "name": "Leopardo", "text": "Para rematar: tres golpes seguidos.", "at": "FINISH", "below": 0.25, "power": 0.4, "hits": 3},
+        {"id": "grulla", "name": "Grulla", "text": "Contra quien pega fuerte: esquiva más y, si esquiva, contesta.", "at": "STRONG", "power": 0.9, "dodge": 0.18},
+        {"id": "tigre", "name": "Tigre", "text": "Un golpe fuerte, contra los demás.", "power": 1.08}
+      ],
       "techniques": [
         {"id": "rocio-1", "name": "Puño del agua", "effect": "BOLT", "value": 0.7},
         {"id": "rocio-2", "name": "Respiración honda", "effect": "HEAL", "value": 0.13},
         {"id": "rocio-3", "name": "Cien palmas", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "osario", "region": "umbrio", "text": "Tiene más amigos de los que se ven.", "resource": "mana", "wears": "LIGHT",
-      "fighting": {"attack": 1.1, "life": 0.65, "reach": 2, "fromBoss": 1, "text": "Los suyos entretienen dos turnos a los enemigos normales. Un jefe pasa por encima de ellos."},
-      "skill": {"id": "osario", "name": "Toque gélido", "effect": "BOLT", "value": 0.4},
+      "fighting": {"attack": 1.2, "life": 0.68, "reach": 2, "fromBoss": 1, "text": "Los suyos entretienen dos turnos a los enemigos normales. Un jefe pasa por encima de ellos."},
+      "skill": {"id": "osario", "name": "Toque gélido", "effect": "BOLT", "value": 0.5},
       "techniques": [
         {"id": "osario-1", "name": "Manto de penumbra", "effect": "SHIELD", "value": 0.55},
         {"id": "osario-2", "name": "Mano que arrastra", "effect": "BOLT", "value": 0.7},
         {"id": "osario-3", "name": "Orden silenciosa", "effect": "WEAKEN", "value": 0.09}
       ]},
-    {"id": "bellota", "region": "druida", "text": "Habla con los árboles. Contestan.", "resource": "espiritu", "wears": "MEDIUM",
+    {"id": "bellota", "region": "druida", "text": "Habla con los árboles. Contestan.", "resource": "luna", "wears": "MEDIUM",
       "fighting": {"attack": 0.97, "life": 1, "reach": 0, "fromBoss": 0.9, "text": "Ni brilla ni sufre con nadie: se defiende en el camino y resiste algo mejor a los jefes."},
-      "skill": {"id": "bellota", "name": "Brote", "effect": "HEAL", "value": 0.08},
+      "skill": {"id": "bellota", "name": "Danza de la luna", "effect": "SHIELD", "value": 0.4},
+      "moves": [
+        {"id": "muerdago", "name": "Muérdago", "text": "Cuando le queda poca vida: le cura.", "at": "HURT", "below": 0.45, "power": 0.75, "heal": 0.045},
+        {"id": "raices", "name": "Raíces", "text": "Contra quien pega fuerte: lo enredan, y pega menos durante unos turnos.", "at": "STRONG", "power": 0.85, "daze": 0.2, "turns": 3},
+        {"id": "hoguera", "name": "Hoguera", "text": "En los demás casos: quema al enemigo varios turnos.", "at": "UNBURNT", "power": 0.8, "burn": 0.14, "turns": 3}
+      ],
+      "forms": [
+        {"id": "lince", "name": "Lince", "text": "Zarpazos rápidos y mucha esquiva.", "power": 0.65, "hits": 2, "dodge": 0.2, "style": "MELEE"},
+        {"id": "lobo", "name": "Lobo", "text": "Con el talento Cambiaformas, contra quien usa magia: un mordisco fuerte.", "power": 1.4, "dodge": 0.1, "style": "RANGED"},
+        {"id": "lechuza", "name": "Lechuza", "text": "Con el talento Cambiaformas, contra quien pelea cuerpo a cuerpo: vuela y cuesta mucho alcanzarla.", "power": 1.15, "dodge": 0.35, "style": "MAGIC"}
+      ],
       "techniques": [
-        {"id": "bellota-1", "name": "Zarpazo", "effect": "BOLT", "value": 0.7},
+        {"id": "bellota-1", "name": "Llamada del bosque", "effect": "BOLT", "value": 0.7},
         {"id": "bellota-2", "name": "Espinas", "effect": "WEAKEN", "value": 0.07},
-        {"id": "bellota-3", "name": "Salto del lince", "effect": "BOLT", "value": 1.0}
+        {"id": "bellota-3", "name": "Tormenta de hojas", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "tinta", "region": "arcanista", "text": "Siempre con un libro a medias.", "resource": "mana", "wears": "LIGHT",
-      "fighting": {"attack": 1.3, "life": 0.36, "reach": 3, "fromBoss": 1, "text": "Un cañón de cristal. Suele acabar con los enemigos normales antes de que lleguen a tocarle, pero un jefe le tumba en pocos golpes."},
-      "skill": {"id": "tinta", "name": "Proyectil arcano", "effect": "BOLT", "value": 0.4},
+      "fighting": {"attack": 1.3, "life": 0.385, "reach": 3, "fromBoss": 1, "text": "Un cañón de cristal. Suele acabar con los enemigos normales antes de que lleguen a tocarle, pero un jefe le tumba en pocos golpes."},
+      "skill": {"id": "tinta", "name": "Proyectil arcano", "effect": "BOLT", "value": 0.45},
       "techniques": [
         {"id": "tinta-1", "name": "Tinta que quema", "effect": "BOLT", "value": 0.65},
         {"id": "tinta-2", "name": "Círculo cerrado", "effect": "SHIELD", "value": 0.6},
@@ -215,42 +245,39 @@
       "style": "MELEE", "weight": "HEAVY",
       "main": "FUERZA",
       "weapons": ["Garrote", "Hacha de leña", "Hacha de cantera", "Hacha de roble", "Badajo de campana", "Maza de ceniza", "Hacha de espejo", "Rompemurallas", "Partemontes"],
+      "metal": [1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
-        {"id": "barbaro-0", "name": "Pura rabia", "text": "Pega hasta un 30 % más cuanto menos vida le queda.", "special": {"type": "RAGE", "value": 0.3}},
-        {"id": "barbaro-1", "name": "Brazo de leñador", "requires": ["barbaro-0"], "effects": {"ATTACK": 0.06}},
-        {"id": "barbaro-2", "name": "Pellejo duro", "requires": ["barbaro-0"], "effects": {"HP": 0.06}},
-        {"id": "barbaro-3", "name": "Ojo morado", "requires": ["barbaro-0"], "effects": {"CRIT": 0.12}},
-        {"id": "barbaro-4", "name": "Golpe de maza", "requires": ["barbaro-1"], "effects": {"ATTACK": 0.08}},
-        {"id": "barbaro-5", "name": "Sangre caliente", "requires": ["barbaro-2"], "effects": {"HEAL": 0.12}},
+        {"id": "barbaro-0", "name": "Pura rabia", "text": "Pega hasta un {RAGE} más cuanto menos vida le queda.", "specials": [{"type": "RAGE", "value": 0.3}], "worth": 0.11},
+        {"id": "barbaro-1", "name": "Yelmo de cuernos", "requires": ["barbaro-0"], "text": "Empieza cada combate con un {HEADSTART} de la barra lleno.", "specials": [{"type": "HEADSTART", "value": 0.25}], "effects": {"ATTACK": 0.03}, "worth": 0.03, "isSeen": true},
+        {"id": "barbaro-2", "name": "Pellejo duro", "requires": ["barbaro-0"], "effects": {"HP": 0.08}},
+        {"id": "barbaro-3", "name": "Cicatrices", "requires": ["barbaro-0"], "text": "Cada golpe fuerte que recibe le endurece: un {SCARS} menos de daño hasta el final del combate, y se suma hasta cinco veces.", "specials": [{"type": "SCARS", "value": 0.025}], "worth": 0.09, "isSeen": true},
+        {"id": "barbaro-4", "name": "Golpe de maza", "requires": ["barbaro-1"], "text": "El Golpe brutal atraviesa un {PIERCE} de la defensa. En otra clase, su habilidad.", "specials": [{"type": "PIERCE", "value": 0.5, "on": ["yunque"]}], "effects": {"ATTACK": 0.04}, "worth": 0.04},
+        {"id": "barbaro-5", "name": "Sangre caliente", "requires": ["barbaro-2"], "text": "El Golpe brutal le cura un {MEND} de la vida. En otra clase, su habilidad.", "specials": [{"type": "MEND", "value": 0.03, "on": ["yunque"]}], "worth": 0.07},
         {"id": "barbaro-6", "name": "Rabia ciega", "requires": ["barbaro-3"], "effects": {"ATTACK": 0.1, "DEFENSE": -0.05}},
-        {"id": "barbaro-7", "name": "Buen metal", "requires": ["barbaro-4", "barbaro-5"], "effects": {"FORGE_COST": -0.15}},
-        {"id": "barbaro-8", "name": "Aguante", "requires": ["barbaro-5", "barbaro-6"], "effects": {"HP": 0.1}},
-        {"id": "barbaro-9", "name": "Terremoto", "requires": ["barbaro-7", "barbaro-8"], "effects": {"ATTACK": 0.12, "CRIT": 0.15}}
+        {"id": "barbaro-7", "name": "Piel de oso", "requires": ["barbaro-4", "barbaro-5"], "text": "El primer golpe de un jefe le hace un {BOSS_FIRST} menos.", "specials": [{"type": "BOSS_FIRST", "value": 0.5}], "effects": {"HP": 0.03}, "worth": 0.03, "isSeen": true},
+        {"id": "barbaro-8", "name": "Último en pie", "requires": ["barbaro-5", "barbaro-6"], "text": "Cada turno que pasa pega un {LASTING} más, hasta diez turnos.", "specials": [{"type": "LASTING", "value": 0.015}], "worth": 0.06},
+        {"id": "barbaro-9", "name": "Terremoto", "requires": ["barbaro-7", "barbaro-8"], "text": "Con la Furia al máximo, el Golpe brutal hace perder el turno al enemigo. En otra clase, lo hace su primera habilidad de cada combate.", "specials": [{"type": "QUAKE"}], "worth": 0.07}
       ]
     },
     {
       "id": "duelista",
       "name": "Duelista",
-      "text": "Un arma enorme y ni un golpe de más.",
-      "style": "MELEE", "weight": "HEAVY",
+      "text": "Estudia, mide y acierta.",
+      "style": "MELEE", "weight": "MEDIUM",
       "main": "FUERZA", "second": "AGILIDAD",
-      "weapons": ["Espadón mellado", "Montante", "Montante de cantera", "Montante de sal", "Mandoble de bronce", "Mandoble de ceniza", "Mandoble de espejo", "Penúltima palabra", "Última palabra"],
+      "weapons": ["Ropera mellada", "Ropera de lazo", "Ropera de cantera", "Ropera de sal", "Ropera de bronce", "Ropera de ceniza", "Ropera de espejo", "Penúltima palabra", "Última palabra"],
+      "metal": [0, 1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
-        {
-          "id": "duelista-0",
-          "name": "Contraataque",
-          "text": "Desvía uno de cada ocho golpes. Siempre que desvía o esquiva, contesta con medio golpe.",
-          "special": {"type": "COUNTER", "value": 0.125}
-        },
-        {"id": "duelista-1", "name": "Guardia alta", "requires": ["duelista-0"], "effects": {"DEFENSE": 0.07}},
-        {"id": "duelista-2", "name": "Juego de pies", "requires": ["duelista-0"], "effects": {"DODGE": 0.25}},
-        {"id": "duelista-3", "name": "Buen brazo", "requires": ["duelista-0"], "effects": {"ATTACK": 0.06}},
-        {"id": "duelista-4", "name": "Temple de acero", "requires": ["duelista-1"], "effects": {"HP": 0.08}},
-        {"id": "duelista-5", "name": "Media vuelta", "requires": ["duelista-2"], "effects": {"DODGE": 0.3, "CRIT": 0.1}},
-        {"id": "duelista-6", "name": "Tajo ancho", "requires": ["duelista-3"], "effects": {"ATTACK": 0.08}},
-        {"id": "duelista-7", "name": "Leer al rival", "requires": ["duelista-4", "duelista-5"], "effects": {"DEFENSE": 0.08, "CRIT": 0.1}},
-        {"id": "duelista-8", "name": "Sin florituras", "requires": ["duelista-5", "duelista-6"], "effects": {"ATTACK": 0.06, "ENERGY_COST": -0.05}},
-        {"id": "duelista-9", "name": "Primera sangre", "requires": ["duelista-7", "duelista-8"], "effects": {"ATTACK": 0.12, "DODGE": 0.2}}
+        {"id": "duelista-0", "name": "Reparo", "text": "Desvía un {PARRY} de los golpes y contesta. El Duelista hace así más reparos perfectos.", "specials": [{"type": "PARRY", "value": 0.1}], "worth": 0.15},
+        {"id": "duelista-1", "name": "Daga de vela", "requires": ["duelista-0"], "text": "Otro {PARRY} de reparos, y cada respuesta suma una puñalada del {ANSWER} de su ataque.", "specials": [{"type": "PARRY", "value": 0.04}, {"type": "ANSWER", "value": 0.35}], "worth": 0.07, "isSeen": true},
+        {"id": "duelista-2", "name": "Capa", "requires": ["duelista-0"], "text": "Una vez por combate le echa la capa a la cara al enemigo, que falla un golpe fuerte.", "specials": [{"type": "CAPE"}], "effects": {"DODGE": 0.1}, "worth": 0.1, "isSeen": true},
+        {"id": "duelista-3", "name": "Atajo", "requires": ["duelista-0"], "text": "Tras la estocada, el enemigo pega un {DAZE} menos en su turno. En otra clase, tras su habilidad.", "specials": [{"type": "DAZE", "value": 0.25, "on": ["estocada", "filo"]}], "worth": 0.07},
+        {"id": "duelista-4", "name": "Ganar los grados al perfil", "requires": ["duelista-1"], "text": "Pelea de lado y recibe un {WARD} menos de daño.", "specials": [{"type": "WARD", "value": 0.07}], "worth": 0.07},
+        {"id": "duelista-5", "name": "Estrechar", "requires": ["duelista-2"], "text": "Pega un {FINISHER} más al enemigo que ha perdido media vida.", "specials": [{"type": "FINISHER", "value": 0.14}], "worth": 0.06},
+        {"id": "duelista-6", "name": "Línea en cruz", "requires": ["duelista-3"], "text": "La estocada atraviesa otro {PIERCE} de la defensa. En otra clase, su habilidad.", "specials": [{"type": "PIERCE", "value": 0.5, "on": ["estocada", "filo"]}], "effects": {"ATTACK": 0.04}, "worth": 0.04},
+        {"id": "duelista-7", "name": "Causa sujeta", "requires": ["duelista-4", "duelista-5"], "text": "El ataque que sigue a un golpe desviado o esquivado pega un {AFTER_PARRY} más.", "specials": [{"type": "AFTER_PARRY", "value": 0.35}], "effects": {"DEFENSE": 0.04}, "worth": 0.03},
+        {"id": "duelista-8", "name": "Guarnición de lazo", "requires": ["duelista-5", "duelista-6"], "effects": {"CRIT": 0.5, "ATTACK": 0.04}, "isSeen": true},
+        {"id": "duelista-9", "name": "Medio de proporción", "requires": ["duelista-7", "duelista-8"], "text": "Después de gastar su barra conserva un {KEEP} de lo gastado.", "specials": [{"type": "KEEP", "value": 0.25}], "effects": {"ATTACK": 0.05}, "worth": 0.06}
       ]
     },
     {
@@ -260,22 +287,18 @@
       "style": "MELEE", "weight": "MEDIUM",
       "main": "FUERZA", "second": "INTELIGENCIA",
       "weapons": ["Maza de fresno", "Espada corta", "Espada de cantera", "Maza de campana", "Espada de bronce", "Espada templada", "Espada de espejo", "Juramento escrito", "Juramento del confín"],
+      "metal": [1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
-        {
-          "id": "paladin-0",
-          "name": "Fervor",
-          "text": "Se cura un 12 % del daño que hace.",
-          "special": {"type": "LIFESTEAL", "value": 0.12}
-        },
-        {"id": "paladin-1", "name": "Buen pie", "requires": ["paladin-0"], "effects": {"HP": 0.06}},
-        {"id": "paladin-2", "name": "Escudo alto", "requires": ["paladin-0"], "effects": {"DEFENSE": 0.08}},
-        {"id": "paladin-3", "name": "Vela de armas", "requires": ["paladin-0"], "effects": {"REST": -0.1}},
-        {"id": "paladin-4", "name": "Espalda ancha", "requires": ["paladin-1"], "effects": {"HP": 0.08}},
-        {"id": "paladin-5", "name": "Muralla", "requires": ["paladin-2"], "effects": {"DEFENSE": 0.1}},
-        {"id": "paladin-6", "name": "Peregrino", "requires": ["paladin-3"], "effects": {"ENERGY_COST": -0.05}},
-        {"id": "paladin-7", "name": "Hombro con hombro", "requires": ["paladin-4", "paladin-5"], "effects": {"HP": 0.06, "FAMILIAR": 0.15}},
-        {"id": "paladin-8", "name": "Sin retroceder", "requires": ["paladin-5", "paladin-6"], "effects": {"DEFENSE": 0.08, "ATTACK": 0.04}},
-        {"id": "paladin-9", "name": "Mojón vivo", "requires": ["paladin-7", "paladin-8"], "effects": {"HP": 0.12, "DEFENSE": 0.1}}
+        {"id": "paladin-0", "name": "Fervor", "text": "Se cura un {LIFESTEAL} del daño que hace.", "specials": [{"type": "LIFESTEAL", "value": 0.12}], "worth": 0.22},
+        {"id": "paladin-1", "name": "Escudo alto", "requires": ["paladin-0"], "effects": {"DEFENSE": 0.18}, "isSeen": true},
+        {"id": "paladin-2", "name": "Vela de armas", "requires": ["paladin-0"], "text": "Empieza con un {HEADSTART} de la barra lleno y recibe un {VIGIL} menos de daño los dos primeros turnos.", "specials": [{"type": "HEADSTART", "value": 0.2}, {"type": "VIGIL", "value": 0.2}], "worth": 0.06},
+        {"id": "paladin-3", "name": "Juramento", "requires": ["paladin-0"], "text": "La primera vez que baja de media vida, gana un {OATH} de la barra.", "specials": [{"type": "OATH", "value": 0.7}], "effects": {"HP": 0.03}, "worth": 0.06},
+        {"id": "paladin-4", "name": "Muralla", "requires": ["paladin-1"], "text": "Los jefes le hacen un {BOSS_WARD} menos de daño.", "specials": [{"type": "BOSS_WARD", "value": 0.07}], "effects": {"DEFENSE": 0.08}, "worth": 0.03},
+        {"id": "paladin-5", "name": "Manos de luz", "requires": ["paladin-2"], "text": "Luz divina cura otro {MEND} de la vida. En otra clase, su habilidad.", "specials": [{"type": "MEND", "value": 0.04, "on": ["egida"]}], "worth": 0.1},
+        {"id": "paladin-6", "name": "Martillo de luz", "requires": ["paladin-3"], "text": "Cada tercer golpe suma un destello del {HAMMER} de su ataque que ignora la defensa.", "specials": [{"type": "HAMMER", "value": 0.25}], "worth": 0.09},
+        {"id": "paladin-7", "name": "Estandarte", "requires": ["paladin-4", "paladin-5"], "text": "Quien le acompaña pega un {BANNER} más.", "specials": [{"type": "BANNER", "value": 0.5}], "effects": {"ATTACK": 0.07}, "worth": 0.02, "isSeen": true},
+        {"id": "paladin-8", "name": "Castigo", "requires": ["paladin-5", "paladin-6"], "text": "Lo que lanza gastando su barra pega un {CAST_POWER} más.", "specials": [{"type": "CAST_POWER", "value": 0.25}], "worth": 0.06},
+        {"id": "paladin-9", "name": "Halo", "requires": ["paladin-7", "paladin-8"], "text": "Después de Luz divina, el siguiente golpe no le hace nada. En otra clase, solo tras su primera habilidad de cada combate.", "specials": [{"type": "HALO", "on": ["egida"]}], "worth": 0.14, "isSeen": true}
       ]
     },
     {
@@ -286,22 +309,16 @@
       "main": "AGILIDAD", "second": "FUERZA",
       "weapons": ["Arco de fresno", "Arco de tejo", "Arco largo", "Arco de roble", "Arco de campanario", "Arco de ceniza", "Arco de hebra tensa", "Arco de niebla", "Arco del confín"],
       "talents": [
-        {
-          "id": "arquero-0",
-          "name": "A distancia",
-          "text": "El enemigo tarda un turno más en llegar a tocarle, también si es un jefe.",
-          "special": {"type": "DISTANCE", "value": 1},
-          "effects": {"LOOT": 0.1}
-        },
-        {"id": "arquero-1", "name": "Rastreo", "requires": ["arquero-0"], "effects": {"LOOT": 0.15}},
-        {"id": "arquero-2", "name": "Pulso firme", "requires": ["arquero-0"], "effects": {"ATTACK": 0.06}},
-        {"id": "arquero-3", "name": "Paso ligero", "requires": ["arquero-0"], "effects": {"ENERGY_COST": -0.06}},
-        {"id": "arquero-4", "name": "Bolsa sin fondo", "requires": ["arquero-1"], "effects": {"GOLD": 0.2, "LOOT": 0.1}},
-        {"id": "arquero-5", "name": "Flecha certera", "requires": ["arquero-2"], "effects": {"CRIT": 0.2}},
-        {"id": "arquero-6", "name": "Atajos", "requires": ["arquero-3"], "effects": {"ENERGY_COST": -0.08}},
-        {"id": "arquero-7", "name": "Halcón", "requires": ["arquero-4", "arquero-5"], "effects": {"FAMILIAR": 0.4}},
-        {"id": "arquero-8", "name": "Puesto en alto", "requires": ["arquero-5", "arquero-6"], "effects": {"ATTACK": 0.08, "DODGE": 0.1}},
-        {"id": "arquero-9", "name": "Lluvia de flechas", "requires": ["arquero-7", "arquero-8"], "effects": {"ATTACK": 0.1, "LOOT": 0.25}}
+        {"id": "arquero-0", "name": "A distancia", "text": "El enemigo tarda un turno más en llegar a tocarle, también si es un jefe.", "specials": [{"type": "DISTANCE"}], "worth": 0.1},
+        {"id": "arquero-1", "name": "Carcaj grande", "requires": ["arquero-0"], "text": "Lleva {#QUIVER} flechas más. En otra clase, su barra se llena un {FILL} más deprisa.", "specials": [{"type": "QUIVER", "value": 2}, {"type": "FILL", "value": 0.2}], "effects": {"ATTACK": 0.04}, "worth": 0.02, "isSeen": true},
+        {"id": "arquero-2", "name": "Pulso firme", "requires": ["arquero-0"], "text": "Cada crítico le devuelve un {CRIT_POWER} de la barra, además de la flecha.", "specials": [{"type": "CRIT_POWER", "value": 0.08}], "effects": {"CRIT": 0.5}, "worth": 0.01},
+        {"id": "arquero-3", "name": "Paso atrás", "requires": ["arquero-0"], "text": "Cuando le golpean se aparta: esquiva un {STEP_BACK} más el golpe siguiente.", "specials": [{"type": "STEP_BACK", "value": 0.12}], "worth": 0.12},
+        {"id": "arquero-4", "name": "Recarga al vuelo", "requires": ["arquero-1"], "text": "El turno en que recarga esquiva un {SPEND_DODGE} más. En otra clase, cuando usa su habilidad.", "specials": [{"type": "SPEND_DODGE", "value": 0.25}], "effects": {"DODGE": 0.3}, "worth": 0.11},
+        {"id": "arquero-5", "name": "Punta de brea", "requires": ["arquero-2"], "text": "El fuego quema un turno más y un {BURN} más de su ataque. En otra clase, su habilidad quema.", "specials": [{"type": "BURN", "value": 0.1, "on": ["fuego"]}, {"type": "BURN_TURNS"}], "worth": 0.07},
+        {"id": "arquero-6", "name": "Punta de acero", "requires": ["arquero-3"], "text": "La flecha perforante rompe otro {BREAK} de la armadura. En otra clase, lo hace su habilidad.", "specials": [{"type": "BREAK", "value": 0.3, "on": ["perforante"]}], "effects": {"ATTACK": 0.04}, "worth": 0.04},
+        {"id": "arquero-7", "name": "Halcón", "requires": ["arquero-4", "arquero-5"], "text": "Un halcón ataca con él cada tres turnos: un golpe del {FALCON} de su ataque.", "specials": [{"type": "FALCON", "value": 0.4}], "worth": 0.09, "isSeen": true},
+        {"id": "arquero-8", "name": "Capucha verde", "requires": ["arquero-5", "arquero-6"], "text": "El primer ataque de cada combate es siempre un crítico.", "specials": [{"type": "FIRST_CRIT"}], "effects": {"DODGE": 0.15}, "worth": 0.03, "isSeen": true},
+        {"id": "arquero-9", "name": "Lluvia de flechas", "requires": ["arquero-7", "arquero-8"], "text": "La última flecha del carcaj sale por tres: las dos de más hacen un {VOLLEY} del daño. En otra clase, uno de cada seis ataques.", "specials": [{"type": "VOLLEY", "value": 0.5}], "worth": 0.09}
       ]
     },
     {
@@ -311,22 +328,18 @@
       "style": "MELEE", "weight": "LIGHT",
       "main": "AGILIDAD",
       "weapons": ["Navaja", "Hoz afilada", "Dagas gemelas", "Dagas de sal", "Garfios de campanario", "Estilete de ceniza", "Tijeras de los telares", "Abrecartas", "Colmillos del confín"],
+      "metal": [0, 1, 2, 3, 4, 5, 6, 7],
       "talents": [
-        {
-          "id": "picaro-0",
-          "name": "Emboscada",
-          "text": "El primer golpe de cada combate hace el doble de daño.",
-          "special": {"type": "FIRST_BLOW", "value": 2.0}
-        },
-        {"id": "picaro-1", "name": "Filo fino", "requires": ["picaro-0"], "effects": {"CRIT": 0.15}},
-        {"id": "picaro-2", "name": "Pies de gato", "requires": ["picaro-0"], "effects": {"DODGE": 0.15}},
-        {"id": "picaro-3", "name": "Dedos largos", "requires": ["picaro-0"], "effects": {"GOLD": 0.15}},
-        {"id": "picaro-4", "name": "Punto débil", "requires": ["picaro-1"], "effects": {"CRIT": 0.2}},
-        {"id": "picaro-5", "name": "Niebla", "requires": ["picaro-2"], "effects": {"DODGE": 0.2}},
-        {"id": "picaro-6", "name": "Botín doble", "requires": ["picaro-3"], "effects": {"LOOT": 0.2}},
-        {"id": "picaro-7", "name": "Veneno", "requires": ["picaro-4", "picaro-5"], "effects": {"ATTACK": 0.09}},
-        {"id": "picaro-8", "name": "Desaparecer", "requires": ["picaro-5", "picaro-6"], "effects": {"DODGE": 0.15, "REST": -0.1}},
-        {"id": "picaro-9", "name": "Mil cortes", "requires": ["picaro-7", "picaro-8"], "effects": {"ATTACK": 0.08, "CRIT": 0.25}}
+        {"id": "picaro-0", "name": "Emboscada", "text": "El primer golpe de cada combate hace el doble de daño.", "specials": [{"type": "FIRST_BLOW", "value": 2}], "worth": 0.07},
+        {"id": "picaro-1", "name": "Filo fino", "requires": ["picaro-0"], "effects": {"CRIT": 0.8}},
+        {"id": "picaro-2", "name": "Pies de gato", "requires": ["picaro-0"], "effects": {"DODGE": 0.6}},
+        {"id": "picaro-3", "name": "Dedos largos", "requires": ["picaro-0"], "text": "Una vez por combate le roba un {STEAL} de fuerza al enemigo: uno pega menos y el otro más.", "specials": [{"type": "STEAL", "value": 0.05}], "worth": 0.1},
+        {"id": "picaro-4", "name": "Punto débil", "requires": ["picaro-1"], "text": "Cada crítico llena un {CRIT_POWER} de la barra: dos puntos de Combo.", "specials": [{"type": "CRIT_POWER", "value": 0.4}], "worth": 0.06},
+        {"id": "picaro-5", "name": "Niebla", "requires": ["picaro-2"], "text": "Cada golpe que esquiva llena un {DODGE_POWER} de la barra: un punto de Combo.", "specials": [{"type": "DODGE_POWER", "value": 0.2}], "effects": {"DODGE": 0.4}, "worth": 0.01},
+        {"id": "picaro-6", "name": "Dagas envenenadas", "requires": ["picaro-3"], "text": "Sus golpes envenenan: cada uno, un {POISON} de su ataque por turno, hasta cinco.", "specials": [{"type": "POISON", "value": 0.018}], "worth": 0.07, "isSeen": true},
+        {"id": "picaro-7", "name": "Máscara", "requires": ["picaro-4", "picaro-5"], "text": "Empieza cada combate con un {HEADSTART} de la barra lleno: dos puntos de Combo.", "specials": [{"type": "HEADSTART", "value": 0.4}], "effects": {"CRIT": 0.1}, "worth": 0.03, "isSeen": true},
+        {"id": "picaro-8", "name": "Cinturón de cuchillos", "requires": ["picaro-5", "picaro-6"], "text": "Mientras el enemigo se acerca le lanza un cuchillo cada turno: un golpe del {KNIVES} de su ataque.", "specials": [{"type": "KNIVES", "value": 0.4}], "worth": 0.03, "isSeen": true},
+        {"id": "picaro-9", "name": "Mil cortes", "requires": ["picaro-7", "picaro-8"], "text": "Al gastar los cinco puntos de Combo recupera dos. En otra clase, después de cada habilidad da dos cortes rápidos del {CUTS} de su ataque.", "specials": [{"type": "CUTS", "value": 0.14}], "worth": 0.08}
       ]
     },
     {
@@ -337,21 +350,16 @@
       "main": "AGILIDAD", "second": "INTELIGENCIA",
       "weapons": ["Bastón de paseo", "Bastón de roble", "Puños de cuero", "Bastón de salinero", "Mazo de campanero", "Bastón de ceniza", "Puños de hilo", "Bastón de silencio", "Bastón del alba"],
       "talents": [
-        {
-          "id": "monje-0",
-          "name": "Segundo aliento",
-          "text": "Una vez por combate, casi sin vida, recupera un 20 %.",
-          "special": {"type": "SECOND_WIND", "value": 0.2}
-        },
-        {"id": "monje-1", "name": "Respirar hondo", "requires": ["monje-0"], "effects": {"HEAL": 0.15}},
-        {"id": "monje-2", "name": "Equilibrio", "requires": ["monje-0"], "effects": {"DEFENSE": 0.06}},
-        {"id": "monje-3", "name": "Madrugar", "requires": ["monje-0"], "effects": {"DAILY_ENERGY": 4}},
-        {"id": "monje-4", "name": "Manos que curan", "requires": ["monje-1"], "effects": {"HEAL": 0.2}},
-        {"id": "monje-5", "name": "Serenidad", "requires": ["monje-2"], "effects": {"DEFENSE": 0.08}},
-        {"id": "monje-6", "name": "Dormir bien", "requires": ["monje-3"], "effects": {"REST": -0.15}},
-        {"id": "monje-7", "name": "Templo", "requires": ["monje-4", "monje-5"], "effects": {"HP": 0.08}},
-        {"id": "monje-8", "name": "Palma abierta", "requires": ["monje-5", "monje-6"], "effects": {"ATTACK": 0.08}},
-        {"id": "monje-9", "name": "Alba", "requires": ["monje-7", "monje-8"], "effects": {"HP": 0.08, "DEFENSE": 0.08, "HEAL": 0.15}}
+        {"id": "monje-0", "name": "Segundo aliento", "text": "Una vez por combate, casi sin vida, recupera un {SECOND_WIND}.", "specials": [{"type": "SECOND_WIND", "value": 0.2}], "worth": 0.18},
+        {"id": "monje-1", "name": "Campana de oro", "requires": ["monje-0"], "text": "Una vez por combate, un golpe que le dejaría por debajo de media vida no le hace nada.", "specials": [{"type": "BELL"}], "worth": 0.12, "isSeen": true},
+        {"id": "monje-2", "name": "Brazo de hierro", "requires": ["monje-0"], "text": "Para un {FOREARM} de los golpes con los antebrazos y recibe la mitad.", "specials": [{"type": "FOREARM", "value": 0.15}], "worth": 0.09, "isSeen": true},
+        {"id": "monje-3", "name": "Cuerpo ligero", "requires": ["monje-0"], "text": "Cada golpe que esquiva llena un {DODGE_POWER} de la barra.", "specials": [{"type": "DODGE_POWER", "value": 0.15}], "effects": {"DODGE": 0.4}, "worth": 0.01, "isSeen": true},
+        {"id": "monje-4", "name": "Palma de hierro", "requires": ["monje-1"], "text": "El Tigre atraviesa un {PIERCE} de la defensa. En otra clase, su habilidad.", "specials": [{"type": "PIERCE", "value": 0.4, "on": ["tigre"]}], "effects": {"ATTACK": 0.03}, "worth": 0.03},
+        {"id": "monje-5", "name": "Garra de águila", "requires": ["monje-2"], "text": "Tras la Grulla, el enemigo pega un {DAZE} menos en su turno. En otra clase, tras su habilidad.", "specials": [{"type": "DAZE", "value": 0.25, "on": ["grulla"]}], "worth": 0.07},
+        {"id": "monje-6", "name": "Correr sobre el agua", "requires": ["monje-3"], "text": "Abre cada combate con otro golpe, del {OPENING} de su ataque.", "specials": [{"type": "OPENING", "value": 0.7}], "worth": 0.05},
+        {"id": "monje-7", "name": "Arte del luohan", "requires": ["monje-4", "monje-5"], "text": "El Leopardo golpea una vez más, y la Serpiente cura otro {MEND}. En otra clase, su habilidad hace las dos cosas.", "specials": [{"type": "FLURRY", "value": 0.4, "on": ["leopardo"]}, {"type": "MEND", "value": 0.02, "on": ["serpiente"]}], "worth": 0.14},
+        {"id": "monje-8", "name": "Un dedo de chan", "requires": ["monje-5", "monje-6"], "text": "Cada cinco turnos, un toque del {FINGER} de su ataque que ignora toda la defensa.", "specials": [{"type": "FINGER", "value": 0.6}], "worth": 0.1},
+        {"id": "monje-9", "name": "Mano del dragón dorado", "requires": ["monje-7", "monje-8"], "text": "Lo que lanza gastando su barra pega un {CAST_POWER} más, y su habilidad cura otro {MEND} de la vida.", "specials": [{"type": "CAST_POWER", "value": 0.2}, {"type": "MEND", "value": 0.03, "on": ["rocio"]}], "worth": 0.12}
       ]
     },
     {
@@ -361,22 +369,18 @@
       "style": "MAGIC", "weight": "MEDIUM",
       "main": "INTELIGENCIA", "second": "FUERZA",
       "weapons": ["Daga de hueso", "Daga de tumba", "Hoja de cantera", "Filo de sal negra", "Hoja de vísperas", "Filo de penumbra", "Hoja del reverso", "Filo sin nombre", "Filo del olvido"],
+      "metal": [1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
-        {
-          "id": "umbrio-0",
-          "name": "Séquito",
-          "text": "Levanta a los que vence y pelean a su lado: un golpe extra del 10 % cada turno, que crece con cada uno. Los jefes son sus capitanes.",
-          "special": {"type": "MINION", "value": 0.1}
-        },
-        {"id": "umbrio-1", "name": "Frío", "requires": ["umbrio-0"], "effects": {"DEFENSE": 0.06}},
-        {"id": "umbrio-2", "name": "Botín de guerra", "requires": ["umbrio-0"], "effects": {"GOLD": 0.2}},
-        {"id": "umbrio-3", "name": "Susurros", "requires": ["umbrio-0"], "effects": {"ATTACK": 0.06}},
-        {"id": "umbrio-4", "name": "Mortaja", "requires": ["umbrio-1"], "effects": {"HP": 0.08}},
-        {"id": "umbrio-5", "name": "Fuerza prestada", "requires": ["umbrio-2"], "effects": {"HEAL": 0.18}},
-        {"id": "umbrio-6", "name": "Maldición", "requires": ["umbrio-3"], "effects": {"ATTACK": 0.08}},
-        {"id": "umbrio-7", "name": "Filas prietas", "requires": ["umbrio-4", "umbrio-5"], "effects": {"LOOT": 0.25, "FORGE_COST": -0.08}},
-        {"id": "umbrio-8", "name": "Voluntad ajena", "requires": ["umbrio-5", "umbrio-6"], "effects": {"FAMILIAR": 0.25, "ATTACK": 0.05}},
-        {"id": "umbrio-9", "name": "Nadie se queda atrás", "requires": ["umbrio-7", "umbrio-8"], "effects": {"HP": 0.1, "REST": -0.2}}
+        {"id": "umbrio-0", "name": "Séquito", "text": "Levanta a los que vence y pelean a su lado: un golpe extra del {MINION} cada turno, que crece con cada uno. Los jefes son sus capitanes.", "specials": [{"type": "MINION", "value": 0.1}], "worth": 0.18},
+        {"id": "umbrio-1", "name": "Frío", "requires": ["umbrio-0"], "text": "El Toque gélido hace que el enemigo pegue un {DAZE} menos en su turno. En otra clase, su habilidad.", "specials": [{"type": "DAZE", "value": 0.2, "on": ["osario"]}], "worth": 0.05},
+        {"id": "umbrio-2", "name": "Cosecha de almas", "requires": ["umbrio-0"], "text": "Cada victoria le da un alma, hasta cinco, y cada una le hace pegar un {SOULS} más. Las pierde si cae.", "specials": [{"type": "SOULS", "value": 0.016}], "worth": 0.07},
+        {"id": "umbrio-3", "name": "Susurros", "requires": ["umbrio-0"], "text": "Lo que lanza gastando su barra pega un {CAST_POWER} más.", "specials": [{"type": "CAST_POWER", "value": 0.2}], "worth": 0.05},
+        {"id": "umbrio-4", "name": "Mortaja", "requires": ["umbrio-1"], "effects": {"HP": 0.09}, "isSeen": true},
+        {"id": "umbrio-5", "name": "Fuerza prestada", "requires": ["umbrio-2"], "text": "Se cura un {LEND} de lo que pegan su séquito y su aliado.", "specials": [{"type": "LEND", "value": 0.3}], "effects": {"HP": 0.03}, "worth": 0.05},
+        {"id": "umbrio-6", "name": "Maldición", "requires": ["umbrio-3"], "text": "El enemigo recibe un {CURSE} más de daño cada turno que pasa, hasta diez.", "specials": [{"type": "CURSE", "value": 0.015}], "worth": 0.08},
+        {"id": "umbrio-7", "name": "Filas prietas", "requires": ["umbrio-4", "umbrio-5"], "text": "Su séquito y su aliado pegan un {RANKS} más.", "specials": [{"type": "RANKS", "value": 0.5}], "worth": 0.06, "isSeen": true},
+        {"id": "umbrio-8", "name": "Hoja de almas", "requires": ["umbrio-5", "umbrio-6"], "text": "Cada golpe que acierta llena un {HIT_POWER} de la barra.", "specials": [{"type": "HIT_POWER", "value": 0.07}], "worth": 0.05, "isSeen": true},
+        {"id": "umbrio-9", "name": "Nadie se queda atrás", "requires": ["umbrio-7", "umbrio-8"], "text": "Una vez por combate, un capitán recibe por él el golpe que le dejaría casi sin vida.", "specials": [{"type": "CAPTAIN"}], "worth": 0.12}
       ]
     },
     {
@@ -387,21 +391,16 @@
       "main": "INTELIGENCIA", "second": "AGILIDAD",
       "weapons": ["Rama verde", "Cayado nudoso", "Garras de lince", "Cayado de roble", "Garras de tejón", "Cayado de ceniza", "Cayado de nenúfar", "Raíz de tinta", "Raíz del confín"],
       "talents": [
-        {
-          "id": "druida-0",
-          "name": "Cambiaformas",
-          "text": "Se vuelve lince, lobo o lechuza: pelea siempre con el estilo que gana al enemigo.",
-          "special": {"type": "SHAPESHIFT", "value": 1}
-        },
-        {"id": "druida-1", "name": "Piel de lince", "requires": ["druida-0"], "effects": {"HP": 0.07}},
-        {"id": "druida-2", "name": "Savia", "requires": ["druida-0"], "effects": {"HEAL": 0.12}},
-        {"id": "druida-3", "name": "Zarpa", "requires": ["druida-0"], "effects": {"ATTACK": 0.05}},
-        {"id": "druida-4", "name": "Siesta al sol", "requires": ["druida-1"], "effects": {"REST": -0.1, "HP": 0.05}},
-        {"id": "druida-5", "name": "Cosecha", "requires": ["druida-2"], "effects": {"DAILY_ENERGY": 5}},
-        {"id": "druida-6", "name": "Colmillo", "requires": ["druida-3"], "effects": {"ATTACK": 0.08}},
-        {"id": "druida-7", "name": "Corazón del bosque", "requires": ["druida-4", "druida-5"], "effects": {"HP": 0.1}},
-        {"id": "druida-8", "name": "Ojos en la noche", "requires": ["druida-5", "druida-6"], "effects": {"FAMILIAR": 0.35}},
-        {"id": "druida-9", "name": "Gran felino", "requires": ["druida-7", "druida-8"], "effects": {"HP": 0.08, "ATTACK": 0.08, "DEFENSE": 0.06}}
+        {"id": "druida-0", "name": "Cambiaformas", "text": "Pelea siempre con el estilo que gana al enemigo. Con la luna llena puede ser también lobo o lechuza.", "specials": [{"type": "SHAPESHIFT"}], "worth": 0.08},
+        {"id": "druida-1", "name": "Piel de lince", "requires": ["druida-0"], "text": "Quien se transforma pasa un turno más en su otra forma.", "specials": [{"type": "FORM_TURNS"}], "effects": {"HP": 0.07}, "worth": 0.01, "isSeen": true},
+        {"id": "druida-2", "name": "Hoz de oro", "requires": ["druida-0"], "text": "El Muérdago cura otro {MEND} de la vida. En otra clase, su habilidad.", "specials": [{"type": "MEND", "value": 0.03, "on": ["muerdago"]}], "worth": 0.08, "isSeen": true},
+        {"id": "druida-3", "name": "Pinturas rituales", "requires": ["druida-0"], "text": "Empieza cada combate con otro {HEADSTART} de la barra lleno.", "specials": [{"type": "HEADSTART", "value": 0.25}], "effects": {"ATTACK": 0.03}, "worth": 0.03, "isSeen": true},
+        {"id": "druida-4", "name": "Savia", "requires": ["druida-1"], "text": "Se cura un {SAP} de la vida cada turno.", "specials": [{"type": "SAP", "value": 0.01}], "worth": 0.1},
+        {"id": "druida-5", "name": "Raíces hondas", "requires": ["druida-2"], "text": "Las Raíces duran un turno más y el enemigo pega otro {DAZE} menos. En otra clase, lo hace su habilidad.", "specials": [{"type": "DAZE", "value": 0.15, "on": ["raices"]}, {"type": "DAZE_TURNS"}], "worth": 0.05},
+        {"id": "druida-6", "name": "Colmillo", "requires": ["druida-3"], "text": "Sus zarpazos, y lo que lanza gastando su barra, pegan un {CAST_POWER} más.", "specials": [{"type": "CAST_POWER", "value": 0.2}], "worth": 0.05},
+        {"id": "druida-7", "name": "Fuego de solsticio", "requires": ["druida-4", "druida-5"], "text": "La Hoguera quema otro {BURN} de su ataque cada turno. En otra clase, quema su habilidad.", "specials": [{"type": "BURN", "value": 0.15, "on": ["hoguera"]}], "worth": 0.08},
+        {"id": "druida-8", "name": "Ojos en la noche", "requires": ["druida-5", "druida-6"], "text": "Mientras está en su otra forma esquiva un {SPEND_DODGE} más. En otra clase, cuando usa su habilidad.", "specials": [{"type": "SPEND_DODGE", "value": 0.2}], "worth": 0.07},
+        {"id": "druida-9", "name": "Danza hasta el alba", "requires": ["druida-7", "druida-8"], "text": "Al menguar, la luna conserva parte de su luz. En otra clase, empieza cada combate con un {CARRY} de la barra que le quedó en el anterior.", "specials": [{"type": "CARRY", "value": 0.5}], "effects": {"HP": 0.04, "ATTACK": 0.03}, "worth": 0.04}
       ]
     },
     {
@@ -411,22 +410,18 @@
       "style": "MAGIC", "weight": "LIGHT",
       "main": "INTELIGENCIA",
       "weapons": ["Pluma afilada", "Varita de avellano", "Varita de cristal", "Varita de sal", "Orbe de bronce", "Orbe de ceniza", "Orbe de espejo", "Tomo en blanco", "Estrella del confín"],
+      "metal": [4],
       "talents": [
-        {
-          "id": "arcanista-0",
-          "name": "Chispa",
-          "text": "Cada tres turnos lanza un rayo que ignora la defensa.",
-          "special": {"type": "BOLT", "value": 0.8}
-        },
-        {"id": "arcanista-1", "name": "Tinta viva", "requires": ["arcanista-0"], "effects": {"ATTACK": 0.06}},
-        {"id": "arcanista-2", "name": "Memoria", "requires": ["arcanista-0"], "effects": {"FORGE_COST": -0.1}},
-        {"id": "arcanista-3", "name": "Escudo de papel", "requires": ["arcanista-0"], "effects": {"DEFENSE": 0.06}},
-        {"id": "arcanista-4", "name": "Fuego fatuo", "requires": ["arcanista-1"], "effects": {"ATTACK": 0.09}},
-        {"id": "arcanista-5", "name": "Concentración", "requires": ["arcanista-2"], "effects": {"CRIT": 0.18}},
-        {"id": "arcanista-6", "name": "Círculo de tiza", "requires": ["arcanista-3"], "effects": {"DEFENSE": 0.09}},
-        {"id": "arcanista-7", "name": "Tormenta", "requires": ["arcanista-4", "arcanista-5"], "effects": {"ATTACK": 0.1}},
-        {"id": "arcanista-8", "name": "Reloj de arena", "requires": ["arcanista-5", "arcanista-6"], "effects": {"ENERGY_COST": -0.07}},
-        {"id": "arcanista-9", "name": "Gran biblioteca", "requires": ["arcanista-7", "arcanista-8"], "effects": {"ATTACK": 0.14}}
+        {"id": "arcanista-0", "name": "Chispa", "text": "Cada tres turnos lanza un rayo del {BOLT} de su ataque que ignora la defensa.", "specials": [{"type": "BOLT", "value": 0.8}], "worth": 0.24},
+        {"id": "arcanista-1", "name": "Tinta viva", "requires": ["arcanista-0"], "text": "Lo que lanza gastando su barra pega un {CAST_POWER} más.", "specials": [{"type": "CAST_POWER", "value": 0.2}], "worth": 0.05, "isSeen": true},
+        {"id": "arcanista-2", "name": "Memoria", "requires": ["arcanista-0"], "text": "Lo que lanza gasta un {CHEAP} menos de barra.", "specials": [{"type": "CHEAP", "value": 0.2}], "worth": 0.08},
+        {"id": "arcanista-3", "name": "Escudo de papel", "requires": ["arcanista-0"], "text": "Las páginas que flotan a su alrededor paran un {PAPER} del primer golpe.", "specials": [{"type": "PAPER", "value": 0.4}], "worth": 0.04, "isSeen": true},
+        {"id": "arcanista-4", "name": "Fuego fatuo", "requires": ["arcanista-1"], "text": "Le acompaña una llama que hiere cada turno: un {WISP} de su ataque que ignora la defensa.", "specials": [{"type": "WISP", "value": 0.09}], "worth": 0.09, "isSeen": true},
+        {"id": "arcanista-5", "name": "Concentración", "requires": ["arcanista-2"], "effects": {"CRIT": 0.8}},
+        {"id": "arcanista-6", "name": "Círculo de tiza", "requires": ["arcanista-3"], "effects": {"DEFENSE": 0.18}},
+        {"id": "arcanista-7", "name": "Tormenta", "requires": ["arcanista-4", "arcanista-5"], "text": "La Chispa cae dos veces: la segunda, del {BOLT} de su ataque.", "specials": [{"type": "BOLT", "value": 0.45}], "worth": 0.14},
+        {"id": "arcanista-8", "name": "Reloj de arena", "requires": ["arcanista-5", "arcanista-6"], "text": "Una vez por combate lanza dos hechizos o habilidades en el mismo turno.", "specials": [{"type": "HOURGLASS"}], "worth": 0.08},
+        {"id": "arcanista-9", "name": "Gran biblioteca", "requires": ["arcanista-7", "arcanista-8"], "text": "Cada libro terminado hace que lo que lanza pegue un {LIBRARY} más, hasta veinte libros. Quien no lee cuenta como si llevara cinco.", "specials": [{"type": "LIBRARY", "value": 0.02}], "effects": {"ATTACK": 0.08}, "worth": 0.03}
       ]
     }
   ],
@@ -734,9 +729,9 @@
         {"id": "hierbas", "name": "Más hierbas", "text": "El doble de hierbas, para las pociones de la botica. A cambio, menos grano y menos lino.", "later": {"torre": "Las hierbas también sirven para los encantos de la torre."}, "gathers": {"grano": 0.4, "lino": 0.5, "hierbas": 1.0}}
       ]},
     {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04,
-      "trade": {"name": "Herrero", "text": "Hace armaduras y botas de metal, espadas, hachas y dagas.", "recipes": [
+      "trade": {"name": "Herrero", "text": "Hace armaduras y botas de metal, y las armas de metal: espadas, hachas y dagas.", "recipes": [
         {"makes": "ARMOR", "weight": "HEAVY", "work": 8, "cost": {"mineral": 8, "madera": 2}},
-        {"makes": "WEAPON", "regions": ["barbaro", "duelista", "paladin", "picaro", "umbrio"], "work": 8, "cost": {"mineral": 6, "madera": 3}}
+        {"makes": "WEAPON", "metal": true, "work": 8, "cost": {"mineral": 6, "madera": 3}}
       ]},
       "orders": [
         {"id": "falta", "name": "Lo que haga falta", "text": "Armas o ropa de metal, lo que mejore al héroe. Gasta mineral de la mina y madera del aserradero."},
@@ -769,9 +764,9 @@
     {"id": "aserradero", "name": "Aserradero", "text": "Madera para las armas y las flechas.", "stage": 5,
       "trade": {"name": "Leñador", "text": "Trae madera.", "gathers": {"madera": 1.0}},
       "orders": [
-        {"id": "todos", "name": "Para quien la pida", "text": "La madera es para quien antes la pida: armas y ropa de metal en la forja; arcos, bastones, varitas y flechas en la flechería."},
+        {"id": "todos", "name": "Para quien la pida", "text": "La madera es para quien antes la pida: lo de metal, en la forja; las demás armas y las flechas, en el taller."},
         {"id": "forja", "name": "Primero para la forja", "text": "Guarda la madera para las armas y la ropa de metal de la forja. A cambio, los demás solo la gastan cuando llena medio almacén.", "saves": {"material": "madera", "building": "fragua"}},
-        {"id": "flecheria", "name": "Primero para la flechería", "text": "Guarda la madera para los arcos, bastones, varitas y flechas de la flechería. A cambio, los demás solo la gastan cuando llena medio almacén.", "saves": {"material": "madera", "building": "flecheria"}}
+        {"id": "taller", "name": "Primero para el taller", "text": "Guarda la madera para las armas y las flechas del taller. A cambio, los demás solo la gastan cuando llena medio almacén.", "saves": {"material": "madera", "building": "taller"}}
       ]},
     {"id": "mina", "name": "Mina", "text": "Mineral para la forja y las flechas.", "later": {"joyeria": "Con suerte, también gemas."}, "stage": 10,
       "trade": {"name": "Minero", "text": "Saca mineral.", "later": {"joyeria": "De vez en cuando, también alguna gema."}, "gathers": {"mineral": 1.2, "gemas": 0.06}},
@@ -782,9 +777,9 @@
     {"id": "establo", "name": "Establo", "text": "Pieles para el cuero y plumas para las flechas.", "stage": 16,
       "trade": {"name": "Ganadero", "text": "Da pieles y plumas.", "gathers": {"pieles": 1.0, "plumas": 0.6}},
       "orders": [
-        {"id": "ambas", "name": "Pieles y plumas", "text": "Pieles para la ropa de cuero de la peletería y plumas para las flechas de la flechería."},
+        {"id": "ambas", "name": "Pieles y plumas", "text": "Pieles para la ropa de cuero de la peletería y plumas para las flechas del taller."},
         {"id": "pieles", "name": "Más pieles", "text": "Más pieles, para la ropa de cuero de la peletería. A cambio, muchas menos plumas para las flechas.", "gathers": {"pieles": 1.4, "plumas": 0.2}},
-        {"id": "plumas", "name": "Más plumas", "text": "Más plumas, para las flechas de la flechería. A cambio, menos pieles para la ropa de cuero.", "gathers": {"pieles": 0.6, "plumas": 1.0}}
+        {"id": "plumas", "name": "Más plumas", "text": "Más plumas, para las flechas del taller. A cambio, menos pieles para la ropa de cuero.", "gathers": {"pieles": 0.6, "plumas": 1.0}}
       ]},
     {"id": "sastreria", "name": "Sastrería", "text": "Ropa de tela, la que mejor deja moverse.", "stage": 22,
       "trade": {"name": "Sastre", "text": "Con lino hace armaduras y botas de tela.", "recipes": [
@@ -804,15 +799,15 @@
         {"id": "armaduras", "name": "Antes armaduras", "text": "Con pieles del establo, primero la armadura de cuero, que da vida y defensa. Las botas esperan.", "slot": "ARMADURA"},
         {"id": "botas", "name": "Antes botas", "text": "Con pieles del establo, primero las botas de cuero, que dan defensa. La armadura espera.", "slot": "BOTAS"}
       ]},
-    {"id": "flecheria", "name": "Flechería", "text": "Arcos, flechas, bastones y varitas.", "stage": 34,
-      "trade": {"name": "Flechero", "text": "Talla arcos, bastones y varitas. Sus flechas hacen que los arcos peguen más.", "recipes": [
-        {"makes": "WEAPON", "regions": ["arquero", "monje", "druida", "arcanista"], "work": 8, "cost": {"madera": 8}},
-        {"makes": "ARROWS", "work": 4, "cost": {"madera": 2, "plumas": 2, "mineral": 1}}
+    {"id": "taller", "name": "Taller", "text": "Armas de madera, hueso y cuero, y las flechas.", "stage": 34,
+      "trade": {"name": "Artesano", "text": "Hace las armas que no son de metal. Con su trabajo nunca faltan flechas especiales, y cada mejora hace que los arcos peguen más.", "recipes": [
+        {"makes": "WEAPON", "metal": false, "work": 8, "cost": {"madera": 8}},
+        {"makes": "ARROWS", "work": 12, "cost": {"madera": 6, "plumas": 6, "mineral": 3}}
       ]},
       "orders": [
-        {"id": "falta", "name": "Lo que haga falta", "text": "Armas o flechas, lo que haga falta. Gasta madera del aserradero y, para las flechas, plumas del establo y mineral de la mina."},
-        {"id": "flechas", "name": "Antes flechas", "text": "Primero flechas, con las que los arcos pegan más. Las armas esperan. Gasta madera del aserradero, plumas del establo y mineral de la mina.", "makes": "ARROWS"},
-        {"id": "armas", "name": "Antes armas", "text": "Primero arcos, bastones y varitas, para pegar más. Las flechas esperan. Gasta madera del aserradero.", "makes": "WEAPON"}
+        {"id": "falta", "name": "Lo que haga falta", "text": "Armas o mejores flechas, lo que haga falta. Gasta madera del aserradero y, para las flechas, plumas del establo y mineral de la mina."},
+        {"id": "flechas", "name": "Antes flechas", "text": "Primero mejorar las flechas, con las que los arcos pegan más. Las armas esperan. Gasta madera del aserradero, plumas del establo y mineral de la mina.", "makes": "ARROWS"},
+        {"id": "armas", "name": "Antes armas", "text": "Primero las armas que no son de metal, como arcos, bastones y varitas, para pegar más. Las flechas esperan. Gasta madera del aserradero.", "makes": "WEAPON"}
       ]},
     {"id": "embarcadero", "name": "Embarcadero", "text": "Pescado para la posada.", "stage": 42,
       "trade": {"name": "Pescador", "text": "Trae pescado.", "gathers": {"pescado": 0.8}}},
@@ -849,7 +844,7 @@
     {"id": "anselmo", "name": "Anselmo, el ganadero", "text": "Llega con dos cabras. Ellas mandan.", "home": "establo"},
     {"id": "ramiro", "name": "Ramiro, el sastre", "text": "Mira la capa del héroe y suspira.", "home": "sastreria"},
     {"id": "petra", "name": "Petra, la peletera", "text": "Huele a cuero y a buen negocio.", "home": "peleteria"},
-    {"id": "iria", "name": "Iria, la flechera", "text": "Cuenta las flechas al salir y al volver.", "home": "flecheria"},
+    {"id": "iria", "name": "Iria, la artesana", "text": "Cuenta las flechas al salir y al volver.", "home": "taller"},
     {"id": "breogan", "name": "Breogán, el pescador", "text": "Tiene paciencia para dar y vender.", "home": "embarcadero"},
     {"id": "olalla", "name": "Olalla, la cocinera", "text": "Nadie se va de su mesa con hambre ni con quejas.", "home": "posada"},
     {"id": "benita", "name": "Benita, la alquimista", "text": "Le faltan las cejas. No quiere hablar de ello.", "home": "botica"},

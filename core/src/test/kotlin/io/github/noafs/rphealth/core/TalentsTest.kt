@@ -140,8 +140,8 @@ class TalentsTest {
             for (t in r.talents) {
                 assertTrue(t.id, r.talents.map { it.id }.containsAll(t.requires))
                 assertEquals("se llega a ${t.id}", t, talents.pathTo(t.id, emptySet()).last())
-                assertTrue("${t.id} hace algo", t.effects.isNotEmpty() || t.special != null)
-                assertTrue("${t.id} explica su efecto", t.special == null || t.text != null)
+                assertTrue("${t.id} hace algo", t.effects.isNotEmpty() || t.specials.isNotEmpty())
+                assertTrue("${t.id} explica su efecto", t.specials.isEmpty() || t.text != null)
             }
         }
     }
@@ -294,5 +294,31 @@ class TalentsTest {
         assertTrue(calm.regions.getValue(r).learned.size >= 3)
         val told = calm.chronicle.map { it.text }
         assertTrue("primero se cuenta por qué", told.indexOfFirst { "Has meditado 12 minutos. " in it } < told.indexOfLast { "aprende" in it })
+    }
+
+    @Test
+    fun `al cambiar los talentos cada zona se reparte otra vez gratis y sin perder nada`() {
+        val old = game().train(6).copy(edition = 0, resets = 0, status = HeroStatus.FIGHTING)
+        val s = engine.advance(old, old.lastTick)
+        assertEquals(old.regions, s.regions)
+        assertEquals(setOf("paladin"), s.renewed)
+        assertEquals(1, s.chronicle.count { "los talentos han cambiado" in it.text })
+        assertTrue("también peleando y sin reinicios guardados", engine.canReset(s, "paladin"))
+        val next = engine.resetTalents(s, "paladin", emptyMap(), listOf("paladin-0", "paladin-3"), start)
+        assertEquals(listOf("paladin-0", "paladin-3"), next.regions.getValue("paladin").learned.take(2))
+        assertEquals(6, next.regions.getValue("paladin").learned.size)
+        assertTrue("una sola vez", !engine.canReset(next, "paladin"))
+        assertEquals(next, engine.advance(next, next.lastTick))
+        assertTrue("quien empieza ahora no tiene nada que repartir", engine.advance(game(), start).renewed.isEmpty())
+    }
+
+    @Test
+    fun `ningun talento da oro, botin, energia ni descanso`() {
+        val fight = setOf(Stat.HP, Stat.ATTACK, Stat.DEFENSE, Stat.CRIT, Stat.DODGE)
+        for (t in content.regions.flatMap { it.talents }) assertTrue(t.id, fight.containsAll(t.effects.keys))
+        assertEquals("tres por clase se ven en el dibujo", listOf(3), content.regions.map { r -> r.talents.count { it.isSeen } }.distinct())
+        for (t in content.regions.flatMap { it.talents }) Regex("\\{#?(\\w+)\\}").findAll(t.text.orEmpty()).forEach { m ->
+            assertTrue("${t.id}: ${m.value}", t.specials.any { it.type.name == m.groupValues[1] })
+        }
     }
 }

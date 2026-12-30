@@ -867,7 +867,7 @@ val buildingSprites = mapOf(
         ".kqqdqdqqkttkqk.",
         ".kkkkkkkkkkkkkk.",
     ),
-    "flecheria" to Sprite(
+    "taller" to Sprite(
         ".......kk.......",
         "....kkkhhkkk....",
         "..kkhhhhhhhhkk..",

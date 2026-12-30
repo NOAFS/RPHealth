@@ -117,6 +117,8 @@ data class DayLedger(
     val missions: List<String> = emptyList(),
     val missionsDone: Set<String> = emptySet(),
     val dungeonDone: Boolean = false,
+    /** Los golpes contados que ha gastado, como las flechas especiales. */
+    val rare: Int = 0,
     /** Lo que dicen las etiquetas, que ya está contado en [metrics]. */
     val fromTags: Map<Metric, Double> = emptyMap(),
     val crafts: Map<String, Double> = emptyMap(),
@@ -239,7 +241,14 @@ data class GameState(
     val bench: Map<String, Double> = emptyMap(),
     val store: Map<String, Double> = emptyMap(),
     val potions: Int = 0,
-    val arrows: Int = 0,
+    /** Lo que han mejorado sus flechas en el poblado. */
+    val fletching: Int = 0,
+    /** Las almas de sus últimas victorias, y la parte de su barra que le quedó del último combate. */
+    val souls: Int = 0,
+    val carried: Double = 0.0,
+    /** Con qué talentos ha jugado, y las zonas que puede repartir gratis porque han cambiado. */
+    val edition: Int = 0,
+    val renewed: Set<String> = emptySet(),
     /** Como el temple, es del hueco y no del objeto. */
     val enchants: Map<Slot, Int> = emptyMap(),
     val days: Map<String, DayLedger> = emptyMap(),

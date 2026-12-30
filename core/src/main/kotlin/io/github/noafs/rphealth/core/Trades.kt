@@ -104,7 +104,7 @@ class Trades(private val content: Content) {
     fun unfit(s: GameState, b: Building, o: Order): Product? {
         fun fits(r: Recipe) = when (r.makes) {
             Product.ARMOR -> r.weight == wears(s)
-            Product.WEAPON -> r.regions.any { it in s.regions }
+            Product.WEAPON -> content.regions.any { it.id in s.regions && it.weaponLevel(1 + s.bestStage / 2, r.metal) != null }
             Product.ARROWS -> s.weapons.values.any { w -> listOfNotNull(w.region, w.second).any { id -> content.regions.any { it.id == id && it.arrows } } }
             else -> true
         }
@@ -117,5 +117,6 @@ class Trades(private val content: Content) {
 
     fun madeLevel(level: Int): Int = rules.madeLevelBase + rules.madeLevelPerLevel * (level - 1)
     fun madeRarity(level: Int): Int = min(content.rarities.lastIndex - 1, level / rules.levelsPerRarity)
+    fun fletchingCap(level: Int): Int = min(rules.arrowsBest, (level + 1) / 2)
     fun enchantCap(level: Int): Int = min(rules.enchantMax, (level + 1) / 2)
 }

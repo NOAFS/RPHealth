@@ -159,7 +159,7 @@ private fun NowCard(engine: Engine, s: GameState) {
             HeroStatus.CAMPING -> Body(tr("Se ha quedado sin energía. Tus pasos la recargan, y cada día trae un poco.", "Out of energy. Your steps recharge it, and every day brings a little."))
         }
         engine.relics.curses(s).forEach { c -> Text(tr("Maldición: ", "Curse: ") + "${c.label(language)}. ${c.text(language)}", style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
-        val cap = engine.energyCap(s)
+        val cap = engine.energyCap
         val fights = floor(s.energy / engine.energyPerFight(s)).toInt()
         Bar(tr("Energía", "Energy"), "${number(s.energy)} / ${number(cap)}", s.energy / cap, Palette.ochre, when (fights) { 0 -> tr("No da para otro combate.", "Not enough for another fight."); 1 -> tr("Da para 1 combate.", "Enough for 1 fight."); else -> tr("Da para $fights combates.", "Enough for $fights fights.") })
         Muted(tr("Provisiones: ${number(s.provisions)} de ${engine.provisionsMax(s)}. Come una, de ${number(engine.content.rules.provisionEnergy)} de energía, antes de tener que acampar.", "Provisions: ${number(s.provisions)} of ${engine.provisionsMax(s)}. Eats one, worth ${number(engine.content.rules.provisionEnergy)} energy, before having to camp."))

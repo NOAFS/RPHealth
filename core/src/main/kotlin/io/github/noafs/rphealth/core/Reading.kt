@@ -36,7 +36,11 @@ enum class SpellEffect {
 
 /** Se aprenden por orden, uno con cada libro. */
 @Serializable
-data class Spell(val id: String, val name: String, val effect: SpellEffect, val value: Double)
+data class Spell(
+    val id: String, val name: String, val effect: SpellEffect, val value: Double,
+    /** Lo que cura además, y si el golpe de ese turno es un crítico seguro. */
+    val heal: Double = 0.0, val crit: Boolean = false,
+)
 
 /**
  * Un libro terminado. Enseña su hechizo o, si tiene [technique], una técnica de ese personaje: se puede cambiar cuando se quiera.
@@ -120,6 +124,7 @@ class Spells(private val content: Content) {
 
     /** El nombre de algo lanzado en combate, venga de donde venga. */
     fun name(s: GameState, id: String): String? = (content.spells + known(s) + content.heroes.flatMap { it.techniques + it.skill }).firstOrNull { it.id == id }?.name
+        ?: content.heroes.flatMap { it.moves + it.forms + it.rare }.firstOrNull { it.id == id }?.name
 
     /** Los que van al combate: primero lo elegido y después el más fuerte de cada clase. */
     fun active(s: GameState): List<Spell> {
