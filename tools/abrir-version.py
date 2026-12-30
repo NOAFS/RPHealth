@@ -16,6 +16,7 @@ APP = "io.github.noafs.rphealth"
 OUT = Path("build/telefono")
 SDK = Path(os.environ["ANDROID_HOME"])
 ADB = str(SDK / "platform-tools/adb")
+READ = "uiautomator dump /sdcard/ui.xml 2>&1"
 
 
 def adb(*args, seconds=120, check=True):
@@ -36,6 +37,9 @@ def boot(api):
                       "-no-metrics", "-gpu", "swiftshader_indirect"], stdout=log, stderr=log)
     adb("wait-for-device", seconds=180)
     adb("shell", 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done', seconds=300)
+    # Para poder detener el juego un momento al leer la pantalla: estas imágenes, sin tienda, lo permiten.
+    adb("root")
+    adb("wait-for-device")
     # Un teléfono lento avisa de que algo del sistema no responde, y ese aviso taparía el juego.
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 
@@ -59,7 +63,11 @@ def screen():
 def dump():
     # Sin borrar la lectura anterior, si esta falla se tomaría por buena una pantalla que ya no está.
     adb("shell", "rm", "-f", "/sdcard/ui.xml")
-    said = adb("shell", "uiautomator dump /sdcard/ui.xml 2>&1", check=False).strip()
+    said = adb("shell", READ, check=False).strip()
+    if "could not get idle state" in said:
+        # Android solo lee una pantalla quieta, y en Android 9 el parpadeo del cursor o el combate cuentan como movimiento.
+        # Se detiene el juego lo justo para que la dé por quieta, y sigue a tiempo de responder con lo que muestra.
+        said = adb("shell", f"P=$(pidof {APP}); kill -STOP $P; (sleep 4; kill -CONT $P) & {READ}; wait", check=False).strip()
     text = adb("shell", "cat", "/sdcard/ui.xml", check=False)
     try:
         return list(ET.fromstring(text).iter("node"))
@@ -139,10 +147,6 @@ def main(api, unsigned):
         crashes = adb("logcat", "-d", "-b", "crash")
         if APP in crashes:
             sys.exit(f"Se ha cerrado sola:\n{crashes}")
-    except SystemExit:
-        # Android solo deja leer la pantalla cuando se está quieta: esto dice qué no para.
-        print(adb("shell", "timeout 5 uiautomator events 2>&1 | head -30; dumpsys window | grep mCurrentFocus", check=False), flush=True)
-        raise
     finally:
         (OUT / "registro.txt").write_text(adb("logcat", "-d", check=False))
         (OUT / "pantalla.png").write_bytes(subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True).stdout)
