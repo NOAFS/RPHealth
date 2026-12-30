@@ -1,5 +1,6 @@
 package io.github.noafs.rphealth.ui
 
+import io.github.noafs.rphealth.core.Move
 import io.github.noafs.rphealth.language
 import io.github.noafs.rphealth.tr
 import androidx.compose.foundation.background
@@ -54,7 +55,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Portrait(hero.id, Modifier.size(88.dp, 104.dp))
+                Portrait(hero.id, Modifier.size(112.dp, 120.dp), engine.loadout(s).seen)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(tr("${s.heroName}, nivel ${engine.heroLevel(s)}", "${s.heroName}, level ${engine.heroLevel(s)}"), style = MaterialTheme.typography.titleMedium)
                     Muted("${engine.stats.calling(s).name}: ${callingText(engine.stats.calling(s))}")
@@ -82,6 +83,10 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                 Text(it.name, style = MaterialTheme.typography.bodyMedium, color = resourceColor(it.id))
                 Muted("${it.text} ${skillText(content, hero)}")
             }
+            MoveList(tr("Sus golpes: usa el que pide cada momento", "Attacks: uses the one each moment calls for"), hero.moves)
+            MoveList(tr("Con la luna llena", "Under the full moon"), hero.forms)
+            val best = s.fletching?.let { ". " + tr("Las mejora el Artesano", "Improved by the Artisan") }.orEmpty()
+            MoveList(tr("Flechas especiales: ${rareText(engine, s)}", "Special arrows: ${rareText(engine, s)}") + best, hero.rare)
             StatRow(tr("Vida de hoy", "Health today"), tr("${number(f.maxHp)}, al ${percentOf(engine.life(s))} por lo dormido", "${number(f.maxHp)}, at ${percentOf(engine.life(s))} from sleep"))
             StatRow(tr("Ataque", "Attack"), number(f.attack))
             StatRow(tr("Defensa", "Defense"), number(f.defense))
@@ -193,6 +198,14 @@ private fun StatsCard(model: GameViewModel, s: GameState) {
 }
 
 /** Los que se levantaron y siguen al Umbrío. */
+/** Lo que sabe hacer sin que nadie se lo diga. */
+@Composable
+private fun MoveList(title: String, moves: List<Move>) {
+    if (moves.isEmpty()) return
+    Text(title, style = MaterialTheme.typography.labelMedium, color = Palette.muted)
+    moves.forEach { m -> Column { Text(m.name, style = MaterialTheme.typography.bodyMedium); Muted(m.text) } }
+}
+
 @Composable
 private fun RetinueCard(engine: Engine, s: GameState) {
     if (s.raised.isEmpty()) return

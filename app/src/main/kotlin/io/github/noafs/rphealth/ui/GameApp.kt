@@ -288,7 +288,7 @@ fun skillText(content: Content, hero: HeroType): String = "${hero.skill.name}: $
 /** Quien no hace magia no lanza rayos: da golpes. */
 fun techniqueText(content: Content, hero: HeroType, t: Spell): String {
     val much = "${(t.value * 100).roundToInt()}$percentSign"
-    return if (t.effect == SpellEffect.BOLT && !content.resource(hero).casts) tr("Un golpe extra del $much de su ataque que ignora la defensa.", "An extra blow worth $much of their attack that ignores defense.")
+    return if (t.effect == SpellEffect.BOLT && !content.resource(hero).casts) tr("Un golpe extra del $much de su ataque que ignora la defensa.", "An extra blow worth $much of their attack that ignores defense.") + besides(t)
     else spellText(t)
 }
 
@@ -311,8 +311,6 @@ fun statName(stat: Stat): String = when (stat) {
     Stat.ENERGY_COST -> tr("gasto de energía", "energy use")
     Stat.FORGE_COST -> tr("coste de forja", "forging cost")
     Stat.REST -> tr("tiempo de reposo", "resting time")
-    Stat.DAILY_ENERGY -> tr("energía diaria", "daily energy")
-    Stat.FAMILIAR -> tr("ayuda del familiar", "familiar's help")
     Stat.CURSE -> tr("ritmo del altar", "altar pace")
     Stat.PROVISIONS -> tr("provisiones", "provisions")
     Stat.PERCEPTION -> tr("percepción", "perception")

@@ -9,8 +9,8 @@ import kotlin.math.sqrt
 @kotlinx.serialization.Serializable
 data class RegionProgress(val points: Double = 0.0, val learned: List<String> = emptyList())
 
-/** Los talentos que van al combate, ya sumados. */
-class Loadout(val talents: List<Talent>, val effects: Map<Stat, Double>, val specials: List<Special>) {
+/** Los talentos que van al combate, ya sumados. En [seen], los que se dibujan: delante, el último que se ha puesto. */
+class Loadout(val talents: List<Talent>, val effects: Map<Stat, Double>, val specials: List<Special>, val seen: List<String>) {
     fun of(type: SpecialType): Double = specials.sumOf { if (it.type == type) it.value else 0.0 }
 }
 
@@ -200,7 +200,7 @@ class Talents(private val content: Content) {
             // Lo que se cuenta de uno en uno no crece.
             specials += t.specials.map { if (it.value < 1) it.copy(value = it.value * mastery) else it }
         }
-        return Loadout(active, effects, specials)
+        return Loadout(active, effects, specials, (chosen.reversed() + active.drop(chosen.size)).filter { it.isSeen }.map { it.id })
     }
 
     private fun score(s: GameState, t: Talent): Double {

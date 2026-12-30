@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,7 +23,7 @@ import kotlin.math.floor
 class Sprite(vararg val rows: String) {
     val width = rows.maxOf { it.length }
     val height = rows.size
-    private val steps by lazy { listOf(lift(true), lift(false)) }
+    private val steps by lazy { listOf(lift(true, width / 2), lift(false, width / 2)) }
 
     /** El mismo dibujo con un pie en alto, para andar. */
     fun stepping(left: Boolean) = steps[if (left) 0 else 1]
@@ -30,10 +31,10 @@ class Sprite(vararg val rows: String) {
     /** Solo las [n] filas de abajo, sin moverlas de su sitio. */
     fun lower(n: Int) = Sprite(*Array(height) { y -> if (y < height - n) "" else rows[y] })
 
-    private fun lift(left: Boolean) = Sprite(*Array(height) { y ->
+    /** Levanta el pie que cae a un lado de la columna [half]. */
+    fun lift(left: Boolean, half: Int) = Sprite(*Array(height) { y ->
         val still = rows[y].padEnd(width, '.')
         val up = rows.getOrElse(y + 1) { "" }.padEnd(width, '.')
-        val half = width / 2
         if (y < height - 4) still else if (left) up.take(half) + still.drop(half) else still.take(half) + up.drop(half)
     })
 }
@@ -43,7 +44,8 @@ private val base = mapOf(
     'n' to Color(0xFF707890), 't' to Color(0xFFA86020), 'u' to Color(0xFF603008), 'y' to Color(0xFFF8B800),
     'o' to Color(0xFFF87830), 'r' to Color(0xFFD83020), 'g' to Color(0xFF48B030), 'h' to Color(0xFF187828),
     'd' to Color(0xFFD88858), 'p' to Color(0xFFF0D8A8), 'q' to Color(0xFFC09858),
-    'l' to Color(0xFFF0E0D8), 'x' to Color(0xFFC0A0A8),
+    'l' to Color(0xFFF0E0D8), 'x' to Color(0xFFC0A0A8), 'e' to Color(0xFFA8D8F8), 'f' to Color(0xFF80F040),
+    'i' to Color(0xFF3070E0), 'j' to Color(0xFFA01838), 'v' to Color(0xFFB858F8), 'z' to Color(0xFF484068),
 )
 
 /** Colores a (principal), b (oscuro) y c (detalle). */
@@ -99,9 +101,9 @@ fun SpriteImage(s: Sprite, tint: Tint, modifier: Modifier = Modifier) {
 
 /** Un héroe sobre un fondo más claro: en oscuro, el contorno negro se perdería. */
 @Composable
-fun Portrait(heroId: String, modifier: Modifier = Modifier) {
+fun Portrait(heroId: String, modifier: Modifier = Modifier, seen: List<String> = emptyList()) {
     Box(modifier.background(Palette.backdrop, pixelCorners).padding(4.dp)) {
-        SpriteImage(heroSprites[heroId] ?: heroSprites.values.first(), heroTints[heroId] ?: heroTints.values.first(), Modifier.fillMaxSize())
+        SpriteImage(remember(heroId, seen) { dressed(heroId, seen).sprite }, heroTints[heroId] ?: heroTints.values.first(), Modifier.fillMaxSize())
     }
 }
 
@@ -110,7 +112,7 @@ val heroTints = mapOf(
     "egida" to Tint(Color(0xFF304880), Color(0xFF182850), Color(0xFFF8C838)),
     "zarza" to Tint(Color(0xFF484058), Color(0xFF282434), Color(0xFFB83850)),
     "yunque" to Tint(Color(0xFFD84818), Color(0xFF902808), Color(0xFFF8B050)),
-    "rocio" to Tint(Color(0xFF3098D8), Color(0xFF1860A0), Color(0xFFA8F0F8)),
+    "rocio" to Tint(Color(0xFFF0A028), Color(0xFFB06010), Color(0xFF883018)),
     "bellota" to Tint(Color(0xFF88A828), Color(0xFF586810), Color(0xFFF8B848)),
     "tinta" to Tint(Color(0xFF3858E0), Color(0xFF203090), Color(0xFFF8C838)),
     "osario" to Tint(Color(0xFF503478), Color(0xFF281840), Color(0xFFB858F8)),
@@ -119,29 +121,29 @@ val heroTints = mapOf(
 
 /** Todos miden 20 por 24, con la cabeza grande para que se reconozcan también en pequeño. */
 val heroSprites = mapOf(
-    // Sombrero con pluma, bigote y un mandoble tan alto como él.
+    // Sombrero con pluma, bigote, gola blanca y una ropera de lazo.
     "filo" to Sprite(
-        "..ccc..........kk...",
-        ".cwwcckkkkk...kmmk..",
-        ".kcckkaaaaabk.kmwk..",
-        "..kkcaaaaaaabkkmwk..",
-        "...kyyyyyyyyykkmwk..",
-        ".kkaaaaaaaaaabkmwk..",
-        "kaaaaaaaaaaaaabkwk..",
-        ".kkbbbbbbbbbbkkmwk..",
-        "...ksskksskksk.mwk..",
-        "...ksswksswksk.mwk..",
-        "...ksssssssssk.mwk..",
-        "...ksuuuduuusk.mwk..",
-        "....kssdddssk.kmwk..",
-        "..kkkccccccckkkmwk..",
-        ".kaabkcccckaabkmwk..",
-        ".kaabkwwwwkaabyyyyy.",
-        ".kaabkwwwwkkaaksskk.",
-        ".kbbkkuyyukkkkksskk.",
-        ".kssk.kaaabk..kttk..",
-        "..kk.kaabaabk.kyyk..",
-        ".....kaak.kaak.kk...",
+        "..ccc..............k",
+        ".cwwcckkkkk.......km",
+        ".kcckkaaaaabk.....km",
+        "..kkcaaaaaaabk...kmk",
+        "...kyyyyyyyyyk...kmk",
+        ".kkaaaaaaaaaabk..kmk",
+        "kaaaaaaaaaaaaabkkmk.",
+        ".kkbbbbbbbbbbkk.kmk.",
+        "...ksskksskksk..kmk.",
+        "...ksswksswksk.kmk..",
+        "...ksssssssssk.kmk..",
+        "...ksuuuduuusk.kmk..",
+        "....kssdddssk.kmk...",
+        "..kkkwwwwwwwkkkmk...",
+        ".kaabkwwwwwkaabkyyk.",
+        ".kaabkkcwckkaakssyyk",
+        ".kaabkaacaabkkkssk.y",
+        ".kbbkkaacaabk..kyyyk",
+        ".kssk.kuyuuuk...kk..",
+        "..kk.kaaabaabk......",
+        ".....kaak.kaak......",
         ".....kuuk.kuuk......",
         "....kuuuk.kuuuk.....",
         "....kkkkk.kkkkk.....",
@@ -254,59 +256,59 @@ val heroSprites = mapOf(
         "..k.kuuuk.kuuuk.....",
         "....kkkkk.kkkkk.....",
     ),
-    // Calva, ojos cerrados y barba larga.
+    // Cabeza rapada, túnica corta con un hombro al aire, rosario y vendas en las piernas.
     "rocio" to Sprite(
         ".......kkkkkk.......",
         ".....kksssssskk.....",
-        "....kssssssssssk....",
+        "....kswwsssssssk....",
         "....kswssssssssk....",
-        "...kyyyyyyyyyyyyk...",
+        "....kssssssssssk....",
         "...kssssssssssssk...",
+        "...kssuussssuussk...",
         "...ksskkksskkksdk...",
         "...ksssssssssssdk...",
-        "....kssswwwwsssk....",
-        "....kswwwwwwwwsk....",
-        ".....kwwwwwwwwk.....",
-        "....kkkwwwwwwkkk....",
-        "...kaackwwwwkcaak...",
-        "..kaaackwwwwkcaabk..",
-        ".kaaaaacwwwwcaaaabk.",
-        ".kaabkaaccccaakaabk.",
-        ".ksskyyyyyyyyyyyssk.",
-        ".kssskoaaaaaaboksssk",
-        "..kkkkooaaaabookkkk.",
-        ".....kaaacaaaabk....",
-        ".....kaaacaaaabk....",
-        "....kaaaacaaaaabk...",
-        "....kkksskkksskkk...",
-        "......kttk.kttk.....",
+        "....kssssddsssdk....",
+        "....ksssddddsssk....",
+        ".....kksssssskk.....",
+        "....kkttksskttkk....",
+        "...kssstttttaaabk...",
+        "..ksssdtaaataaaabk..",
+        "..kssdkttaataaaabk..",
+        "..kssk.kattaaakaabk.",
+        ".kssk.kaaaaaabkkssk.",
+        ".ksk..kccccccck.kssk",
+        "..k...kaaabaaabk.kk.",
+        "......kaaabaaabk....",
+        "......kkwkkkwwkk....",
+        ".......kwwk.kwwk....",
+        ".......kssk.kssk....",
     ),
-    // Cornamenta, corona de hojas y cayado.
+    // Hojas de roble en el pelo, túnica corta, descalzo y con un cayado que rebrota.
     "bellota" to Sprite(
-        ".kk.kk......kk.kk...",
-        "ktkktk......ktkktk..",
-        "ktttk........ktttk..",
-        ".kktkkkkkkkkkktkk...",
-        "...kktgggggggtkk.kk.",
-        "...kggghhghhgggkkggk",
-        "..kghgsssssssghgkggk",
-        "..kgksskssksskgk.ktk",
-        "..kgksskssksskgk.ktk",
-        "...kgsssssssssgk.ktk",
-        "...ktttsddstttk..ktk",
-        "...kttttttttttk..ktk",
-        "....kttttttttk...ktk",
-        "...kaatttttttaak.ktk",
-        "..kaaaatttttaaabkktk",
-        "..kaaakatttakaaassk.",
-        "..kabkaaatacakkkssk.",
-        "..ksskaacaaaak..ktk.",
-        "..kkkkttttcttk..ktk.",
-        "....kaaaaaaaabk.ktk.",
-        "....kacaaacaaabkktk.",
-        "...kaaaaaaaaaabkktk.",
-        "....kkuukkkuukk..kk.",
-        "....kuuuk.kuuuk.....",
+        "....................",
+        "....gghkkkkkkggg.kk.",
+        "...kghgttttttghgkggk",
+        "..kttgttttttttgkghgk",
+        "..ktttttttttttukgggk",
+        "..kttsssssssssttkktk",
+        "..ktsskssssksstk.ktk",
+        "..ktsskssssksstk.ktk",
+        "..kttssssssssttk.ktk",
+        "..kttkssddssktuk.ktk",
+        "...kttksssskttk..ktk",
+        "...ktkkksskkktk..ktk",
+        "...kkaakttkaaakk.ktk",
+        "..kaaaactcaaaaabkktk",
+        "..kaabaacaaabaabkktk",
+        "..ksskaaaaaabkksssk.",
+        "..ksskgtgtgtgkkkssk.",
+        "...kk.kaaaaabk..ktk.",
+        "......kaaabaabk.ktk.",
+        "......kababababkktk.",
+        ".......kssk.kssk.ktk",
+        ".......kssk.kssk.ktk",
+        ".......kssk.kssk.kk.",
+        "......ksssk.ksssk...",
     ),
     // Sombrero de punta y un libro abierto.
     "tinta" to Sprite(
@@ -361,6 +363,66 @@ val heroSprites = mapOf(
         "...cc.kaakkaakkmk...",
         ".....kbbbkkbbbkwk...",
         ".....kkkkkkkkkkk....",
+    ),
+)
+
+/** En lo que se convierte el druida con la luna llena. */
+val formSprites = mapOf(
+    "lince" to Sprite(
+        "..............k....k..",
+        ".............ktk..ktk.",
+        ".............kqpkkpqk.",
+        ".kk.........kqpppppqk.",
+        "ktqk........kppkppkpk.",
+        ".kqqkkkkkkkkkpppppppk.",
+        "..kqpppqpppqpppwwkwwk.",
+        "..kppqpppqpppppwwwwk..",
+        "..kpqpppqppppqpkkkkk..",
+        "..kppppqpppqpppk......",
+        "..kqppppppppppqk......",
+        "..kpqpkkkkkkkpqpk.....",
+        "..kppk.......kppk.....",
+        "..kppk.......kppk.....",
+        "..kwwpk......kwwpk....",
+        "..kkkkk......kkkkk....",
+    ),
+    "lobo" to Sprite(
+        ".............k...k....",
+        "............knk.knk...",
+        "............knmkmnk...",
+        "kk.........knnnnnnnkk.",
+        "knkk.......knnknnnnmmk",
+        "knnnk.....kknnnnnmmmkk",
+        ".knnnkkkkknnnnnnmwwwk.",
+        "..knnnnnnnnnnnnnmwkk..",
+        "...knnnnnnnnnnnmmk....",
+        "...knnmnnnnnnnmmmk....",
+        "...knmmmmmmmmnnmk.....",
+        "...knnkkkkkkkknnk.....",
+        "...knnk......knnk.....",
+        "...knnk......knnk.....",
+        "...kmmnk.....kmmnk....",
+        "...kkkkk.....kkkkk....",
+    ),
+    "lechuza" to Sprite(
+        "......k........k......",
+        "......kkkkkkkkkk......",
+        ".kk..kqqqqqqqqqqk..kk.",
+        "kqqkkqwwwqqqqwwwqkkqqk",
+        "kqtqqqwkwqyyqwkwqqqtqk",
+        "kqqtqqwwwqyyqwwwqqtqqk",
+        "kttqtqqqqqqqqqqqqtqttk",
+        ".kqtqtpppppppppptqtqk.",
+        ".kttqtpqpqppqpqptqttk.",
+        "..kqtkpppqppqpppktqk..",
+        "...kkkqpqppppqpqkkk...",
+        "......kppppppppk......",
+        ".......kykyykyk.......",
+        ".......kkkkkkkk.......",
+        "......................",
+        "......................",
+        "......................",
+        "......................",
     ),
 )
 

@@ -198,6 +198,7 @@ private fun TalentDetail(model: GameViewModel, s: GameState, r: Region, t: Talen
     val buildName = mixName(s.activeBuild ?: 0)
     Text(t.name, style = MaterialTheme.typography.titleMedium)
     Body(talentText(t))
+    if (t.isSeen) Muted(tr("Se ve en el héroe, sea de la clase que sea.", "Shows on the hero, whatever their class."))
     when {
         !isKnown && t.id == s.goal -> {
             val steps = engine.talents.pathTo(t.id, s.regions[r.id]?.learned.orEmpty().toSet()).size
@@ -217,8 +218,11 @@ private fun TalentDetail(model: GameViewModel, s: GameState, r: Region, t: Talen
 private fun mixName(i: Int) = tr("Mezcla ${i + 1}", "Mix ${i + 1}")
 
 fun talentText(t: Talent): String {
-    val effects = t.effects.map { (stat, v) -> if (stat == Stat.DAILY_ENERGY) "${statName(stat)} +${number(v)}" else "${statName(stat)} ${percent(v)}" }
-    return listOfNotNull(t.text, effects.joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { null }?.let { "$it." }).joinToString(" ")
+    val effects = t.effects.map { (stat, v) -> "${statName(stat)} ${percent(v)}" }
+    val text = t.text?.let { all ->
+        t.specials.fold(all) { text, sp -> text.replace("{${sp.type}}", "${number(sp.value * 100)}$percentSign").replace("{#${sp.type}}", number(sp.value)) }
+    }
+    return listOfNotNull(text, effects.joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { null }?.let { "$it." }).joinToString(" ")
 }
 
 @Composable

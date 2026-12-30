@@ -36,6 +36,7 @@ import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.HeroStatus
 import io.github.noafs.rphealth.core.Replay
+import io.github.noafs.rphealth.core.Resource
 import io.github.noafs.rphealth.core.SpellEffect
 import io.github.noafs.rphealth.core.Style
 import io.github.noafs.rphealth.core.Turn
@@ -159,7 +160,7 @@ fun rememberBattle(model: GameViewModel, s: GameState): Battle {
             if (fight == null || fight.turns.isEmpty() || !again && model.seenFight == fight.time) return@collect
             again = false
             val fighter = model.engine.heroFighter(game)
-            val p = Playback(fight, (fight.heroMax * game.hpFraction).roundToInt(), fighter.resource?.start?.roundToInt() ?: 0) { clock.value }
+            val p = Playback(fight, (fight.heroMax * game.hpFraction).roundToInt(), minOf(fighter.start, fighter.full).roundToInt()) { clock.value }
             clock.snapTo(p.start)
             playback = p
             if (p.isSipping) go(-Playback.ARRIVAL, SIP_MILLIS)
@@ -189,10 +190,10 @@ private const val MAX_MILLIS = 14_000f
 
 fun resourceColor(id: String?): Color = when (id) {
     "furia" -> Palette.ochre
-    "resistencia" -> Palette.moss
-    "concentracion" -> Palette.parchment
-    "espiritu" -> Palette.violet
-    "fe" -> Palette.ochre
+    "destreza" -> Palette.clay
+    "fe" -> Palette.parchment
+    "carcaj", "combo" -> Palette.moss
+    "luna" -> Palette.violet
     else -> Palette.sky
 }
 
@@ -204,14 +205,14 @@ fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
     // Solo se rehace al cambiar un número, no en cada fotograma.
     val hero by remember(playback, s) { derivedStateOf { playback?.hero ?: (fighter.maxHp * engine.recovered(s)).roundToInt() } }
     val enemy by remember(playback, s) { derivedStateOf { playback?.enemy ?: 0 } }
-    val power by remember(playback, s) { derivedStateOf { playback?.power ?: resource?.start?.roundToInt() ?: 0 } }
+    val power by remember(playback, s) { derivedStateOf { playback?.power ?: minOf(fighter.start, fighter.full).roundToInt() } }
     val isFacing by remember(playback) { derivedStateOf { playback?.isFacing == true } }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val max = playback?.fight?.heroMax ?: fighter.maxHp.roundToInt()
             FighterName(s.heroName)
             Gauge(tr("Vida", "Health"), hero, max, Palette.clay)
-            if (resource != null && (playback != null || s.status == HeroStatus.FIGHTING)) Gauge(resource.name, power, 100, resourceColor(resource.id))
+            if (resource != null && (playback != null || s.status == HeroStatus.FIGHTING)) Gauge(resource.name, power, fighter.full.roundToInt(), resourceColor(resource.id), isCounted = resource.full < Resource.FULL)
         }
         if (playback != null && isFacing) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FighterName(engine.monsterAt(playback.fight.stage).name)
@@ -224,13 +225,13 @@ fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
 private fun FighterName(name: String) = Text(name, style = MaterialTheme.typography.bodyMedium, color = Palette.ochre, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 @Composable
-private fun Gauge(label: String, value: Int, max: Int, color: Color) {
+private fun Gauge(label: String, value: Int, max: Int, color: Color, isCounted: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
             Muted(label)
             Text(if (max == 100) "$value" else "${number(value)} / ${number(max)}", style = MaterialTheme.typography.bodySmall)
         }
-        BlockBar(value.toFloat() / max(1, max), color)
+        if (isCounted) CellBar(value, max, color) else BlockBar(value.toFloat() / max(1, max), color)
     }
 }
 

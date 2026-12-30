@@ -188,5 +188,5 @@ private fun effect(b: Building, level: Int): String {
     val total = b.perLevel * level
     val stat = b.stat ?: return ""
     if (b.stat == Stat.PROVISIONS) return tr("una provisión cada ${if (total >= 1) "día o menos" else "${ceil(1 / total).toInt()} días"}", "one provision every ${if (total >= 1) "day or less" else "${ceil(1 / total).toInt()} days"}")
-    return if (b.stat == Stat.DAILY_ENERGY) tr("+${number(total)} al día", "+${number(total)} a day") else "${statName(stat)} ${percent(total)}"
+    return "${statName(stat)} ${percent(total)}"
 }
