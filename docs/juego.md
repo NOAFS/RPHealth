@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.27.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.27.1 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -41,7 +41,7 @@ La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada.
 - **Daño.** Las clases puras pegan con su stat. Las mixtas, con dos partes de la principal y una de la segunda, por 1,2.
 - **Para todos.** La Fuerza da algo de defensa. La Agilidad, críticos, esquiva y percepción. La Inteligencia, curación y velocidad al identificar.
 - **Estilos.** Cuerpo a cuerpo gana a distancia, distancia a magia y magia a cuerpo a cuerpo: un 15 % más o menos de daño.
-- **Recurso.** Se llena durante el combate y paga la habilidad. Los que usan maná lanzan también con él los hechizos.
+- **Recurso.** Se llena durante el combate y paga la habilidad. Nadie lanza sin tener bastante. Los que usan maná lanzan también con él los hechizos de los libros; a los demás no les gastan nada.
 - **Posturas.** Equilibrada; prudente, con un 20 % más de defensa y un 12 % menos de ataque; audaz, con un 15 % más de ataque y un 20 % menos de defensa.
 
 ### Cómo pelea cada clase
@@ -110,7 +110,7 @@ Dieciséis zonas de diez etapas: 160 en total. La décima es el jefe, y hay un p
 | 151 a 160 | El Confín | El Olvido | Nadie |  |
 
 - Hay un combate cada 10 minutos, y cada uno gasta 3 de energía. Entre dos peleas recupera un cuarto de la vida.
-- Esa recuperación se ve (`Playback`, en `ui/Battle.kt`): poción antes de pelear, barras que suben poco a poco y auras. Solo es dibujo: los números se deciden en `Engine.kt`. La animación espera a que la partida esté al día y a que acabe la anterior.
+- Esa recuperación se ve (`Playback`, en `ui/Battle.kt`): poción antes de pelear, barras que suben poco a poco y auras. La del recurso sube antes de actuar y baja al lanzar (`Turn.ready` y `Turn.left`). Solo es dibujo: los números se deciden en `Engine.kt`. La animación espera a que la partida esté al día y a que acabe la anterior.
 - Al perder, descansa dos horas y vuelve al último punto de control.
 - Los enemigos no se ablandan con el tiempo: si te paras, el héroe se para. Lo ganado no se pierde. Tras dos días sin llegar más lejos, *Camino* dice qué le ayudaría más: andar, hacer ejercicio, correr, meditar o dormir.
 - **Trampas y secretos.** Tras el 5 % de las victorias hay una trampa y tras el 4 %, un secreto. Verlos depende de la percepción.

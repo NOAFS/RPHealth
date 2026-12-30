@@ -1,0 +1,2 @@
+• The mana bar, like every other class's bar, fills before each turn and drops right when casting. It used to look as if heroes cast without having enough.
+• Books says so when spells spend nothing from that bar.

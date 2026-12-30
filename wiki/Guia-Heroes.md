@@ -94,7 +94,7 @@ Cada una tiene combates buenos y malos. Unas se quitan de encima a los enemigos 
 
 ## Recursos
 
-Cada héroe tiene una barra de 0 a 100 que se llena durante el combate y paga su habilidad y sus técnicas.
+Cada héroe tiene una barra de 0 a 100 que se llena durante el combate y paga su habilidad y sus técnicas. Si no llega al coste, solo golpea. En el combate la ves subir antes de cada turno y bajar justo al lanzar.
 
 | Recurso | Cómo funciona | Coste por uso | Quién lo usa |
 | --- | --- | --- | --- |

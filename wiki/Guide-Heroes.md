@@ -94,7 +94,7 @@ Each one has good and bad fights. Some get rid of normal enemies before being to
 
 ## Resources
 
-Each hero has a bar from 0 to 100 that fills up during the fight and pays for their skill and techniques.
+Each hero has a bar from 0 to 100 that fills up during the fight and pays for their skill and techniques. Without enough for the cost, they just hit. In a fight you see it rise before each turn and drop right when casting.
 
 | Resource | How it works | Cost per use | Used by |
 | --- | --- | --- | --- |

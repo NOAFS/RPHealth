@@ -96,8 +96,16 @@ class Playback(val fight: Replay, private val heroAfter: Int, private val powerA
         else -> if (enemyHits && (over || phase >= HIT)) now.hero else before.hero
     }
     val enemy get() = if (enemyHits || phase >= HIT) now.enemy else before.enemy
-    val power get() = if (isRecovering) climb(last.power, powerAfter) else if (enemyHits) now.power else before.power
-    private fun climb(from: Int, to: Int) = from + ((to - from) * recovery).roundToInt()
+
+    /** Al empezar un turno ya está recuperada, y baja al lanzar. Lo que recupera para el siguiente sube tras el golpe del enemigo. */
+    val power get() = when {
+        isRecovering -> climb(last.power, powerAfter)
+        clock() < 0 -> fight.power
+        !enemyHits -> now.left
+        over || turn == fight.turns.lastIndex || phase < HIT -> now.power
+        else -> climb(now.power, fight.turns[turn + 1].ready, (phase - HIT) / (1 - HIT))
+    }
+    private fun climb(from: Int, to: Int, part: Float = recovery) = from + ((to - from) * part).roundToInt()
 
     /** Cambia al empezar cada parte y cada golpe, al llegar y al acabar. */
     val beat get() = when {
