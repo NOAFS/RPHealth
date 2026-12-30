@@ -867,7 +867,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** Si hay un edificio sin nadie, puede que llegue alguien. Es raro, pero cada victoria sin nadie lo acerca. */
     private fun welcome(s: GameState, time: Long, rng: Rng): GameState {
         val homes = trades.vacant(s)
-        val coming = content.neighbors.filter { it.id !in s.neighbors }
+        val coming = content.neighbors.filter { n -> n.id !in s.neighbors && content.buildings.none { it.id == n.home && trades.isSecret(s, it) } }
         if (homes.isEmpty() || coming.isEmpty()) return s.copy(vacancy = 0)
         if (rng.nextDouble() >= rules.arrivalChance + rules.arrivalGrowth * s.vacancy) return s.copy(vacancy = s.vacancy + 1)
         val home = homes[rng.nextInt(homes.size)]

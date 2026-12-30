@@ -727,10 +727,10 @@
     {"id": "huerto", "name": "Huerto", "text": "Provisiones para el camino: come cuando se queda sin energía.", "stat": "PROVISIONS", "perLevel": 0.4,
       "trade": {"name": "Granjero", "text": "Cultiva grano, lino y hierbas.", "gathers": {"grano": 0.6, "lino": 0.8, "hierbas": 0.5}},
       "orders": [
-        {"id": "variado", "name": "De todo un poco", "text": "Grano para la posada, lino para la sastrería y hierbas para la botica y la torre. De todo, y de nada mucho."},
+        {"id": "variado", "name": "De todo un poco", "text": "Grano para la posada, lino para la sastrería y hierbas para la botica. De todo, y de nada mucho.", "later": {"torre": "Las hierbas también sirven para los encantos de la torre."}},
         {"id": "grano", "name": "Más grano", "text": "Casi el doble de grano. La posada lo junta con el pescado del embarcadero y prepara provisiones. A cambio, menos lino y menos hierbas.", "gathers": {"grano": 1.1, "lino": 0.5, "hierbas": 0.3}},
         {"id": "lino", "name": "Más lino", "text": "La mitad más de lino, con el que la sastrería hace ropa de tela. A cambio, menos grano y menos hierbas.", "gathers": {"grano": 0.4, "lino": 1.2, "hierbas": 0.3}},
-        {"id": "hierbas", "name": "Más hierbas", "text": "El doble de hierbas, para las pociones de la botica y los encantos de la torre. A cambio, menos grano y menos lino.", "gathers": {"grano": 0.4, "lino": 0.5, "hierbas": 1.0}}
+        {"id": "hierbas", "name": "Más hierbas", "text": "El doble de hierbas, para las pociones de la botica. A cambio, menos grano y menos lino.", "later": {"torre": "Las hierbas también sirven para los encantos de la torre."}, "gathers": {"grano": 0.4, "lino": 0.5, "hierbas": 1.0}}
       ]},
     {"id": "fragua", "name": "Forja", "text": "Mejorar el equipo cuesta menos.", "stat": "FORGE_COST", "perLevel": -0.04,
       "trade": {"name": "Herrero", "text": "Hace armaduras y botas de metal, espadas, hachas y dagas.", "recipes": [
@@ -756,7 +756,7 @@
       ]},
       "orders": [
         {"id": "pociones", "name": "Pociones", "text": "Con hierbas del huerto hace pociones, que el héroe bebe cuando va malherido. A la torre le quedan menos."},
-        {"id": "torre", "name": "Guardar hierbas para la torre", "text": "Deja las hierbas del huerto para los encantos de la torre. A cambio, menos pociones: solo las hace si las hierbas llenan medio almacén.", "saves": {"material": "hierbas", "building": "torre"}}
+        {"id": "torre", "name": "Guardar hierbas para la torre", "needs": "torre", "text": "Deja las hierbas del huerto para los encantos de la torre. A cambio, menos pociones: solo las hace si las hierbas llenan medio almacén.", "saves": {"material": "hierbas", "building": "torre"}}
       ]},
     {"id": "ermita", "name": "Ermita", "text": "Más vida.", "stat": "HP", "perLevel": 0.02},
     {"id": "atalaya", "name": "Atalaya", "text": "Avisa de los puntos débiles: más ataque.", "stat": "ATTACK", "perLevel": 0.015},
@@ -772,11 +772,11 @@
         {"id": "forja", "name": "Primero para la forja", "text": "Guarda la madera para las armas y la ropa de metal de la forja. A cambio, los demás solo la gastan cuando llena medio almacén.", "saves": {"material": "madera", "building": "fragua"}},
         {"id": "flecheria", "name": "Primero para la flechería", "text": "Guarda la madera para los arcos, bastones, varitas y flechas de la flechería. A cambio, los demás solo la gastan cuando llena medio almacén.", "saves": {"material": "madera", "building": "flecheria"}}
       ]},
-    {"id": "mina", "name": "Mina", "text": "Mineral para la forja y, con suerte, gemas.", "stage": 10,
-      "trade": {"name": "Minero", "text": "Saca mineral y alguna gema.", "gathers": {"mineral": 1.2, "gemas": 0.06}},
+    {"id": "mina", "name": "Mina", "text": "Mineral para la forja y las flechas.", "later": {"joyeria": "Con suerte, también gemas."}, "stage": 10,
+      "trade": {"name": "Minero", "text": "Saca mineral.", "later": {"joyeria": "De vez en cuando, también alguna gema."}, "gathers": {"mineral": 1.2, "gemas": 0.06}},
       "orders": [
         {"id": "mineral", "name": "Mineral y alguna gema", "text": "Mineral para la forja, las flechas y los amuletos, y de vez en cuando una gema."},
-        {"id": "gemas", "name": "Buscar gemas, con menos mineral", "text": "Más gemas, para los amuletos de la joyería y los encantos de la torre. A cambio, la mitad de mineral.", "gathers": {"mineral": 0.6, "gemas": 0.1}}
+        {"id": "gemas", "name": "Buscar gemas, con menos mineral", "needs": "joyeria", "text": "Más gemas, para los amuletos de la joyería. A cambio, la mitad de mineral.", "later": {"torre": "Las gemas también sirven para los encantos de la torre."}, "gathers": {"mineral": 0.6, "gemas": 0.1}}
       ]},
     {"id": "establo", "name": "Establo", "text": "Pieles para el cuero y plumas para las flechas.", "stage": 16,
       "trade": {"name": "Ganadero", "text": "Da pieles y plumas.", "gathers": {"pieles": 1.0, "plumas": 0.6}},
@@ -815,15 +815,15 @@
       ]},
     {"id": "embarcadero", "name": "Embarcadero", "text": "Pescado para la posada.", "stage": 42,
       "trade": {"name": "Pescador", "text": "Trae pescado.", "gathers": {"pescado": 0.8}}},
-    {"id": "joyeria", "name": "Joyería", "text": "Los mejores amuletos.", "stage": 95,
+    {"id": "joyeria", "name": "Joyería", "text": "Los mejores amuletos.", "stage": 95, "secret": true,
       "trade": {"name": "Joyero", "text": "Con gemas hace amuletos.", "recipes": [
         {"makes": "AMULET", "work": 12, "cost": {"gemas": 3, "mineral": 4}}
       ]},
       "orders": [
         {"id": "amuletos", "name": "Amuletos", "text": "Con gemas y mineral de la mina hace amuletos, que dan ataque. A la torre le quedan menos gemas."},
-        {"id": "torre", "name": "Guardar gemas para la torre", "text": "Deja las gemas de la mina para los encantos de la torre. A cambio, menos amuletos: solo los hace si las gemas llenan medio almacén.", "saves": {"material": "gemas", "building": "torre"}}
+        {"id": "torre", "name": "Guardar gemas para la torre", "needs": "torre", "text": "Deja las gemas de la mina para los encantos de la torre. A cambio, menos amuletos: solo los hace si las gemas llenan medio almacén.", "saves": {"material": "gemas", "building": "torre"}}
       ]},
-    {"id": "torre", "name": "Torre de encantar", "text": "Magia que se queda en el equipo.", "stage": 115,
+    {"id": "torre", "name": "Torre de encantar", "text": "Magia que se queda en el equipo.", "stage": 115, "secret": true,
       "trade": {"name": "Encantador", "text": "Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto.", "recipes": [
         {"makes": "ENCHANT", "work": 20, "cost": {"gemas": 2, "hierbas": 8}}
       ]},
@@ -836,7 +836,7 @@
       ]}
   ],
   "materials": [
-    {"id": "madera", "name": "Madera"}, {"id": "mineral", "name": "Mineral"}, {"id": "gemas", "name": "Gemas"},
+    {"id": "madera", "name": "Madera"}, {"id": "mineral", "name": "Mineral"}, {"id": "gemas", "name": "Gemas", "needs": "joyeria"},
     {"id": "grano", "name": "Grano"}, {"id": "lino", "name": "Lino"}, {"id": "hierbas", "name": "Hierbas"},
     {"id": "pieles", "name": "Pieles"}, {"id": "plumas", "name": "Plumas"}, {"id": "pescado", "name": "Pescado"}
   ],

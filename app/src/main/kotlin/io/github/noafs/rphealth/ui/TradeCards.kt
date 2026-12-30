@@ -19,10 +19,11 @@ import io.github.noafs.rphealth.tr
 
 @Composable
 fun StoreCard(model: GameViewModel, s: GameState) {
-    if (s.store.isEmpty()) return
     val content = model.engine.content
+    val kept = model.engine.trades.materials(s).filter { it.id in s.store }
+    if (kept.isEmpty()) return
     Card(tr("Almacén", "Storehouse")) {
-        content.materials.filter { it.id in s.store }.chunked(2).forEach { pair ->
+        kept.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 pair.forEach { m -> Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) { Body(m.name); Body(number(s.store.getValue(m.id))) } }
                 if (pair.size == 1) Row(Modifier.weight(1f)) {}

@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.26.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.26.1 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -164,7 +164,7 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 | Atalaya | el principio | Más ataque | Nadie |
 | Altar | el principio | Deshace maldiciones | Nadie |
 | Aserradero | 5 | Solo el trabajo | Leñador. Trae madera. |
-| Mina | 10 | Solo el trabajo | Minero. Saca mineral y alguna gema. |
+| Mina | 10 | Solo el trabajo | Minero. Saca mineral y, desde el principio aunque no se vea, alguna gema. |
 | Establo | 16 | Solo el trabajo | Ganadero. Da pieles y plumas. |
 | Sastrería | 22 | Solo el trabajo | Sastre. Con lino hace armaduras y botas de tela. |
 | Peletería | 28 | Solo el trabajo | Peletero. Con pieles hace armaduras y botas de cuero. |
@@ -179,6 +179,7 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 - **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio. Se asignan solas por el nombre, en español o en inglés (`hints` en `content.json`), y se cambian en Poblado. Cada vez que se completa algo de meditación son 10 minutos y, de lectura, 10 páginas, ajustables de 5 a 60.
 - **El valle.** Cada edificio tiene un sitio fijo. Lo no descubierto se ve como monte o bosque. Hay una casa por vecino, y un edificio gana flores desde el nivel 4 y bandera desde el 8. Al tocarlo sale su ficha, y también desde una lista.
 - **Encargos.** Qué hacer primero en cada edificio (`orders` en `content.json`). El primero de la lista es lo de siempre. Cambian en qué se trabaja, nunca cuánto. La ficha explica cada uno al tocarlo y avisa si aún falta quien use el material, quien lo traiga o si al héroe no le sirve (`Trades.lacks` y `Trades.unfit`). Con el altar de una en una, la peor maldición va el doble de rápido y las demás esperan: con dos se tarda lo mismo de media, con más, algo más. `BalanceTest` comprueba que la historia dura lo mismo con encargos que sin ellos.
+- **Secretos.** La joyería y la torre (`secret` en `content.json`) no se nombran en el juego hasta descubrirlas. Hasta entonces no salen sus encargos ni las gemas (`needs`), las fichas callan lo que las nombra (`later`), no cuentan entre los edificios por descubrir y no llega nadie de su profesión. La mina guarda gemas desde el principio, así que al descubrir la joyería ya hay algunas. Un edificio con un solo encargo no da a elegir.
 - **Obras.** El edificio en marcha lleva andamios, y el que se termina los conserva hasta el día siguiente. Es solo aspecto: ya ayuda desde el momento.
 
 ### Tareas

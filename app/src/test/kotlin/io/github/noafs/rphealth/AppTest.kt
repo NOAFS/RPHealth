@@ -295,6 +295,12 @@ class AppTest {
         rule.onNodeWithText("Cerrar").assertDoesNotExist()
         rule.onNodeWithText("Almacén").performScrollTo()
         shot("7b-almacen")
+        // Hasta descubrir la torre, la botica solo hace pociones y no hay nada que elegir.
+        open("Botica")
+        rule.onNodeWithText("Encargo").assertDoesNotExist()
+        rule.onNodeWithText("torre", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Cerrar").performClick()
+        rule.onNodeWithText("Gemas").assertDoesNotExist()
         model.manage { s -> s.copy(village = s.village.copy(levels = content.buildings.associate { it.id to 3 }), neighbors = content.neighbors.associate { it.id to s.neighbors[it.id].orEmpty() }) }
         rule.waitUntil(5_000) { model.save.value!!.game!!.neighbors.size == 13 }
         rule.onNodeWithText("Edificios").performScrollTo()

@@ -83,7 +83,8 @@ class BalanceTest {
         for (hero in listOf("egida", "tejo", "tinta")) {
             val ends = sets.map { pick ->
                 val orders = Content.default.buildings.mapNotNull { b -> pick(b)?.let { b.id to it.id } }.toMap()
-                (1..3).map { play(hero, List(500) { average }, seed = it * 977L, until = storyLength, orders = orders).size }.average()
+                // Con pocas historias manda la suerte: una sola puede durar un 10 % más o menos.
+                (1..12).toList().parallelStream().map { play(hero, List(500) { average }, seed = it * 977L, until = storyLength, orders = orders).size }.toList().average()
             }
             println("encargos, $hero: $ends")
             assertTrue("$hero: $ends", ends.drop(1).all { it in ends[0] * 0.9..ends[0] * 1.2 })

@@ -1,0 +1,2 @@
+• The village keeps its secrets: what you haven't discovered at the end of the road is no longer mentioned in building details, orders or the storehouse.
+• A building with a single order no longer offers a choice.
