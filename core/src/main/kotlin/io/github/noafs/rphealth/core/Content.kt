@@ -324,6 +324,8 @@ data class Rules(
     val levelCurvePower: Double,
     /** Lo que se aprende de una zona, y lo que aprende el familiar, con cada victoria. */
     val practicePerWin: Double,
+    /** La parte de esos puntos que se gana un día sin el hábito de la zona. */
+    val practiceIdle: Double,
     /** Victorias que cuesta el primer talento de una zona nueva. */
     val firstTalentWins: Int,
     /** Cuánto cuentan las stats en el daño de una clase de una sola stat y en el de una de dos. */
@@ -474,6 +476,8 @@ data class Content(
     @Transient val language: Language = Language.ES,
 ) {
     fun hero(id: String) = heroes.firstOrNull { it.id == id } ?: heroes.first()
+    /** Lo que sube la stat principal de [r], que es también el hábito de esa zona. */
+    fun habit(r: Region): Metric = conversions.first { it.attribute == r.main }.metric
     fun resource(h: HeroType) = resources.first { it.id == h.resource }
 
     companion object {

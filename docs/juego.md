@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.26.3 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.27.1 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -41,7 +41,7 @@ La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada.
 - **Daño.** Las clases puras pegan con su stat. Las mixtas, con dos partes de la principal y una de la segunda, por 1,2.
 - **Para todos.** La Fuerza da algo de defensa. La Agilidad, críticos, esquiva y percepción. La Inteligencia, curación y velocidad al identificar.
 - **Estilos.** Cuerpo a cuerpo gana a distancia, distancia a magia y magia a cuerpo a cuerpo: un 15 % más o menos de daño.
-- **Recurso.** Se llena durante el combate y paga la habilidad. Los que usan maná lanzan también con él los hechizos.
+- **Recurso.** Se llena durante el combate y paga la habilidad. Nadie lanza sin tener bastante. Los que usan maná lanzan también con él los hechizos de los libros; a los demás no les gastan nada.
 - **Posturas.** Equilibrada; prudente, con un 20 % más de defensa y un 12 % menos de ataque; audaz, con un 15 % más de ataque y un 20 % menos de defensa.
 
 ### Cómo pelea cada clase
@@ -60,11 +60,23 @@ Cada clase tiene combates buenos y malos, y se equilibra el conjunto del camino.
 | Druida | −3 % | — | — | −10 % |
 | Arcanista | +30 % | −64 % | 3 | — |
 
-Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más a cualquiera. Medido con 24 historias completas por clase y una vida de 8.000 pasos: duran de 153 a 165 días. El Arcanista gana el 96 % de los combates normales y el 1 % de los intentos contra jefes; el Paladín, el 63 % y el 17 %.
+Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más a cualquiera. Medido con 24 historias completas por clase y una vida de 8.000 pasos: duran de 163 a 183 días. El Arcanista gana el 95 % de los combates normales y el 1 % de los intentos contra jefes; el Paladín, el 64 % y el 12 %.
 
 ### Talentos
 
-Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada. El héroe empieza sabiendo el primer talento de su zona; en las demás hay que ganarlo con unas 10 victorias.
+Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada. El héroe empieza sabiendo el primer talento de su zona; en las demás hay que ganarlo con unas 10 victorias de las que valen el doble, o 20 de las otras.
+
+Una victoria vale 8 puntos (el triple con un jefe) si ese día se cumple el hábito de la stat principal de la zona, y la mitad si no (`practicePerWin` y `practiceIdle`):
+
+| Zonas | Hábito del día |
+| --- | --- |
+| Bárbaro, Duelista, Paladín | 20 minutos de ejercicio |
+| Arquero, Pícaro, Monje | 20 minutos corriendo |
+| Umbrío, Druida, Arcanista | 10 minutos de meditación |
+
+- Las sesiones del mismo día se suman. Cada día cuenta solo para sí mismo, sin excepciones: tampoco por los descansos de Urdimbre. Sin datos, vale la mitad.
+- Si el hábito se cumple después de pelear, o sus datos llegan al día siguiente, las victorias de esa fecha reciben la mitad que les faltaba, cada una en la zona donde se ganó (`DayLedger.owed`). Se cobra una sola vez, y la crónica lo cuenta.
+- Medido con 12 historias por clase y 8.000 pasos: de 174 a 205 días solo andando, de 163 a 181 con el hábito tres días por semana y de 150 a 165 a diario.
 
 Una zona se puede **reiniciar** mientras el héroe acampa o se repone (`Talents.reset`). Cada nivel del héroe da un reinicio y se guardan dos. La zona olvida sus talentos, conserva los puntos y se eligen otros; los que falten los completa el héroe. Los puntos se pueden llevar a otra zona que ya tenga ganado su primer talento: enteros si comparten la stat principal, la mitad si es la segunda de la otra, y si no, nada. Sin esa condición, repartir una zona avanzada daría por muy poco el primer talento de otras, que es el que más se nota: en partidas simuladas, hasta un 35 % más de camino. Con ella, como mucho un 6 %, y casi siempre nada.
 
@@ -98,7 +110,7 @@ Dieciséis zonas de diez etapas: 160 en total. La décima es el jefe, y hay un p
 | 151 a 160 | El Confín | El Olvido | Nadie |  |
 
 - Hay un combate cada 10 minutos, y cada uno gasta 3 de energía. Entre dos peleas recupera un cuarto de la vida.
-- Esa recuperación se ve (`Playback`, en `ui/Battle.kt`): poción antes de pelear, barras que suben poco a poco y auras. Solo es dibujo: los números se deciden en `Engine.kt`. La animación espera a que la partida esté al día y a que acabe la anterior.
+- Esa recuperación se ve (`Playback`, en `ui/Battle.kt`): poción antes de pelear, barras que suben poco a poco y auras. La del recurso sube antes de actuar y baja al lanzar (`Turn.ready` y `Turn.left`). Solo es dibujo: los números se deciden en `Engine.kt`. La animación espera a que la partida esté al día y a que acabe la anterior.
 - Al perder, descansa dos horas y vuelve al último punto de control.
 - Los enemigos no se ablandan con el tiempo: si te paras, el héroe se para. Lo ganado no se pierde. Tras dos días sin llegar más lejos, *Camino* dice qué le ayudaría más: andar, hacer ejercicio, correr, meditar o dormir.
 - **Trampas y secretos.** Tras el 5 % de las victorias hay una trampa y tras el 4 %, un secreto. Verlos depende de la percepción.

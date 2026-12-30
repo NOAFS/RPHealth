@@ -1,6 +1,6 @@
 # Documentación de RPHealth
 
-Describe la versión 0.26.3. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.27.1. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -50,6 +50,8 @@ Todas son de diciembre de 2026.
 | 0.26.1 | [29](https://github.com/NOAFS/healthConnect-game/pull/29) | La joyería, la torre y las gemas no se mencionan en el juego hasta descubrirlas |
 | 0.26.2 | [29](https://github.com/NOAFS/healthConnect-game/pull/29) | Ajustes se abre con una rueda dentada |
 | 0.26.3 | [29](https://github.com/NOAFS/healthConnect-game/pull/29) | Ajustes avisa si la partida no está guardada fuera del teléfono |
+| 0.27.0 | [30](https://github.com/NOAFS/healthConnect-game/pull/30) | Cada zona de talentos se entrena el doble de rápido los días que se cumple su hábito |
+| 0.27.1 | [30](https://github.com/NOAFS/healthConnect-game/pull/30) | La barra de cada recurso sube antes de lanzar y baja justo al lanzar |
 
 ## Mantenerla al día
 

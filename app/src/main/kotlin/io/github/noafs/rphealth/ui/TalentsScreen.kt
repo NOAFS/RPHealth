@@ -121,10 +121,22 @@ private fun RegionCard(model: GameViewModel, s: GameState, r: Region, picked: St
         TalentTree(model.engine, s, r, picked, onPick)
         val t = picked?.let(talents::talent) ?: talents.next(s, r) ?: r.talents.first()
         TalentDetail(model, s, r, t)
-        Muted(tr("Sube ganando combates mientras entrena aquí.", "Rises by winning fights while training here."))
+        val habit = habitText(model.engine.content, r)
+        Muted(tr("Sube ganando combates mientras entrena aquí. Cada victoria vale el doble los días que $habit.", "Rises by winning fights while training here. Each win is worth double on days when you $habit."))
+        if (r.id == s.region) {
+            if (talents.isHabitDone(r, s.days[model.today()])) Text(tr("Hoy ya lo has hecho: las victorias valen el doble.", "Done for today: wins are worth double."), color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
+            else {
+                val wins = s.days[model.today()]?.owed?.get(r.id)?.wins ?: 0
+                Muted(tr("Hoy todavía no.", "Not yet today.") + when (wins) {
+                    0 -> ""
+                    1 -> tr(" Si lo haces, la victoria que lleva hoy también valdrá el doble.", " Once you do, today's win will be worth double too.")
+                    else -> tr(" Si lo haces, las $wins victorias que lleva hoy también valdrán el doble.", " Once you do, today's $wins wins will be worth double too.")
+                })
+            }
+        }
         if (level == 0) {
             val wins = model.engine.content.rules.firstTalentWins
-            Muted(tr("El primer talento se aprende con unas $wins victorias en esta zona. Un jefe cuenta más.", "The first talent takes about $wins wins in this region. A boss counts for more."))
+            Muted(tr("El primer talento se aprende con unas $wins victorias de las que valen el doble, o ${wins * 2} de las otras. Un jefe cuenta más.", "The first talent takes about $wins wins worth double, or ${wins * 2} of the others. A boss counts for more."))
         }
         if (r.id == s.region) {
             Text(tr("Entrenando aquí", "Training here"), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)

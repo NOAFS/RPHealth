@@ -28,7 +28,7 @@ Cada libro da una de las dos cosas. Elige el juego, y puedes cambiarlo en *Libro
 ## En combate
 
 - El héroe lleva 2 hechizos y uno más por cada 3 que sepa, hasta 5.
-- Umbrío y Arcanista los lanzan con maná, así que lanzan muchos más. Los demás, uno en el turno 2 y luego cada 4.
+- Umbrío y Arcanista los lanzan con maná, así que lanzan muchos más. Los demás, uno en el turno 2 y luego cada 4, sin gastar nada de su barra.
 - Elige él cuáles lleva, o fijas tú los que quieras.
 
 ## Los doce hechizos

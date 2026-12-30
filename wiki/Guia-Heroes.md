@@ -2,7 +2,7 @@
 
 # Héroes
 
-Nueve clases, tres por cada stat principal. La clase decide el aspecto, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
+Nueve clases, tres por cada stat principal. La clase decide el aspecto, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Esa zona aprende el doble de rápido los días que cumples [su hábito](Guia-Talentos.md): ejercicio, correr o meditar. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
 
 <img src="../docs/img/es/hero.png" alt="La pestaña Héroe" width="300">
 
@@ -94,7 +94,7 @@ Cada una tiene combates buenos y malos. Unas se quitan de encima a los enemigos 
 
 ## Recursos
 
-Cada héroe tiene una barra de 0 a 100 que se llena durante el combate y paga su habilidad y sus técnicas.
+Cada héroe tiene una barra de 0 a 100 que se llena durante el combate y paga su habilidad y sus técnicas. Si no llega al coste, solo golpea. En el combate la ves subir antes de cada turno y bajar justo al lanzar.
 
 | Recurso | Cómo funciona | Coste por uso | Quién lo usa |
 | --- | --- | --- | --- |

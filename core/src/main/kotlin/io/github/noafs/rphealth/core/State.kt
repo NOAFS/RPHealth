@@ -99,6 +99,10 @@ data class LevelRule(val growth: Int, val required: Boolean, val margin: Int = 0
 @Serializable
 data class DayHealth(val date: String, val metrics: Map<Metric, Double>)
 
+/** Victorias a las que les falta parte de sus puntos de talento, y cuántos puntos. */
+@Serializable
+data class Owed(val wins: Int = 0, val points: Double = 0.0)
+
 /** Lo ya abonado de cada día. Permite repetir una sincronización sin contar nada dos veces. */
 @Serializable
 data class DayLedger(
@@ -120,6 +124,8 @@ data class DayLedger(
     val worked: Double = 0.0,
     /** Lo grande que pasó ese día: subir de nivel, vencer a un jefe o aprender de un libro. */
     val marks: Set<EventKind> = emptySet(),
+    /** Por zona, lo que se añadirá si ese día acaba cumpliendo el hábito de la zona. Al añadirlo, se borra. */
+    val owed: Map<String, Owed> = emptyMap(),
 )
 
 @Serializable

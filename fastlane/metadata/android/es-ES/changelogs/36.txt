@@ -1,0 +1,2 @@
+• La barra de maná, y la de las demás clases, sube antes de cada turno y baja justo al lanzar. Antes parecía que se lanzaba sin tener bastante.
+• Libros dice si los hechizos no gastan nada de esa barra.

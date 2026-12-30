@@ -106,7 +106,7 @@ class TalentsTest {
         val moved = engine.trainIn(s, "monje", start).copy(energy = 60.0)
         val after = engine.advance(moved, start + 3 * 3_600_000L)
         assertTrue(after.totals.victories > 0)
-        assertEquals(after.totals.victories * content.rules.practicePerWin, after.regions.getValue("monje").points, 1e-9)
+        assertEquals("sin correr, la mitad", after.totals.victories * content.rules.practicePerWin * content.rules.practiceIdle, after.regions.getValue("monje").points, 1e-9)
         assertEquals(s.regions["paladin"], after.regions["paladin"])
     }
 
@@ -215,5 +215,84 @@ class TalentsTest {
         assertTrue(next.builds.single().talents.all { id -> talents.learned(next).any { it.id == id } })
         assertEquals(EventKind.TALENT, next.chronicle.last().kind)
         assertEquals(s.region, next.region)
+    }
+
+    /** Gana unos cuantos combates esa tarde, entrenando donde esté. */
+    private fun fight(s: GameState) = engine.advance(s.copy(energy = 60.0, restTicks = 0, hpFraction = 1.0), s.lastTick + 2 * 3_600_000L)
+    private fun GameState.points(r: String) = regions.getValue(r).points
+
+    @Test
+    fun `cada zona pide lo que sube su stat`() {
+        assertEquals(mapOf(Attribute.FUERZA to Metric.EXERCISE_MIN, Attribute.AGILIDAD to Metric.RUN_MIN, Attribute.INTELIGENCIA to Metric.CALM_MIN), content.regions.associate { it.main to content.habit(it) })
+        for (r in content.regions) {
+            val goal = content.rules.habitDone.getValue(content.habit(r))
+            assertTrue(talents.isHabitDone(r, DayLedger(mapOf(content.habit(r) to goal))))
+            assertTrue(!talents.isHabitDone(r, DayLedger(mapOf(content.habit(r) to goal - 1))) && !talents.isHabitDone(r, null))
+        }
+    }
+
+    @Test
+    fun `al cumplir el habito se completan las victorias de ese dia, una sola vez y donde se ganaron`() {
+        val win = content.rules.practicePerWin
+        val first = fight(engine.trainIn(game(), "tejo".let { h -> content.hero(h).region }, start))
+        val bow = first.region
+        val n = first.totals.victories
+        assertTrue(n > 0)
+        assertEquals(n * win / 2, first.points(bow), 1e-9)
+        assertEquals(Owed(n, n * win / 2), first.days.getValue(day0.toString()).owed[bow])
+
+        // Se cambia de zona antes de correr, y allí no hace falta.
+        val moved = engine.trainIn(first, "arcanista", start)
+        assertEquals("con poco no basta", first.points(bow), engine.creditHealth(moved, day(Metric.RUN_MIN to 19.0), start).points(bow), 0.0)
+        assertEquals("lo de otra zona tampoco", first.points(bow), engine.creditHealth(moved, day(Metric.CALM_MIN to 60.0), start).points(bow), 0.0)
+        val ran = engine.creditHealth(moved, day(Metric.RUN_MIN to 25.0), start)
+        assertEquals(n * win, ran.points(bow), 1e-9)
+        assertEquals("arcanista", ran.region)
+        assertTrue(ran.chronicle.any { it.kind == EventKind.TALENT && it.text.startsWith("Has corrido 25 minutos. ") && ran.heroName in it.text && "los combates de hoy" in it.text })
+        assertEquals("ni repitiendo ni corriendo más", ran.regions, engine.creditHealth(engine.creditHealth(ran, day(Metric.RUN_MIN to 25.0), start), day(Metric.RUN_MIN to 60.0), start).regions)
+
+        // Lo que gana después ese día ya va entero.
+        val more = fight(engine.trainIn(ran, bow, start))
+        assertEquals(more.totals.victories * win, more.points(bow), 1e-9)
+        assertTrue(more.days.getValue(day0.toString()).owed.isEmpty())
+    }
+
+    @Test
+    fun `los datos que llegan al dia siguiente completan el dia de antes y no el nuevo`() {
+        val win = content.rules.practicePerWin
+        val first = fight(game("tejo"))
+        val r = first.region
+        val before = first.totals.victories
+        val next = fight(first.copy(lastTick = start + 86_400_000L, lastDate = day0.toString()).let { engine.advance(it, it.lastTick) })
+        val after = next.totals.victories - before
+        assertTrue(after > 0)
+        val late = engine.creditHealth(next, day(Metric.RUN_MIN to 30.0), start + 86_400_000L)
+        assertEquals(before * win + after * win / 2, late.points(r), 1e-9)
+        assertTrue(late.chronicle.any { "El día 10 habías corrido 30 minutos" in it.text && "de ese día" in it.text })
+        assertEquals(setOf(day0.plusDays(1).toString()), late.days.filterValues { it.owed.isNotEmpty() }.keys)
+    }
+
+    @Test
+    fun `reiniciar una zona no pierde ni duplica lo que falta por sumar`() {
+        val s = camp(fight(game("tinta").train(6))).traveled()
+        val home = s.region
+        val owed = s.days.getValue(day0.toString()).owed.getValue(home)
+        val reset = engine.resetTalents(s, home, mapOf("druida" to 2), emptyList(), start)
+        assertTrue(reset.points(home) < s.points(home))
+        val calm = engine.creditHealth(reset, day(Metric.CALM_MIN to 10.0), start)
+        assertEquals(reset.points(home) + owed.points, calm.points(home), 1e-9)
+        assertEquals(reset.points("druida"), calm.points("druida"), 0.0)
+        assertEquals(minOf(10, talents.level(calm, home)), calm.regions.getValue(home).learned.size)
+    }
+
+    @Test
+    fun `lo que se completa puede ensenar un talento sin combate`() {
+        val s = fight(game("tinta"))
+        val r = s.region
+        val owed = Owed(20, talents.pointsForLevel(3))
+        val calm = engine.creditHealth(s.copy(days = s.days.mapValues { it.value.copy(owed = mapOf(r to owed)) }), day(Metric.CALM_MIN to 12.0), start)
+        assertTrue(calm.regions.getValue(r).learned.size >= 3)
+        val told = calm.chronicle.map { it.text }
+        assertTrue("primero se cuenta por qué", told.indexOfFirst { "Has meditado 12 minutos. " in it } < told.indexOfLast { "aprende" in it })
     }
 }

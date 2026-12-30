@@ -28,7 +28,7 @@ Each book gives one of the two. The game chooses, and you can swap it in *Books*
 ## In combat
 
 - The hero carries 2 spells, plus one for every 3 known, up to 5.
-- Umbral and Arcanist cast them with mana, so they cast many more. The others cast one on turn 2 and then every 4 turns.
+- Umbral and Arcanist cast them with mana, so they cast many more. The others cast one on turn 2 and then every 4 turns, spending nothing from their bar.
 - The hero chooses which ones to carry, or you can pin your favorites.
 
 ## The twelve spells

@@ -2,7 +2,7 @@
 
 # Heroes
 
-Nine classes, three for each main stat. The class sets the look, the skill, where level points go and which talent region comes first. You can change class in *Hero* without losing anything, and any class can learn from every region.
+Nine classes, three for each main stat. The class sets the look, the skill, where level points go and which talent region comes first. That region learns twice as fast on days you do [its habit](Guide-Talents.md): exercise, running or meditation. You can change class in *Hero* without losing anything, and any class can learn from every region.
 
 <img src="../docs/img/en/hero.png" alt="The Hero tab" width="300">
 
@@ -94,7 +94,7 @@ Each one has good and bad fights. Some get rid of normal enemies before being to
 
 ## Resources
 
-Each hero has a bar from 0 to 100 that fills up during the fight and pays for their skill and techniques.
+Each hero has a bar from 0 to 100 that fills up during the fight and pays for their skill and techniques. Without enough for the cost, they just hit. In a fight you see it rise before each turn and drop right when casting.
 
 | Resource | How it works | Cost per use | Used by |
 | --- | --- | --- | --- |

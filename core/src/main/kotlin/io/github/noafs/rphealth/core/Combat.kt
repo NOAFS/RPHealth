@@ -56,9 +56,11 @@ data class Fighter(
     val isBoss: Boolean = false,
 )
 
-/** Cómo queda todo al acabar un turno. [cast] es lo que ha lanzado el héroe, y [windup], que no ha llegado a golpear porque su arma pesa. */
+/** Cómo queda todo al acabar un turno. [cast] es lo que ha lanzado el héroe, y [windup], que no ha llegado a golpear porque su arma pesa.
+ * De su recurso, [ready] es lo que tiene al ir a actuar, ya recuperado; [left], lo que le queda tras lanzar, y [power], con lo que acaba.
+ */
 @Serializable
-data class Turn(val hero: Int, val enemy: Int, val power: Int = 0, val cast: String? = null, val windup: Boolean = false)
+data class Turn(val hero: Int, val enemy: Int, val power: Int = 0, val cast: String? = null, val windup: Boolean = false, val ready: Int = power, val left: Int = ready)
 
 data class FightResult(val won: Boolean, val hpLeft: Double, val rounds: Int)
 
@@ -79,12 +81,14 @@ object Combat {
         val specials = hero.specials
         val resource = hero.resource
         var power = resource?.start ?: 0.0
+        var ready = power
+        var left = power
         var used = 0
         var answer = 0.0
         // Cualquier arma golpea en el primer turno.
         var swing = 1 - hero.speed
         var strikes = 0
-        fun note(cast: Spell?) { turns?.add(Turn(max(0.0, hp).roundToInt(), max(0.0, enemy).roundToInt(), power.roundToInt(), cast?.id, strikes == 0)) }
+        fun note(cast: Spell?) { turns?.add(Turn(max(0.0, hp).roundToInt(), max(0.0, enemy).roundToInt(), power.roundToInt(), cast?.id, strikes == 0, ready.roundToInt(), left.roundToInt())) }
         fun heal(amount: Double) { hp = min(hero.maxHp, hp + hero.maxHp * amount * hero.healing) }
         for (round in 1..MAX_ROUNDS) {
             swing += hero.speed
@@ -107,12 +111,14 @@ object Combat {
             var cast: Spell? = null
             if (resource != null) {
                 if (round > 1) power = min(Resource.FULL, power + resource.perTurn)
+                ready = power
                 val cost = resource.cost * hero.clumsy
                 if (power >= cost) {
                     // Una cura se guarda hasta que haga falta.
                     cast = hero.skills.indices.map { hero.skills[(used + it) % hero.skills.size] }.firstOrNull { it.effect != SpellEffect.HEAL || hp < hero.maxHp * HEAL_BELOW }
                     cast?.let { used = hero.skills.indexOf(it) + 1; power -= cost; cast(it) }
                 }
+                left = power
             }
             if (hero.spells.isNotEmpty() && round % hero.spellEvery == FIRST_SPELL) {
                 val spell = hero.spells[casts++ % hero.spells.size]

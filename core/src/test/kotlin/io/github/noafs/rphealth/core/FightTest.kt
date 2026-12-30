@@ -47,6 +47,12 @@ class FightTest {
             val turns = turns(hero.id)
             assertTrue(hero.id, turns.count { it.cast == hero.skill.id } >= 3)
             assertTrue(hero.id, turns.all { it.power in 0..100 })
+            val cost = engine.content.resource(hero).cost * engine.heroFighter(engine.newGame(hero.id, start, seed = 5)).clumsy
+            for (t in turns) {
+                val paid = if (t.cast == null) 0.0 else cost
+                assertTrue("${hero.id} no lanza sin tener bastante: $t", t.ready >= paid - 0.5)
+                assertEquals("${hero.id}: $t", paid, (t.ready - t.left).toDouble(), 1.0)
+            }
         }
         assertEquals("la furia empieza vacía", null, turns("yunque").first().cast)
         assertEquals("el maná, lleno", "tinta", turns("tinta").first().cast)

@@ -7,7 +7,16 @@ Un solo mapa para todos, con nueve zonas de diez talentos. No hay clases cerrada
 <img src="../docs/img/es/talents.png" alt="La pestaña Talentos" width="300">
 
 - **Entrenar.** El héroe entrena una zona cada vez. Cada victoria la sube, y cada nivel enseña un talento hasta saber los diez.
-- **Cambiar de zona** es gratis, cuando quieras. Lo aprendido se queda y la zona nueva empieza de cero: su primer talento se gana con unas 10 victorias allí. Solo el de la zona con la que empieza tu héroe viene sabido.
+- **Tu hábito del día.** Cada zona aprende el doble de rápido los días que haces lo suyo. Los demás días sigue subiendo, a la mitad.
+
+  | Zonas | Lo que piden ese día |
+  | --- | --- |
+  | Bárbaro, Duelista, Paladín | 20 minutos de ejercicio |
+  | Arquero, Pícaro, Monje | 20 minutos corriendo |
+  | Umbrío, Druida, Arcanista | 10 minutos de meditación |
+
+  Varias sesiones del mismo día se suman. Da igual la hora: las victorias que el héroe ya llevaba ese día pasan a valer el doble. Si los datos de tu reloj llegan al día siguiente, también. Lo verás en la *Crónica*: «Has corrido 25 minutos. Alba siente tu impulso y repasa los combates de hoy: ahora entiende mejor el arte del Arquero.»
+- **Cambiar de zona** es gratis, cuando quieras. Lo aprendido se queda y la zona nueva empieza de cero: su primer talento se gana con unas 10 victorias allí si ese día cumples su hábito, o 20 si no. Solo el de la zona con la que empieza tu héroe viene sabido.
 - **Llevar.** Aprender no tiene límite, pero al combate van solo algunos: 3 al principio y uno más cada 8 niveles del héroe, hasta 14.
 - **Meta.** Marca un talento y el héroe irá hacia él.
 - **Mezclas.** El héroe elige solo los que mejor le van, o guardas tus propias combinaciones y cambias entre ellas.

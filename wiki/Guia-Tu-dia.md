@@ -13,6 +13,10 @@ Cada combate gasta 3 de energía.
 
 Cuando se acaba, el héroe come una provisión del huerto (+10). Sin provisiones, acampa y espera. No se pierde nada.
 
+## Tu hábito, el doble de talentos
+
+Cada victoria enseña a la zona de talentos que entrena el héroe. Los días que haces lo suyo (20 minutos de ejercicio, 20 corriendo o 10 de meditación), enseña el doble. El resto de días, la mitad: el héroe no se para, pero aprende más despacio. Está contado en [Talentos](Guia-Talentos.md).
+
 ## El sueño es vida
 
 Lo que has dormido decide cuánta de su vida tiene el héroe ese día.

@@ -67,11 +67,23 @@ class Talents(private val content: Content) {
         return t.requires.filter { it !in seen }.map { pathTo(it, known, seen + id) }.filter { it.isNotEmpty() }.minByOrNull { it.size }.orEmpty() + t
     }
 
-    /** Añade puntos a la zona en la que se entrena. Devuelve también lo aprendido, para contarlo. */
-    fun train(state: GameState, points: Double): Pair<GameState, List<Pair<Region, Talent>>> {
+    fun isHabitDone(r: Region, day: DayLedger?): Boolean = content.habit(r).let { (day?.metrics?.get(it) ?: 0.0) >= rules.habitDone.getValue(it) }
+
+    /** Los puntos de una victoria del día [date]. Sin el hábito de la zona se gana una parte, y el resto queda apuntado por si se cumple. */
+    fun win(s: GameState, points: Double, date: String): Pair<GameState, List<Pair<Region, Talent>>> {
+        val r = region(s.region)
+        val day = s.days[date] ?: DayLedger()
+        if (isHabitDone(r, day)) return train(s, points)
+        val now = points * rules.practiceIdle
+        val owed = (day.owed[r.id] ?: Owed()).let { Owed(it.wins + 1, it.points + points - now) }
+        return train(s.copy(days = s.days + (date to day.copy(owed = day.owed + (r.id to owed)))), now)
+    }
+
+    /** Añade puntos a una zona, que suele ser en la que se entrena. Devuelve también lo aprendido, para contarlo. */
+    fun train(state: GameState, points: Double, regionId: String = state.region): Pair<GameState, List<Pair<Region, Talent>>> {
         var s = state
         val news = mutableListOf<Pair<Region, Talent>>()
-        val r = region(s.region)
+        val r = region(regionId)
         val before = s.regions[r.id] ?: RegionProgress()
         s = s.copy(regions = s.regions + (r.id to before.copy(points = before.points + points)))
         while (true) {
@@ -79,7 +91,7 @@ class Talents(private val content: Content) {
             s = more
             news += r to t
         }
-        return (if (news.isNotEmpty() && isComplete(s, r)) moveOn(s) else s) to news
+        return (if (news.isNotEmpty() && isComplete(s, r) && r == region(s.region)) moveOn(s) else s) to news
     }
 
     /** Aprende el siguiente talento de [r], o null si aún no le toca ninguno. */
