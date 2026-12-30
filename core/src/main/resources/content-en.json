@@ -482,7 +482,7 @@
   "Arco de fresno": "Ash bow",
   "Arco de ceniza": "Cinder bow",
   "A distancia": "At a distance",
-  "El enemigo tarda un turno en llegar: en el primero no le hace nada.": "The enemy takes a turn to get there: no damage in the first one.",
+  "El enemigo tarda un turno más en llegar a tocarle, también si es un jefe.": "The enemy takes one more turn to reach them, even a boss.",
   "Halcón": "Hawk",
   "Lluvia de flechas": "Rain of arrows",
   "Umbrío": "Umbral",
@@ -709,5 +709,14 @@
   "vuelve a leer: 10 páginas": "get back to reading: 10 pages",
   "muévete 3 días seguidos, con 5.000 pasos o 20 minutos": "move 3 days in a row, with 5,000 steps or 20 minutes",
   "acaba tus tareas esenciales": "finish your essential tasks",
-  "acaba tus tareas esenciales e importantes": "finish your essential and important tasks"
+  "acaba tus tareas esenciales e importantes": "finish your essential and important tasks",
+  "Se desgasta con cada enemigo del camino, pero ante un jefe aguanta mucho más.": "Every enemy on the road wears them down, but they hold up much better against a boss.",
+  "Los combates del camino le cansan. Donde se luce es ante un jefe.": "The fights along the road tire them. A boss is where they shine.",
+  "Pega menos y tarda en vencer a cualquiera. A cambio, nadie resiste a un jefe como él.": "Hits softer and takes a while to beat anyone. In return, nobody withstands a boss like them.",
+  "Los enemigos normales tardan dos turnos en llegar a su lado. Un jefe llega mucho antes, y su vida es poca.": "Normal enemies take two turns to reach them. A boss gets there much sooner, and their health is low.",
+  "Golpea fuerte y pasa dos turnos sin que un enemigo normal le encuentre. Un jefe sí le ve, y aguanta poco.": "Hits hard, and a normal enemy takes two turns to find them. A boss sees them at once, and they can't take much.",
+  "Los combates del camino se le hacen largos, pero ante un jefe no pierde la calma y aguanta más.": "The fights along the road drag on, but they keep calm against a boss and hold up better.",
+  "Los suyos entretienen dos turnos a los enemigos normales. Un jefe pasa por encima de ellos.": "Their followers hold normal enemies off for two turns. A boss walks right over them.",
+  "Ni brilla ni sufre con nadie: se defiende en el camino y resiste algo mejor a los jefes.": "No great strengths or weaknesses: steady on the road, and a little tougher against bosses.",
+  "Un cañón de cristal. Suele acabar con los enemigos normales antes de que lleguen a tocarle, pero un jefe le tumba en pocos golpes.": "A glass cannon. Usually finishes normal enemies before they can touch them, but a boss needs only a few blows."
 }

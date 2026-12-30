@@ -49,6 +49,11 @@ data class Fighter(
     val speed: Double = 1.0,
     /** Parte de la defensa del otro que no cuenta contra sus golpes. */
     val pierce: Double = 0.0,
+    /** Turnos que un enemigo normal tarda en llegar a tocarle. */
+    val reach: Int = 0,
+    /** Por cuánto se multiplican los golpes de un jefe. */
+    val fromBoss: Double = 1.0,
+    val isBoss: Boolean = false,
 )
 
 /** Cómo queda todo al acabar un turno. [cast] es lo que ha lanzado el héroe, y [windup], que no ha llegado a golpear porque su arma pesa. */
@@ -130,7 +135,8 @@ object Combat {
                 if (rng.nextDouble() < it) taken = 0.0
                 if (taken == 0.0) answer = hero.attack * hero.edge / 2 * 100 / (100 + monster.defense)
             }
-            specials[SpecialType.DISTANCE]?.let { if (round <= it) taken = 0.0 }
+            if (monster.isBoss) taken *= hero.fromBoss
+            if (round <= (if (monster.isBoss) 0 else hero.reach) + (specials[SpecialType.DISTANCE] ?: 0.0)) taken = 0.0
             if (resource != null && taken > 0) power = (power + resource.perWound).coerceIn(0.0, Resource.FULL)
             hp -= taken + hero.maxHp * hero.bleed
             if (!windUsed && hp > 0 && hp < hero.maxHp / 4) specials[SpecialType.SECOND_WIND]?.let {

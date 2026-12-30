@@ -11,7 +11,7 @@ One map for everybody, with nine regions of ten talents. There are no closed cla
 - **Carrying.** Learning has no limit, but only some talents go into combat: 3 at first, plus one for every 8 hero levels, up to 14.
 - **Goal.** Mark any talent and the hero heads for it.
 - **Mixes.** The hero picks the best set on their own, or you can save your own combinations and switch between them.
-- **No ceiling.** From level 10 a region keeps rising and strengthens its talents, a little less each time. When a region is complete the hero moves on to the next one.
+- **No ceiling.** From level 10 a region keeps rising and strengthens its talents, a little less each time. When a region is complete the hero moves on to another, starting with those that use their class's stats.
 
 Each region also has its own weapons, and their strength depends on the region's level. See [Gear](Guide-Gear.md).
 
@@ -66,7 +66,7 @@ Each region also has its own weapons, and their strength depends on the region's
 
 | Talent | Effect | Requires |
 | --- | --- | --- |
-| **At a distance** | The enemy takes a turn to get there: no damage in the first one. Loot +10% | — |
+| **At a distance** | The enemy takes one more turn to reach them, even a boss. Loot +10% | — |
 | **Tracking** | Loot +15% | At a distance |
 | **Steady hand** | Attack +6% | At a distance |
 | **Light step** | Energy use −6% | At a distance |

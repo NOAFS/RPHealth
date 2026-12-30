@@ -65,10 +65,12 @@ class TalentsTest {
     }
 
     @Test
-    fun `al completar una zona sigue solo por la siguiente`() {
+    fun `al completar una zona sigue solo, primero por las de sus stats`() {
         val s = game().train(10)
         assertTrue(talents.isComplete(s, talents.region("paladin")))
-        assertEquals("arquero", s.region)
+        assertEquals("umbrio", s.region)
+        assertEquals("el último de la lista no vuelve al principio", "umbrio", game("tinta").train(10).region)
+        assertEquals("sin más de las suyas, cualquiera", "barbaro", listOf("umbrio", "druida").fold(game("tinta").train(10)) { g, r -> engine.trainIn(g, r, start).train(10) }.region)
     }
 
     @Test
