@@ -81,6 +81,19 @@ def touch(text, then=None):
     sys.exit(f"Tocar «{text}» no lleva a «{then}». Lo que hay: {sorted(set(filter(None, seen)))}")
 
 
+def write(field, text):
+    """Escribe en ese campo y comprueba que ha llegado: la primera vez que sale el teclado, lo escrito se puede perder."""
+    for turn in range(3):
+        touch(field)
+        adb("shell", "input", "text", text)
+        for _ in range(5):
+            time.sleep(2)
+            if any(text in node.get("text", "") for node in screen()):
+                return
+        print(f"Intento {turn + 1} de escribir «{text}» sin efecto", flush=True)
+    sys.exit(f"No se puede escribir en «{field}»")
+
+
 def start():
     print(adb("shell", "am", "start", "-W", "-n", f"{APP}/{APP}.MainActivity"), flush=True)
 
@@ -96,13 +109,11 @@ def main(api, unsigned):
         adb("install", apk)
         start()
         touch("Español", then="Nombre")
-        touch("Nombre")
-        adb("shell", "input", "text", "Maite")
+        write("Nombre", "Maite")
         # Quita el teclado, que puede tapar el botón.
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
-        touch("Empezar")
-        find("La Linde")
+        touch("Empezar", then="La Linde")
         adb("shell", "am", "force-stop", APP)
         adb("install", "-r", apk)
         start()
