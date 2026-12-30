@@ -40,7 +40,23 @@ def boot(api):
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 
 
+def centre(node):
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
+    return str((left + right) // 2), str((top + bottom) // 2)
+
+
 def screen():
+    nodes = dump()
+    texts = {node.get("text", ""): node for node in nodes}
+    # El aviso puede salir antes de poder apagarlo. Solo se quita el del sistema: si quien no responde es el juego, la prueba falla.
+    if "System UI isn't responding" in texts and "Wait" in texts:
+        print("El sistema del teléfono no respondía: se le da más tiempo", flush=True)
+        adb("shell", "input", "tap", *centre(texts["Wait"]))
+        return []
+    return nodes
+
+
+def dump():
     adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
     text = adb("shell", "cat", "/sdcard/ui.xml", check=False)
     try:
@@ -57,9 +73,8 @@ def find(text):
         for match in (text.__eq__, lambda seen: text in seen):
             for node in nodes:
                 if match(node.get("text", "")):
-                    left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
                     print(f"Se ve «{text}»", flush=True)
-                    return str((left + right) // 2), str((top + bottom) // 2)
+                    return centre(node)
         time.sleep(2)
     seen = sorted({node.get("text") for node in nodes if node.get("text")})
     sys.exit(f"No se ve «{text}». Lo que hay: {seen}")
