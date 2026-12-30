@@ -66,8 +66,9 @@ def dump():
     said = adb("shell", READ, check=False).strip()
     if "could not get idle state" in said:
         # Android solo lee una pantalla quieta, y en Android 9 el parpadeo del cursor o el combate cuentan como movimiento.
-        # Se detiene el juego lo justo para que la dé por quieta, y sigue a tiempo de responder con lo que muestra.
-        said = adb("shell", f"P=$(pidof {APP}); kill -STOP $P; (sleep 4; kill -CONT $P) & {READ}; wait", check=False).strip()
+        # Con la lectura ya empezada, se detiene el juego lo justo para que la dé por quieta, y sigue a tiempo de responder con lo
+        # que muestra. Detenido desde antes no vale: el juego tiene que enterarse de que alguien va a leer su pantalla.
+        said = adb("shell", f"P=$(pidof {APP}); (sleep 3; kill -STOP $P; sleep 2; kill -CONT $P) & {READ}; wait", check=False).strip()
     text = adb("shell", "cat", "/sdcard/ui.xml", check=False)
     try:
         return list(ET.fromstring(text).iter("node"))
