@@ -38,6 +38,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -157,7 +160,10 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<
             ) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (settings) tr("Ajustes", "Settings") else tab.label, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                    TextButton(onClick = { go(tab, !settings) }) { Text(if (settings) tr("Cerrar", "Close") else tr("Ajustes", "Settings")) }
+                    if (settings) TextButton(onClick = { go(tab, false) }) { Text(tr("Cerrar", "Close")) }
+                    else IconButton(onClick = { go(tab, true) }, Modifier.semantics { contentDescription = tr("Ajustes", "Settings") }) {
+                        SpriteImage(gear, MaterialTheme.colorScheme.primary.let { Tint(it, it, it) }, Modifier.size(28.dp))
+                    }
                 }
                 val width = Modifier.widthIn(max = 640.dp)
                 if (settings) {

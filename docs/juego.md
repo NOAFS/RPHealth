@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.26.1 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.26.2 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 

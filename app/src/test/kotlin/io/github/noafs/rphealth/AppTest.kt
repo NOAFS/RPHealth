@@ -174,7 +174,7 @@ class AppTest {
         waitText("Koldo, nivel")
 
         rule.onNode(hasText("Libros") and isSelectable()).assertDoesNotExist()
-        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Ajustes").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Apuntar yo mis libros").performScrollTo().performClick()
         shot("6a-ajustes-lectura")
         rule.onNodeWithText("Ocultar las cifras").performScrollTo()
@@ -194,7 +194,7 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.library.books.isEmpty() }
         waitText("He terminado un libro")
 
-        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Ajustes").performScrollTo().performClick()
         fakeHardcover.read = 100
         rule.onNodeWithText("Conectar con Hardcover").performScrollTo().assertIsEnabled()
         rule.onNodeWithText("Tengo una clave personal").performScrollTo().performClick()
@@ -207,7 +207,7 @@ class AppTest {
         waitText("Desconectar")
         // Se vino de Libros, que aparece y desaparece al conectar y desconectar: Ajustes no se mueve de donde estaba.
         rule.onNode(hasText("Libros") and isSelectable()).performClick()
-        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Ajustes").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Apuntar yo mis libros").performScrollTo().performClick()
         rule.waitUntil(5_000) { !model.save.value!!.game!!.library.byHand }
         rule.onNodeWithText("Con Hardcover").performScrollTo()
@@ -350,7 +350,7 @@ class AppTest {
 
         rule.onNodeWithText("Crónica").performClick()
         shot("9-cronica")
-        rule.onNodeWithText("Ajustes").performClick()
+        rule.onNodeWithContentDescription("Ajustes").performClick()
         shot("10-ajustes")
         for ((label, name) in listOf("Claro" to "claro", "AMOLED" to "amoled", "Tinta electrónica" to "tinta")) {
             rule.onNodeWithText("Ajustes").performScrollTo()
@@ -358,7 +358,7 @@ class AppTest {
             rule.waitForIdle()
             shot("tema-$name-ajustes")
             for (tab in listOf("Camino", "Héroe", "Libros", "Poblado", "Crónica")) { rule.onNode(hasText(tab) and isSelectable()).performClick(); rule.waitForIdle(); shot("tema-$name-${tab.replace('é', 'e')}") }
-            rule.onNodeWithText("Ajustes").performClick()
+            rule.onNodeWithContentDescription("Ajustes").performClick()
         }
         assertEquals("la tinta electrónica empieza quieta", Look(Theme.EINK, animations = false), chosenLook.value)
         rule.onNodeWithText("Oscuro").performScrollTo().performClick()
@@ -515,7 +515,7 @@ class AppTest {
         model.setSampleMode(true)
         rule.waitUntil(5_000) { model.save.value!!.sampleMode && model.save.value!!.game!!.unknown.isNotEmpty() }
         for (tab in listOf("Road", "Hero", "Talents", "Books", "Village", "Log", "Settings")) {
-            if (tab != "Road") rule.onNodeWithText(tab).performClick()
+            if (tab == "Settings") rule.onNodeWithContentDescription(tab).performClick() else if (tab != "Road") rule.onNodeWithText(tab).performClick()
             rule.waitForIdle()
             shot("en-$tab")
             assertEquals(tab, emptyList<String>(), spanishLeft())

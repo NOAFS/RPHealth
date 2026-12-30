@@ -621,6 +621,21 @@ val buildingTints = mapOf(
     "torre" to Tint(Color(0xFF7868E0), Color(0xFF403898), Color(0xFFF8D050)),
 )
 
+/** La rueda dentada de Ajustes. */
+val gear = Sprite(
+    "....aaa....",
+    ".aa.aaa.aa.",
+    ".aaaaaaaaa.",
+    "..aaa.aaa..",
+    "aaaa...aaaa",
+    "aaa.....aaa",
+    "aaaa...aaaa",
+    "..aaa.aaa..",
+    ".aaaaaaaaa.",
+    ".aa.aaa.aa.",
+    "....aaa....",
+)
+
 val speakerOn = Sprite(
     "............",
     "....a....a..",

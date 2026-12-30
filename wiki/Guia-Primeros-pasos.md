@@ -22,7 +22,7 @@ La versión de pruebas y la futura versión de las tiendas son dos apps distinta
 
 <img src="../docs/img/es/choose.png" alt="Elegir un héroe" width="300">
 
-1. **Elige idioma**: español o inglés. Se puede cambiar en *Ajustes*.
+1. **Elige idioma**: español o inglés. Se puede cambiar en *Ajustes*, la rueda dentada de arriba.
 2. **Elige un héroe.** La clase decide el aspecto, la habilidad y por dónde empieza. No cierra nada: mira [Héroes](Guia-Heroes.md).
 3. **Ponle nombre.**
 4. **Da permiso en Health Connect.** Cada permiso va aparte, y el juego usa solo lo que permitas. Tus últimos 7 días cuentan desde el principio.

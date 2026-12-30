@@ -22,7 +22,7 @@ The test build and the future store version are two separate apps for Android. Y
 
 <img src="../docs/img/en/choose.png" alt="Choosing a hero" width="300">
 
-1. **Pick a language**: English or Spanish. You can change it later in *Settings*.
+1. **Pick a language**: English or Spanish. You can change it later in *Settings*, the gear at the top.
 2. **Pick a hero.** The class sets the look, the skill and where they start. It doesn't lock anything: see [Heroes](Guide-Heroes.md).
 3. **Give them a name.**
 4. **Allow Health Connect.** Each permission is separate, and the game uses only what you allow. Your last 7 days count from the start.
