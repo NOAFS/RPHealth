@@ -51,7 +51,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     val diary = getApplication<RPHealthApp>().diary
     val link = urdimbre.state
     val reading = hardcover.state
-    val canSignInToHardcover get() = hardcover.canSignIn
     val engine: Engine get() = repository.engine
     val save = repository.save
     val healthError = repository.healthError.asStateFlow()

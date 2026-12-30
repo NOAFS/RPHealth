@@ -24,10 +24,21 @@ class Talents(private val content: Content) {
     fun talent(id: String): Talent? = byId[id]?.second
     fun regionOf(talentId: String): Region? = byId[talentId]?.first
 
-    /** 0 si nunca se ha entrenado allí. */
-    fun level(s: GameState, regionId: String): Int = s.regions[regionId]?.let { level(it.points) } ?: 0
-    fun level(points: Double): Int = 1 + ((points / rules.regionCurveBase).pow(1 / rules.regionCurvePower) + 1e-9).toInt()
+    /** Lo que hay que ganar en una zona para el primer nivel. El héroe ya sabe el primer talento de la suya. */
+    private val entry = rules.firstTalentWins * rules.practicePerWin
+
+    /** 0 si aún no se ha ganado el primer talento de la zona. */
+    fun level(s: GameState, regionId: String): Int = s.regions[regionId]?.let(::level) ?: 0
+    fun level(p: RegionProgress): Int = if (p.learned.isEmpty() && p.points < entry) 0 else 1 + ((p.points / rules.regionCurveBase).pow(1 / rules.regionCurvePower) + 1e-9).toInt()
     fun pointsForLevel(level: Int): Double = rules.regionCurveBase * (level - 1).toDouble().pow(rules.regionCurvePower)
+
+    /** Cuánto lleva del nivel siguiente, de 0 a 1. */
+    fun toNextLevel(p: RegionProgress): Double {
+        val level = level(p)
+        if (level == 0) return p.points / entry
+        val from = pointsForLevel(level)
+        return (p.points - from) / (pointsForLevel(level + 1) - from)
+    }
 
     fun learned(s: GameState): List<Talent> = s.regions.values.flatMap { it.learned }.mapNotNull(::talent)
     fun isComplete(s: GameState, r: Region) = (s.regions[r.id]?.learned?.size ?: 0) >= r.talents.size
@@ -65,7 +76,7 @@ class Talents(private val content: Content) {
         s = s.copy(regions = s.regions + (r.id to before.copy(points = before.points + points)))
         while (true) {
             val now = s.regions.getValue(r.id)
-            if (now.learned.size >= level(now.points)) break
+            if (now.learned.size >= level(now)) break
             val t = next(s, r) ?: break
             s = s.copy(regions = s.regions + (r.id to now.copy(learned = now.learned + t.id)), goal = s.goal?.takeIf { it != t.id })
             news += r to t
@@ -74,22 +85,21 @@ class Talents(private val content: Content) {
         if (news.isNotEmpty() && isComplete(s, r)) {
             val from = content.regions.indexOf(r)
             val next = content.regions.indices.map { content.regions[(from + it) % content.regions.size] }.firstOrNull { !isComplete(s, it) }
-            if (next != null) {
-                val (moved, first) = goTo(s, next.id)
-                s = moved
-                news += first
-            }
+            if (next != null) s = goTo(s, next.id)
         }
         return s to news
     }
 
-    /** Entrar en una zona nueva enseña su primer talento. Lo de las demás se queda como está. */
-    fun goTo(s: GameState, regionId: String): Pair<GameState, List<Pair<Region, Talent>>> {
+    /** La zona con la que empieza el héroe. Es la única cuyo primer talento ya sabe. */
+    fun begin(s: GameState, regionId: String): GameState {
         val r = region(regionId)
-        val moved = s.copy(region = r.id, goal = s.goal?.takeIf { regionOf(it) == r })
-        if (r.id in s.regions) return moved to emptyList()
-        val first = r.talents.first()
-        return moved.copy(regions = s.regions + (r.id to RegionProgress(0.0, listOf(first.id)))) to listOf(r to first)
+        return s.copy(region = r.id, regions = s.regions + (r.id to RegionProgress(learned = listOf(r.talents.first().id))))
+    }
+
+    /** Va a entrenar a otra zona, que empieza de cero si es nueva. Lo de las demás se queda como está. */
+    fun goTo(s: GameState, regionId: String): GameState {
+        val r = region(regionId)
+        return s.copy(region = r.id, regions = s.regions + (r.id to (s.regions[r.id] ?: RegionProgress())), goal = s.goal?.takeIf { regionOf(it) == r })
     }
 
     // ---------- Llevar ----------

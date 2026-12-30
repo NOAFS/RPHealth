@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.22.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.23.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -46,7 +46,7 @@ La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada.
 
 ### Talentos
 
-Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada.
+Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada. El héroe empieza sabiendo el primer talento de su zona; en las demás hay que ganarlo con unas 10 victorias.
 
 Aprender no tiene límite. Al combate se llevan 3 talentos, uno más cada 8 niveles del héroe, hasta 14. Desde el nivel 10, la zona sigue mejorando cada vez más despacio, sin tope.
 

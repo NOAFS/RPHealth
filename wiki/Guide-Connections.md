@@ -45,7 +45,7 @@ Everything is in *Settings*, under **Reading**, and off at first. The *Books* ta
 
 - **With your tasks.** A reading [tag](Guide-Tags.md) shared from Urdimbre.
 - **By hand.** Turn on “Log my books myself” and *Books* will have an “I finished a book” button. See [Books](Guide-Books.md).
-- **Hardcover.** Enter a personal key from your [Hardcover](https://hardcover.app) account. When you create it, tick `read:me:content` and `read:library`. The game only reads.
+- **Hardcover.** Tap “Connect to Hardcover”, then “Open Hardcover”. Sign in to your [Hardcover](https://hardcover.app) account, check that the code is the same and accept it. The game only reads. If you prefer, “I have a personal key” lets you use one created on their website, with `read:me:content` and `read:library` ticked.
 
 ## Backups
 

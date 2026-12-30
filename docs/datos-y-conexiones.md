@@ -34,7 +34,8 @@ Tres permisos y uno opcional, solo de lectura. El juego funciona aunque falte al
 
 Lee los libros leídos y empezados, la página y la fecha de fin. No envía nada del juego.
 
-- Se entra con una clave personal creada en la web de Hardcover. Entrar con un código está programado, pero apagado mientras `HARDCOVER_CLIENT_ID` esté vacío en `app/build.gradle.kts`.
+- Se entra desde el juego: abre Hardcover en el navegador, se comprueba el código y se acepta (OAuth, Device Authorization Grant). Los permisos son `read:me:content` y `read:library`. El identificador del juego en Hardcover, `HARDCOVER_CLIENT_ID` en `app/build.gradle.kts`, es público.
+- También vale una clave personal creada en la web de Hardcover.
 - Consulta como mucho cada 15 minutos, al usar la app.
 - Lo leído antes de conectar no cuenta.
 - Un libro apuntado a mano con el mismo título no se repite. Se comparan sin mayúsculas, tildes ni signos.

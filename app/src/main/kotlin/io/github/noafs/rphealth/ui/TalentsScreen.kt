@@ -92,7 +92,7 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
                             Portrait(iconOf(content, r), Modifier.size(48.dp, 44.dp))
                             Text(r.name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                             Text(
-                                if (level == 0) tr("Sin pisar", "Unvisited") else tr("Nivel $level", "Level $level"),
+                                if (r.id !in s.regions) tr("Sin pisar", "Unvisited") else tr("Nivel $level", "Level $level"),
                                 style = MaterialTheme.typography.labelSmall, color = if (r.id == s.region) Palette.ochre else Palette.muted,
                             )
                         }
@@ -114,13 +114,16 @@ private fun RegionCard(model: GameViewModel, s: GameState, r: Region, picked: St
         Body(r.text)
         Muted(tr("${r.style.label(language)}: ventaja contra ${beaten(r)}. Pega con ${callingText(r)}.", "${r.style.label(language)}: advantage against ${beaten(r)}. Hits with ${callingText(r)}."))
         if (progress != null) {
-            val from = talents.pointsForLevel(level)
-            Bar(tr("Nivel $level", "Level $level"), tr("${progress.learned.size} de ${r.talents.size} talentos", "${progress.learned.size} of ${r.talents.size} talents"), (progress.points - from) / (talents.pointsForLevel(level + 1) - from), Palette.moss)
+            Bar(tr("Nivel $level", "Level $level"), tr("${progress.learned.size} de ${r.talents.size} talentos", "${progress.learned.size} of ${r.talents.size} talents"), talents.toNextLevel(progress), Palette.moss)
         }
         TalentTree(model.engine, s, r, picked, onPick)
         val t = picked?.let(talents::talent) ?: talents.next(s, r) ?: r.talents.first()
         TalentDetail(model, s, r, t)
         Muted(tr("Sube ganando combates mientras entrena aquí.", "Rises by winning fights while training here."))
+        if (level == 0) {
+            val wins = model.engine.content.rules.firstTalentWins
+            Muted(tr("El primer talento se aprende con unas $wins victorias en esta zona. Un jefe cuenta más.", "The first talent takes about $wins wins in this region. A boss counts for more."))
+        }
         if (r.id == s.region) {
             Text(tr("Entrenando aquí", "Training here"), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
         } else {

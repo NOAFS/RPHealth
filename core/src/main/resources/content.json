@@ -20,6 +20,7 @@
     "levelCurveBase": 12,
     "levelCurvePower": 2.3,
     "practicePerWin": 8,
+    "firstTalentWins": 10,
     "purePower": 1.0,
     "mixedPower": 1.2,
     "stepsPerEnergy": 100,

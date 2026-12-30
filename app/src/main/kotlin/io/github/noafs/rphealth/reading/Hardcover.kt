@@ -74,9 +74,6 @@ class Hardcover(
     private val mutableState = MutableStateFlow<ReadingState>(ReadingState.Off())
     val state = mutableState.asStateFlow()
 
-    /** Sin el juego registrado en Hardcover solo se puede entrar con una clave personal. */
-    val canSignIn get() = clientId.isNotEmpty()
-
     /** Mira si ya estaba conectado. */
     suspend fun open() = withContext(Dispatchers.IO) {
         mutex.withLock { if (mutableState.value == ReadingState.Off() && load() != null) mutableState.value = ReadingState.Connected() }

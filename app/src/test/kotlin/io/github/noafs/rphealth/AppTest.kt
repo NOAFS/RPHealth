@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -177,6 +178,8 @@ class AppTest {
 
         rule.onNodeWithText("Ajustes").performScrollTo().performClick()
         fakeHardcover.read = 100
+        rule.onNodeWithText("Conectar con Hardcover").performScrollTo().assertIsEnabled()
+        rule.onNodeWithText("Tengo una clave personal").performScrollTo().performClick()
         rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
         shot("6a-lectura")
         rule.onNodeWithText("Usar esta clave").performScrollTo().performClick()
@@ -207,6 +210,11 @@ class AppTest {
         waitText("Es la meta")
         shot("6c-meta")
         assertEquals("arcanista", model.save.value!!.game!!.region)
+        rule.onNodeWithText("Chispa, Arcanista").assertDoesNotExist()
+        rule.onNodeWithText("con unas 10 victorias", substring = true).performScrollTo()
+        shot("6c-sin-ganar")
+        model.manage { s -> talents.train(s, content.rules.firstTalentWins * content.rules.practicePerWin).first }
+        waitText("Chispa, Arcanista")
         rule.onNodeWithText("Chispa, Arcanista").performScrollTo()
         rule.onNodeWithText("Mezcla 1").performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.activeBuild == 0 }

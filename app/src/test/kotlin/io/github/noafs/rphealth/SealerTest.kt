@@ -26,7 +26,7 @@ class SealerTest {
             assertEquals(text, sealer.open(" Año nuevo 2027 ", copy)!!.text)
             assertEquals("la misma, con la tilde suelta", text, sealer.open("An\u0303o nuevo 2027", copy)!!.text)
             assertNull(sealer.open("año nuevo 2027", copy))
-            assertFalse("no se lee nada sin abrirla", "igo" in copy.toString(Charsets.ISO_8859_1))
+            assertFalse("no se lee nada sin abrirla", "roe\":\"" in copy.toString(Charsets.ISO_8859_1))
         }
         assertEquals(lock, sealer.open("Año nuevo 2027", sealer.seal(lock, text))!!.lock)
         assertNotEquals("cada vez es distinta", sealer.seal(lock, text).toList(), sealer.seal(lock, text).toList())

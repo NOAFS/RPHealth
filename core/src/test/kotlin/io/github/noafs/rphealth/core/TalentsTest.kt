@@ -33,11 +33,24 @@ class TalentsTest {
         val s = game().train(5)
         val moved = engine.trainIn(s, "monje", start)
         assertEquals(5, talents.level(moved, "paladin"))
-        assertEquals(1, talents.level(moved, "monje"))
-        assertEquals(6, talents.learned(moved).size)
+        assertEquals(0, talents.level(moved, "monje"))
+        assertEquals(5, talents.learned(moved).size)
         val back = engine.trainIn(moved, "paladin", start)
         assertEquals(s.regions["paladin"], back.regions["paladin"])
         assertEquals("no pierde ramas", s.regions, engine.chooseHero(s, "tinta").regions)
+    }
+
+    @Test
+    fun `el primer talento de otra zona se gana peleando alli`() {
+        var s = game()
+        for (r in content.regions) s = engine.trainIn(s, r.id, start)
+        assertEquals("pasar por todas no enseña nada", 1, talents.learned(s).size)
+        s = engine.trainIn(s, "monje", start)
+        repeat(content.rules.firstTalentWins - 1) { s = talents.train(s, content.rules.practicePerWin).first }
+        assertEquals(0, talents.level(s, "monje"))
+        val (after, news) = talents.train(s, content.rules.practicePerWin)
+        assertEquals(listOf("monje-0"), news.map { it.second.id })
+        assertEquals(1, talents.level(after, "monje"))
     }
 
     @Test
