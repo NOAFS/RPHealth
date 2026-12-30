@@ -44,7 +44,7 @@ Aguanta lo que le echen y se cura mientras pelea. **Fervor**: Se cura un 12 % de
 
 *Cuenta los pasos hasta todo lo que ve.*
 
-Cuando llegan a su lado, ya es tarde. **A distancia**: El enemigo tarda un turno en llegar: en el primero no le hace nada.
+Cuando llegan a su lado, ya es tarde. **A distancia**: El enemigo tarda un turno más en llegar a tocarle, también si es un jefe.
 
 ### Pícaro
 
@@ -75,6 +75,22 @@ Pelea a zarpazos cuando los árboles se cansan de hablar. **Cambiaformas**: Se v
 *Siempre con un libro a medias.*
 
 Lo que piensa, lo convierte en rayos. **Chispa**: Cada tres turnos lanza un rayo que ignora la defensa.
+
+## Cómo pelea cada clase
+
+Cada una tiene combates buenos y malos. Unas se quitan de encima a los enemigos normales antes de que lleguen a tocarlas y sufren con los jefes. Otras se desgastan por el camino y resisten mejor a los jefes. Lo que se equilibra es el conjunto: la historia dura parecido con todas.
+
+| Clase | Ataque | Vida | Turnos sin que le toque un enemigo normal | Golpes de un jefe |
+| --- | --- | --- | --- | --- |
+| **Bárbaro** | −5 % | — | — | −20 % |
+| **Duelista** | — | — | — | −15 % |
+| **Paladín** | −17 % | — | — | −30 % |
+| **Arquero** | +12 % | −35 % | 2 | — |
+| **Pícaro** | +25 % | −35 % | 2 | — |
+| **Monje** | — | — | — | −15 % |
+| **Umbrío** | +10 % | −35 % | 2 | — |
+| **Druida** | −3 % | — | — | −10 % |
+| **Arcanista** | +30 % | −64 % | 3 | — |
 
 ## Recursos
 

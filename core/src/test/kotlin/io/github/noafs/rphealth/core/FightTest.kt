@@ -20,6 +20,28 @@ class FightTest {
     }
 
     @Test
+    fun `un enemigo normal tarda en llegar y un jefe no`() {
+        fun untouched(stage: Int): Int {
+            val turns = mutableListOf<Turn>()
+            val hero = engine.heroFighter(engine.newGame("tinta", start, seed = 5)).copy(maxHp = 2000.0, specials = emptyMap(), dodge = 0.0)
+            Combat.fight(hero, 1000.0, engine.monsterFighter(stage).copy(maxHp = 5000.0), Rng(3), turns)
+            return turns.takeWhile { it.hero == 1000 }.size
+        }
+        assertEquals(engine.content.hero("tinta").fighting.reach, untouched(8))
+        assertEquals(0, untouched(9))
+    }
+
+    @Test
+    fun `quien aguanta a los jefes recibe menos de ellos y lo mismo de los demas`() {
+        fun left(stage: Int, fromBoss: Double): Double {
+            val hero = engine.heroFighter(engine.newGame("egida", start, seed = 5)).copy(attack = 0.0, maxHp = 1e6, specials = emptyMap(), fromBoss = fromBoss)
+            return hero.maxHp - Combat.fight(hero, hero.maxHp, engine.monsterFighter(stage), Rng(3)).hpLeft
+        }
+        assertEquals(left(9, 1.0) * 0.7, left(9, 0.7), 1e-6)
+        assertEquals(left(8, 1.0), left(8, 0.7), 1e-6)
+    }
+
+    @Test
     fun `cada heroe gasta su recurso en su habilidad`() {
         for (hero in engine.content.heroes) {
             val turns = turns(hero.id)

@@ -1,6 +1,6 @@
 # Documentación de RPHealth
 
-Describe la versión 0.23.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.24.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -43,6 +43,7 @@ Todas son de diciembre de 2026.
 | 0.21.0 | [23](https://github.com/NOAFS/healthConnect-game/pull/23) | Retos del día a la medida de cada uno, en varias cantidades |
 | 0.22.0 | [24](https://github.com/NOAFS/healthConnect-game/pull/24) | El juego se llama RPHealth y tiene su icono definitivo |
 | 0.23.0 | [25](https://github.com/NOAFS/healthConnect-game/pull/25) | El primer talento de cada zona nueva se gana, y se entra en Hardcover sin copiar una clave |
+| 0.24.0 | [26](https://github.com/NOAFS/healthConnect-game/pull/26) | Cada clase pelea a su manera, y el Arcanista deja de atascarse en la misma etapa |
 
 ## Mantenerla al día
 

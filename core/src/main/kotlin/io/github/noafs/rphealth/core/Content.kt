@@ -141,9 +141,16 @@ data class Resource(
     }
 }
 
+/**
+ * La manera de pelear de una clase. [attack] y [life] multiplican lo suyo. Un enemigo normal tarda [reach] turnos en
+ * llegar a tocarle; un jefe llega enseguida, y sus golpes se multiplican por [fromBoss].
+ */
+@Serializable
+data class Fighting(val attack: Double = 1.0, val life: Double = 1.0, val reach: Int = 0, val fromBoss: Double = 1.0, val text: String)
+
 /** Un personaje: su aspecto, con qué recurso pelea, en qué lo gasta y en qué zona del mapa empieza. Las [techniques] las aprende leyendo, por orden. El nombre lo pone la persona. */
 @Serializable
-data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight, val techniques: List<Spell>)
+data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight, val techniques: List<Spell>, val fighting: Fighting)
 
 @Serializable
 data class Special(val type: SpecialType, val value: Double)

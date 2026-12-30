@@ -1,0 +1,2 @@
+• Cada clase pelea a su manera: el Arcanista acaba con los enemigos normales antes de que le toquen y sufre con los jefes; el Paladín, al revés.
+• Al completar una zona de talentos, el héroe sigue primero por las de las stats de su clase.

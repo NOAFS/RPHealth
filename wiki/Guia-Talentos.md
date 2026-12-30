@@ -11,7 +11,7 @@ Un solo mapa para todos, con nueve zonas de diez talentos. No hay clases cerrada
 - **Llevar.** Aprender no tiene límite, pero al combate van solo algunos: 3 al principio y uno más cada 8 niveles del héroe, hasta 14.
 - **Meta.** Marca un talento y el héroe irá hacia él.
 - **Mezclas.** El héroe elige solo los que mejor le van, o guardas tus propias combinaciones y cambias entre ellas.
-- **Sin tope.** Desde el nivel 10 la zona sigue subiendo y refuerza sus talentos, cada vez un poco menos. Al completar una zona, el héroe pasa a la siguiente.
+- **Sin tope.** Desde el nivel 10 la zona sigue subiendo y refuerza sus talentos, cada vez un poco menos. Al completar una zona, el héroe pasa a otra, primero las que usan las stats de su clase.
 
 Cada zona tiene también sus armas, y lo fuertes que son depende del nivel de la zona. Mira [Objetos](Guia-Objetos.md).
 
@@ -66,7 +66,7 @@ Cada zona tiene también sus armas, y lo fuertes que son depende del nivel de la
 
 | Talento | Efecto | Pide |
 | --- | --- | --- |
-| **A distancia** | El enemigo tarda un turno en llegar: en el primero no le hace nada. Botín +10 % | — |
+| **A distancia** | El enemigo tarda un turno más en llegar a tocarle, también si es un jefe. Botín +10 % | — |
 | **Rastreo** | Botín +15 % | A distancia |
 | **Pulso firme** | Ataque +6 % | A distancia |
 | **Paso ligero** | Gasto de energía −6 % | A distancia |

@@ -44,7 +44,7 @@ Takes whatever comes and heals while fighting. **Fervor**: Heals for 12% of the 
 
 *Counts the paces to everything in sight.*
 
-By the time they get close, it is too late. **At a distance**: The enemy takes a turn to get there: no damage in the first one.
+By the time they get close, it is too late. **At a distance**: The enemy takes one more turn to reach them, even a boss.
 
 ### Rogue
 
@@ -75,6 +75,22 @@ Fights with claws when the trees get tired of talking. **Shapeshifter**: Turns i
 *Always halfway through a book.*
 
 Turns thoughts into lightning. **Spark**: Every three turns casts a bolt that ignores defense.
+
+## How each class fights
+
+Each one has good and bad fights. Some get rid of normal enemies before being touched and struggle with bosses. Others get worn down along the road and hold up better against bosses. What is balanced is the whole journey: the story takes a similar time with all of them.
+
+| Class | Attack | Health | Turns before a normal enemy can touch them | Blows from a boss |
+| --- | --- | --- | --- | --- |
+| **Barbarian** | −5% | — | — | −20% |
+| **Duelist** | — | — | — | −15% |
+| **Paladin** | −17% | — | — | −30% |
+| **Archer** | +12% | −35% | 2 | — |
+| **Rogue** | +25% | −35% | 2 | — |
+| **Monk** | — | — | — | −15% |
+| **Umbral** | +10% | −35% | 2 | — |
+| **Druid** | −3% | — | — | −10% |
+| **Arcanist** | +30% | −64% | 3 | — |
 
 ## Resources
 

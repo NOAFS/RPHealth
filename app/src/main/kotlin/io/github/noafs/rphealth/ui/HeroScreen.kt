@@ -41,7 +41,7 @@ private fun source(a: Attribute, s: GameState) = when (a) {
 }
 
 /** «Fuerza y Agilidad». */
-fun callingText(r: Region) = listOfNotNull(r.main, r.second).joinToString(tr(" y ", " and ")) { it.label(language) }
+fun callingText(r: Region) = listOfNotNull(r.main, r.second).joinToString(tr(" y ", " and ")) { it.label(language) }.replace(" y I", " e I")
 
 @Composable
 fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
@@ -76,6 +76,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
         }
         StatsCard(model, s)
         Card(tr("En combate", "In combat")) {
+            Body(hero.fighting.text)
             val f = engine.heroFighter(s)
             f.resource?.let {
                 Text(it.name, style = MaterialTheme.typography.bodyMedium, color = resourceColor(it.id))

@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.23.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.24.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -44,11 +44,29 @@ La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada.
 - **Recurso.** Se llena durante el combate y paga la habilidad. Los que usan maná lanzan también con él los hechizos.
 - **Posturas.** Equilibrada; prudente, con un 20 % más de defensa y un 12 % menos de ataque; audaz, con un 15 % más de ataque y un 20 % menos de defensa.
 
+### Cómo pelea cada clase
+
+Cada clase tiene combates buenos y malos, y se equilibra el conjunto del camino. Está en `fighting`, en `content.json`.
+
+| Clase | Ataque | Vida | Turnos sin que le toque un enemigo normal | Golpes de un jefe |
+| --- | --- | --- | --- | --- |
+| Bárbaro | −5 % | — | — | −20 % |
+| Duelista | — | — | — | −15 % |
+| Paladín | −17 % | — | — | −30 % |
+| Arquero | +12 % | −35 % | 2 | — |
+| Pícaro | +25 % | −35 % | 2 | — |
+| Monje | — | — | — | −15 % |
+| Umbrío | +10 % | −35 % | 2 | — |
+| Druida | −3 % | — | — | −10 % |
+| Arcanista | +30 % | −64 % | 3 | — |
+
+Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más a cualquiera. Medido con 24 historias completas por clase y una vida de 8.000 pasos: duran de 153 a 165 días. El Arcanista gana el 96 % de los combates normales y el 1 % de los intentos contra jefes; el Paladín, el 63 % y el 17 %.
+
 ### Talentos
 
 Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada. El héroe empieza sabiendo el primer talento de su zona; en las demás hay que ganarlo con unas 10 victorias.
 
-Aprender no tiene límite. Al combate se llevan 3 talentos, uno más cada 8 niveles del héroe, hasta 14. Desde el nivel 10, la zona sigue mejorando cada vez más despacio, sin tope.
+Aprender no tiene límite. Al combate se llevan 3 talentos, uno más cada 8 niveles del héroe, hasta 14. Al completar una zona, el héroe sigue por otra, primero las que usan las stats de su clase. Desde el nivel 10, la zona sigue mejorando cada vez más despacio, sin tope.
 
 ### El Umbrío
 

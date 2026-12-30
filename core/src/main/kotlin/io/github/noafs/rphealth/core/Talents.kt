@@ -81,10 +81,11 @@ class Talents(private val content: Content) {
             s = s.copy(regions = s.regions + (r.id to now.copy(learned = now.learned + t.id)), goal = s.goal?.takeIf { it != t.id })
             news += r to t
         }
-        // Zona completa: si nadie dice adónde ir, sigue por la siguiente que esté sin terminar.
+        // Zona completa: si nadie dice adónde ir, sigue por la siguiente que esté sin terminar, primero las de las stats de su clase.
         if (news.isNotEmpty() && isComplete(s, r)) {
             val from = content.regions.indexOf(r)
-            val next = content.regions.indices.map { content.regions[(from + it) % content.regions.size] }.firstOrNull { !isComplete(s, it) }
+            val own = region(content.hero(s.heroId).region).let { listOf(it.main, it.second) }
+            val next = content.regions.indices.map { content.regions[(from + it) % content.regions.size] }.filter { !isComplete(s, it) }.minByOrNull { if (it.main in own) 0 else 1 }
             if (next != null) s = goTo(s, next.id)
         }
         return s to news

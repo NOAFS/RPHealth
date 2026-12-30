@@ -206,8 +206,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val known = spells.active(s)
         return Fighter(
             name = s.heroName,
-            maxHp = (110 + 8.0 * level + 5 * gear(Slot.ARMADURA)) * multiplier(s, Stat.HP) * life(s),
-            attack = attack(s, weapon) * arrows(s, weapon) * multiplier(s, Stat.ATTACK),
+            maxHp = (110 + 8.0 * level + 5 * gear(Slot.ARMADURA)) * multiplier(s, Stat.HP) * life(s) * hero.fighting.life,
+            attack = attack(s, weapon) * arrows(s, weapon) * multiplier(s, Stat.ATTACK) * hero.fighting.attack,
             defense = (8 + 1.0 * level + 0.5 * stat(Attribute.FUERZA) + 0.8 * gear(Slot.ARMADURA) + 0.8 * gear(Slot.BOTAS)) *
                 multiplier(s, Stat.DEFENSE),
             crit = min(0.5, (0.05 + 0.003 * stat(Attribute.AGILIDAD)) * multiplier(s, Stat.CRIT) + arm.crit),
@@ -226,6 +226,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             clumsy = (if (Curse.CLUMSY in curses) 1.6 else 1.0) * if (resource.casts) 1 + burden(s) { it.spellCost } else 1.0,
             speed = arm.speed,
             pierce = arm.pierce,
+            reach = hero.fighting.reach,
+            fromBoss = hero.fighting.fromBoss,
         )
     }
 
@@ -264,6 +266,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             maxHp = rules.monsterHp * scale * m.hp * if (boss) rules.bossHp else 1.0,
             attack = rules.monsterAttack * scale * m.attack * if (boss) rules.bossAttack else 1.0,
             defense = rules.monsterDefense * (1 + stage / 10.0) * m.defense,
+            isBoss = boss,
         )
     }
 

@@ -133,6 +133,7 @@
   ],
   "heroes": [
     {"id": "yunque", "region": "barbaro", "text": "Forja, bebe y discute, en ese orden.", "resource": "furia", "wears": "HEAVY",
+      "fighting": {"attack": 0.95, "life": 1, "reach": 0, "fromBoss": 0.8, "text": "Se desgasta con cada enemigo del camino, pero ante un jefe aguanta mucho más."},
       "skill": {"id": "yunque", "name": "Golpe brutal", "effect": "BOLT", "value": 0.6},
       "techniques": [
         {"id": "yunque-1", "name": "Grito de guerra", "effect": "WEAKEN", "value": 0.06},
@@ -140,6 +141,7 @@
         {"id": "yunque-3", "name": "Ira sin fondo", "effect": "BOLT", "value": 1.1}
       ]},
     {"id": "filo", "region": "duelista", "text": "Saluda antes y después. Durante, no.", "resource": "resistencia", "wears": "MEDIUM",
+      "fighting": {"attack": 1, "life": 1, "reach": 0, "fromBoss": 0.85, "text": "Los combates del camino le cansan. Donde se luce es ante un jefe."},
       "skill": {"id": "filo", "name": "Estocada", "effect": "BOLT", "value": 0.45},
       "techniques": [
         {"id": "filo-1", "name": "Finta", "effect": "SHIELD", "value": 0.55},
@@ -147,6 +149,7 @@
         {"id": "filo-3", "name": "Estocada maestra", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "egida", "region": "paladin", "text": "Da su palabra y luego la cumple.", "resource": "fe", "wears": "HEAVY",
+      "fighting": {"attack": 0.83, "life": 1, "reach": 0, "fromBoss": 0.7, "text": "Pega menos y tarda en vencer a cualquiera. A cambio, nadie resiste a un jefe como él."},
       "skill": {"id": "egida", "name": "Escudo de luz", "effect": "SHIELD", "value": 0.5},
       "techniques": [
         {"id": "egida-1", "name": "Imponer las manos", "effect": "HEAL", "value": 0.1},
@@ -154,6 +157,7 @@
         {"id": "egida-3", "name": "Promesa", "effect": "SHIELD", "value": 0.75}
       ]},
     {"id": "tejo", "region": "arquero", "text": "Cuenta los pasos hasta todo lo que ve.", "resource": "concentracion", "wears": "MEDIUM",
+      "fighting": {"attack": 1.12, "life": 0.65, "reach": 2, "fromBoss": 1, "text": "Los enemigos normales tardan dos turnos en llegar a su lado. Un jefe llega mucho antes, y su vida es poca."},
       "skill": {"id": "tejo", "name": "Tiro certero", "effect": "BOLT", "value": 0.45},
       "techniques": [
         {"id": "tejo-1", "name": "Flecha al pie", "effect": "WEAKEN", "value": 0.06},
@@ -161,6 +165,7 @@
         {"id": "tejo-3", "name": "Flecha que silba", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "zarza", "region": "picaro", "text": "Nadie oye sus pasos.", "resource": "concentracion", "wears": "MEDIUM",
+      "fighting": {"attack": 1.25, "life": 0.65, "reach": 2, "fromBoss": 1, "text": "Golpea fuerte y pasa dos turnos sin que un enemigo normal le encuentre. Un jefe sí le ve, y aguanta poco."},
       "skill": {"id": "zarza", "name": "Puñalada", "effect": "BOLT", "value": 0.45},
       "techniques": [
         {"id": "zarza-1", "name": "Bomba de humo", "effect": "SHIELD", "value": 0.6},
@@ -168,6 +173,7 @@
         {"id": "zarza-3", "name": "Por la espalda", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "rocio", "region": "monje", "text": "No tiene prisa nunca.", "resource": "espiritu", "wears": "LIGHT",
+      "fighting": {"attack": 1, "life": 1, "reach": 0, "fromBoss": 0.85, "text": "Los combates del camino se le hacen largos, pero ante un jefe no pierde la calma y aguanta más."},
       "skill": {"id": "rocio", "name": "Palma serena", "effect": "HEAL", "value": 0.08},
       "techniques": [
         {"id": "rocio-1", "name": "Puño del agua", "effect": "BOLT", "value": 0.7},
@@ -175,6 +181,7 @@
         {"id": "rocio-3", "name": "Cien palmas", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "osario", "region": "umbrio", "text": "Tiene más amigos de los que se ven.", "resource": "mana", "wears": "LIGHT",
+      "fighting": {"attack": 1.1, "life": 0.65, "reach": 2, "fromBoss": 1, "text": "Los suyos entretienen dos turnos a los enemigos normales. Un jefe pasa por encima de ellos."},
       "skill": {"id": "osario", "name": "Toque gélido", "effect": "BOLT", "value": 0.4},
       "techniques": [
         {"id": "osario-1", "name": "Manto de penumbra", "effect": "SHIELD", "value": 0.55},
@@ -182,6 +189,7 @@
         {"id": "osario-3", "name": "Orden silenciosa", "effect": "WEAKEN", "value": 0.09}
       ]},
     {"id": "bellota", "region": "druida", "text": "Habla con los árboles. Contestan.", "resource": "espiritu", "wears": "MEDIUM",
+      "fighting": {"attack": 0.97, "life": 1, "reach": 0, "fromBoss": 0.9, "text": "Ni brilla ni sufre con nadie: se defiende en el camino y resiste algo mejor a los jefes."},
       "skill": {"id": "bellota", "name": "Brote", "effect": "HEAL", "value": 0.08},
       "techniques": [
         {"id": "bellota-1", "name": "Zarpazo", "effect": "BOLT", "value": 0.7},
@@ -189,6 +197,7 @@
         {"id": "bellota-3", "name": "Salto del lince", "effect": "BOLT", "value": 1.0}
       ]},
     {"id": "tinta", "region": "arcanista", "text": "Siempre con un libro a medias.", "resource": "mana", "wears": "LIGHT",
+      "fighting": {"attack": 1.3, "life": 0.36, "reach": 3, "fromBoss": 1, "text": "Un cañón de cristal. Suele acabar con los enemigos normales antes de que lleguen a tocarle, pero un jefe le tumba en pocos golpes."},
       "skill": {"id": "tinta", "name": "Proyectil arcano", "effect": "BOLT", "value": 0.4},
       "techniques": [
         {"id": "tinta-1", "name": "Tinta que quema", "effect": "BOLT", "value": 0.65},
@@ -278,7 +287,7 @@
         {
           "id": "arquero-0",
           "name": "A distancia",
-          "text": "El enemigo tarda un turno en llegar: en el primero no le hace nada.",
+          "text": "El enemigo tarda un turno más en llegar a tocarle, también si es un jefe.",
           "special": {"type": "DISTANCE", "value": 1},
           "effects": {"LOOT": 0.1}
         },
