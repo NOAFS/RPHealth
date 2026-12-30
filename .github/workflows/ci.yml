@@ -60,6 +60,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Aceptar las licencias del SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      # Las imágenes ligeras lo traen; la de Android 9 no, y sin él Gradle falla sin decir por qué.
+      - name: Instalar el emulador
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator > /dev/null
       - run: ./gradlew --init-script .github/espejo.init.gradle.kts :app:${{ matrix.device }}DebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
       - name: Mostrar qué ha fallado
         if: failure()
