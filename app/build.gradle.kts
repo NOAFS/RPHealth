@@ -62,8 +62,8 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         managedDevices.localDevices {
-            // La más antigua que admite el juego. Esa imagen no existe en la variante ligera de las demás.
-            create("api28") { device = "Pixel 2"; apiLevel = 28; systemImageSource = "aosp" }
+            // La más antigua que admite el juego. No existe en la variante ligera de las demás, y la de 32 bits no arranca aquí.
+            create("api28") { device = "Pixel 2"; apiLevel = 28; systemImageSource = "aosp"; require64Bit = true }
             create("api30") { device = "Pixel 2"; apiLevel = 30; systemImageSource = "aosp-atd" }
             create("api34") { device = "Pixel 2"; apiLevel = 34; systemImageSource = "aosp-atd" }
             create("api36") { device = "Pixel 2"; apiLevel = 36; systemImageSource = "aosp-atd" }
