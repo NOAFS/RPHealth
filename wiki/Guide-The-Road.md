@@ -6,7 +6,7 @@
 
 The road has 160 stages: sixteen zones of ten, with a boss at the end of each. Every win moves the hero one stage forward. At the end it begins again, with tougher enemies.
 
-<img src="../docs/img/en/road.png" alt="The hero on the road" width="300"> <img src="../docs/img/en/log.png" alt="The log" width="300">
+<img src="../docs/img/en/road.png" alt="The hero recovering by the fire" width="300"> <img src="../docs/img/en/log.png" alt="The log" width="300">
 
 ## How it goes
 

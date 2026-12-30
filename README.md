@@ -14,7 +14,7 @@ Walk, train, sleep and read. Your hero does the rest.
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84)
 ![Status: in development](https://img.shields.io/badge/status-in%20development-f8b500)
 
-<img src="docs/img/en/fight.png" alt="Alba the duelist fights a gossiping jay in the Deep Oakwood" width="24%"> <img src="docs/img/en/hero.png" alt="The Hero tab, with level and stats" width="24%"> <img src="docs/img/en/talents.png" alt="The talent map, with its nine regions" width="24%"> <img src="docs/img/en/village.png" alt="The village and its buildings" width="24%">
+<img src="docs/img/en/fight.png" alt="Alba the duelist fights an angry badger in the Deep Oakwood" width="24%"> <img src="docs/img/en/hero.png" alt="The Hero tab, with level and stats" width="24%"> <img src="docs/img/en/talents.png" alt="The talent map, with its nine regions" width="24%"> <img src="docs/img/en/village.png" alt="The village and its buildings" width="24%">
 
 [Game guide](https://github.com/NOAFS/healthConnect-game/wiki/Guide) · [Project docs](https://github.com/NOAFS/healthConnect-game/wiki/Docs) · [Try it](#try-it) · [Privacy](#privacy)
 
