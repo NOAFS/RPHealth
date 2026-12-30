@@ -142,7 +142,9 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
 
-        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "picaro")), appraisal = Appraisal(100.0, 20.0)) }
+        // Con el reloj recién puesto, no entra un combate a mitad y cambia lo que lleva.
+        val now = model.now()
+        model.manage { s -> s.copy(lastTick = now, unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "picaro")), appraisal = Appraisal(100.0, 20.0)) }
         // La partida cambia un momento antes que la pantalla.
         rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription("Arriesgarse con Botas extrañas de cuero")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performScrollTo()
