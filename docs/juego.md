@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.25.1 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.26.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -65,6 +65,8 @@ Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más
 ### Talentos
 
 Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada. El héroe empieza sabiendo el primer talento de su zona; en las demás hay que ganarlo con unas 10 victorias.
+
+Una zona se puede **reiniciar** mientras el héroe acampa o se repone (`Talents.reset`). Cada nivel del héroe da un reinicio y se guardan dos. La zona olvida sus talentos, conserva los puntos y se eligen otros; los que falten los completa el héroe. Los puntos se pueden llevar a otra zona que ya tenga ganado su primer talento: enteros si comparten la stat principal, la mitad si es la segunda de la otra, y si no, nada. Sin esa condición, repartir una zona avanzada daría por muy poco el primer talento de otras, que es el que más se nota: en partidas simuladas, hasta un 35 % más de camino. Con ella, como mucho un 6 %, y casi siempre nada.
 
 Aprender no tiene límite. Al combate se llevan 3 talentos, uno más cada 8 niveles del héroe, hasta 14. Al completar una zona, el héroe sigue por otra, primero las que usan las stats de su clase. Desde el nivel 10, la zona sigue mejorando cada vez más despacio, sin tope.
 
@@ -176,12 +178,12 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 - **Provisiones.** Cada una da 10 de energía, y se comen antes de acampar.
 - **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio. Se asignan solas por el nombre, en español o en inglés (`hints` en `content.json`), y se cambian en Poblado. Cada vez que se completa algo de meditación son 10 minutos y, de lectura, 10 páginas, ajustables de 5 a 60.
 - **El valle.** Cada edificio tiene un sitio fijo. Lo no descubierto se ve como monte o bosque. Hay una casa por vecino, y un edificio gana flores desde el nivel 4 y bandera desde el 8. Al tocarlo sale su ficha, y también desde una lista.
-- **Encargos.** Qué hacer primero en cada edificio (`orders` en `content.json`). El primero de la lista es lo de siempre. Cambian en qué se trabaja, nunca cuánto. Con el altar de una en una, la peor maldición va el doble de rápido y las demás esperan: con dos se tarda lo mismo de media, con más, algo más. `BalanceTest` comprueba que la historia dura lo mismo con encargos que sin ellos.
+- **Encargos.** Qué hacer primero en cada edificio (`orders` en `content.json`). El primero de la lista es lo de siempre. Cambian en qué se trabaja, nunca cuánto. La ficha explica cada uno al tocarlo y avisa si aún falta quien use el material, quien lo traiga o si al héroe no le sirve (`Trades.lacks` y `Trades.unfit`). Con el altar de una en una, la peor maldición va el doble de rápido y las demás esperan: con dos se tarda lo mismo de media, con más, algo más. `BalanceTest` comprueba que la historia dura lo mismo con encargos que sin ellos.
 - **Obras.** El edificio en marcha lleva andamios, y el que se termina los conserva hasta el día siguiente. Es solo aspecto: ya ayuda desde el momento.
 
 ### Tareas
 
-Si queda una esencial sin hacer, el poblado no crece ese día. En Poblado se puede encender un margen de error, de 1 a 50 %: lo que puede faltar se redondea hacia arriba, así que con un 10 % y 6 esenciales basta con 5. Siempre hay que hacer al menos la mitad y, si solo hay una, esa. Lo que falte no suma. Los días de descanso no suman ni restan. El valor de cada nivel se cambia en Poblado.
+Si queda una esencial sin hacer, el poblado no crece ese día. En Poblado se puede encender un margen de error, de 1 a 50 %: lo que puede faltar se redondea hacia arriba, así que con un 10 % y 6 esenciales basta con 5. Siempre hay que hacer al menos la mitad y, si solo hay una, esa. Lo que falte no suma. Los días de descanso no exigen nada y lo hecho suma, también para los retos de tareas. Lo que un descanso deja en pausa no cuenta en el total. El valor de cada nivel se cambia en Poblado.
 
 ## La historia y la crónica
 

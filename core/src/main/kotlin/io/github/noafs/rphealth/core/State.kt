@@ -184,6 +184,8 @@ data class GameState(
     val goal: String? = null,
     val regions: Map<String, RegionProgress> = emptyMap(),
     val builds: List<Build> = emptyList(),
+    /** Zonas que puede reiniciar. Cada nivel da una. */
+    val resets: Int = 1,
     /** null: el héroe elige sus talentos solo. */
     val activeBuild: Int? = null,
     /** La mejor arma de cada zona. En combate usa la que más convenga contra cada enemigo. */

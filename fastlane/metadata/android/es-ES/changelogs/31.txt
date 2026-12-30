@@ -1,0 +1,5 @@
+• Reinicia los talentos de una zona mientras el héroe acampa o se repone. Cada nivel da un reinicio.
+• Al tocar un encargo de un edificio, se explica qué hace y qué falta.
+• Los días de descanso de Urdimbre, lo que hagas suma.
+• La crónica cuenta lo que has hecho tú.
+• Ajustes ya no salta arriba al conectar o desconectar.

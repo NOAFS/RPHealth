@@ -264,4 +264,23 @@ class TradesTest {
         assertTrue(days(3, "peor").first() < days(3, "todas").first())
         assertTrue(days(3, "peor").average() > days(3, "todas").average())
     }
+
+    @Test
+    fun `cada encargo se explica y dice lo que le falta`() {
+        for (b in content.buildings) for (o in b.orders) assertTrue("${b.id} ${o.id}", o.text.isNotEmpty())
+        val s = town()
+        fun order(b: String, o: String) = building(b).orders.first { it.id == o }
+        fun lacks(s: GameState, b: String, o: String) = engine.trades.lacks(s, building(b), order(b, o)).map { Triple(it.material.id, it.building.id, it.site) }
+        assertTrue(lacks(s, "huerto", "grano").isEmpty())
+        val alone = s.copy(bestStage = 0, village = Village(levels = mapOf("huerto" to 1)))
+        assertEquals(listOf(Triple("grano", "posada", Site.UNBUILT)), lacks(alone, "huerto", "grano"))
+        assertEquals(listOf(Triple("lino", "sastreria", Site.HIDDEN)), lacks(alone, "huerto", "lino"))
+        val inn = alone.copy(village = Village(levels = mapOf("huerto" to 1, "posada" to 1)))
+        assertEquals(listOf(Triple("pescado", "embarcadero", Site.HIDDEN)), lacks(inn, "posada", "camino"))
+        assertTrue("con pescado guardado sí puede", lacks(inn.copy(store = mapOf("pescado" to 3.0)), "posada", "camino").isEmpty())
+        assertEquals(listOf(Triple("hierbas", "torre", Site.EMPTY)), lacks(s.copy(neighbors = s.neighbors - content.neighbors.first { it.home == "torre" }.id), "botica", "torre"))
+        assertNull(engine.trades.unfit(s.copy(wears = Weight.LIGHT), building("sastreria"), order("sastreria", "falta")))
+        assertEquals(Product.ARMOR, engine.trades.unfit(s.copy(wears = Weight.HEAVY), building("sastreria"), order("sastreria", "falta")))
+        assertEquals(Product.ARROWS, engine.trades.unfit(s.copy(weapons = emptyMap()), building("flecheria"), order("flecheria", "flechas")))
+    }
 }

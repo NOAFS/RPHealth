@@ -30,6 +30,7 @@ import io.github.noafs.rphealth.core.Appraisal
 import io.github.noafs.rphealth.core.Aura
 import io.github.noafs.rphealth.core.BookSpell
 import io.github.noafs.rphealth.core.Item
+import io.github.noafs.rphealth.core.RegionProgress
 import io.github.noafs.rphealth.core.Slot
 import io.github.noafs.rphealth.core.Turn
 import io.github.noafs.rphealth.core.HeroStatus
@@ -204,6 +205,26 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.library.since != null }
         assertEquals(0.0, model.save.value!!.game!!.library.pages, 0.0)
         waitText("Desconectar")
+        // Se vino de Libros, que aparece y desaparece al conectar y desconectar: Ajustes no se mueve de donde estaba.
+        rule.onNode(hasText("Libros") and isSelectable()).performClick()
+        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Apuntar yo mis libros").performScrollTo().performClick()
+        rule.waitUntil(5_000) { !model.save.value!!.game!!.library.byHand }
+        rule.onNodeWithText("Con Hardcover").performScrollTo()
+        fun height() = rule.onNodeWithText("Con Hardcover").fetchSemanticsNode().positionInRoot.y
+        val height = height()
+        rule.onNodeWithText("Desconectar").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Libros") and isSelectable()).fetchSemanticsNodes().isEmpty() }
+        waitText("Conectar con Hardcover")
+        assertEquals("al desconectar", height, height(), 1f)
+        rule.onNodeWithText("Tengo una clave personal").performScrollTo().performClick()
+        rule.onNodeWithText("Clave personal de Hardcover").performScrollTo().performTextInput("hc_pat_prueba")
+        rule.onNodeWithText("Usar esta clave").performScrollTo()
+        val typed = height()
+        rule.onNodeWithText("Usar esta clave").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Libros") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("al conectar", typed, height(), 1f)
+        rule.waitUntil(5_000) { model.save.value!!.game!!.library.since != null }
         rule.onNode(hasText("Libros") and isSelectable()).performClick()
         val today = model.today()
         model.manage { it.copy(library = it.library.copy(books = listOf(BookSpell("8", "Uno", today, SpellEffect.BOLT, 0.35, "ascua"), BookSpell("9", "Dos", today, SpellEffect.BOLT, 0.55, "centella"), BookSpell("5", "El nombre del viento", today, SpellEffect.HEAL, 0.05, "aliento"), BookSpell("7", "Libro de prueba", today, SpellEffect.WEAKEN, 0.1)))) }
@@ -240,6 +261,21 @@ class AppTest {
         waitText("Quitar de Mezcla 1")
         rule.onNodeWithText("Lo que lleva al combate").performScrollTo()
         shot("6d-mezcla")
+        // Un reinicio: los puntos de una zona a otra con una stat en común, y elegir de nuevo.
+        val still = model.now()
+        model.manage { s -> s.copy(status = HeroStatus.CAMPING, resets = 2, energy = 0.0, provisions = 0.0, lastTick = still, regions = s.regions + ("picaro" to RegionProgress(talents.pointsForLevel(6), content.regions.first { it.id == "picaro" }.talents.take(6).map { it.id })) + ("monje" to RegionProgress(80.0, listOf("monje-0")))) }
+        rule.onNodeWithText("Pícaro").performScrollTo().performClick()
+        waitText("Te quedan 2 reinicios")
+        rule.onNodeWithText("Elegir de nuevo").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Añadir en niveles de Monje").performScrollTo().performClick()
+        waitText("Monje: 0 de 1 elegidos")
+        rule.onNodeWithText("Reiniciar esta zona").performScrollTo()
+        shot("6e-reinicio")
+        rule.onNodeWithText("Reiniciar").performScrollTo()
+        shot("6f-reinicio-abajo")
+        rule.onNodeWithText("Reiniciar").performClick()
+        rule.waitUntil(5_000) { model.save.value!!.game!!.let { it.resets == 1 && it.regions["monje"]?.learned?.size == 2 } }
+        model.manage { s -> s.copy(status = HeroStatus.FIGHTING) }
 
         rule.onNodeWithText("Poblado").performClick()
         shot("7-poblado")
@@ -268,7 +304,7 @@ class AppTest {
         // La mina está arriba a la izquierda, en la montaña.
         valley.performTouchInput { click(Offset(width * 20 / 128f, height * 44 / 190f)) }
         rule.onNodeWithText("Cambia en qué se trabaja, no cuánto.").performScrollTo()
-        rule.onNodeWithText("Buscar gemas, con menos mineral").assertIsDisplayed()
+        rule.onNodeWithText("Mineral para la forja, las flechas", substring = true).assertExists()
         shot("7e-mina")
         rule.onNodeWithText("Cerrar").performClick()
         rule.onNodeWithText("Probar con tareas a mano").performScrollTo().performClick()

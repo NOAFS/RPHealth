@@ -15,6 +15,17 @@ One map for everybody, with nine regions of ten talents. There are no closed cla
 
 Each region also has its own weapons, and their strength depends on the region's level. See [Gear](Guide-Gear.md).
 
+## Resetting a region
+
+If you don't like what the hero picked on their own, you can correct it in *Talents*, in each region's card.
+
+- **When.** While they camp or recover from a defeat. Each hero level gives one reset, and you can keep two at most.
+- **Choosing again.** The region forgets its talents and keeps what was earned. You pick others, following the lines of the map, and the hero fills in whatever you leave.
+- **Moving what was earned to another region.** It is worth all of it if both share the same main stat, half if the main stat of the first is the second of the other, and otherwise it can't be done. Whatever you don't move stays.
+- **The first talent of each region has to be won there.** Until then nothing can be moved to it, and the region you take from always keeps its first level.
+
+Nothing changes until you tap *Reset*. If the region drops in level, so does the best weapon of it they can use.
+
 ## All talents
 
 ### Barbarian

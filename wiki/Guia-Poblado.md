@@ -58,6 +58,7 @@ En la ficha de casi todos los edificios puedes decir qué hacer primero. Es opci
 | **Joyería** | Amuletos | Guardar gemas para la torre |
 | **Torre de encantar** | Lo menos encantado | Las armas; La armadura; Las botas; El amuleto |
 
+- **Toca uno para saber qué hace**, de dónde sale lo que gasta y qué se pierde. Si aún no sirve, porque falta un edificio, alguien que trabaje o a tu héroe no le vale, también lo dice.
 - **Cambian en qué se trabaja, nunca cuánto.** Lo que pidas de más se pierde de otra cosa, y no atraen vecinos antes.
 - **«Antes»** quiere decir que va delante. Si de eso no hace falta nada, se hace lo demás.
 - **«Guardar» y «Primero para»** reservan un material. Los demás solo lo gastan cuando llena medio almacén, o si no hay nadie trabajando donde se guarda.

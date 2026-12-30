@@ -97,7 +97,7 @@ One familiar and one ally travel with the hero. If you don't choose, the highest
 
 | Familiar |  | Per level |
 | --- | --- | --- |
-| **Spikes the hedgehog** | Curls into a ball in front of you. | defense +2% |
+| **Spikes the hedgehog** | Curled into a ball, it shields whoever walks behind. | defense +2% |
 | **Lullaby the owl** | Keeps watch while you sleep and improves healing. | healing +5% |
 | **Doubloon the toad** | Finds coins where no one looks. | gold +5% |
 | **Lantern the mole** | Digs up more loot. | loot +5% |

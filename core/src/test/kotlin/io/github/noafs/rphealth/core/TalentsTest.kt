@@ -145,4 +145,75 @@ class TalentsTest {
             }
         }
     }
+
+    private fun camp(s: GameState) = s.copy(status = HeroStatus.CAMPING, resets = 1)
+    /** Con el primer talento ya ganado en todas las zonas. */
+    private fun GameState.traveled() = copy(regions = content.regions.associate { it.id to RegionProgress(80.0, listOf(it.talents.first().id)) } + regions)
+    private fun GameState.names() = regions.mapValues { it.value.learned }
+
+    @Test
+    fun `reiniciar solo parado, uno por nivel y dos guardados como mucho`() {
+        val s = game().train(4)
+        assertEquals(1, s.resets)
+        val picks = listOf("paladin-0") + talents.region("paladin").talents.filter { it.requires == listOf("paladin-0") }.map { it.id }.reversed().take(1)
+        assertEquals("peleando no", s, engine.resetTalents(s, "paladin", emptyMap(), picks, start))
+        assertEquals("sin reinicios no", camp(s).copy(resets = 0), engine.resetTalents(camp(s).copy(resets = 0), "paladin", emptyMap(), picks, start))
+        for (status in listOf(HeroStatus.CAMPING, HeroStatus.RESTING)) {
+            val next = engine.resetTalents(camp(s).copy(status = status), "paladin", emptyMap(), picks, start)
+            assertEquals(0, next.resets)
+            assertEquals("lo elegido va antes y el resto lo completa el héroe", picks, next.regions.getValue("paladin").learned.take(2))
+            assertEquals(4, next.regions.getValue("paladin").learned.size)
+            assertEquals(s.regions.getValue("paladin").points, next.regions.getValue("paladin").points, 0.0)
+        }
+        assertNull("no se salta el orden", talents.reset(s, "paladin", emptyMap(), listOf("paladin-0", talents.region("paladin").talents.last().id)))
+        val strong = engine.advance(game().copy(xp = 0.0, energy = 1e6), start + 20 * 86_400_000L)
+        assertTrue(engine.heroLevel(strong) > 4)
+        assertEquals(content.rules.maxResets, strong.resets)
+    }
+
+    @Test
+    fun `los puntos valen enteros, la mitad o nada`() {
+        fun worth(a: String, b: String) = talents.worth(talents.region(a), talents.region(b))
+        assertEquals(1.0, worth("arcanista", "druida"), 0.0)
+        assertEquals("la stat principal de una es la segunda de la otra", 0.5, worth("arcanista", "monje"), 0.0)
+        assertEquals(0.0, worth("arcanista", "barbaro"), 0.0)
+        val new = camp(game("tinta").train(6))
+        val s = new.traveled()
+        val home = s.region
+        val before = s.regions.getValue(home).points
+        val cost = talents.pointsForLevel(3) - 80
+        val same = talents.reset(s, home, mapOf("druida" to 2), emptyList())!!
+        assertEquals(3, talents.level(same, "druida"))
+        assertEquals(before - cost, same.regions.getValue(home).points, 1e-6)
+        val half = talents.reset(s, home, mapOf("monje" to 2), emptyList())!!
+        assertEquals(3, talents.level(half, "monje"))
+        assertEquals(before - 2 * cost, half.regions.getValue(home).points, 1e-6)
+        assertNull(talents.reset(s, home, mapOf("barbaro" to 1), emptyList()))
+        assertNull("el primer talento de una zona se gana allí", talents.reset(new, home, mapOf("druida" to 1), emptyList()))
+    }
+
+    @Test
+    fun `repartir los puntos no los inventa ni deja una zona vacia`() {
+        val s = camp(game("tinta").train(9)).traveled()
+        val home = s.region
+        val near = content.regions.filter { it.id != home && talents.worth(talents.region(home), it) > 0 }
+        for (a in near) for (b in near) if (a != b) for (x in 0..10) for (y in 0..10) {
+            val next = talents.reset(s, home, mapOf(a.id to x, b.id to y), emptyList()) ?: continue
+            assertTrue("$a $x $b $y", next.regions.values.sumOf { it.points } <= s.regions.values.sumOf { it.points } + 1e-6)
+            assertTrue(next.regions.getValue(home).learned.isNotEmpty())
+            for (r in next.regions.keys) assertEquals("$r", minOf(10, talents.level(next, r)), next.regions.getValue(r).learned.size)
+        }
+        assertNull("lo del primer nivel no se mueve", talents.reset(camp(game("tinta")).traveled(), home, mapOf("druida" to 1), emptyList()))
+    }
+
+    @Test
+    fun `reiniciar quita de las mezclas lo olvidado y la meta ya cumplida`() {
+        val s = camp(game("tinta").train(6)).copy(builds = listOf(Build("Mezcla 1", listOf("arcanista-0", "arcanista-5"))), goal = "druida-1").traveled()
+        val next = engine.resetTalents(s, "arcanista", mapOf("druida" to 3), listOf("arcanista-0"), start)
+        assertTrue(next.names().getValue("druida").contains("druida-1"))
+        assertNull(next.goal)
+        assertTrue(next.builds.single().talents.all { id -> talents.learned(next).any { it.id == id } })
+        assertEquals(EventKind.TALENT, next.chronicle.last().kind)
+        assertEquals(s.region, next.region)
+    }
 }
