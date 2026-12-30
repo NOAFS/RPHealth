@@ -241,11 +241,11 @@ private fun HardcoverPart(model: GameViewModel, state: ReadingState) {
     fun open(page: String) = try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page))) } catch (_: ActivityNotFoundException) { }
     when (state) {
         is ReadingState.Off -> {
-            var typing by remember { mutableStateOf(!model.canSignInToHardcover) }
+            var typing by remember { mutableStateOf(false) }
             var key by remember { mutableStateOf("") }
             state.problem?.let { Text(problemText(it), style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
             Muted(tr("El juego le pregunta a tu cuenta de Hardcover, por internet, por dónde vas. No le envía nada de tu salud ni de tu partida.", "The game asks your Hardcover account, over the internet, how far you are. It sends it nothing about your health or your game."))
-            if (model.canSignInToHardcover) MainButton(tr("Conectar con Hardcover", "Connect to Hardcover"), onClick = model::connectHardcover)
+            MainButton(tr("Conectar con Hardcover", "Connect to Hardcover"), onClick = model::connectHardcover)
             if (typing) {
                 OutlinedTextField(
                     key, { key = it }, Modifier.fillMaxWidth(), label = { Text(tr("Clave personal de Hardcover", "Hardcover personal key")) }, singleLine = true, shape = pixelCorners,

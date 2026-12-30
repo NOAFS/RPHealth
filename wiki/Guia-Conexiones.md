@@ -45,7 +45,7 @@ Todo está en *Ajustes*, en **Lectura**, y apagado al empezar. La pestaña *Libr
 
 - **Con tus tareas.** Una [etiqueta](Guia-Etiquetas.md) de lectura compartida desde Urdimbre.
 - **A mano.** Activa «Apuntar yo mis libros» y en *Libros* saldrá el botón «He terminado un libro». Mira [Libros](Guia-Libros.md).
-- **Hardcover.** Pon una clave personal de tu cuenta de [Hardcover](https://hardcover.app). Al crearla, marca `read:me:content` y `read:library`. El juego solo lee.
+- **Hardcover.** Pulsa «Conectar con Hardcover» y luego «Abrir Hardcover». Entra en tu cuenta de [Hardcover](https://hardcover.app), comprueba que el código es el mismo y acéptalo. El juego solo lee. Si lo prefieres, «Tengo una clave personal» te deja usar una creada en su web, con `read:me:content` y `read:library` marcados.
 
 ## Copias
 

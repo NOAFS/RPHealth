@@ -38,7 +38,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             energy = rules.startEnergy,
             provisions = 1.0,
             days = mapOf(today to DayLedger()),
-        ).let { talents.goTo(it, hero.region).first }.let { it.log(now, EventKind.STORY, tr("${it.heroName} se pone en camino. ${first.intro}", "${it.heroName} sets out. ${first.intro}")) }
+        ).let { talents.begin(it, hero.region) }.let { it.log(now, EventKind.STORY, tr("${it.heroName} se pone en camino. ${first.intro}", "${it.heroName} sets out. ${first.intro}")) }
     }
 
     fun dateOf(time: Long): LocalDate = Instant.ofEpochMilli(time).atZone(zoneId).toLocalDate()
@@ -1101,8 +1101,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     fun chooseHero(s: GameState, id: String) = dress(s.copy(heroId = content.hero(id).id))
 
     fun trainIn(s: GameState, regionId: String, now: Long): GameState {
-        val (moved, news) = talents.goTo(s, regionId)
-        return news.fold(moved) { acc, (r, t) -> acc.log(now, EventKind.TALENT, tr("Llega a la zona de ${r.name} y aprende ${t.name}.", "Reaches the ${r.name} region and learns ${t.name}.")) }
+        val moved = talents.goTo(s, regionId)
+        if (moved.region in s.regions) return moved
+        val r = talents.region(moved.region)
+        return moved.log(now, EventKind.TALENT, tr("Llega a la zona de ${r.name}. Ganando allí aprenderá ${r.talents.first().name}.", "Reaches the ${r.name} region. Winning there will teach ${r.talents.first().name}."))
     }
 
     /** Marca un talento como meta y va a entrenar a su zona. */

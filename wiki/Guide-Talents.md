@@ -7,7 +7,7 @@ One map for everybody, with nine regions of ten talents. There are no closed cla
 <img src="../docs/img/en/talents.png" alt="The Talents tab" width="300">
 
 - **Training.** The hero trains one region at a time. Every win raises it, and each level teaches a talent until all ten are known.
-- **Switching** is free, at any time. What was learned stays, and the new region starts from zero.
+- **Switching** is free, at any time. What was learned stays, and the new region starts from zero: its first talent takes about 10 wins there. Only the one from your hero's starting region is already known.
 - **Carrying.** Learning has no limit, but only some talents go into combat: 3 at first, plus one for every 8 hero levels, up to 14.
 - **Goal.** Mark any talent and the hero heads for it.
 - **Mixes.** The hero picks the best set on their own, or you can save your own combinations and switch between them.

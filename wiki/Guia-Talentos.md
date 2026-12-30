@@ -7,7 +7,7 @@ Un solo mapa para todos, con nueve zonas de diez talentos. No hay clases cerrada
 <img src="../docs/img/es/talents.png" alt="La pestaña Talentos" width="300">
 
 - **Entrenar.** El héroe entrena una zona cada vez. Cada victoria la sube, y cada nivel enseña un talento hasta saber los diez.
-- **Cambiar de zona** es gratis, cuando quieras. Lo aprendido se queda y la zona nueva empieza de cero.
+- **Cambiar de zona** es gratis, cuando quieras. Lo aprendido se queda y la zona nueva empieza de cero: su primer talento se gana con unas 10 victorias allí. Solo el de la zona con la que empieza tu héroe viene sabido.
 - **Llevar.** Aprender no tiene límite, pero al combate van solo algunos: 3 al principio y uno más cada 8 niveles del héroe, hasta 14.
 - **Meta.** Marca un talento y el héroe irá hacia él.
 - **Mezclas.** El héroe elige solo los que mejor le van, o guardas tus propias combinaciones y cambias entre ellas.

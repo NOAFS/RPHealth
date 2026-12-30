@@ -312,6 +312,8 @@ data class Rules(
     val levelCurvePower: Double,
     /** Lo que se aprende de una zona, y lo que aprende el familiar, con cada victoria. */
     val practicePerWin: Double,
+    /** Victorias que cuesta el primer talento de una zona nueva. */
+    val firstTalentWins: Int,
     /** Cuánto cuentan las stats en el daño de una clase de una sola stat y en el de una de dos. */
     val purePower: Double,
     val mixedPower: Double,
