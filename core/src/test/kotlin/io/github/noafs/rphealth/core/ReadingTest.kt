@@ -119,7 +119,7 @@ class ReadingTest {
         val s = game("filo").read(0).read(1, book(400.0, started = 1, finished = 1))
         assertEquals("quien no es mago aprende una técnica", listOf("filo-1"), engine.spells.techniques(s).map { it.id })
         assertTrue(engine.spells.known(s).isEmpty())
-        assertTrue("Movimiento de conclusión" in s.chronicle.last { it.kind == EventKind.SPELL }.text)
+        assertTrue("Desvío" in s.chronicle.last { it.kind == EventKind.SPELL }.text)
         assertEquals("sale a media barra", listOf("filo-1"), engine.heroFighter(s).halfway.map { it.id })
         assertEquals(listOf("filo"), engine.heroFighter(s).skills.map { it.id })
         assertTrue("es de su clase", engine.spells.techniques(engine.chooseHero(s, "egida")).isEmpty())

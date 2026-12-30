@@ -156,7 +156,7 @@
         {"id": "tajo", "name": "Tajo", "text": "El ataque que más daño hace, contra los demás.", "power": 1.05}
       ],
       "techniques": [
-        {"id": "filo-1", "name": "Movimiento de conclusión", "effect": "SHIELD", "value": 0.55},
+        {"id": "filo-1", "name": "Desvío", "effect": "SHIELD", "value": 0.55},
         {"id": "filo-2", "name": "Sagita", "effect": "BOLT", "value": 0.75},
         {"id": "filo-3", "name": "Treta doble", "effect": "BOLT", "value": 1.0}
       ]},

@@ -141,7 +141,7 @@ Cada héroe empieza con una habilidad. Los [libros](Guia-Libros.md) enseñan tre
 | Clase | Habilidad | 1.ª técnica | 2.ª técnica | 3.ª técnica |
 | --- | --- | --- | --- | --- |
 | **Bárbaro** | Golpe brutal: golpe extra del 60 % del ataque | Grito de guerra: el enemigo pega un 6 % menos hasta el final | Hachazo: golpe extra del 85 % del ataque | Ira sin fondo: golpe extra del 110 % del ataque |
-| **Duelista** | Estocada de cuarto de círculo: golpe extra del 60 % del ataque, siempre crítico | Movimiento de conclusión: el siguiente golpe hace un 55 % menos | Sagita: golpe extra del 75 % del ataque | Treta doble: golpe extra del 100 % del ataque |
+| **Duelista** | Estocada de cuarto de círculo: golpe extra del 60 % del ataque, siempre crítico | Desvío: el siguiente golpe hace un 55 % menos | Sagita: golpe extra del 75 % del ataque | Treta doble: golpe extra del 100 % del ataque |
 | **Paladín** | Luz divina: golpe extra del 110 % del ataque, y cura un 7 % | Imponer las manos: cura un 10 % | Juicio: golpe extra del 80 % del ataque | Promesa: el siguiente golpe hace un 75 % menos |
 | **Arquero** | Tiro certero: golpe extra del 100 % del ataque | Flecha al pie: el enemigo pega un 6 % menos hasta el final | Tiro doble: golpe extra del 75 % del ataque | Flecha que silba: golpe extra del 100 % del ataque |
 | **Pícaro** | Puñalada: golpe extra del 80 % del ataque | Bomba de humo: el siguiente golpe hace un 60 % menos | Filo envenenado: el enemigo pega un 7 % menos hasta el final | Por la espalda: golpe extra del 100 % del ataque |

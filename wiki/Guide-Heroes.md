@@ -141,7 +141,7 @@ Every hero starts with a skill. [Books](Guide-Books.md) teach three techniques p
 | Class | Skill | 1st technique | 2nd technique | 3rd technique |
 | --- | --- | --- | --- | --- |
 | **Barbarian** | Brutal blow: extra blow worth 60% of attack | War cry: enemy hits 6% weaker until the end | Axe swing: extra blow worth 85% of attack | Bottomless wrath: extra blow worth 110% of attack |
-| **Duelist** | Quarter-circle thrust: extra blow worth 60% of attack, always critical | Movement of conclusion: enemy's next hit does 55% less | Sagita: extra blow worth 75% of attack | Double play: extra blow worth 100% of attack |
+| **Duelist** | Quarter-circle thrust: extra blow worth 60% of attack, always critical | Deflection: enemy's next hit does 55% less | Sagita: extra blow worth 75% of attack | Double play: extra blow worth 100% of attack |
 | **Paladin** | Divine light: extra blow worth 110% of attack, and heals 7% | Lay on hands: heals 10% | Judgment: extra blow worth 80% of attack | Promise: enemy's next hit does 75% less |
 | **Archer** | Sure shot: extra blow worth 100% of attack | Arrow to the foot: enemy hits 6% weaker until the end | Double shot: extra blow worth 75% of attack | Whistling arrow: extra blow worth 100% of attack |
 | **Rogue** | Stab: extra blow worth 80% of attack | Smoke bomb: enemy's next hit does 60% less | Poisoned edge: enemy hits 7% weaker until the end | From behind: extra blow worth 100% of attack |
