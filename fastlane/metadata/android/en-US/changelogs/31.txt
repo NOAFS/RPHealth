@@ -1,0 +1,5 @@
+• Reset the talents of a region while the hero camps or recovers. Each level gives one reset.
+• Tapping a building's order explains what it does and what is missing.
+• On Urdimbre rest days, whatever you do counts.
+• The log tells what you did yourself.
+• Settings no longer jumps to the top when connecting or disconnecting.

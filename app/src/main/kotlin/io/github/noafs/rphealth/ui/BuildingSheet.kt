@@ -18,10 +18,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -32,8 +36,13 @@ import androidx.compose.ui.unit.dp
 import io.github.noafs.rphealth.GameViewModel
 import io.github.noafs.rphealth.core.Building
 import io.github.noafs.rphealth.core.GameState
+import io.github.noafs.rphealth.core.Lack
 import io.github.noafs.rphealth.core.Neighbor
+import io.github.noafs.rphealth.core.Order
+import io.github.noafs.rphealth.core.Product
+import io.github.noafs.rphealth.core.Site
 import io.github.noafs.rphealth.core.Stat
+import io.github.noafs.rphealth.language
 import io.github.noafs.rphealth.tr
 import kotlin.math.ceil
 
@@ -70,6 +79,10 @@ fun BuildingSheet(model: GameViewModel, s: GameState, id: String, modifier: Modi
     val engine = model.engine
     val b = engine.content.buildings.firstOrNull { it.id == id } ?: return
     val level = s.village.levels[id] ?: 0
+    val scroll = rememberScrollState()
+    // Al tocar un encargo, lo que hace se lee sin tener que bajar a buscarlo.
+    var asked by remember { mutableIntStateOf(0) }
+    LaunchedEffect(asked) { if (asked > 0) { withFrameNanos { }; scroll.animateScrollTo(scroll.maxValue) } }
     BackHandler(onBack = close)
     Surface(modifier.fillMaxWidth().border(2.dp, Palette.ochre, pixelCorners).semantics { paneTitle = b.name }, shape = pixelCorners, color = Palette.card) {
         Column {
@@ -81,7 +94,7 @@ fun BuildingSheet(model: GameViewModel, s: GameState, id: String, modifier: Modi
                 }
                 TextButton(tapped(close)) { Text(tr("Cerrar", "Close")) }
             }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Body(b.text + if (level > 0 && b.stat != null) tr(" Ahora: ${effect(b, level)}.", " Now: ${effect(b, level)}.") else "")
                 if (level > (s.village.levelsSeen(model.today())[id] ?: 0)) Muted(tr("Terminado hoy. Mañana se quitan los andamios.", "Finished today. The scaffolding comes down tomorrow."))
                 when {
@@ -96,15 +109,40 @@ fun BuildingSheet(model: GameViewModel, s: GameState, id: String, modifier: Modi
                         val chosen = engine.trades.order(s, b) ?: b.orders.first()
                         Text(tr("Encargo", "Orders"), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            b.orders.forEach { o -> Choice(o.name, o == chosen) { model.manage { order(it, id, o.id.takeIf { o != b.orders.first() }) } } }
+                            b.orders.forEach { o -> Choice(o.name, o == chosen) { asked++; model.manage { order(it, id, o.id.takeIf { o != b.orders.first() }) } } }
                         }
-                        if (chosen.text.isNotEmpty()) Muted(chosen.text)
+                        Body(chosen.text)
+                        orderNotes(model, s, b, chosen).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
                         Muted(if (b.trade != null && worker == null) tr("Se hará cuando alguien trabaje aquí.", "It will be done once someone works here.") else tr("Cambia en qué se trabaja, no cuánto.", "It changes what gets done, not how much."))
                     }
                 }
             }
         }
     }
+}
+
+/** Por qué el encargo no sirve de nada todavía, si es que no sirve. */
+private fun orderNotes(model: GameViewModel, s: GameState, b: Building, o: Order): List<String> {
+    val trades = model.engine.trades
+    val (needs, uses) = trades.lacks(s, b, o).partition { it.isSource }
+    fun list(lacks: List<Lack>) = lacks.joinToString(", ") { lack ->
+        val why = when (lack.site) {
+            Site.EMPTY -> tr("sin nadie que trabaje", "nobody working")
+            Site.UNBUILT -> tr("sin construir", "not built")
+            else -> tr("por descubrir en el camino", "to be discovered on the road")
+        }
+        "${lack.material.name.lowercase()} (${lack.building.name.lowercase()}, $why)"
+    }
+    return listOfNotNull(
+        needs.ifEmpty { null }?.let { tr("Aún no se puede hacer. Falta ${list(it)}.", "Can't be done yet. Missing: ${list(it)}.") },
+        uses.ifEmpty { null }?.let { tr("Aún no hay quien use: ${list(it)}. Se guarda en el almacén.", "Nobody to use it yet: ${list(it)}. It is kept in the storehouse.") },
+        when (trades.unfit(s, b, o)) {
+            Product.ARMOR -> tr("A ${s.heroName} no le sirve ahora, porque viste ${trades.wears(s).label(language).lowercase()}. Lo que se haga se vende si sobra material.", "No use to ${s.heroName} now, who wears ${trades.wears(s).label(language).lowercase()}. Whatever is made gets sold if there is material to spare.")
+            Product.WEAPON -> tr("A ${s.heroName} no le sirve ahora: no ha entrenado en ninguna zona que use esas armas.", "No use to ${s.heroName} now: they haven't trained in any region that uses those weapons.")
+            Product.ARROWS -> tr("A ${s.heroName} no le sirven ahora, porque no lleva arco.", "No use to ${s.heroName} now, who carries no bow.")
+            else -> null
+        },
+    )
 }
 
 /** Quién trabaja en [b], con su nivel, y lo que se puede cambiar. */

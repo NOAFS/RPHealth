@@ -58,6 +58,7 @@ In the details of almost every building you can say what to do first. It is opti
 | **Jeweler's shop** | Amulets | Save gems for the tower |
 | **Enchanting tower** | The least enchanted | The weapons; The armor; The boots; The amulet |
 
+- **Tap one to see what it does**, where its materials come from and what is lost. If it is no use yet, because a building or a worker is missing or it doesn't suit your hero, it says so too.
 - **They change what gets done, never how much.** Whatever you ask more of is taken from something else, and they don't bring neighbors any sooner.
 - **"First"** means it goes ahead of the rest. If none of it is needed, the rest gets done.
 - **"Save" and "for ... first"** set a material aside. Everyone else only uses it once it fills half the storehouse, or if nobody works in the place it is being saved for.

@@ -189,7 +189,7 @@ private fun TodayCard(engine: Engine, s: GameState, day: DayLedger, date: String
         val energy = stats.stepEnergy(day.metrics)
         Bar(tr("Pasos", "Steps"), number(metric(Metric.STEPS)), energy / stats.stepEnergyMax, Palette.moss, tr("+${number(energy)} de ${number(stats.stepEnergyMax)} de energía", "+${number(energy)} of ${number(stats.stepEnergyMax)} energy"))
         val trained = day.attributePoints.filterValues { it >= 1 }.keys.joinToString(tr(" y ", " and ")) { it.label(language).lowercase() }
-        if (trained.isNotEmpty()) Muted(tr("Lo entrenado hoy sube $trained, para siempre.", "Today's training raises $trained, for good."))
+        if (trained.isNotEmpty()) Muted(tr("Lo que has entrenado hoy sube tu $trained, para siempre.", "What you trained today raises your $trained, for good."))
         // Otro guiño, solo para el Umbrío.
         val isUmbral = engine.stats.calling(s).id == "umbrio"
         Text(if (isUmbral) tr("Retos para dejar de ser débil", "Challenges to stop being weak") else tr("Retos", "Challenges"), style = MaterialTheme.typography.titleMedium)

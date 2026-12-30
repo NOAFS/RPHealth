@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.noafs.rphealth.BuildConfig
 import io.github.noafs.rphealth.GameViewModel
 import io.github.noafs.rphealth.core.DayTasks
+import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.LevelRule
 import io.github.noafs.rphealth.data.Save
@@ -51,7 +52,7 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
                 val note = when {
                     s.village.growth < 0 -> tr("Se desmarcó algo que ya se había usado para construir. Faltan ${number(-s.village.growth)} para volver a cero.", "Something already used for building was unticked. ${number(-s.village.growth)} to go to get back to zero.")
                     today > 0 -> tr("Hoy ha crecido ${number(today)}.", "Grew ${number(today)} today.")
-                    s.tasksEnabled -> tr("Hoy aún no crece: cuenta cuando terminas lo imprescindible.", "No growth yet today: it counts once the must-dos are done.")
+                    s.tasksEnabled -> tasksNote(engine, s, s.days[date]?.tasks)
                     else -> tr("Hoy aún no crece: cuenta cuando te mueves.", "No growth yet today: it counts when you move.")
                 }
                 Bar(tr("Crecimiento", "Growth"), "${number(s.village.growth.coerceAtLeast(0.0))} / ${number(cost)}", s.village.growth / cost, Palette.moss, note)
@@ -60,6 +61,18 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
         BuildingsCard(model, s, open)
         StoreCard(model, s)
         TasksCard(model, save, s)
+    }
+}
+
+/** Qué falta para que las tareas de hoy hagan crecer el poblado. */
+private fun tasksNote(engine: Engine, s: GameState, day: DayTasks?): String {
+    val needed = day?.let { engine.stillNeeded(s, it) }.orEmpty()
+    return when {
+        day == null -> tr("Aún no ha llegado el día de hoy de tus tareas.", "Today's tasks haven't arrived yet.")
+        needed.isNotEmpty() -> needed.entries.joinToString(tr(" y ", " and ")) { (level, n) -> "$n ${tr("de", "of")} «${level.name}»" }
+            .let { tr("Hoy aún no crece. Te falta terminar $it, y entonces contará todo lo que lleves hecho.", "No growth yet today. You still need to finish $it, and then everything you have done will count.") }
+        day.rest -> tr("Hoy descansas: nada es imprescindible, y todo lo que hagas suma.", "You are resting today: nothing is a must, and everything you do counts.")
+        else -> tr("Hoy aún no crece: cuenta en cuanto termines una tarea.", "No growth yet today: it counts as soon as you finish a task.")
     }
 }
 
@@ -113,7 +126,7 @@ private fun ConnectedCard(model: GameViewModel, s: GameState, problem: LinkProbl
                     Body(if (level.due == 0) tr("Nada pendiente", "Nothing pending") else tr("${level.done} de ${level.due}", "${level.done} of ${level.due}"))
                 }
             }
-            if (day.rest) Muted(tr("Hoy descansas: el poblado se queda como está.", "You are resting today: the village stays as it is."))
+            if (day.rest) Muted(tr("Hoy descansas: nada es imprescindible, y todo lo que hagas suma.", "You are resting today: nothing is a must, and everything you do counts."))
             LevelRules(model, s, day)
             TagRules(model, s, day)
         }
@@ -155,7 +168,7 @@ private fun SampleCard(model: GameViewModel, save: Save, s: GameState) {
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Body(tr("Día de descanso", "Rest day")); Muted(tr("El poblado se queda como está.", "The village stays as it is.")) }
+            Column(Modifier.weight(1f)) { Body(tr("Día de descanso", "Rest day")); Muted(tr("Nada es imprescindible, y todo lo que se haga suma.", "Nothing is a must, and everything done counts.")) }
             Toggle(day.rest, onChange = { model.setSampleTasks(day.copy(rest = it)) }, Modifier.semantics { contentDescription = tr("Día de descanso", "Rest day") })
         }
         LevelRules(model, s, day)
@@ -184,7 +197,7 @@ private fun LevelRules(model: GameViewModel, s: GameState, day: DayTasks) {
             Stepper(tr("aporte de ${level.name}", "${level.name} value"), rule.growth, 0..12) { set(rule.copy(growth = it)) }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Muted(tr("Imprescindible: si queda alguna sin hacer, ese día no crece", "Must-do: if any is left undone, the village doesn't grow that day"), Modifier.weight(1f).padding(end = 12.dp))
+            Muted(if (rule.margin > 0) tr("Imprescindible: si faltan más de las que perdona el margen, ese día no crece. Descansando no se exige", "Must-do: if more are missing than the margin allows, the village doesn't grow that day. Not asked for on rest days") else tr("Imprescindible: si queda alguna sin hacer, ese día no crece. Descansando no se exige", "Must-do: if any is left undone, the village doesn't grow that day. Not asked for on rest days"), Modifier.weight(1f).padding(end = 12.dp))
             Toggle(rule.required, onChange = { set(rule.copy(required = it)) }, Modifier.semantics { contentDescription = tr("${level.name} es imprescindible", "${level.name} is a must-do") })
         }
         if (rule.required) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

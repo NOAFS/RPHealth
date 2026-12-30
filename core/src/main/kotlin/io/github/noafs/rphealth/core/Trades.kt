@@ -3,6 +3,12 @@ package io.github.noafs.rphealth.core
 import kotlin.math.min
 import kotlin.math.pow
 
+/** Cómo está un edificio, de lo más cerca a lo más lejos de servir. */
+enum class Site { OPEN, EMPTY, UNBUILT, HIDDEN }
+
+/** Con [isSource], [building] es quien trae [material]; si no, quien lo gasta. */
+data class Lack(val material: Material, val building: Building, val site: Site, val isSource: Boolean)
+
 /** La gente del poblado y sus profesiones. Aquí están las cuentas; el trabajo lo hace [Engine]. */
 class Trades(private val content: Content) {
     private val rules = content.rules
@@ -52,6 +58,43 @@ class Trades(private val content: Content) {
 
     /** El encargo elegido, o null si hace lo de siempre. */
     fun order(s: GameState, b: Building): Order? = s.orders[b.id]?.let { id -> b.orders.firstOrNull { it.id == id } }
+
+    // ---------- Para qué sirve ahora ----------
+
+    fun site(s: GameState, b: Building): Site = when {
+        built(s, b) == 0 -> if (canBuild(s, b)) Site.UNBUILT else Site.HIDDEN
+        b.trade != null && b !in workers(s) -> Site.EMPTY
+        else -> Site.OPEN
+    }
+
+    private fun recipes(b: Building, o: Order) = b.trade?.recipes.orEmpty().filter { o.makes == null || it.makes == o.makes }
+
+    /** Lo que falta para que el encargo [o] de [b] sirva de algo: quien use lo que recoge, o quien traiga lo que gasta. */
+    fun lacks(s: GameState, b: Building, o: Order): List<Lack> {
+        fun nearest(material: String, isSource: Boolean, options: List<Building>): Lack? {
+            val (building, site) = options.map { it to site(s, it) }.minByOrNull { it.second } ?: return null
+            return if (site == Site.OPEN) null else Lack(content.materials.first { it.id == material }, building, site, isSource)
+        }
+        o.saves?.let { save -> return listOfNotNull(nearest(save.material, false, content.buildings.filter { it.id == save.building })) }
+        val usual = b.trade?.gathers.orEmpty()
+        val uses = o.gathers.filter { (m, each) -> each > (usual[m] ?: 0.0) }.ifEmpty { usual }.keys
+            .mapNotNull { m -> nearest(m, false, content.buildings.filter { u -> u.trade?.recipes.orEmpty().any { m in it.cost } }) }
+        val needs = recipes(b, o).flatMap { it.cost.entries }.groupBy({ it.key }, { it.value })
+            .filter { (m, much) -> (s.store[m] ?: 0.0) < much.min() }.keys
+            .mapNotNull { m -> nearest(m, true, content.buildings.filter { m in it.trade?.gathers.orEmpty() }) }
+        return uses + needs
+    }
+
+    /** Lo que haría [o] y ahora no le sirve al héroe: ropa de otro peso, armas de zonas que no conoce o flechas sin arco. */
+    fun unfit(s: GameState, b: Building, o: Order): Product? {
+        fun fits(r: Recipe) = when (r.makes) {
+            Product.ARMOR -> r.weight == wears(s)
+            Product.WEAPON -> r.regions.any { it in s.regions }
+            Product.ARROWS -> s.weapons.values.any { w -> listOfNotNull(w.region, w.second).any { id -> content.regions.any { it.id == id && it.arrows } } }
+            else -> true
+        }
+        return recipes(b, o).takeIf { list -> !o.sells && list.none(::fits) }?.firstOrNull()?.makes
+    }
 
     /** Si [b] puede gastar lo que pide [r] sin quitárselo a quien lo tiene guardado. */
     fun isFree(s: GameState, b: Building, r: Recipe, busy: Set<Building>): Boolean =

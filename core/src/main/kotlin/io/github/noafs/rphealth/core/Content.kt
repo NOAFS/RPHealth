@@ -361,6 +361,8 @@ data class Rules(
     val villageFromActivity: Double,
     val regionCurveBase: Double,
     val regionCurvePower: Double,
+    /** Reinicios de zona que puede guardar. */
+    val maxResets: Int,
     val talentSlots: Int,
     val heroLevelsPerSlot: Int,
     val maxTalentSlots: Int,

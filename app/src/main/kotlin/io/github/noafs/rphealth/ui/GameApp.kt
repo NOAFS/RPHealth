@@ -148,8 +148,9 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<
             }
         },
     ) { padding ->
-        // Cada pantalla conserva su propio desplazamiento y empieza arriba.
-        key(tab, settings) {
+        // Cada pantalla conserva su propio desplazamiento y empieza arriba. Ajustes es una sola: al desconectar la lectura
+        // desaparece la pestaña Libros y, si se venía de ella, la de debajo cambia sin que tenga que notarse.
+        key(if (settings) null else tab) {
             Column(
                 Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()).statusBarsPadding().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,

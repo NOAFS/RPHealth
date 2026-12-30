@@ -18,7 +18,7 @@ All of this is optional and off until you turn it on. Exactly what is read and w
 
 You can change the amounts, and which level is a must, in *Village*. If you want some slack, turn on the margin of error of a must-do level and set how much can be missing. It rounds in your favor: with 10% and 6 tasks, 5 will do. At least half must always be done, and if there is only one, that one.
 
-On a rest day the village simply stays as it is.
+On a rest day nothing is a must, and everything you do counts. What the rest pauses is left out of the total.
 
 **To connect:** in Urdimbre, open *Settings*, *Features*, *Connection with a game* and *Connect a game*. Then, in *Village*, tap *Connect to Urdimbre*. Check that both apps show the same code and accept it in both.
 

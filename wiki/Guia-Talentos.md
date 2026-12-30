@@ -15,6 +15,17 @@ Un solo mapa para todos, con nueve zonas de diez talentos. No hay clases cerrada
 
 Cada zona tiene también sus armas, y lo fuertes que son depende del nivel de la zona. Mira [Objetos](Guia-Objetos.md).
 
+## Reiniciar una zona
+
+Si no te gusta lo que el héroe eligió solo, puedes corregirlo en *Talentos*, en la ficha de cada zona.
+
+- **Cuándo.** Mientras acampa o se repone de una derrota. Cada nivel del héroe da un reinicio, y se guardan dos como mucho.
+- **Elegir de nuevo.** La zona olvida sus talentos y conserva lo ganado. Eliges otros, siguiendo las líneas del mapa, y los que no elijas los completa el héroe.
+- **Pasar lo ganado a otra zona.** Vale entero si las dos tienen la misma stat principal, la mitad si la stat principal de la primera es la segunda de la otra, y si no, no se puede. Lo que no pases se queda.
+- **El primer talento de cada zona hay que ganarlo allí.** Hasta entonces no se le puede pasar nada, y la zona de la que sacas siempre conserva su primer nivel.
+
+Nada cambia hasta que pulsas *Reiniciar*. Si la zona baja de nivel, también baja hasta qué arma suya sabe usar.
+
 ## Todos los talentos
 
 ### Bárbaro

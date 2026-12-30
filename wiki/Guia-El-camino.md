@@ -97,7 +97,7 @@ Un familiar y un aliado viajan con el héroe. Si no eliges, va el de más nivel.
 
 | Familiar |  | Por nivel |
 | --- | --- | --- |
-| **Erizo Púas** | Se hace bola delante de ti. | defensa +2 % |
+| **Erizo Púas** | Hecho una bola, protege a quien va detrás. | defensa +2 % |
 | **Lechuza Nana** | Vela mientras duermes y cura mejor. | curación +5 % |
 | **Sapo Doblón** | Encuentra monedas donde nadie mira. | oro +5 % |
 | **Topo Candil** | Escarba y saca más botín. | botín +5 % |

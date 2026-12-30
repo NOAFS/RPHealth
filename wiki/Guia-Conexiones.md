@@ -18,7 +18,7 @@ Todo esto es opcional y está apagado hasta que lo actives. Qué se lee exactame
 
 Puedes cambiar cuánto da cada nivel, y cuál es imprescindible, en *Poblado*. Si quieres algo de holgura, enciende el margen de error de un nivel imprescindible y pon cuánto puede faltar. Se redondea a tu favor: con un 10 % y 6 tareas, basta con 5. Siempre hay que hacer al menos la mitad y, si solo hay una, esa.
 
-En un día de descanso el poblado se queda como está.
+En un día de descanso nada es imprescindible y todo lo que hagas suma. Lo que el descanso deja en pausa no cuenta en el total.
 
 **Para conectar:** en Urdimbre, abre *Ajustes*, *Funciones*, *Conexión con un juego* y *Conectar un juego*. Después, en *Poblado*, pulsa *Conectar con Urdimbre*. Comprueba que las dos apps enseñan el mismo código y acéptalo en ambas.
 

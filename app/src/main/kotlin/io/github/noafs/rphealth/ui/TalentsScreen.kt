@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,6 +59,7 @@ fun TalentsScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
         Body(guidance(engine, s))
         WorldMap(engine, s, shown) { shown = it; picked = null }
         RegionCard(model, s, region, picked) { picked = it }
+        key(shown) { ResetCard(model, s, region) }
         BuildCard(model, s)
     }
 }

@@ -1,6 +1,6 @@
 # Documentación de RPHealth
 
-Describe la versión 0.25.1. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.26.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -46,6 +46,7 @@ Todas son de diciembre de 2026.
 | 0.24.0 | [26](https://github.com/NOAFS/healthConnect-game/pull/26) | Cada clase pelea a su manera, y el Arcanista deja de atascarse en la misma etapa |
 | 0.25.0 | [27](https://github.com/NOAFS/healthConnect-game/pull/27) | Se ve cómo se recupera el héroe entre combates, y Umbrío tiene otro aspecto |
 | 0.25.1 | [27](https://github.com/NOAFS/healthConnect-game/pull/27) | Umbrío lleva la cara a oscuras, con los ojos morados encendidos |
+| 0.26.0 | [28](https://github.com/NOAFS/healthConnect-game/pull/28) | Los talentos de una zona se pueden reiniciar, cada encargo se explica, los descansos suman y la crónica habla de tú |
 
 ## Mantenerla al día
 

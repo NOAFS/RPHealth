@@ -130,7 +130,10 @@ class EngineTest {
         assertEquals(6.0, engine.taskGrowth(s, tasks(0, 2).single()), 0.0)
         assertEquals(7.5, engine.taskGrowth(s, tasks(0, 2, 1).single()), 0.0)
         assertEquals(0.0, engine.taskGrowth(s, tasks(0, 1, 2).single()), 0.0)
-        assertEquals(0.0, engine.taskGrowth(s, tasks(0, 2, 2, rest = true).single()), 0.0)
+        assertEquals("un descanso no exige nada y lo hecho suma", 4.5, engine.taskGrowth(s, tasks(0, 1, 1, rest = true).single()), 0.0)
+        assertEquals(0.0, engine.taskGrowth(s, tasks(0, 0, 0, rest = true).single()), 0.0)
+        assertEquals(mapOf("esencial" to 1), engine.stillNeeded(s, tasks(0, 1, 2).single()).mapKeys { it.key.id })
+        assertTrue(engine.stillNeeded(s, tasks(0, 1, 2, rest = true).single()).isEmpty())
         val grown = engine.creditTasks(s, tasks(0, 2, 2), start)
         assertEquals(1, grown.village.levels.values.sum())
         assertEquals(grown, engine.creditTasks(grown, tasks(0, 2, 2), start))
@@ -310,5 +313,14 @@ class EngineTest {
         for (a in Attribute.entries) assertEquals("tres clases de ${a.name}, una pura", listOf(false, true, true), c.regions.filter { it.main == a }.map { it.second != null }.sorted())
         assertTrue(c.regions.none { it.second == it.main })
         assertEquals("todas las armas las hace alguien", c.regions.map { it.id }.toSet(), trades.flatMap { t -> t.recipes.flatMap { it.regions } }.toSet())
+    }
+
+    @Test
+    fun `la cronica dice lo que se ha hecho y habla de tu`() {
+        fun last(back: Int, m: Metric, v: Double) = engine.creditHealth(game(), listOf(DayHealth(day0.minusDays(back.toLong()).toString(), mapOf(m to v))), start).chronicle.last { it.kind == EventKind.HEALTH }.text
+        assertTrue(last(0, Metric.CALM_MIN, 10.0), Regex("Has meditado 10 minutos: sube tu inteligencia, \\+\\d+\\.").matches(last(0, Metric.CALM_MIN, 10.0)))
+        assertTrue(last(0, Metric.EXERCISE_MIN, 30.0).startsWith("Has entrenado 30 minutos: sube tu fuerza, +"))
+        assertTrue(last(0, Metric.RUN_MIN, 25.0).startsWith("Has corrido 25 minutos: sube tu agilidad, +"))
+        assertTrue(last(1, Metric.RUN_MIN, 25.0).startsWith("El día ${day0.minusDays(1).dayOfMonth} habías corrido 25 minutos: "))
     }
 }

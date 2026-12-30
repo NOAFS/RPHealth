@@ -29,7 +29,7 @@ class Missions(private val content: Content) {
     private fun isPossible(s: GameState, m: Mission, day: DayLedger?): Boolean =
         m.kind != MissionKind.TASKS || s.tasksEnabled && day?.tasks.let { it == null || due(it, m) > 0 }
 
-    private fun due(tasks: DayTasks, m: Mission): Int = if (tasks.rest) 0 else tasks.levels.filter { it.id in m.levels }.sumOf { it.due }
+    private fun due(tasks: DayTasks, m: Mission): Int = tasks.levels.filter { it.id in m.levels }.sumOf { it.due }
 
     /** De lo que ha hecho antes de [date], por orden de preferencia. */
     private fun choices(s: GameState, date: LocalDate): List<Mission> {
@@ -61,7 +61,7 @@ class Missions(private val content: Content) {
         ?.takeIf { (row(s, date.minusDays(1), HISTORY.last) + 1) % it.target.toInt() == 0 }
 
     private fun tasks(s: GameState, date: LocalDate, rng: Rng): Mission? {
-        val last = LATELY.firstNotNullOfOrNull { back -> s.days[date.minusDays(back.toLong()).toString()]?.tasks?.takeIf { !it.rest } } ?: s.days[date.toString()]?.tasks ?: return null
+        val last = LATELY.firstNotNullOfOrNull { back -> s.days[date.minusDays(back.toLong()).toString()]?.tasks } ?: s.days[date.toString()]?.tasks ?: return null
         val all = content.missions.filter { m -> m.kind == MissionKind.TASKS && m.levels.all { id -> last.levels.any { it.id == id && it.due > 0 } } }
         return if (all.isEmpty()) null else all[rng.nextInt(all.size)]
     }

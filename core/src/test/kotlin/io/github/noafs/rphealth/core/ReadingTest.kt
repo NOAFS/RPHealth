@@ -57,7 +57,7 @@ class ReadingTest {
     fun `cada libro terminado ensena un hechizo a un mago`() {
         val s = game().read(0, book(200.0)).read(2, book(200.0, finished = 2))
         assertEquals(listOf("ascua"), engine.spells.known(s).map { it.id })
-        assertTrue(s.chronicle.any { it.kind == EventKind.SPELL && "De «Título 1»" in it.text && "Ascua" in it.text })
+        assertTrue(s.chronicle.any { it.kind == EventKind.SPELL && "Has leído «Título 1»" in it.text && "Ascua" in it.text })
         assertEquals(200.0, s.library.pages, 1e-9)
         assertEquals("Título 1", s.library.books.single().title)
         val reread = s.read(9, book(400.0, finished = 2), book(400.0, started = 3, finished = 9).copy(id = "otra"))
@@ -148,7 +148,7 @@ class ReadingTest {
         val s = game().byHand()
         val one = engine.addBook(s, " Dune ", 700, at(0))
         assertEquals(listOf("ascua"), engine.spells.known(one).map { it.id })
-        assertTrue(one.chronicle.any { it.kind == EventKind.SPELL && "De «Dune»" in it.text })
+        assertTrue(one.chronicle.any { it.kind == EventKind.SPELL && "Has leído «Dune»" in it.text })
         assertTrue(EventKind.SPELL in one.days.getValue(day0.toString()).marks)
         assertEquals("sin activarlo no se puede", game(), engine.addBook(game(), "Dune", 700, at(0)))
     }

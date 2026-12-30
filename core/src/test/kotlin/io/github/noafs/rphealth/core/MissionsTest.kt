@@ -102,9 +102,11 @@ class MissionsTest {
         val again = engine.creditTasks(engine.creditTasks(all, listOf(day(0, 1)), now), listOf(day(0, 2)), now)
         assertEquals("desmarcar y volver a marcar no paga dos veces", all.gold, again.gold)
 
-        val resting = engine.creditTasks(s, listOf(day(0, 0, rest = true)), now)
-        assertEquals(3, engine.missionsFor(resting, today).size)
-        assertTrue("un descanso cambia ese reto por otro", engine.missionsFor(resting, today).none { it.kind == MissionKind.TASKS })
+        val resting = engine.creditTasks(s, listOf(day(0, 2, rest = true)), now)
+        assertEquals("descansando también se cobra", setOf("esenciales"), done(resting))
+        val nothing = engine.creditTasks(s, listOf(day(0, 0, due = 0, rest = true)), now)
+        assertEquals(3, engine.missionsFor(nothing, today).size)
+        assertTrue("un día sin esas tareas cambia ese reto por otro", engine.missionsFor(nothing, today).none { it.id == "esenciales" })
     }
 
     @Test

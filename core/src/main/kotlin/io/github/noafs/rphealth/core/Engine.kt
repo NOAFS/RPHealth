@@ -4,6 +4,8 @@ import java.time.Instant
 import java.text.Normalizer
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -368,10 +370,26 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         for (a in Attribute.entries) {
             val from = stats.trained(before.attributePoints[a] ?: 0.0)
             val to = stats.trained(s.attributePoints[a] ?: 0.0)
-            if (to > from) s = s.log(now, EventKind.HEALTH, tr("Lo entrenado sube su ${a.label(tr).lowercase()}: +${to - from}.", "Training raises ${a.label(tr).lowercase()}: +${to - from}."))
+            if (to > from) s = s.log(now, EventKind.HEALTH, whatYouDid(a, metrics, date, today) + tr(": sube tu ${a.label(tr).lowercase()}, +${to - from}.", ": your ${a.label(tr).lowercase()} goes up, +${to - from}."))
         }
         return tellSpells(before, s, now)
     }
+
+    /** «Has meditado 10 minutos», con todo lo de ese día que sube [a]. */
+    private fun whatYouDid(a: Attribute, metrics: Map<Metric, Double>, date: LocalDate, today: LocalDate): String {
+        val done = content.conversions.filter { it.attribute == a }.map { it.metric }.distinct().mapNotNull { m ->
+            val much = (metrics[m] ?: 0.0).let { if (it <= 0) null else max(1, it.roundToInt()) } ?: return@mapNotNull null
+            when (m) {
+                Metric.EXERCISE_MIN -> tr("entrenado ${minutes(much)}", "trained for ${minutes(much)}")
+                Metric.RUN_MIN -> tr("corrido ${minutes(much)}", "run for ${minutes(much)}")
+                Metric.CALM_MIN -> tr("meditado ${minutes(much)}", "meditated for ${minutes(much)}")
+                else -> null
+            }
+        }.joinToString(tr(" y ", " and "))
+        return if (date == today) tr("Has $done", "You have $done") else tr("El día ${date.dayOfMonth} habías $done", "On ${date.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} ${date.dayOfMonth} you had $done")
+    }
+
+    private fun minutes(n: Int) = tr(if (n == 1) "1 minuto" else "$n minutos", if (n == 1) "1 minute" else "$n minutes")
 
     /** Fija los retos de un día reciente y paga, una sola vez, los que ya están. */
     private fun settle(state: GameState, date: LocalDate, today: LocalDate, now: Long): GameState {
@@ -384,7 +402,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         for (m in fresh) s = s.copy(
             gold = s.gold + m.gold * scale, iron = s.iron + m.iron * scale,
             totals = s.totals.copy(missions = s.totals.missions + 1),
-        ).log(now, EventKind.MISSION, tr("Reto cumplido: ${m.text}. +${m.gold * scale} de oro y +${m.iron * scale} de hierro.", "Challenge done: ${m.text}. +${m.gold * scale} gold and +${m.iron * scale} iron."))
+        ).log(now, EventKind.MISSION, tr("Has cumplido un reto: ${m.text}. +${m.gold * scale} de oro y +${m.iron * scale} de hierro.", "You completed a challenge: ${m.text}. +${m.gold * scale} gold and +${m.iron * scale} iron."))
         return s
     }
 
@@ -399,17 +417,14 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     }
 
     /** Lo que crecería el poblado con las tareas de ese día. */
-    fun taskGrowth(s: GameState, day: DayTasks): Double {
-        if (day.rest) return 0.0
-        var growth = 0.0
-        for (level in day.levels) {
-            val rule = s.levelRules[level.id] ?: continue
-            val done = min(level.done, level.due)
-            if (rule.required && done < rule.needed(level.due)) return 0.0
-            if (level.due > 0) growth += rule.growth * done.toDouble() / level.due
-        }
-        return growth
-    }
+    fun taskGrowth(s: GameState, day: DayTasks): Double =
+        if (stillNeeded(s, day).isNotEmpty()) 0.0
+        else day.levels.filter { it.due > 0 }.sumOf { (s.levelRules[it.id]?.growth ?: 0) * min(it.done, it.due).toDouble() / it.due }
+
+    /** Cuántas faltan de cada nivel imprescindible para que ese día cuente. Un descanso no exige nada. */
+    fun stillNeeded(s: GameState, day: DayTasks): Map<TaskLevel, Int> =
+        if (day.rest) emptyMap()
+        else day.levels.associateWith { level -> s.levelRules[level.id]?.takeIf { it.required }?.let { it.needed(level.due) - min(level.done, level.due) } ?: 0 }.filterValues { it > 0 }
 
     /**
      * Abona tareas. Cada día sustituye a lo que se sabía de él, así que aquí sí puede bajar: si se desmarca algo,
@@ -489,8 +504,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val title = spells.source(s, spell)?.title.orEmpty()
             s = s.log(
                 now, EventKind.SPELL,
-                if (title.isEmpty()) tr("${s.heroName} aprende un hechizo: ${spell.name}.", "${s.heroName} learns a spell: ${spell.name}.")
-                else tr("De «$title», ${s.heroName} aprende un hechizo: ${spell.name}.", "From “$title”, ${s.heroName} learns a spell: ${spell.name}."),
+                if (title.isEmpty()) tr("Con lo que has leído, ${s.heroName} aprende el hechizo ${spell.name}.", "With what you have read, ${s.heroName} learns the spell ${spell.name}.")
+                else tr("Has leído «$title»: ${s.heroName} aprende el hechizo ${spell.name}.", "You have read “$title”: ${s.heroName} learns the spell ${spell.name}."),
             )
         }
         val old = spells.techniques(before)
@@ -499,11 +514,11 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val title = s.library.books.last { it.technique != null }.title
             s = s.log(
                 now, EventKind.SPELL,
-                if (title.isEmpty()) tr("${s.heroName} aprende una técnica: ${t.name}.", "${s.heroName} learns a technique: ${t.name}.")
-                else tr("De «$title», ${s.heroName} aprende una técnica: ${t.name}.", "From “$title”, ${s.heroName} learns a technique: ${t.name}."),
+                if (title.isEmpty()) tr("Con lo que has leído, ${s.heroName} aprende la técnica ${t.name}.", "With what you have read, ${s.heroName} learns the technique ${t.name}.")
+                else tr("Has leído «$title»: ${s.heroName} aprende la técnica ${t.name}.", "You have read “$title”: ${s.heroName} learns the technique ${t.name}."),
             )
         }
-        if (learned.size == old.size && spells.techniqueBooks(s) > spells.techniqueBooks(before)) s = s.log(now, EventKind.SPELL, tr("${s.heroName} afina sus técnicas con lo leído.", "${s.heroName} sharpens their techniques with what they read."))
+        if (learned.size == old.size && spells.techniqueBooks(s) > spells.techniqueBooks(before)) s = s.log(now, EventKind.SPELL, tr("Con lo que has leído, ${s.heroName} afina sus técnicas.", "With what you have read, ${s.heroName} sharpens their techniques."))
         if (spells.slots(s) > spells.slots(before)) s = s.log(now, EventKind.SPELL, tr("${s.heroName} ya puede llevar ${spells.slots(s)} hechizos a la vez.", "${s.heroName} can now carry ${spells.slots(s)} spells at once."))
         return s
     }
@@ -581,7 +596,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         if (done == old.crafts && metrics == old.fromTags) return state
         val crafts = (state.crafts.keys + done.keys + old.crafts.keys).associateWith { max(0.0, (state.crafts[it] ?: 0.0) + (done[it] ?: 0.0) - (old.crafts[it] ?: 0.0)) }
         var s = state.copy(crafts = crafts.filterValues { it > 0 }, days = state.days + (day.date to old.copy(crafts = done)))
-        for (c in content.crafts) if (craftLevel(s, c.id) > craftLevel(state, c.id)) s = s.log(now, EventKind.CRAFT, tr("${c.name}, nivel ${craftLevel(s, c.id)}.", "${c.name}, level ${craftLevel(s, c.id)}."))
+        for (c in content.crafts) if (craftLevel(s, c.id) > craftLevel(state, c.id)) s = s.log(now, EventKind.CRAFT, tr("Con tus tareas, ${c.name.lowercase()} sube al nivel ${craftLevel(s, c.id)}.", "Your tasks raise ${c.name.lowercase()} to level ${craftLevel(s, c.id)}."))
         return if (metrics == old.fromTags) s else creditDay(s, DayHealth(day.date, emptyMap()), date, today, now, metrics)
     }
 
@@ -819,10 +834,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         activeFamiliar(s)?.let { s = s.copy(familiars = s.familiars + (it.id to s.familiars.getValue(it.id) + rules.practicePerWin)) }
         activeAlly(s)?.let { s = s.copy(allies = s.allies + (it.id to s.allies.getValue(it.id) + 1)) }
         val level = heroLevel(s)
-        if (level > heroLevel(state)) s = s.log(time, EventKind.LEVEL, tr("${s.heroName} sube al nivel $level.", "${s.heroName} reaches level $level."))
+        if (level > heroLevel(state)) s = s.copy(resets = min(rules.maxResets, s.resets + level - heroLevel(state))).log(time, EventKind.LEVEL, tr("${s.heroName} sube al nivel $level.", "${s.heroName} reaches level $level."))
         val (trained, news) = talents.train(s, rules.practicePerWin * if (here.isBoss) rules.xpBoss else 1.0)
         s = trained
-        for ((r, t) in news) s = s.log(time, EventKind.TALENT, tr("${r.name}, nivel ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: aprende ${t.name}.", "${r.name}, level ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: learns ${t.name}."))
+        for ((r, t) in news) s = s.log(time, EventKind.TALENT, tr("${r.name}, nivel ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: ${s.heroName} aprende ${t.name}.", "${r.name}, level ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: ${s.heroName} learns ${t.name}."))
         s = raise(s, here, time, rng)
         s = explore(s, stage, time, rng)
 
@@ -893,7 +908,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val secret = content.secrets[rng.nextInt(content.secrets.size)]
         val gold = ((10 + stage * 1.5) * multiplier(state, Stat.GOLD)).roundToLong()
         val found = state.copy(gold = state.gold + gold, totals = state.totals.copy(secrets = state.totals.secrets + 1, goldEarned = state.totals.goldEarned + gold))
-            .log(time, EventKind.SECRET, tr("Un secreto: $secret. +$gold de oro y algo más.", "A secret: $secret. +$gold gold and something else."))
+            .log(time, EventKind.SECRET, tr("${state.heroName} encuentra un secreto: $secret. +$gold de oro y algo más.", "${state.heroName} finds a secret: $secret. +$gold gold and something else."))
         return drop(found, stage, 1, time, rng)
     }
 
@@ -1037,7 +1052,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val curse = relics.curse(item)
             if (curse != null && worn(s, item)?.aura != Aura.CURSED && rng.nextDouble() < relics.sticks(s)) {
                 s = wear(s, item.copy(covers = worn(s, item)))
-                    .log(time, EventKind.CURSE, tr("${describe(item)} se le pega al estudiarlo. ${curse.label(tr)}: ${curse.text(tr)}", "${describe(item)} latches on while being studied. ${curse.label(tr)}: ${curse.text(tr)}"))
+                    .log(time, EventKind.CURSE, tr("${describe(item)} se le pega a ${s.heroName} al estudiarlo. ${curse.label(tr)}: ${curse.text(tr)}", "${describe(item)} latches on to ${s.heroName} while being studied. ${curse.label(tr)}: ${curse.text(tr)}"))
             } else {
                 val end = if (curse != null) tr(" Lo deshace antes de que haga daño.", " Scrapped before it does any harm.") else ""
                 s = offer(s.log(time, EventKind.RELIC, tr("Identificado: ${describe(item)}.$end", "Identified: ${describe(item)}.$end")), item, time)
@@ -1056,7 +1071,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val next = wear(s, if (curse == null) item else item.copy(covers = current))
             .copy(unknown = s.unknown.filterIndexed { i, _ -> i != index }, appraisal = s.appraisal.copy(work = work), iron = s.iron + if (curse == null) scrap(current) else 0)
         val end = if (curse == null) "" else " ${curse.label(tr)}: ${curse.text(tr)}" + tr(" No se lo puede quitar hasta que el altar lo deshaga.", " It can't come off until the altar breaks it.")
-        return next.log(now, if (curse == null) EventKind.RELIC else EventKind.CURSE, tr("Se lo pone sin mirar: ${describe(item)}.$end", "Puts it on without looking: ${describe(item)}.$end"))
+        return next.log(now, if (curse == null) EventKind.RELIC else EventKind.CURSE, tr("${s.heroName} se lo pone sin mirar: ${describe(item)}.$end", "${s.heroName} puts it on without looking: ${describe(item)}.$end"))
     }
 
     fun weaponKind(item: Item): String = listOfNotNull(item.region, item.second).joinToString(tr(" y ", " and ")) { talents.region(it).name }
@@ -1098,8 +1113,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val iron = cleared * (2L + floor / 10)
         val record = floor > s.dungeonBest
         s = s.copy(iron = s.iron + iron, dungeonBest = max(s.dungeonBest, floor))
-        val text = if (cleared == 0) tr("La Sima no deja pasar hoy del piso ${start + 1}.", "The Chasm lets no one past floor ${start + 1} today.")
-        else tr("Bajada a la Sima hasta el piso $floor${if (record) ", nuevo récord" else ""}. +$iron de hierro.", "Down the Chasm to floor $floor${if (record) ", a new record" else ""}. +$iron iron.")
+        val text = if (cleared == 0) tr("La Sima no deja que ${s.heroName} pase hoy del piso ${start + 1}.", "The Chasm won't let ${s.heroName} past floor ${start + 1} today.")
+        else tr("${s.heroName} baja a la Sima hasta el piso $floor${if (record) ", nuevo récord" else ""}. +$iron de hierro.", "${s.heroName} goes down the Chasm to floor $floor${if (record) ", a new record" else ""}. +$iron iron.")
         return s.log(time, EventKind.DUNGEON, text)
     }
 
@@ -1112,7 +1127,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val moved = talents.goTo(s, regionId)
         if (moved.region in s.regions) return moved
         val r = talents.region(moved.region)
-        return moved.log(now, EventKind.TALENT, tr("Llega a la zona de ${r.name}. Ganando allí aprenderá ${r.talents.first().name}.", "Reaches the ${r.name} region. Winning there will teach ${r.talents.first().name}."))
+        return moved.log(now, EventKind.TALENT, tr("${s.heroName} llega a la zona de ${r.name}. Ganando allí aprenderá ${r.talents.first().name}.", "${s.heroName} reaches the ${r.name} region. Winning there will teach ${r.talents.first().name}."))
     }
 
     /** Marca un talento como meta y va a entrenar a su zona. */
@@ -1120,6 +1135,19 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val region = talents.regionOf(talentId) ?: return s
         val moved = trainIn(s, region.id, now)
         return if (talentId in moved.regions.getValue(region.id).learned) moved else moved.copy(goal = talentId)
+    }
+
+    /** Si ahora puede reiniciar una zona: solo parado, y si le queda alguno. */
+    fun canReset(s: GameState): Boolean = s.status != HeroStatus.FIGHTING && s.resets > 0
+
+    /** Reinicia una zona como dice [Talents.reset]. Si no puede ser, todo se queda como está. */
+    fun resetTalents(s: GameState, regionId: String, moves: Map<String, Int>, picks: List<String>, now: Long): GameState {
+        val next = (if (canReset(s)) talents.reset(s, regionId, moves, picks) else null) ?: return s
+        fun names(id: String) = next.regions.getValue(id).learned.filter { it !in s.regions[id]?.learned.orEmpty() || id == regionId }.joinToString(", ") { talents.talent(it)!!.name }
+        val r = talents.region(regionId)
+        val there = moves.filterValues { it > 0 }.keys.joinToString("") { " ${talents.region(it).name}: ${names(it)}." }
+        return next.copy(resets = s.resets - 1)
+            .log(now, EventKind.TALENT, tr("Has reiniciado los talentos de la zona de ${r.name}. ${s.heroName} se queda con: ${names(r.id)}.$there", "You have reset the talents of the ${r.name} region. ${s.heroName} keeps: ${names(r.id)}.$there"))
     }
 
     /** null deja que el héroe elija. Los huecos de combinaciones que falten se crean vacíos. */
