@@ -53,6 +53,7 @@ En un archivo, o en Nextcloud u otro servidor WebDAV. Lleva la partida entera, l
 - Con Nextcloud basta la dirección. El permiso se da en el navegador, el juego nunca ve la contraseña y lo devuelve al desconectar.
 - Al recuperar una copia, la partida anterior se guarda para poder volver.
 - El juego no borra la copia del servidor.
+- Sin nube conectada y sin haber guardado nunca un archivo, Ajustes avisa de que la partida solo está en el teléfono. No hay notificaciones.
 
 ### Abrirla sin el juego
 

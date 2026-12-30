@@ -27,6 +27,8 @@ data class Save(
     val game: GameState? = null,
     /** Cómo iba la última vez que la persona abrió el juego, si después ha seguido con el juego cerrado. */
     val seen: Seen? = null,
+    /** Si la persona ha guardado alguna vez esta partida en un archivo. */
+    val isInFile: Boolean = false,
     /** Lo siguiente es solo para compilaciones de prueba: tareas a mano, datos de salud inventados y reloj adelantado. */
     val sampleMode: Boolean = false,
     val sampleTasks: List<DayTasks> = emptyList(),
@@ -89,6 +91,8 @@ class GameRepository(
         mutableCanGoBack.value = old.game != null
         save
     }
+
+    suspend fun noteFile() = change { it.copy(isInFile = true) }
 
     suspend fun goBack() {
         val save = withContext(Dispatchers.IO) { runCatching { read(previous) }.getOrNull() } ?: return

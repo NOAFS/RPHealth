@@ -39,6 +39,8 @@ import io.github.noafs.rphealth.core.Weight
 import io.github.noafs.rphealth.reading.Web
 import java.io.File
 import java.time.LocalDate
+import org.junit.Assert.assertFalse
+import io.github.noafs.rphealth.backup.CloudState
 import org.junit.Assert.assertEquals
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
@@ -177,6 +179,8 @@ class AppTest {
         rule.onNodeWithContentDescription("Ajustes").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Apuntar yo mis libros").performScrollTo().performClick()
         shot("6a-ajustes-lectura")
+        rule.onNodeWithText("Esta partida solo está en este teléfono", substring = true).performScrollTo()
+        shot("6a-sin-copia")
         rule.onNodeWithText("Ocultar las cifras").performScrollTo()
         shot("6a-ajustes-widgets")
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Libros") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
@@ -453,12 +457,13 @@ class AppTest {
         shot("10b-recuperar")
         rule.onNodeWithText("Traer la de la nube").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game?.heroName == "Maite" }
+        assertFalse(model.save.value!!.isInFile)
 
         // Lo mismo con un archivo, y vuelta atrás.
         val file = File(rule.activity.cacheDir, "copia.rphealth")
         model.useForFile("Mi gato Lolo")
         model.saveTo(Uri.fromFile(file))
-        rule.waitUntil(5_000) { model.file.value == FileNews.Saved }
+        rule.waitUntil(5_000) { model.file.value == FileNews.Saved && model.save.value!!.isInFile }
         model.manage { nameHero(it, "Otra") }
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Otra" }
         model.openFrom(Uri.fromFile(file))
@@ -470,8 +475,15 @@ class AppTest {
         rule.waitUntil(5_000) { model.file.value is FileNews.Found }
         model.restoreFile((model.file.value as FileNews.Found).backup)
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Maite" && model.canGoBack.value }
+        assertTrue("viene de un archivo, así que ya tiene copia", model.save.value!!.isInFile)
         model.goBack()
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Otra" }
+
+        // Sin nube, pero con un archivo guardado, no hay nada de lo que avisar.
+        model.disconnectCloud()
+        rule.waitUntil(5_000) { model.cloud.value is CloudState.Off }
+        rule.onNodeWithText("Guardar en un archivo").performScrollTo()
+        rule.onNodeWithText("Esta partida solo está en este teléfono", substring = true).assertDoesNotExist()
     }
 
     /** Lo que se lee o dice el lector de pantalla y sigue en español. */
