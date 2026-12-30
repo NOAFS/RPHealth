@@ -1,0 +1,4 @@
+• You can see the hero recover between fights: they drink the potion, and the bars rise little by little with an aura.
+• Opening the game no longer cuts one fight short to show another.
+• The Umbral has a new look, in purple and with a dagger.
+• Privacy is now behind a button at the end of Settings.

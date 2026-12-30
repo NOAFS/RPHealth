@@ -31,6 +31,8 @@ import io.github.noafs.rphealth.core.Aura
 import io.github.noafs.rphealth.core.BookSpell
 import io.github.noafs.rphealth.core.Item
 import io.github.noafs.rphealth.core.Slot
+import io.github.noafs.rphealth.core.Turn
+import io.github.noafs.rphealth.core.HeroStatus
 import io.github.noafs.rphealth.core.SpellEffect
 import io.github.noafs.rphealth.core.Weight
 import io.github.noafs.rphealth.reading.Web
@@ -111,7 +113,20 @@ class AppTest {
         shot("c-fin")
         rule.mainClock.advanceTimeBy(1_000)
         shot("c-anda")
+        // Un combate nuevo que gana malherido, tras beber una poción: se ve beber, llegar el enemigo y recuperarse.
+        val seen = model.save.value!!.game!!.replay!!
+        val hard = seen.copy(time = seen.time + 1, won = true, heroMax = 100, heroStart = 60, potion = 40, power = 100, turns = listOf(Turn(35, 20, 65), Turn(20, 0, 30)))
+        model.manage { s -> s.copy(replay = hard, hpFraction = 0.45, status = HeroStatus.FIGHTING, heroId = "osario") }
+        rule.waitUntil(5_000) { model.save.value!!.game!!.replay == hard }
+        rule.mainClock.advanceTimeBy(300)
+        for (n in 1..12) { rule.mainClock.advanceTimeBy(700); shot("r-$n") }
+        rule.onNodeWithText("Se cura mientras camina.").assertExists()
+        rule.mainClock.advanceTimeBy(5_000)
+        rule.onNodeWithText("Se cura mientras camina.").assertDoesNotExist()
+        shot("r-fin")
         rule.mainClock.autoAdvance = true
+        model.manage { s -> s.copy(heroId = "zarza") }
+        rule.waitUntil(5_000) { model.save.value!!.game!!.heroId == "zarza" }
         rule.onNodeWithText("Retos").assertExists()
         rule.onNodeWithText("Camina ", substring = true).performScrollTo()
         shot("4-camino-hoy")
@@ -127,7 +142,9 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.stance.name == "AUDAZ" }
         shot("6-heroe-abajo")
 
-        model.manage { s -> s.copy(unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "picaro")), appraisal = Appraisal(100.0, 20.0)) }
+        // Con el reloj recién puesto, no entra un combate a mitad y cambia lo que lleva.
+        val now = model.now()
+        model.manage { s -> s.copy(lastTick = now, unknown = listOf(Item(Slot.BOTAS, 3, 40, aura = Aura.CURSED, weight = Weight.MEDIUM), Item(Slot.ARMA, 2, 20, "picaro")), appraisal = Appraisal(100.0, 20.0)) }
         // La partida cambia un momento antes que la pantalla.
         rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription("Arriesgarse con Botas extrañas de cuero")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performScrollTo()
@@ -372,6 +389,9 @@ class AppTest {
         shot("10f-registro")
         rule.onNodeWithText("Copiar registro").performClick()
 
+        rule.onNodeWithText("Pasos: dan energía", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Declaración de privacidad").performScrollTo().performClick()
+        assertEquals(PrivacyActivity::class.java.name, shadowOf(rule.activity).nextStartedActivity.component!!.className)
         rule.onNodeWithText("Empezar de nuevo").performScrollTo().performClick()
         rule.onNodeWithText("Cancelar").performClick()
         assertEquals("Maite", model.save.value!!.game!!.heroName)

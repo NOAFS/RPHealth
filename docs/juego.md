@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.24.0 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.25.1 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -96,6 +96,7 @@ Dieciséis zonas de diez etapas: 160 en total. La décima es el jefe, y hay un p
 | 151 a 160 | El Confín | El Olvido | Nadie |  |
 
 - Hay un combate cada 10 minutos, y cada uno gasta 3 de energía. Entre dos peleas recupera un cuarto de la vida.
+- Esa recuperación se ve (`Playback`, en `ui/Battle.kt`): poción antes de pelear, barras que suben poco a poco y auras. Solo es dibujo: los números se deciden en `Engine.kt`. La animación espera a que la partida esté al día y a que acabe la anterior.
 - Al perder, descansa dos horas y vuelve al último punto de control.
 - Los enemigos no se ablandan con el tiempo: si te paras, el héroe se para. Lo ganado no se pierde. Tras dos días sin llegar más lejos, *Camino* dice qué le ayudaría más: andar, hacer ejercicio, correr, meditar o dormir.
 - **Trampas y secretos.** Tras el 5 % de las victorias hay una trampa y tras el 4 %, un secreto. Verlos depende de la percepción.

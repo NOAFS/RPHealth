@@ -358,7 +358,7 @@
       "text": "Lo que vence se levanta y le sigue.",
       "style": "MAGIC", "weight": "MEDIUM",
       "main": "INTELIGENCIA", "second": "FUERZA",
-      "weapons": ["Espada de hueso", "Espada de tumba", "Hoja de cantera", "Filo de sal negra", "Hoja de vísperas", "Filo de penumbra", "Hoja del reverso", "Filo sin nombre", "Filo del olvido"],
+      "weapons": ["Daga de hueso", "Daga de tumba", "Hoja de cantera", "Filo de sal negra", "Hoja de vísperas", "Filo de penumbra", "Hoja del reverso", "Filo sin nombre", "Filo del olvido"],
       "talents": [
         {
           "id": "umbrio-0",

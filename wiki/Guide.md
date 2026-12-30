@@ -36,4 +36,4 @@ RPHealth is an RPG that plays itself. Your hero walks a long road, fights every 
 10. [Widgets](Guide-Widgets.md): the game on your home screen
 11. [Questions](Guide-FAQ.md)
 
-Numbers are from version 0.24.0. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.
+Numbers are from version 0.25.1. This guide mentions the zones and bosses of the whole story, so it does contain light spoilers.

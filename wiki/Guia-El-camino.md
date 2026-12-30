@@ -25,6 +25,13 @@ El camino tiene 160 etapas: dieciséis zonas de diez, con un jefe al final de ca
 - **Los críticos** hacen un 75 % más.
 - *Camino* dice cuántas veces de cada diez ganaría el próximo combate, y deja volver a ver el último.
 
+**Lo que se ve entre uno y otro**
+
+- Si va a pelear malherido y tiene una poción, se la bebe antes de que llegue el enemigo.
+- Al ganar, el enemigo cae y el héroe sigue andando. Sus barras suben poco a poco, con un aura verde si recupera vida y otra del color de su recurso (azul en el maná) si lo recupera.
+- Tras una derrota, la vida va subiendo junto al fuego hasta que acaba el descanso.
+- Con el tema de tinta electrónica no hay animaciones: las barras cambian de golpe.
+
 ## Las dieciséis zonas
 
 | Etapas | Zona | Jefe | Familiar que se une |

@@ -62,7 +62,7 @@ Pulls together when all seems lost. **Second wind**: Once per fight, when nearly
 
 *Has more friends than meet the eye.*
 
-What they defeat rises and follows. **Retinue**: Raises the defeated to fight alongside: an extra 10% hit every turn, growing with each one. Bosses become captains.
+A face in shadow with glowing purple eyes, close-fitting clothes, a dagger held point down and a purple glow in one hand. What they defeat rises and follows. **Retinue**: Raises the defeated to fight alongside: an extra 10% hit every turn, growing with each one. Bosses become captains.
 
 ### Druid
 

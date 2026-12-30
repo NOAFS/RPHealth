@@ -1,0 +1,4 @@
+• Se ve cómo se recupera el héroe entre combates: bebe la poción, y las barras suben poco a poco con un aura.
+• Al abrir el juego ya no se corta un combate para enseñar otro.
+• Umbrío estrena aspecto, con daga y en morado.
+• La privacidad está tras un botón, al final de Ajustes.

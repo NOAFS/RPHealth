@@ -781,6 +781,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         }
 
         // Una poción antes de pelear malherido.
+        val hurt = s.hpFraction
         if (s.potions > 0 && s.hpFraction < rules.potionBelow) s = s.copy(potions = s.potions - 1, hpFraction = min(1.0, s.hpFraction + rules.potionHeal * if (Curse.WITHER in relics.curses(s)) 0.5 else 1.0))
         val style = monsterAt(s.stage).style
         val hero = heroFighter(s, style)
@@ -791,7 +792,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val result = Combat.fight(hero, hp, monster, rng, turns)
         val before = s.copy(
             energy = s.energy - cost, status = HeroStatus.FIGHTING,
-            replay = Replay(time, s.stage, result.won, hero.maxHp.roundToInt(), hp.roundToInt(), monster.maxHp.roundToInt(), hero.resource?.start?.roundToInt() ?: 0, turns),
+            replay = Replay(time, s.stage, result.won, hero.maxHp.roundToInt(), hp.roundToInt(), monster.maxHp.roundToInt(), hero.resource?.start?.roundToInt() ?: 0, turns, ((s.hpFraction - hurt) * hero.maxHp).roundToInt()),
         )
         s = if (result.won) victory(before, time, result.hpLeft / hero.maxHp, rng) else defeat(before)
         val fight = Fight(time, before.stage, result.won, (hp - result.hpLeft).roundToInt(), s.gold - before.gold, s.iron - before.iron, (s.xp - before.xp).roundToInt())
@@ -911,10 +912,14 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     private fun signed(n: Long) = if (n < 0) "−${-n}" else "+$n"
 
+    private fun fullRest(s: GameState) = max(1, (rules.restMinutes * multiplier(s, Stat.REST) / rules.minutesPerFight).roundToInt())
+
+    /** La parte de su vida que lleva recuperada. Mientras descansa va subiendo, aunque no pelea hasta tenerla entera. */
+    fun recovered(s: GameState): Double = if (s.status == HeroStatus.RESTING) (1 - s.restTicks.toDouble() / fullRest(s)).coerceIn(0.0, 1.0) else s.hpFraction
+
     private fun defeat(state: GameState): GameState {
-        val rest = max(1, (rules.restMinutes * multiplier(state, Stat.REST) / rules.minutesPerFight).roundToInt())
         return state.copy(
-            stage = state.checkpoint, restTicks = rest, status = HeroStatus.RESTING, hpFraction = 0.0,
+            stage = state.checkpoint, restTicks = fullRest(state), status = HeroStatus.RESTING, hpFraction = 0.0,
             totals = state.totals.copy(defeats = state.totals.defeats + 1),
         )
     }

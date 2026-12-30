@@ -35,8 +35,9 @@ data class Event(val time: Long, val kind: EventKind, val text: String, val coun
 data class Fight(val time: Long, val stage: Int, val won: Boolean, val lost: Int, val gold: Long = 0, val iron: Long = 0, val xp: Int = 0)
 
 /** El último combate, turno a turno, para poder verlo. */
+/** [potion]: la vida que le dio la poción de antes de pelear, ya contada en [heroStart]. */
 @Serializable
-data class Replay(val time: Long, val stage: Int, val won: Boolean, val heroMax: Int, val heroStart: Int, val enemyMax: Int, val power: Int, val turns: List<Turn>)
+data class Replay(val time: Long, val stage: Int, val won: Boolean, val heroMax: Int, val heroStart: Int, val enemyMax: Int, val power: Int, val turns: List<Turn>, val potion: Int = 0)
 
 @Serializable
 enum class Stance(private val es: String, private val en: String, private val textEs: String, private val textEn: String) {

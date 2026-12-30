@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -37,6 +38,7 @@ import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.HeroStatus
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.min
 import kotlin.math.sin
 
 /** Los colores del contenido, más vivos. */
@@ -118,17 +120,26 @@ private fun walked(moving: Boolean): Int {
 }
 
 private const val STEP_MILLIS = 80
+private val healing = Color(0xFF70E048)
 
-/** El camino. Con [playback], el último combate; si no, el héroe anda hacia el siguiente, acampa o descansa. */
+/** Cuándo se lleva la poción a la boca, de 0 a 1. */
+private const val SWALLOW = 0.25f
+
+/** El camino. Con [playback], el último combate y cómo se recupera después; si no, el héroe anda hacia el siguiente, acampa o descansa. */
 @Composable
 fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, modifier: Modifier = Modifier) {
-    val stage = playback?.fight?.stage ?: s.stage
+    // Solo se rehace al pasar de una parte a otra, no en cada fotograma.
+    val isRecovering by remember(playback) { derivedStateOf { playback?.isRecovering == true } }
+    val isSipping by remember(playback) { derivedStateOf { playback?.isSipping == true } }
+    val isArriving by remember(playback) { derivedStateOf { playback?.isArriving == true } }
+    val stage = playback?.fight?.stage?.takeIf { !isRecovering } ?: s.stage
     val place = engine.place(stage)
     val monster = engine.monsterAt(stage)
-    val fighting = playback != null
-    val walking = !fighting && s.status == HeroStatus.FIGHTING
-    val beat = if (LocalAnimations.current) beat() else 0f
-    val moving = walking && LocalAnimations.current
+    val fighting = playback != null && !isRecovering
+    val walking = isRecovering || !fighting && s.status == HeroStatus.FIGHTING
+    val animated = LocalAnimations.current
+    val beat = if (animated) beat() else 0f
+    val moving = (walking || isArriving) && animated
     val walked = walked(moving)
     val hero = s.heroName
     val type = engine.content.hero(s.heroId)
@@ -163,13 +174,13 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         val feet = size.height * 0.88f
         // Dos fotogramas, como en un juego de píxeles.
         val hop = if (beat > 0.5f) pixel else 0f
-        val play = playback?.takeIf { !it.over }
+        val play = playback?.takeIf { !it.over && !isSipping && !isArriving }
         val phase = play?.phase ?: 0f
         val heroTurn = play != null && !play.enemyHits
         val enemyTurn = play != null && play.enemyHits
         val farewell = playback?.farewell ?: 0f
         val heroFalls = playback != null && playback.over && !playback.fight.won
-        val enemyFalls = playback != null && playback.over && playback.fight.won
+        val enemyFalls = fighting && playback.over && playback.fight.won
 
         val m = monsterSprites[monster.sprite] ?: monsterSprites.values.first()
         val scale = if (place.isBoss) pixel * 2 else pixel
@@ -179,7 +190,15 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         val heroSprite = (heroSprites[s.heroId] ?: heroSprites.values.first()).pace(beat > 0.5f)
         val heroTint = heroTints[s.heroId] ?: heroTints.values.first()
         val ally = engine.activeAlly(s)
-        val homeX = if (walking) size.width * (if (ally == null) 0.4f else 0.48f) else if (fighting) size.width * (if (ally == null) 0.2f else 0.36f) else size.width * (if (ally == null) 0.28f else 0.36f)
+        val roadX = size.width * if (ally == null) 0.4f else 0.48f
+        val fightX = size.width * if (ally == null) 0.2f else 0.36f
+        val homeX = when {
+            isSipping -> roadX
+            fighting -> roadX + (fightX - roadX) * playback.arrival
+            isRecovering -> fightX + (roadX - fightX) * min(1f, playback!!.recovery * 5)
+            walking -> roadX
+            else -> size.width * if (ally == null) 0.28f else 0.36f
+        }
         val reach = (monsterX - homeX - heroSprite.width * pixel).coerceAtLeast(4 * pixel)
         fun step(x: Float) = floor(x / pixel) * pixel
         val heroStep = if (heroTurn) lunge(phase) * if (heroStyle == Style.MELEE) reach else 2 * pixel else 0f
@@ -190,7 +209,26 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         engine.follower(s)?.let { f ->
             monsterSprites[f.sprite]?.let { sprite(it, risenTint, Offset(homeX - 7 * pixel, feet - (it.height + 9) * pixel - if (awake) pixel - hop else 0f), pixel, flip = true, alpha = 0.8f) }
         }
-        sprite(heroSprite, heroTint, Offset(heroX, heroTop - (if (awake) hop else 0f) + if (heroFalls) step(farewell * 6 * pixel) else 0f), pixel, alpha = heroAlpha)
+        val heroAt = Offset(heroX, heroTop - (if (awake && !isSipping) hop else 0f) + if (heroFalls) step(farewell * 6 * pixel) else 0f)
+        // Verde, la vida; el recurso, de su color.
+        val auras = when {
+            isSipping -> listOf(healing).takeIf { playback!!.sip > SWALLOW }
+            isRecovering -> listOfNotNull(healing.takeIf { playback!!.heals }, power.takeIf { playback!!.refills }).takeIf { playback!!.recovery < 1f }
+            fighting || walking || !animated -> null
+            else -> listOf(healing).takeIf { engine.recovered(s) < 1 }
+        }
+        if (auras != null) glowing(heroSprite, auras, heroAt, if (playback != null) (playback.sip + playback.recovery) * 6 % 1 else beat, pixel)
+        sprite(heroSprite, heroTint, heroAt, pixel, alpha = heroAlpha)
+        if (isSipping) {
+            val sip = playback!!.sip
+            // Primero la enseña; luego, a la boca.
+            if (sip < SWALLOW) sprite(flask, flaskTint, heroAt + Offset(16 * pixel, 9 * pixel), pixel)
+            else sprite(sipping[((sip - SWALLOW) / (1 - SWALLOW) * sipping.size).toInt().coerceAtMost(sipping.lastIndex)], flaskTint, heroAt + Offset(12 * pixel, 6 * pixel), pixel)
+        }
+        if (playback != null && (isSipping && playback.sip > SWALLOW || isRecovering && playback.heals && playback.recovery < 0.5f)) {
+            val gained = if (isSipping) playback.fight.potion else playback.healed
+            caption(measurer, "+$gained", numbers, healing, Offset(heroX + heroSprite.width * pixel / 2, heroTop - 5 * pixel))
+        }
         val allySprite = ally?.let { allySprites[it.id] }?.pace(beat <= 0.5f)
         // El aliado salta a contratiempo para que no parezcan uno solo.
         val allyX = homeX - (allySprite?.let { it.width + 1 } ?: 0) * pixel
@@ -198,13 +236,13 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
         engine.activeFamiliar(s)?.let { f ->
             familiarSprites[f.id]?.let { sprite(it, plainTint, Offset(allyX - (it.width + 1) * pixel, feet - it.height * pixel + pixel * 2 - if (walking) hop else 0f), pixel, flip = true) }
         }
-        if (fighting) {
+        if (fighting && !isSipping) {
             val top = feet - m.height * scale
             val monsterStep = if (enemyTurn) lunge(phase) * if (monster.style == Style.MELEE) reach else 2 * pixel else 0f
             val alpha = if (enemyFalls) 1f - farewell else if (heroTurn) blink(phase, play!!.dealt) else 1f
             sprite(
                 m, monsterTints[(stage / 10 + stage % 10) % monsterTints.size],
-                Offset(monsterX - step(monsterStep), top - (pixel - hop) + if (enemyFalls) step(farewell * 6 * pixel) else 0f), scale, alpha = alpha,
+                Offset(monsterX - step(monsterStep) + step((1 - playback.arrival) * (size.width - monsterX)), top - (pixel - hop) + if (enemyFalls) step(farewell * 6 * pixel) else 0f), scale, alpha = alpha,
             )
             val heroCenter = Offset(homeX + heroSprite.width * pixel / 2, heroTop + heroSprite.height * pixel / 2)
             val monsterCenter = Offset(monsterX + m.width * scale / 2, top + m.height * scale / 2)
@@ -227,7 +265,7 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
                 }
             }
             if (enemyFalls || heroFalls) caption(measurer, if (enemyFalls) won else lost, numbers, if (enemyFalls) ember else Color(0xFFF88868), Offset(size.width / 2, size.height * 0.22f))
-        } else if (!walking) {
+        } else if (!walking && !isSipping) {
             val fireX = size.width * if (ally == null) 0.64f else 0.76f
             glow(Offset(fireX, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)
             sprite(campfire, plainTint, Offset(fireX - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)

@@ -20,7 +20,7 @@ The hero wears the best they find and takes the rest apart for iron. A normal fi
 | **Archer** | Heavy | Ash bow, Yew bow, Longbow, Oak bow, Belfry bow, Cinder bow, Taut strand bow, Mist bow, World's End bow |
 | **Rogue** | Light | Pocketknife, Sharp sickle, Twin daggers, Salt daggers, Belfry hooks, Cinder stiletto, Shears of the looms, Letter opener, World's End fangs |
 | **Monk** | Medium | Walking stick, Oak staff, Leather fists, Salter’s staff, Bellringer’s mallet, Cinder staff, Thread wraps, Hush staff, Dawn staff |
-| **Umbral** | Medium | Bone sword, Grave sword, Quarry blade, Black salt blade, Vesper blade, Gloom blade, Reverse blade, Nameless blade, Blade of oblivion |
+| **Umbral** | Medium | Bone dagger, Grave dagger, Quarry blade, Black salt blade, Vesper blade, Gloom blade, Reverse blade, Nameless blade, Blade of oblivion |
 | **Druid** | Light | Green branch, Gnarled crook, Lynx claws, Oak crook, Badger claws, Cinder crook, Water lily crook, Ink root, World's End root |
 | **Arcanist** | Light | Sharp quill, Hazel wand, Crystal wand, Salt wand, Bronze orb, Cinder orb, Mirror orb, Blank tome, World's End star |
 

@@ -46,6 +46,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.noafs.rphealth.BuildConfig
+import io.github.noafs.rphealth.PrivacyActivity
 import io.github.noafs.rphealth.GameViewModel
 import androidx.compose.runtime.saveable.rememberSaveable
 import io.github.noafs.rphealth.core.Engine
@@ -237,6 +238,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
     val status by model.healthStatus.collectAsStateWithLifecycle()
     val calm by model.calm.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(tr("Idioma", "Language")) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Language.entries.forEach { l -> Choice(l.label, l == language) { model.speak(l) } } }
@@ -262,11 +264,11 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
             if (save.clockOffset > 0) Muted(tr("El reloj del juego va ${save.clockOffset / 3_600_000} horas por delante. Se corrige al empezar de nuevo.", "The game clock is ${save.clockOffset / 3_600_000} hours ahead. Starting over sets it right."))
             DiaryPart(model.diary)
         }
-        Card(tr("Privacidad", "Privacy")) { PrivacyText() }
         Card(tr("Partida", "Game")) {
             SideButton(tr("Empezar de nuevo", "Start over")) { confirm = true }
             Muted(tr("RPHealth ${BuildConfig.VERSION_NAME}. Software libre con licencia GPL-3.0 o posterior. Letras: Press Start 2P y VT323, con licencia OFL 1.1.", "RPHealth ${BuildConfig.VERSION_NAME}. Free software under the GPL-3.0 license or later. Fonts: Press Start 2P and VT323, under the OFL 1.1 license."))
         }
+        SideButton(tr("Declaración de privacidad", "Privacy statement")) { context.startActivity(Intent(context, PrivacyActivity::class.java)) }
     }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },

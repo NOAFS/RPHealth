@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -106,8 +107,13 @@ private fun FightCard(model: GameViewModel, s: GameState, battle: Battle) {
     val engine = model.engine
     Card {
         BattleBars(engine, s, battle.playback)
+        val playback = battle.playback
+        val isSipping by remember(playback) { derivedStateOf { playback?.isSipping == true } }
+        val isRecovering by remember(playback) { derivedStateOf { playback?.isRecovering == true } }
+        if (isRecovering && playback?.heals == true) Muted(tr("Se cura mientras camina.", "Healing on the way."))
         when {
-            battle.playback != null -> Muted(tr("Viendo el último combate.", "Watching the last fight."))
+            isSipping -> Muted(tr("Se bebe una poción antes de pelear.", "Drinking a potion before the fight."))
+            playback != null && !isRecovering -> Muted(tr("Viendo el último combate.", "Watching the last fight."))
             s.status == HeroStatus.FIGHTING -> {
                 val left = ((s.lastTick - model.now()) / 60_000).toInt() + engine.content.rules.minutesPerFight
                 val monster = engine.monsterAt(s.stage).name

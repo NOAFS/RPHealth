@@ -59,7 +59,7 @@ val monsterTints = listOf(
 )
 
 /** Los que se levantan pierden sus colores. */
-val risenTint = Tint(Color(0xFF383058), Color(0xFF181428), Color(0xFF58E878))
+val risenTint = Tint(Color(0xFF383058), Color(0xFF181428), Color(0xFFB858F8))
 
 fun DrawScope.sprite(s: Sprite, tint: Tint, topLeft: Offset, pixel: Float, flip: Boolean = false, alpha: Float = 1f) {
     s.rows.forEachIndexed { y, row ->
@@ -79,6 +79,13 @@ fun DrawScope.sprite(s: Sprite, tint: Tint, topLeft: Offset, pixel: Float, flip:
             }
             x = end
         }
+    }
+}
+
+/** La forma del dibujo, de un solo color. */
+fun DrawScope.silhouette(s: Sprite, color: Color, topLeft: Offset, pixel: Float) {
+    s.rows.forEachIndexed { y, row ->
+        Regex("[^.]+").findAll(row).forEach { drawRect(color, Offset(floor(topLeft.x + it.range.first * pixel), floor(topLeft.y + y * pixel)), Size(it.value.length * pixel, pixel)) }
     }
 }
 
@@ -106,7 +113,7 @@ val heroTints = mapOf(
     "rocio" to Tint(Color(0xFF3098D8), Color(0xFF1860A0), Color(0xFFA8F0F8)),
     "bellota" to Tint(Color(0xFF88A828), Color(0xFF586810), Color(0xFFF8B848)),
     "tinta" to Tint(Color(0xFF3858E0), Color(0xFF203090), Color(0xFFF8C838)),
-    "osario" to Tint(Color(0xFF585078), Color(0xFF302848), Color(0xFF58E878)),
+    "osario" to Tint(Color(0xFF503478), Color(0xFF281840), Color(0xFFB858F8)),
     "tejo" to Tint(Color(0xFF4A9048), Color(0xFF285828), Color(0xFFE8D060)),
 )
 
@@ -328,34 +335,43 @@ val heroSprites = mapOf(
         "....krrrrrkrrrrrk...",
         "....kbbbbbbbbbbbk...",
     ),
-    // Pelo largo, cara pálida, bastón con cráneo y fuego verde en la mano.
+    // Pelo revuelto, la cara a oscuras con los ojos encendidos, ropa ceñida, daga hacia abajo y brillo morado en la mano.
     "osario" to Sprite(
-        "..k.....kkkkkkk.....",
-        ".kck...kbbwbbbbk....",
-        "kmnck.kbbwbbbbbbk...",
-        "kmnck.kbbwbbbbbbbk..",
-        "kmnck.kbblblllbbbk..",
-        "kmnck.kblllllllbbk..",
-        "kmnck.kblkkllkklbk..",
-        "kmnck.kblwkllwklbk..",
-        "kmnck.kblllllllxbk..",
-        "kmnck.kbbllkkkxbbk..",
-        "kmnck.kbbblllxbbbkc.",
-        "kmnckkkbbkkllkkbbkcc",
-        "kmnckkabbakkkkabbccc",
-        "yyyyyaabbaaccaabbcwc",
-        ".kllkaabaaaccaaabcwc",
-        ".kllkabkaaaaaakaakck",
-        "..kukkkaacaacaakkllk",
-        "..kuk.kaaccccaak.kk.",
-        "..kyk.kaaaccaabk....",
-        "...k..kaaaaaaabk....",
-        ".....kaaaaaaaaabk...",
-        ".....kabaaabaaabk...",
-        ".....kacacacacabk...",
-        "......kkkkkkkkkk....",
+        ".....k..kk...k......",
+        "....kbkkbbkkkbk.....",
+        "....kbbbbbbbbbbk....",
+        "...kbbabbbbabbabk...",
+        "...kbabbbabbbbbbk...",
+        "...kbbbbbbbabbbbk...",
+        "....kbbkbbbkbbbk....",
+        "....kbkkkbkkkkbk....",
+        "....kkcwkkkkwckk....",
+        "....kkkckkkkckkk....",
+        "....kkkkkkkkkkkk....",
+        ".....kbkkkkkkbk.....",
+        "......kkkkkkkk......",
+        "....kaaackkcaaak....",
+        "...kaakaaccaakaak...",
+        "...kabkaaccaakbak...",
+        "...kabkbaccabkbbk...",
+        "...kabkkccckkyyyyy..",
+        "..cbbckbaaaabkkmk...",
+        ".ccwcckaakkaakkwk...",
+        "..cccckaakkaakkmk...",
+        "...cc.kaakkaakkmk...",
+        ".....kbbbkkbbbkwk...",
+        ".....kkkkkkkkkkk....",
     ),
 )
+
+/** Lo que bebe: en la mano y, al inclinarlo, cada vez más vacío. */
+val flask = Sprite(".kttk.", ".kmmk.", ".kmmk.", "kmccmk", "kccwck", "kcccck", ".kkkk.")
+val sipping = listOf(
+    Sprite("....kkkk..", "...kccwcck", "kkkkccccck", "tmmmccccck", "kkkkcccck.", "....kkkk.."),
+    Sprite("....kkkk..", "...kmmmmmk", "kkkkmmmmck", "tmmmccccck", "kkkkcccck.", "....kkkk.."),
+    Sprite("....kkkk..", "...kmmwmmk", "kkkkmmmmmk", "tmmmmmmmmk", "kkkkmmmmk.", "....kkkk.."),
+)
+val flaskTint = Tint(Color(0xFFE83850), Color(0xFF902038), Color(0xFFE83850))
 
 val monsterSprites = mapOf(
     "slime" to Sprite(

@@ -16,6 +16,9 @@ jobs:
           java-version: 21
           cache: gradle
       - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+      # El registro solo nombra la prueba que falla; aquí sale por qué.
+      - if: failure()
+        run: grep -h -A15 '<failure' {core,app}/build/test-results/*/*.xml
       - name: Comprobar que la versión tiene sus notas en los dos idiomas
         run: |
           code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
