@@ -71,4 +71,8 @@ A backup holds the whole game, including your daily health totals for the last t
 
 <img src="../docs/img/en/themes.png" alt="The light, AMOLED and e-ink themes" width="760">
 
-Light, dark, follow the system, AMOLED and e-ink. Animations can be turned off in any of them, and start off on e-ink. The game is in English and Spanish.
+Light, dark, follow the system, AMOLED and e-ink. Animations can be turned off in any of them, and start off on e-ink.
+
+If pixel letters are hard for you, turn on *Easy-to-read text* in *Settings*. The text switches to a typeface designed for low vision, in the widgets too, and the titles stay the same.
+
+The game is in English and Spanish.

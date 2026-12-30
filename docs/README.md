@@ -53,6 +53,7 @@ Todas son de diciembre de 2026.
 | 0.27.0 | [30](https://github.com/NOAFS/healthConnect-game/pull/30) | Cada zona de talentos se entrena el doble de rápido los días que se cumple su hábito |
 | 0.27.1 | [30](https://github.com/NOAFS/healthConnect-game/pull/30) | La barra de cada recurso sube antes de lanzar y baja justo al lanzar |
 | 0.28.0 | [31](https://github.com/NOAFS/healthConnect-game/pull/31) | Cada clase tiene su propio recurso, noventa talentos nuevos que se ven en el héroe, el Artesano y una copia en la nube por día |
+| 0.29.0 | [32](https://github.com/NOAFS/healthConnect-game/pull/32) | La crónica guarda la historia para siempre, y hay una letra fácil de leer |
 
 ## Mantenerla al día
 

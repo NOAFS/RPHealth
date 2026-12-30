@@ -84,4 +84,4 @@ Ideas y fallos, en los [avisos](https://github.com/NOAFS/healthConnect-game/issu
 
 ## Licencia
 
-[GPL-3.0 o posterior](LICENSE). Los dibujos son propios. Las letras son [Press Start 2P](licencias/PressStart2P-OFL.txt) y [VT323](licencias/VT323-OFL.txt), con licencia SIL OFL 1.1. Las [listas de palabras](licencias/palabras-MIT.txt) para contraseñas llevan licencia MIT.
+[GPL-3.0 o posterior](LICENSE). Los dibujos son propios. Las letras son [Press Start 2P](licencias/PressStart2P-OFL.txt), [VT323](licencias/VT323-OFL.txt) y [Atkinson Hyperlegible](licencias/AtkinsonHyperlegible-OFL.txt), con licencia SIL OFL 1.1. Las [listas de palabras](licencias/palabras-MIT.txt) para contraseñas llevan licencia MIT.

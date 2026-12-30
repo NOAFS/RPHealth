@@ -24,7 +24,7 @@ La versión de pruebas se instala junto a la de publicar. En *Ajustes* trae herr
 
 - `core` prueba las reglas, el equilibrio y las traducciones.
 - `app` recorre la app entera con Robolectric y deja capturas en `app/build/capturas`.
-- GitHub prueba además la conexión con Urdimbre en teléfonos virtuales con Android 11 y 14.
+- GitHub prueba además la conexión con Urdimbre en teléfonos virtuales con Android 9, 11, 14 y 16.
 
 ## Colaborar
 

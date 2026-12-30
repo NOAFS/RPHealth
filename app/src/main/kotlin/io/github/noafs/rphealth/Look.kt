@@ -14,6 +14,8 @@ enum class Theme(val code: String, private val es: String, private val en: Strin
 data class Look(
     val theme: Theme = Theme.DARK,
     val animations: Boolean = true,
+    /** El texto, con una letra pensada para leerse bien. Los títulos no cambian. */
+    val easyText: Boolean = false,
     /** Los widgets no enseñan cifras: la pantalla de inicio la ve cualquiera. */
     val quietWidgets: Boolean = false,
 )

@@ -103,7 +103,7 @@ private fun draw(app: RPHealthApp, manager: AppWidgetManager, kind: WidgetKind, 
     val look = chosenLook.value
     val isNight = app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val now = app.repository.now()
-    val face = Face(app, app.repository.engine, app.repository.save.value?.game, now, inksFor(look.theme, isNight), look.quietWidgets, radiusFor(app))
+    val face = Face(app, app.repository.engine, app.repository.save.value?.game, now, inksFor(look.theme, isNight), look.quietWidgets, look.easyText, radiusFor(app))
     val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     for (id in ids) {
         val sizes = sizesOf(manager.getAppWidgetOptions(id))

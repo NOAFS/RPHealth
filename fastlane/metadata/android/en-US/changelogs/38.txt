@@ -1,0 +1,3 @@
+• The story, defeated bosses and those who join your hero are never deleted from the log now.
+• In Log, “Story” shows only that, from the start.
+• In Settings you can turn on “Easy-to-read text”, for the widgets too.

@@ -367,6 +367,11 @@ class AppTest {
         assertEquals("la tinta electrónica empieza quieta", Look(Theme.EINK, animations = false), chosenLook.value)
         rule.onNodeWithText("Oscuro").performScrollTo().performClick()
         assertEquals(Look(), chosenLook.value)
+        rule.onNodeWithContentDescription("Letra fácil de leer").performScrollTo().performClick()
+        assertEquals(Look(easyText = true), chosenLook.value)
+        shot("10o-letra-facil")
+        rule.onNodeWithContentDescription("Letra fácil de leer").performClick()
+        assertEquals(Look(), chosenLook.value)
 
         rule.onNodeWithContentDescription("Efectos").performScrollTo()
         shot("10m-sonido")

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
@@ -39,8 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.noafs.rphealth.R
 
@@ -133,14 +137,21 @@ private fun colors() = (if (Palette.isDark) darkColorScheme() else lightColorSch
 /** Titulares con la letra de las recreativas; el resto, con otra de píxeles más estrecha que se lee bien en pequeño. */
 private val arcade = FontFamily(Font(R.font.press_start_2p))
 private val terminal = FontFamily(Font(R.font.vt323))
-private fun text(size: Int, line: Int) = TextStyle(fontFamily = terminal, fontSize = size.sp, lineHeight = line.sp)
-private val type = Typography(
-    headlineSmall = TextStyle(fontFamily = arcade, fontSize = 17.sp, lineHeight = 26.sp),
-    titleMedium = TextStyle(fontFamily = arcade, fontSize = 12.sp, lineHeight = 19.sp),
-    bodyLarge = text(20, 23), bodyMedium = text(20, 23), bodySmall = text(18, 20),
-    labelLarge = text(20, 22), labelMedium = text(17, 18), labelSmall = text(16, 17),
-    displaySmall = TextStyle(fontFamily = arcade, fontSize = 26.sp, lineHeight = 36.sp),
-)
+/** La que se elige en Ajustes para leer mejor. Es más ancha, así que va a [EASY_SCALE] y ocupa parecido. */
+private val easy = FontFamily(Font(R.font.atkinson_hyperlegible))
+const val EASY_SCALE = 0.8f
+private fun typeWith(isEasy: Boolean): Typography {
+    fun text(size: Int, line: Int) = TextStyle(fontFamily = if (isEasy) easy else terminal, fontSize = (if (isEasy) size * EASY_SCALE else size.toFloat()).sp, lineHeight = line.sp)
+    return Typography(
+        headlineSmall = TextStyle(fontFamily = arcade, fontSize = 17.sp, lineHeight = 26.sp),
+        titleMedium = TextStyle(fontFamily = arcade, fontSize = 12.sp, lineHeight = 19.sp),
+        bodyLarge = text(20, 23), bodyMedium = text(20, 23), bodySmall = text(18, 20),
+        labelLarge = text(20, 22), labelMedium = text(17, 18), labelSmall = text(16, 17),
+        displaySmall = TextStyle(fontFamily = arcade, fontSize = 26.sp, lineHeight = 36.sp),
+    )
+}
+private val type = typeWith(isEasy = false)
+private val easyType = typeWith(isEasy = true)
 private val shapes = Shapes(pixelCorners, pixelCorners, pixelCorners, pixelCorners, pixelCorners)
 
 /** false si la persona ha quitado las animaciones: todo se dibuja quieto. */
@@ -157,7 +168,7 @@ fun tapped(onClick: () -> Unit): () -> Unit { val tap = LocalTap.current; return
 fun RPHealthTheme(content: @Composable () -> Unit) {
     val look by chosenLook.collectAsStateWithLifecycle()
     Palette.use(look.theme, isSystemInDarkTheme())
-    MaterialTheme(colorScheme = colors(), typography = type, shapes = shapes) {
+    MaterialTheme(colorScheme = colors(), typography = if (look.easyText) easyType else type, shapes = shapes) {
         // Sin animaciones tampoco sale la onda al tocar.
         CompositionLocalProvider(
             LocalAnimations provides look.animations,
@@ -205,6 +216,17 @@ fun LinkButton(text: String, onClick: () -> Unit) =
 @Composable
 fun Muted(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+/** Un rótulo en un sitio que no puede crecer: con la letra del sistema muy grande, se encoge hasta que cabe. */
+@Composable
+fun Label(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, lines: Int = 1) {
+    // Las líneas se juntan a la vez que encoge la letra.
+    val style = MaterialTheme.typography.labelMedium.let { it.copy(lineHeight = (it.lineHeight.value / it.fontSize.value).em) }
+    Text(
+        text, modifier, color, TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        style = style, textAlign = TextAlign.Center, maxLines = lines, overflow = TextOverflow.Ellipsis,
+    )
+}
 
 @Composable
 fun Body(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = MaterialTheme.typography.bodyMedium)

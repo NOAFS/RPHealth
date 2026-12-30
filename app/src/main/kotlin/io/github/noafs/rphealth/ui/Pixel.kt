@@ -210,7 +210,7 @@ fun RowScope.NavItem(tab: String, icon: String, selected: Boolean, onClick: () -
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SpriteImage(navIcons.getValue(icon), Tint(color, color, color), Modifier.size(30.dp))
-        Text(tab, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
+        Label(tab, Modifier.padding(top = 4.dp), color)
         Canvas(Modifier.padding(top = 2.dp).size(18.dp, 3.dp)) { if (selected) drawRect(Palette.ochre) }
     }
 }

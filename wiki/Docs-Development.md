@@ -24,7 +24,7 @@ The test build installs next to the release one. In *Settings* it has tools to m
 
 - `core` tests the rules, the balance and the translations.
 - `app` walks through the whole app with Robolectric and leaves screenshots in `app/build/capturas`.
-- GitHub also tests the connection with Urdimbre on virtual phones with Android 11 and 14.
+- GitHub also tests the connection with Urdimbre on virtual phones with Android 9, 11, 14 and 16.
 
 ## Contributing
 
