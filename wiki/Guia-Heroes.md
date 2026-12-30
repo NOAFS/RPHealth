@@ -2,7 +2,7 @@
 
 # Héroes
 
-Nueve clases, tres por cada stat principal. La clase decide el aspecto, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
+Nueve clases, tres por cada stat principal. La clase decide el aspecto, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Esa zona aprende el doble de rápido los días que cumples [su hábito](Guia-Talentos.md): ejercicio, correr o meditar. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
 
 <img src="../docs/img/es/hero.png" alt="La pestaña Héroe" width="300">
 

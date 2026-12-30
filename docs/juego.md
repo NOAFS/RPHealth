@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.26.3 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.27.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -60,11 +60,23 @@ Cada clase tiene combates buenos y malos, y se equilibra el conjunto del camino.
 | Druida | −3 % | — | — | −10 % |
 | Arcanista | +30 % | −64 % | 3 | — |
 
-Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más a cualquiera. Medido con 24 historias completas por clase y una vida de 8.000 pasos: duran de 153 a 165 días. El Arcanista gana el 96 % de los combates normales y el 1 % de los intentos contra jefes; el Paladín, el 63 % y el 17 %.
+Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más a cualquiera. Medido con 24 historias completas por clase y una vida de 8.000 pasos: duran de 163 a 183 días. El Arcanista gana el 95 % de los combates normales y el 1 % de los intentos contra jefes; el Paladín, el 64 % y el 12 %.
 
 ### Talentos
 
-Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada. El héroe empieza sabiendo el primer talento de su zona; en las demás hay que ganarlo con unas 10 victorias.
+Un solo mapa con nueve zonas, una por clase, y diez talentos en cada una. La zona que se entrena sube con cada victoria y enseña sus talentos. Se puede entrenar cualquiera y no se olvida nada. El héroe empieza sabiendo el primer talento de su zona; en las demás hay que ganarlo con unas 10 victorias de las que valen el doble, o 20 de las otras.
+
+Una victoria vale 8 puntos (el triple con un jefe) si ese día se cumple el hábito de la stat principal de la zona, y la mitad si no (`practicePerWin` y `practiceIdle`):
+
+| Zonas | Hábito del día |
+| --- | --- |
+| Bárbaro, Duelista, Paladín | 20 minutos de ejercicio |
+| Arquero, Pícaro, Monje | 20 minutos corriendo |
+| Umbrío, Druida, Arcanista | 10 minutos de meditación |
+
+- Las sesiones del mismo día se suman. Cada día cuenta solo para sí mismo, sin excepciones: tampoco por los descansos de Urdimbre. Sin datos, vale la mitad.
+- Si el hábito se cumple después de pelear, o sus datos llegan al día siguiente, las victorias de esa fecha reciben la mitad que les faltaba, cada una en la zona donde se ganó (`DayLedger.owed`). Se cobra una sola vez, y la crónica lo cuenta.
+- Medido con 12 historias por clase y 8.000 pasos: de 174 a 205 días solo andando, de 163 a 181 con el hábito tres días por semana y de 150 a 165 a diario.
 
 Una zona se puede **reiniciar** mientras el héroe acampa o se repone (`Talents.reset`). Cada nivel del héroe da un reinicio y se guardan dos. La zona olvida sus talentos, conserva los puntos y se eligen otros; los que falten los completa el héroe. Los puntos se pueden llevar a otra zona que ya tenga ganado su primer talento: enteros si comparten la stat principal, la mitad si es la segunda de la otra, y si no, nada. Sin esa condición, repartir una zona avanzada daría por muy poco el primer talento de otras, que es el que más se nota: en partidas simuladas, hasta un 35 % más de camino. Con ella, como mucho un 6 %, y casi siempre nada.
 

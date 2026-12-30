@@ -2,7 +2,7 @@
 
 # Heroes
 
-Nine classes, three for each main stat. The class sets the look, the skill, where level points go and which talent region comes first. You can change class in *Hero* without losing anything, and any class can learn from every region.
+Nine classes, three for each main stat. The class sets the look, the skill, where level points go and which talent region comes first. That region learns twice as fast on days you do [its habit](Guide-Talents.md): exercise, running or meditation. You can change class in *Hero* without losing anything, and any class can learn from every region.
 
 <img src="../docs/img/en/hero.png" alt="The Hero tab" width="300">
 

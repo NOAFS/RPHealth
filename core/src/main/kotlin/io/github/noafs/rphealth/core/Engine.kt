@@ -372,7 +372,43 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val to = stats.trained(s.attributePoints[a] ?: 0.0)
             if (to > from) s = s.log(now, EventKind.HEALTH, whatYouDid(a, metrics, date, today) + tr(": sube tu ${a.label(tr).lowercase()}, +${to - from}.", ": your ${a.label(tr).lowercase()} goes up, +${to - from}."))
         }
-        return tellSpells(before, s, now)
+        return tellSpells(before, complete(s, date, today, now), now)
+    }
+
+    /** Si ese día ya cumple el hábito de una zona, da a sus victorias los puntos que les faltaban. */
+    private fun complete(state: GameState, date: LocalDate, today: LocalDate, now: Long): GameState {
+        var s = state
+        val day = s.days.getValue(date.toString())
+        for ((id, owed) in day.owed) {
+            val r = talents.region(id)
+            if (!talents.isHabitDone(r, day)) continue
+            s = s.copy(days = s.days + (date.toString() to s.days.getValue(date.toString()).let { it.copy(owed = it.owed - id) }))
+            val (trained, news) = talents.train(s, owed.points, id)
+            s = tellTalents(trained.log(now, EventKind.TALENT, "${whatYouDid(r.main, day.metrics, date, today)}. ${inspired(s.heroName, r, date, today)}"), news, now)
+        }
+        return s
+    }
+
+    /** Por qué lo que ha hecho la persona ayuda al héroe. Cambia de un día a otro, sin gastar azar. */
+    private fun inspired(name: String, r: Region, date: LocalDate, today: LocalDate): String {
+        val fights = if (date == today) tr("los combates de hoy", "today's fights") else tr("los combates de ese día", "that day's fights")
+        val isOdd = date.toEpochDay() % 2 != 0L
+        return when (r.main) {
+            Attribute.FUERZA ->
+                if (isOdd) tr("Tu esfuerzo inspira a $name, que saca más provecho de $fights como ${r.name}.", "Your effort inspires $name, who gets more out of $fights as a ${r.name}.")
+                else tr("$name siente tu fuerza y entiende mejor lo que $fights enseñan del arte del ${r.name}.", "$name feels your strength and sees better what $fights teach about the art of the ${r.name}.")
+            Attribute.AGILIDAD ->
+                if (isOdd) tr("$name siente tu impulso y repasa $fights: ahora entiende mejor el arte del ${r.name}.", "$name feels your drive and looks back on $fights: the art of the ${r.name} makes more sense now.")
+                else tr("Tu carrera inspira a $name, que descubre en $fights algo nuevo del arte del ${r.name}.", "Your run inspires $name, who finds in $fights something new about the art of the ${r.name}.")
+            Attribute.INTELIGENCIA ->
+                if (isOdd) tr("$name encuentra la calma y ve con claridad lo que $fights enseñan del arte del ${r.name}.", "$name finds calm and sees clearly what $fights teach about the art of the ${r.name}.")
+                else tr("Tu calma inspira a $name, que comprende mejor $fights como ${r.name}.", "Your calm inspires $name, who learns more from $fights about the art of the ${r.name}.")
+        }
+    }
+
+    private fun tellTalents(state: GameState, news: List<Pair<Region, Talent>>, time: Long): GameState = news.fold(state) { s, (r, t) ->
+        val level = s.regions.getValue(r.id).learned.indexOf(t.id) + 1
+        s.log(time, EventKind.TALENT, tr("${r.name}, nivel $level: ${s.heroName} aprende ${t.name}.", "${r.name}, level $level: ${s.heroName} learns ${t.name}."))
     }
 
     /** «Has meditado 10 minutos», con todo lo de ese día que sube [a]. */
@@ -835,9 +871,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         activeAlly(s)?.let { s = s.copy(allies = s.allies + (it.id to s.allies.getValue(it.id) + 1)) }
         val level = heroLevel(s)
         if (level > heroLevel(state)) s = s.copy(resets = min(rules.maxResets, s.resets + level - heroLevel(state))).log(time, EventKind.LEVEL, tr("${s.heroName} sube al nivel $level.", "${s.heroName} reaches level $level."))
-        val (trained, news) = talents.train(s, rules.practicePerWin * if (here.isBoss) rules.xpBoss else 1.0)
-        s = trained
-        for ((r, t) in news) s = s.log(time, EventKind.TALENT, tr("${r.name}, nivel ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: ${s.heroName} aprende ${t.name}.", "${r.name}, level ${s.regions.getValue(r.id).learned.indexOf(t.id) + 1}: ${s.heroName} learns ${t.name}."))
+        val (trained, news) = talents.win(s, rules.practicePerWin * if (here.isBoss) rules.xpBoss else 1.0, dateOf(time).toString())
+        s = tellTalents(trained, news, time)
         s = raise(s, here, time, rng)
         s = explore(s, stage, time, rng)
 

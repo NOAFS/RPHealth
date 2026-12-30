@@ -7,7 +7,16 @@ One map for everybody, with nine regions of ten talents. There are no closed cla
 <img src="../docs/img/en/talents.png" alt="The Talents tab" width="300">
 
 - **Training.** The hero trains one region at a time. Every win raises it, and each level teaches a talent until all ten are known.
-- **Switching** is free, at any time. What was learned stays, and the new region starts from zero: its first talent takes about 10 wins there. Only the one from your hero's starting region is already known.
+- **Your habit of the day.** Each region learns twice as fast on days you do its habit. On other days it still rises, at half the pace.
+
+  | Regions | What they ask for that day |
+  | --- | --- |
+  | Barbarian, Duelist, Paladin | 20 minutes of exercise |
+  | Archer, Rogue, Monk | 20 minutes of running |
+  | Umbral, Druid, Arcanist | 10 minutes of meditation |
+
+  Several sessions on the same day add up. The time doesn't matter: the wins your hero already had that day become worth double. The same goes if your watch's data arrives the next day. You'll see it in the *Chronicle*: "You have run for 25 minutes. Alba feels your drive and looks back on today's fights: the art of the Archer makes more sense now."
+- **Switching** is free, at any time. What was learned stays, and the new region starts from zero: its first talent takes about 10 wins there if you do its habit that day, or 20 if you don't. Only the one from your hero's starting region is already known.
 - **Carrying.** Learning has no limit, but only some talents go into combat: 3 at first, plus one for every 8 hero levels, up to 14.
 - **Goal.** Mark any talent and the hero heads for it.
 - **Mixes.** The hero picks the best set on their own, or you can save your own combinations and switch between them.

@@ -58,9 +58,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.noafs.rphealth.GameViewModel
+import io.github.noafs.rphealth.core.Attribute
 import io.github.noafs.rphealth.core.Content
 import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.HeroType
+import io.github.noafs.rphealth.core.Region
 import io.github.noafs.rphealth.core.Spell
 import io.github.noafs.rphealth.core.SpellEffect
 import io.github.noafs.rphealth.core.Stat
@@ -263,9 +265,20 @@ fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: ()
                 Muted("${first.name}: ${talentText(first)}")
                 Muted(resourceText(content, hero))
                 Muted(callingText(region))
+                Body(tr("Aprende el doble de rápido los días que ${habitText(content, region)}.", "Learns twice as fast on days when you ${habitText(content, region)}."))
             }
             PickMark(selected)
         }
+    }
+}
+
+/** «meditas 10 minutos»: lo que hay que hacer un día para que las victorias en [r] valgan enteras. */
+fun habitText(content: Content, r: Region): String {
+    val much = content.rules.habitDone.getValue(content.habit(r)).toInt()
+    return when (r.main) {
+        Attribute.FUERZA -> tr("haces $much minutos de ejercicio", "exercise for $much minutes")
+        Attribute.AGILIDAD -> tr("corres $much minutos", "run for $much minutes")
+        Attribute.INTELIGENCIA -> tr("meditas $much minutos", "meditate for $much minutes")
     }
 }
 

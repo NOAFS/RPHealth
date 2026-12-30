@@ -13,6 +13,10 @@ Each fight uses 3 energy.
 
 When it runs out, the hero eats a provision from the garden (+10). With none left, they camp and wait. Nothing is lost.
 
+## Your habit, twice the talents
+
+Every win teaches the talent region your hero is training. On days you do its habit (20 minutes of exercise, 20 of running or 10 of meditation), it teaches twice as much. On other days it teaches half: the hero doesn't stop, but learns more slowly. More in [Talents](Guide-Talents.md).
+
 ## Sleep is health
 
 Last night's sleep sets how much of their health the hero has that day.
