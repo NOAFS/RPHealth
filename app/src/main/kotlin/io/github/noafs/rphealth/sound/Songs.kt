@@ -128,6 +128,8 @@ enum class Effect(private val volume: Double, private vararg val notes: Note) {
     MISS(0.4, Note(Wave.NOISE, 3_000.0, 14_000.0, 0.13)),
     SPELL(0.6, Note(Wave.REEDY, 440.0, 1_320.0, 0.14), Note(Wave.REEDY, 1_320.0, 1_760.0, 0.12)),
     HEAL(0.6, Note(Wave.TRIANGLE, 523.3, 523.3, 0.08), Note(Wave.TRIANGLE, 659.3, 659.3, 0.08), Note(Wave.TRIANGLE, 784.0, 784.0, 0.16)),
+    /** Un sorbo y tres tragos. */
+    SIP(0.7, Note(Wave.NOISE, 2_500.0, 7_000.0, 0.22), *Array(3) { listOf(Note(Wave.TRIANGLE, 170.0, 420.0, 0.08), Note(Wave.TRIANGLE, 420.0, 130.0, 0.09)) }.flatMap { it }.toTypedArray()),
     VICTORY(0.7, *tune(Wave.THIN, 0.10, "G4", "C5", "E5") + tune(Wave.THIN, 0.15, "G5", "E5") + tune(Wave.THIN, 0.35, "G5")),
     DEFEAT(0.7, *tune(Wave.PULSE, 0.17, "E4", "D#4", "D4") + tune(Wave.PULSE, 0.4, "C#4")),
     NEWS(0.7, *tune(Wave.THIN, 0.09, "C5", "E5", "G5", "C6", "G5") + tune(Wave.THIN, 0.30, "C6"));

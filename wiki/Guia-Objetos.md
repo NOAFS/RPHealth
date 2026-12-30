@@ -20,7 +20,7 @@ El héroe lleva lo mejor que encuentra y deshace el resto para sacar hierro. Un 
 | **Arquero** | Pesada | Arco de fresno, Arco de tejo, Arco largo, Arco de roble, Arco de campanario, Arco de ceniza, Arco de hebra tensa, Arco de niebla, Arco del confín |
 | **Pícaro** | Ligera | Navaja, Hoz afilada, Dagas gemelas, Dagas de sal, Garfios de campanario, Estilete de ceniza, Tijeras de los telares, Abrecartas, Colmillos del confín |
 | **Monje** | Media | Bastón de paseo, Bastón de roble, Puños de cuero, Bastón de salinero, Mazo de campanero, Bastón de ceniza, Puños de hilo, Bastón de silencio, Bastón del alba |
-| **Umbrío** | Media | Espada de hueso, Espada de tumba, Hoja de cantera, Filo de sal negra, Hoja de vísperas, Filo de penumbra, Hoja del reverso, Filo sin nombre, Filo del olvido |
+| **Umbrío** | Media | Daga de hueso, Daga de tumba, Hoja de cantera, Filo de sal negra, Hoja de vísperas, Filo de penumbra, Hoja del reverso, Filo sin nombre, Filo del olvido |
 | **Druida** | Ligera | Rama verde, Cayado nudoso, Garras de lince, Cayado de roble, Garras de tejón, Cayado de ceniza, Cayado de nenúfar, Raíz de tinta, Raíz del confín |
 | **Arcanista** | Ligera | Pluma afilada, Varita de avellano, Varita de cristal, Varita de sal, Orbe de bronce, Orbe de ceniza, Orbe de espejo, Tomo en blanco, Estrella del confín |
 

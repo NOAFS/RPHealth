@@ -94,4 +94,22 @@ class FightTest {
         assertEquals(25, later.bestStage)
         assertEquals(engine.monsterFighter(25).maxHp.roundToInt(), later.replay!!.enemyMax)
     }
+
+    @Test
+    fun `lo que cura la pocion queda apuntado y al descansar la vida sube poco a poco`() {
+        val new = engine.newGame("egida", 1_800_000_000_000, seed = 3)
+        fun next(s: GameState) = engine.advance(s, s.lastTick + 600_000)
+        assertEquals(0, next(new).replay!!.potion)
+        val drunk = next(new.copy(hpFraction = 0.2, potions = 1)).replay!!
+        assertEquals(0.4 * drunk.heroMax, drunk.potion.toDouble(), 1.0)
+        assertEquals(0.6 * drunk.heroMax, drunk.heroStart.toDouble(), 1.0)
+
+        var s = next(new.copy(hpFraction = 0.01))
+        assertEquals(HeroStatus.RESTING, s.status)
+        val life = mutableListOf<Double>()
+        while (s.status == HeroStatus.RESTING) { life += engine.recovered(s); s = next(s) }
+        assertEquals(0.0, life.first(), 0.0)
+        assertTrue("$life", life.size > 1 && life.zipWithNext().all { (a, b) -> b > a } && life.last() < 1)
+        assertEquals(1.0, engine.recovered(s), 0.0)
+    }
 }

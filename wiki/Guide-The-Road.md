@@ -25,6 +25,13 @@ The road has 160 stages: sixteen zones of ten, with a boss at the end of each. E
 - **Critical hits** do 75% more.
 - *Road* tells you how many times out of ten the hero would win the next fight, and lets you watch the last one again.
 
+**What you see in between**
+
+- If badly hurt before a fight and carrying a potion, the hero drinks it before the enemy arrives.
+- After a win, the enemy falls and the hero walks on. Their bars rise little by little, with a green aura when recovering health and another in the colour of their resource (blue for mana) when recovering that.
+- After a defeat, health climbs by the fire until the rest is over.
+- With the e-ink theme there are no animations: the bars change at once.
+
 ## The sixteen zones
 
 | Stages | Zone | Boss | Familiar that joins |

@@ -2,7 +2,7 @@
 
 # Datos y privacidad
 
-Sin conectar nada, el juego solo lee Health Connect y nunca usa internet. Esta página es un resumen. El texto completo es la [política de privacidad](https://github.com/NOAFS/healthConnect-game/blob/main/PRIVACY.md).
+Sin conectar nada, el juego solo lee Health Connect y nunca usa internet. Esta página es un resumen. El texto completo es la [política de privacidad](https://github.com/NOAFS/healthConnect-game/blob/main/PRIVACY.md), que también está en la app, al final de *Ajustes*.
 
 ## Health Connect
 

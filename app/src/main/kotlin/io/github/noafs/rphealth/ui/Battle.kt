@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.noafs.rphealth.GameViewModel
 import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.GameState
@@ -40,22 +42,44 @@ import io.github.noafs.rphealth.core.Turn
 import androidx.compose.runtime.snapshotFlow
 import io.github.noafs.rphealth.sound.Effect
 import io.github.noafs.rphealth.tr
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlin.math.PI
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** El último combate, que se está volviendo a ver. [clock] cuenta turnos; al pasar del último queda la despedida. */
-class Playback(val fight: Replay, private val clock: () -> Float) {
+/**
+ * El último combate, que se está volviendo a ver. [clock] cuenta turnos: por debajo de cero, el héroe bebe si le hizo falta y
+ * llega el enemigo; al pasar del último turno, cae el que pierde y, si ha ganado, el héroe se recupera andando hasta tener
+ * [heroAfter] de vida y [powerAfter] de su recurso.
+ */
+class Playback(val fight: Replay, private val heroAfter: Int, private val powerAfter: Int, private val clock: () -> Float) {
+    private val last get() = fight.turns.last()
+    val start get() = if (fight.potion > 0) -ARRIVAL - SIP else -ARRIVAL
+    val isSipping get() = clock() < -ARRIVAL
+    val isArriving get() = clock() in -ARRIVAL..<0f
+    val isRecovering get() = fight.won && clock() >= fight.turns.size + FAREWELL
+
+    /** Con el enemigo delante. */
+    val isFacing get() = !isSipping && !isRecovering
+
+    /** De 0 a 1 en cada parte. */
+    val sip get() = ((clock() - start) / SIP).coerceIn(0f, 1f)
+    val arrival get() = (clock() / ARRIVAL + 1).coerceIn(0f, 1f)
+    val recovery get() = ((clock() - fight.turns.size - FAREWELL) / RECOVERY).coerceIn(0f, 1f)
+    val healed get() = heroAfter - last.hero
+    val heals get() = healed > 0
+    val refills get() = powerAfter > last.power
+
     val over get() = clock() >= fight.turns.size
     val turn get() = clock().toInt().coerceIn(0, fight.turns.lastIndex)
 
     /** Cada turno tiene dos mitades: pega el héroe y pega el enemigo. */
-    val enemyHits get() = over || clock() % 1 >= 0.5f
+    val enemyHits get() = over || clock() >= 0 && clock() % 1 >= 0.5f
 
     /** De 0 a 1 dentro de la mitad. */
-    val phase get() = if (over) 1f else clock() % 0.5f * 2
+    val phase get() = if (over) 1f else if (clock() < 0) 0f else clock() % 0.5f * 2
 
     /** De 0 a 1 mientras se retira el que pierde. */
     val farewell get() = ((clock() - fight.turns.size) / FAREWELL).coerceIn(0f, 1f)
@@ -65,16 +89,30 @@ class Playback(val fight: Replay, private val clock: () -> Float) {
     val dealt get() = before.enemy - now.enemy
     val taken get() = before.hero - now.hero
 
-    /** Las barras bajan al llegar cada golpe, no antes. */
-    val hero get() = if (enemyHits && (over || phase >= HIT)) now.hero else before.hero
+    /** Las barras bajan al llegar cada golpe, no antes, y suben poco a poco. */
+    val hero get() = when {
+        isSipping -> fight.heroStart - fight.potion + (fight.potion * sip).roundToInt()
+        isRecovering -> climb(last.hero, heroAfter)
+        else -> if (enemyHits && (over || phase >= HIT)) now.hero else before.hero
+    }
     val enemy get() = if (enemyHits || phase >= HIT) now.enemy else before.enemy
-    val power get() = if (enemyHits) now.power else before.power
+    val power get() = if (isRecovering) climb(last.power, powerAfter) else if (enemyHits) now.power else before.power
+    private fun climb(from: Int, to: Int) = from + ((to - from) * recovery).roundToInt()
 
-    /** Cambia al empezar cada golpe, al llegar y al acabar. */
-    val beat get() = if (over) -1 else turn * 4 + (if (enemyHits) 2 else 0) + if (phase >= HIT) 1 else 0
+    /** Cambia al empezar cada parte y cada golpe, al llegar y al acabar. */
+    val beat get() = when {
+        isSipping -> -4
+        isArriving -> -3
+        isRecovering -> -2
+        over -> -1
+        else -> turn * 4 + (if (enemyHits) 2 else 0) + if (phase >= HIT) 1 else 0
+    }
 
     /** Lo que se oye en este momento. */
     fun sound(): Effect? = when {
+        isSipping -> Effect.SIP
+        isArriving -> null
+        isRecovering -> if (heals) Effect.HEAL else null
         over -> if (fight.won) Effect.VICTORY else Effect.DEFEAT
         phase < HIT -> if (!enemyHits && now.cast != null) Effect.SPELL else null
         !enemyHits -> if (dealt > 0) Effect.HIT else if (now.windup || now.cast != null) null else Effect.MISS
@@ -85,7 +123,10 @@ class Playback(val fight: Replay, private val clock: () -> Float) {
 
     companion object {
         const val HIT = 0.5f
-        const val FAREWELL = 2f
+        const val SIP = 1f
+        const val ARRIVAL = 1f
+        const val FAREWELL = 1f
+        const val RECOVERY = 1f
     }
 }
 
@@ -95,28 +136,48 @@ class Battle(val playback: Playback?, val again: () -> Unit)
 @Composable
 fun rememberBattle(model: GameViewModel, s: GameState): Battle {
     val animated = LocalAnimations.current
-    val fight = s.replay?.takeIf { it.turns.isNotEmpty() }
+    val isReady by model.isReady.collectAsStateWithLifecycle()
+    val game by rememberUpdatedState(s)
     val clock = remember { Animatable(0f) }
     var asked by remember { mutableIntStateOf(0) }
-    var playing by remember { mutableStateOf<Replay?>(null) }
-    LaunchedEffect(fight?.time, asked, animated) {
-        playing = null
-        if (fight == null || !animated || asked == 0 && model.seenFight == fight.time) return@LaunchedEffect
-        clock.snapTo(0f)
-        playing = fight
-        val end = fight.turns.size + Playback.FAREWELL
-        // Los combates largos van algo más deprisa.
-        clock.animateTo(end, tween((end * (MAX_MILLIS / end).coerceIn(300f, 1000f)).toInt(), easing = LinearEasing))
-        model.seenFight = fight.time
-        playing = null
+    var playback by remember { mutableStateOf<Playback?>(null) }
+    LaunchedEffect(asked, animated, isReady) {
+        playback = null
+        if (!animated || !isReady) return@LaunchedEffect
+        suspend fun go(to: Float, millis: Int) { clock.animateTo(to, tween(millis, easing = LinearEasing)) }
+        var again = asked > 0
+        // Si llega otro mientras se ve uno, espera a que acabe.
+        snapshotFlow { game.replay }.distinctUntilChangedBy { it?.time }.collect { fight ->
+            if (fight == null || fight.turns.isEmpty() || !again && model.seenFight == fight.time) return@collect
+            again = false
+            val fighter = model.engine.heroFighter(game)
+            val p = Playback(fight, (fight.heroMax * game.hpFraction).roundToInt(), fighter.resource?.start?.roundToInt() ?: 0) { clock.value }
+            clock.snapTo(p.start)
+            playback = p
+            if (p.isSipping) go(-Playback.ARRIVAL, SIP_MILLIS)
+            go(0f, ARRIVAL_MILLIS)
+            val turns = fight.turns.size
+            // Los combates largos van algo más deprisa.
+            go(turns.toFloat(), (turns * (MAX_MILLIS / turns).coerceIn(300f, 1000f)).toInt())
+            go(turns + Playback.FAREWELL, FAREWELL_MILLIS)
+            model.seenFight = fight.time
+            if (fight.won) go(turns + Playback.FAREWELL + Playback.RECOVERY, if (p.heals || p.refills) RECOVERY_MILLIS else ARRIVAL_MILLIS)
+            playback = null
+        }
     }
-    val playback = remember(playing) { playing?.let { Playback(it) { clock.value } } }
-    DisposableEffect(playback) { model.isWatching.value = playback != null; onDispose { model.isWatching.value = false } }
-    LaunchedEffect(playback) { if (playback != null) snapshotFlow { playback.beat }.collect { playback.sound()?.let(model.sound::play) } }
+    LaunchedEffect(playback) {
+        val p = playback
+        if (p == null) model.isWatching.value = false else snapshotFlow { p.beat }.collect { model.isWatching.value = p.isFacing; p.sound()?.let(model.sound::play) }
+    }
+    DisposableEffect(Unit) { onDispose { model.isWatching.value = false } }
     return Battle(playback) { asked++ }
 }
 
-private const val MAX_MILLIS = 16_000f
+private const val SIP_MILLIS = 2_600
+private const val ARRIVAL_MILLIS = 1_000
+private const val FAREWELL_MILLIS = 1_600
+private const val RECOVERY_MILLIS = 5_000
+private const val MAX_MILLIS = 14_000f
 
 fun resourceColor(id: String?): Color = when (id) {
     "furia" -> Palette.ochre
@@ -133,9 +194,10 @@ fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
     val fighter = remember(s) { engine.heroFighter(s) }
     val resource = fighter.resource
     // Solo se rehace al cambiar un número, no en cada fotograma.
-    val hero by remember(playback, s) { derivedStateOf { playback?.hero ?: (fighter.maxHp * s.hpFraction).roundToInt() } }
+    val hero by remember(playback, s) { derivedStateOf { playback?.hero ?: (fighter.maxHp * engine.recovered(s)).roundToInt() } }
     val enemy by remember(playback, s) { derivedStateOf { playback?.enemy ?: 0 } }
     val power by remember(playback, s) { derivedStateOf { playback?.power ?: resource?.start?.roundToInt() ?: 0 } }
+    val isFacing by remember(playback) { derivedStateOf { playback?.isFacing == true } }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val max = playback?.fight?.heroMax ?: fighter.maxHp.roundToInt()
@@ -143,7 +205,7 @@ fun BattleBars(engine: Engine, s: GameState, playback: Playback?) {
             Gauge(tr("Vida", "Health"), hero, max, Palette.clay)
             if (resource != null && (playback != null || s.status == HeroStatus.FIGHTING)) Gauge(resource.name, power, 100, resourceColor(resource.id))
         }
-        if (playback != null) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (playback != null && isFacing) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FighterName(engine.monsterAt(playback.fight.stage).name)
             Gauge(tr("Vida", "Health"), enemy, playback.fight.enemyMax, Palette.clay)
         }
@@ -208,6 +270,20 @@ fun DrawScope.aura(effect: SpellEffect, center: Offset, phase: Float, pixel: Flo
             val y = center.y + (phase * 10 - 8 + i % 2 * 3) * pixel
             drawRect(Color(0xFFC070F0), Offset(x - pixel, y), Size(3 * pixel, pixel))
             drawRect(Color(0xFFC070F0), Offset(x, y + pixel), Size(pixel, pixel))
+        }
+    }
+}
+
+/** El contorno de [sprite] encendido, por cada color uno más ancho, con chispas que suben. */
+fun DrawScope.glowing(sprite: Sprite, colors: List<Color>, topLeft: Offset, beat: Float, pixel: Float) {
+    colors.withIndex().reversed().forEach { (i, color) ->
+        val wide = (i + 1) * pixel
+        for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) silhouette(sprite, color, topLeft + Offset(dx * wide, dy * wide), pixel)
+        for (n in 0..3) {
+            val rise = (beat + n * 0.27f) % 1f
+            val x = topLeft.x + ((n * 7 + i * 4) % (sprite.width + 2) - 1) * pixel
+            val y = floor((topLeft.y + sprite.height * pixel * (0.8f - rise)) / pixel) * pixel
+            drawRect(color, Offset(x, y), Size(pixel, 2 * pixel), alpha = 1f - rise)
         }
     }
 }

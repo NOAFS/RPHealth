@@ -68,6 +68,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** El último combate que ya se ha visto entero, para no repetirlo al cambiar de pestaña. */
     var seenFight = 0L
 
+    /** La partida ya está al día. Hasta entonces, el último combate guardado puede no ser el último. */
+    val isReady = MutableStateFlow(false)
+
     /** Si ahora mismo se está viendo un combate. */
     val isWatching = MutableStateFlow(false)
 
@@ -79,7 +82,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         mutableStatus.value = runCatching { health.status() }.getOrDefault(HealthStatus.UNAVAILABLE)
         mutableCalm.value = runCatching { health.calm() }.getOrDefault(OptionalAccess.UNAVAILABLE)
         mutableBackground.value = runCatching { health.background() }.getOrDefault(OptionalAccess.UNAVAILABLE)
-        repository.sync()?.let { mutableAbsence.value = it }
+        try { repository.sync()?.let { mutableAbsence.value = it } } finally { isReady.value = true }
         launch { hardcover.open(); repository.syncReading() }
         launch { nube.open(); nube.awaitPermission(); nube.sync() }
     }
