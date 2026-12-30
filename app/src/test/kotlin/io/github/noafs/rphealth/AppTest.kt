@@ -422,6 +422,8 @@ class AppTest {
         waitText("Copia: partida")
         rule.onNodeWithText("Volver a la carpeta de antes").performScrollTo().performClick()
         waitText("Juegos")
+        // Las carpetas van en su propia lista: hay que bajar también la pantalla.
+        rule.onNodeWithText("Nombre de la copia").performScrollTo()
         rule.onNodeWithText("Juegos").performScrollTo().performClick()
         waitText("Carpeta: Juegos")
         rule.onNodeWithText("Nombre de la copia").performScrollTo().performTextReplacement("Maite")

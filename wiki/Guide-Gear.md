@@ -14,15 +14,17 @@ The hero wears the best they find and takes the rest apart for iron. A normal fi
 
 | Region | Weight | Weapons, worst to best |
 | --- | --- | --- |
-| **Barbarian** | Heavy | Club, Wood axe, Quarry axe, Oak axe, Bell clapper, Cinder mace, Mirror axe, Wallbreaker, Hillsplitter |
-| **Duelist** | Heavy | Notched broadsword, Longsword, Quarry longsword, Salt zweihander, Bronze greatsword, Cinder greatsword, Mirror greatsword, Second-to-last word, Last word |
-| **Paladin** | Medium | Ash mace, Short sword, Quarry sword, Bell mace, Bronze sword, Tempered sword, Mirror sword, Written oath, World's End oath |
+| **Barbarian** | Heavy | Club, *Wood axe*, *Quarry axe*, *Oak axe*, *Bell clapper*, *Cinder mace*, *Mirror axe*, *Wallbreaker*, *Hillsplitter* |
+| **Duelist** | Heavy | *Notched rapier*, *Looped rapier*, *Quarry rapier*, *Salt rapier*, *Bronze rapier*, *Ash rapier*, *Mirror rapier*, *Second-to-last word*, *Last word* |
+| **Paladin** | Medium | Ash mace, *Short sword*, *Quarry sword*, *Bell mace*, *Bronze sword*, *Tempered sword*, *Mirror sword*, *Written oath*, *World's End oath* |
 | **Archer** | Heavy | Ash bow, Yew bow, Longbow, Oak bow, Belfry bow, Cinder bow, Taut strand bow, Mist bow, World's End bow |
-| **Rogue** | Light | Pocketknife, Sharp sickle, Twin daggers, Salt daggers, Belfry hooks, Cinder stiletto, Shears of the looms, Letter opener, World's End fangs |
+| **Rogue** | Light | *Pocketknife*, *Sharp sickle*, *Twin daggers*, *Salt daggers*, *Belfry hooks*, *Cinder stiletto*, *Shears of the looms*, *Letter opener*, World's End fangs |
 | **Monk** | Medium | Walking stick, Oak staff, Leather fists, Salter’s staff, Bellringer’s mallet, Cinder staff, Thread wraps, Hush staff, Dawn staff |
-| **Umbral** | Medium | Bone dagger, Grave dagger, Quarry blade, Black salt blade, Vesper blade, Gloom blade, Reverse blade, Nameless blade, Blade of oblivion |
+| **Umbral** | Medium | Bone dagger, *Grave dagger*, *Quarry blade*, *Black salt blade*, *Vesper blade*, *Gloom blade*, *Reverse blade*, *Nameless blade*, *Blade of oblivion* |
 | **Druid** | Light | Green branch, Gnarled crook, Lynx claws, Oak crook, Badger claws, Cinder crook, Water lily crook, Ink root, World's End root |
-| **Arcanist** | Light | Sharp quill, Hazel wand, Crystal wand, Salt wand, Bronze orb, Cinder orb, Mirror orb, Blank tome, World's End star |
+| **Arcanist** | Light | Sharp quill, Hazel wand, Crystal wand, Salt wand, *Bronze orb*, Cinder orb, Mirror orb, Blank tome, World's End star |
+
+In italics, the metal ones, made at the [forge](Guide-Village.md). The artisan makes the rest in the workshop.
 
 ## Rarity
 

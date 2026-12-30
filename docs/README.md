@@ -1,6 +1,6 @@
 # Documentación de RPHealth
 
-Describe la versión 0.27.1. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.28.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -47,11 +47,12 @@ Todas son de diciembre de 2026.
 | 0.25.0 | [27](https://github.com/NOAFS/healthConnect-game/pull/27) | Se ve cómo se recupera el héroe entre combates, y Umbrío tiene otro aspecto |
 | 0.25.1 | [27](https://github.com/NOAFS/healthConnect-game/pull/27) | Umbrío lleva la cara a oscuras, con los ojos morados encendidos |
 | 0.26.0 | [28](https://github.com/NOAFS/healthConnect-game/pull/28) | Los talentos de una zona se pueden reiniciar, cada encargo se explica, los descansos suman y la crónica habla de tú |
-| 0.26.1 | [29](https://github.com/NOAFS/healthConnect-game/pull/29) | La joyería, la torre y las gemas no se mencionan en el juego hasta descubrirlas |
+| 0.26.1 | [29](https://github.com/NOAFS/healthConnect-game/pull/29) | Las sorpresas del final del poblado no se mencionan en el juego hasta descubrirlas |
 | 0.26.2 | [29](https://github.com/NOAFS/healthConnect-game/pull/29) | Ajustes se abre con una rueda dentada |
 | 0.26.3 | [29](https://github.com/NOAFS/healthConnect-game/pull/29) | Ajustes avisa si la partida no está guardada fuera del teléfono |
 | 0.27.0 | [30](https://github.com/NOAFS/healthConnect-game/pull/30) | Cada zona de talentos se entrena el doble de rápido los días que se cumple su hábito |
 | 0.27.1 | [30](https://github.com/NOAFS/healthConnect-game/pull/30) | La barra de cada recurso sube antes de lanzar y baja justo al lanzar |
+| 0.28.0 | [31](https://github.com/NOAFS/healthConnect-game/pull/31) | Cada clase tiene su propio recurso, noventa talentos nuevos que se ven en el héroe, el Artesano y una copia en la nube por día |
 
 ## Mantenerla al día
 

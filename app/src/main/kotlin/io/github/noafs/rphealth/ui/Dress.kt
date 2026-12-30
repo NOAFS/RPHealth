@@ -16,13 +16,13 @@ private class Frame(
 }
 
 private val frames = mapOf(
-    "filo" to Frame(4, 12, 8, 12, 14, 1, 14, 18, 2 to 18, 16 to 15, listOf(14..19 to 0..13), hat = 7),
+    "filo" to Frame(4, 12, 8, 12, 14, 1, 14, 18, 2 to 18, 15 to 17, listOf(16..17 to 0..14), shines = "w", hat = 7),
     "egida" to Frame(4, 12, 6, 10, 12, 2, 15, 18, 3 to 15, 18 to 14, listOf(16..19 to 1..8)),
     "yunque" to Frame(5, 11, 5, 9, 12, 1, 15, 17, 1 to 15, 18 to 13, listOf(15..19 to 0..4)),
     "tejo" to Frame(6, 12, 6, 9, 11, 5, 13, 15, 3 to 15, 16 to 12, listOf(15..16 to 2..21), shines = "w"),
     "zarza" to Frame(6, 11, 7, 10, 13, 2, 14, 17, 2 to 16, 17 to 15, listOf(16..19 to 9..13, 0..3 to 19..22)),
-    "rocio" to Frame(4, 13, 7, 10, 13, 3, 15, 18, 2 to 17, 18 to 18, emptyList()),
-    "bellota" to Frame(5, 12, 6, 10, 13, 2, 15, 16, 3 to 16, 17 to 15, listOf(16..19 to 1..4), shines = "gh"),
+    "rocio" to Frame(4, 14, 7, 10, 12, 2, 17, 17, 3 to 16, 16 to 16, emptyList()),
+    "bellota" to Frame(6, 13, 8, 11, 13, 2, 15, 16, 3 to 16, 17 to 16, listOf(18..19 to 3..11), shines = "13", hat = 11),
     "tinta" to Frame(5, 13, 10, 14, 16, 3, 16, 18, 3 to 19, 17 to 19, listOf(6..14 to 19..21), shines = "n", hat = 10),
     "osario" to Frame(5, 14, 8, 10, 13, 4, 14, 17, 3 to 19, 15 to 17, listOf(15..18 to 18..22)),
 )
@@ -98,12 +98,16 @@ private fun cape(b: Board, f: Frame, bottom: Int, ragged: Boolean, ink: (Int, In
 private class Garment(val place: Place, val wear: Board.(Frame) -> Unit)
 
 private fun Board.bareHead(f: Frame) {
-    for (y in -2..f.eyes - 2) for (x in 0..19) if (f.blade.none { (xs, ys) -> x in xs.first - 1..xs.last && y in ys } && (y <= f.hat || x in f.left - 2..f.right + 2)) this[x, y] = '.'
-    for (y in f.eyes - 1..f.hat) for (x in 0..19) if (x !in f.left - 1..f.right + 1) this[x, y] = '.'
+    fun isBlade(x: Int, y: Int) = f.blade.any { (xs, ys) -> x in xs.first - 1..xs.last && y in ys }
+    for (y in -2..f.eyes - 2) for (x in 0..19) if (!isBlade(x, y) && (y <= f.hat || x in f.left - 2..f.right + 2)) this[x, y] = '.'
+    for (y in f.eyes - 1..f.hat) for (x in 0..19) if (!isBlade(x, y) && x !in f.left - 1..f.right + 1) this[x, y] = '.'
 }
 
 private fun Board.blade(f: Frame, ink: Char, spark: Char) {
-    if (f.blade.isEmpty()) return listOf(f.off, f.hand).forEach { (x, y) -> for ((dx, dy) in listOf(0 to -2, 2 to -1, -2 to 0, 1 to 2, -1 to 2)) if (this[x + dx, y + dy] == '.') this[x + dx, y + dy] = ink }
+    if (f.blade.isEmpty()) return listOf(f.off, f.hand).forEach { (x, y) ->
+        paint(x - 2..x + 2, y..y + 1, "w") { px, _ -> if (px % 2 == 0) spark else ink }
+        for ((dx, dy) in listOf(0 to -2, 2 to -1, -2 to 0, 1 to 3, -1 to 3)) if (this[x + dx, y + dy] == '.') this[x + dx, y + dy] = ink
+    }
     for ((xs, ys) in f.blade) {
         paint(xs, ys, f.shines) { x, y -> if ((x + y) % 4 == 0) spark else ink }
         for (y in ys) for (x in xs) if (this[x, y] == '.' && (x * 5 + y * 3) % 11 == 0) this[x, y] = ink
@@ -148,7 +152,7 @@ private val garments: Map<String, Garment> = mapOf(
     "umbrio-4" to Garment(Place.SHOULDERS) { f -> cape(this, f, 23, true) { x, y -> if ((x * 5 + y) % 6 == 0) 'v' else 'z' } },
     "umbrio-7" to Garment(Place.RANKS) { f -> put(shade, f.from - 6, 10, isBehind = true); put(shade, f.to, 7, isBehind = true) },
     "umbrio-8" to Garment(Place.WEAPON) { f -> blade(f, 'v', 'w') },
-    "druida-1" to Garment(Place.SHOULDERS) { f -> cape(this, f, 18, true) { x, y -> if ((x * 3 + y * 2) % 5 == 0) 'u' else if (y % 3 == 0) 'q' else 'p' } },
+    "druida-1" to Garment(Place.SHOULDERS) { f -> cape(this, f, 23, false) { x, y -> if (y == 22) '6' else if ((x * 3 + y * 2) % 7 < 2) 'u' else if (y % 5 == 0) '5' else '4' } },
     "druida-2" to Garment(Place.HAND) { f -> put(sickle, f.off.first - 4, f.off.second - 7) },
     "druida-3" to Garment(Place.FACE) { f ->
         for (x in listOf(f.left + 1, f.right - 1)) { this[x, f.eyes + 2] = 'i'; this[x + if (x < f.middle) 1 else -1, f.eyes + 3] = 'i' }

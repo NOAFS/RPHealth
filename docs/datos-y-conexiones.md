@@ -46,13 +46,16 @@ En un archivo, o en Nextcloud u otro servidor WebDAV. Lleva la partida entera, l
 
 - El juego propone seis palabras al azar de una lista de 2.048. Se pueden copiar, pedir otras o escribir una propia de al menos 12 letras variadas.
 - La contraseña no se guarda en ningún sitio y nadie puede recuperarla.
-- Un solo archivo. La carpeta se elige recorriendo las del servidor (`PROPFIND`), y se escribe el nombre: se propone `rphealth-partida`, y termina siempre en `.rphealth`. Al cambiar una de las dos cosas, se mueve.
+- Un archivo por día, `partida-2026-12-30.rphealth`. La carpeta se elige recorriendo las del servidor (`PROPFIND`), y se escribe el nombre: se propone `partida`, o `save` en inglés, y el juego añade la fecha y `.rphealth`. Al cambiar una de las dos cosas se mueven todas, o ninguna si algo falla.
+- El de hoy se sustituye. Se quedan los siete últimos días con copia, que no tienen por qué ser seguidos.
+- Solo borra lo que lleva justo el nombre elegido, una fecha y `.rphealth` en la carpeta elegida, y solo después de releer la copia nueva y ver que ha llegado bien.
+- La copia única sin fecha de las versiones anteriores a la 0.28 pasa a llevar la del día en que se guardó.
 - Se sube al usar la app, como mucho cada 30 minutos, y se relee para comprobar que llegó.
 - Solo `https`, y no sigue redirecciones.
-- Si hay una copia que no subió este teléfono, pide su contraseña y pregunta cuál se queda. Quien no la sepa puede sustituirla.
+- Si la copia más reciente no la subió este teléfono, pide su contraseña y pregunta cuál se queda. Se puede elegir también la de otro día. Quien no sepa la contraseña puede quedarse con la suya, que pasa a ser la de hoy.
+- En cualquier momento se puede volver a la partida de otro día guardado.
 - Con Nextcloud basta la dirección. El permiso se da en el navegador, el juego nunca ve la contraseña y lo devuelve al desconectar.
 - Al recuperar una copia, la partida anterior se guarda para poder volver.
-- El juego no borra la copia del servidor.
 - Sin nube conectada y sin haber guardado nunca un archivo, Ajustes avisa de que la partida solo está en el teléfono. No hay notificaciones.
 
 ### Abrirla sin el juego
@@ -66,7 +69,7 @@ age -d rphealth-2027-01-01.rphealth | gunzip
 La de la nube se hace sin pedir la contraseña, así que es un zip con la clave que la abre, cifrada con esa contraseña. La clave es híbrida, ML-KEM-768 con X25519:
 
 ```sh
-unzip rphealth-partida.rphealth    # key.age y copy.age
+unzip partida-2027-01-01.rphealth    # key.age y copy.age
 age -d -o key.txt key.age        # pide la contraseña
 age -d -i key.txt copy.age | gunzip
 ```

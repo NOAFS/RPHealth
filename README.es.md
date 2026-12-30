@@ -14,7 +14,7 @@ Camina, entrena, duerme y lee. Tu héroe hace el resto.
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84)
 ![Estado: en desarrollo](https://img.shields.io/badge/estado-en%20desarrollo-f8b500)
 
-<img src="docs/img/es/fight.png" alt="Alba, duelista, pelea contra un tejón enfadado en el Robledal Hondo" width="24%"> <img src="docs/img/es/hero.png" alt="La pestaña Héroe, con el nivel y las stats" width="24%"> <img src="docs/img/es/talents.png" alt="El mapa de talentos, con sus nueve zonas" width="24%"> <img src="docs/img/es/village.png" alt="El poblado y sus edificios" width="24%">
+<img src="docs/img/es/fight.png" alt="Alba, duelista, en pleno combate" width="24%"> <img src="docs/img/es/hero.png" alt="La pestaña Héroe, con el nivel y las stats" width="24%"> <img src="docs/img/es/talents.png" alt="El mapa de talentos, con sus nueve zonas" width="24%"> <img src="docs/img/es/village.png" alt="El poblado y sus edificios" width="24%">
 
 [Guía del juego](https://github.com/NOAFS/healthConnect-game/wiki/Guia) · [Documentación](https://github.com/NOAFS/healthConnect-game/wiki/Proyecto) · [Probarlo](#probarlo) · [Privacidad](#privacidad)
 

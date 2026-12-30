@@ -190,7 +190,6 @@ private const val MAX_MILLIS = 14_000f
 
 fun resourceColor(id: String?): Color = when (id) {
     "furia" -> Palette.ochre
-    "destreza" -> Palette.clay
     "fe" -> Palette.parchment
     "carcaj", "combo" -> Palette.moss
     "luna" -> Palette.violet

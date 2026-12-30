@@ -28,7 +28,7 @@ RPHealth es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea c
 2. [Tu día en el juego](Guia-Tu-dia.md): pasos, sueño, entrenamientos y retos
 3. [Héroes](Guia-Heroes.md): las nueve clases
 4. [Talentos](Guia-Talentos.md): el mapa común
-5. [El camino](Guia-El-camino.md): zonas, jefes, combate y compañeros
+5. [El camino](Guia-El-camino.md): etapas, combate y compañeros
 6. [Objetos](Guia-Objetos.md): armas, ropa, objetos extraños y maldiciones
 7. [El poblado](Guia-Poblado.md): edificios y profesiones
 8. [Libros y hechizos](Guia-Libros.md)
@@ -36,4 +36,4 @@ RPHealth es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea c
 10. [Widgets](Guia-Widgets.md): el juego en tu pantalla de inicio
 11. [Preguntas](Guia-Preguntas.md)
 
-Los números son los de la versión 0.27.1. La guía nombra las zonas y los jefes de toda la historia, así que destripa un poco.
+Los números son los de la versión 0.28.0. La guía cuenta las reglas y no la historia: ni zonas, ni jefes, ni sorpresas.

@@ -2,7 +2,7 @@
 
 # Wiki de RPHealth
 
-<img src="../docs/img/es/fight.png" alt="Un combate en el Robledal Hondo" width="300"> <img src="../docs/img/es/village.png" alt="El poblado" width="300">
+<img src="../docs/img/es/fight.png" alt="Un combate" width="300"> <img src="../docs/img/es/village.png" alt="El poblado" width="300">
 
 RPHealth es un RPG para Android que se juega solo, con lo que haces en tu día.
 

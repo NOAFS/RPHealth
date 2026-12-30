@@ -2,20 +2,20 @@
 
 # Héroes
 
-Nueve clases, tres por cada stat principal. La clase decide el aspecto, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Esa zona aprende el doble de rápido los días que cumples [su hábito](Guia-Talentos.md): ejercicio, correr o meditar. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
+Nueve clases, tres por cada stat principal. La clase decide el aspecto, el recurso, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Esa zona aprende el doble de rápido los días que cumples [su hábito](Guia-Talentos.md): ejercicio, correr o meditar. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
 
 <img src="../docs/img/es/hero.png" alt="La pestaña Héroe" width="300">
 
 | Clase | Stats | Estilo | Ropa que prefiere | Arma | Recurso |
 | --- | --- | --- | --- | --- | --- |
 | **Bárbaro** | Fuerza | Cuerpo a cuerpo | Metal | Pesada | Furia |
-| **Duelista** | Fuerza + Agilidad | Cuerpo a cuerpo | Cuero | Pesada | Resistencia |
+| **Duelista** | Fuerza + Agilidad | Cuerpo a cuerpo | Cuero | Pesada | Destreza |
 | **Paladín** | Fuerza + Inteligencia | Cuerpo a cuerpo | Metal | Media | Fe |
-| **Arquero** | Agilidad + Fuerza | Distancia | Cuero | Pesada | Concentración |
-| **Pícaro** | Agilidad | Cuerpo a cuerpo | Cuero | Ligera | Concentración |
-| **Monje** | Agilidad + Inteligencia | Cuerpo a cuerpo | Tela | Media | Espíritu |
+| **Arquero** | Agilidad + Fuerza | Distancia | Cuero | Pesada | Carcaj |
+| **Pícaro** | Agilidad | Cuerpo a cuerpo | Cuero | Ligera | Combo |
+| **Monje** | Agilidad + Inteligencia | Cuerpo a cuerpo | Tela | Media | Qi |
 | **Umbrío** | Inteligencia + Fuerza | Magia | Tela | Media | Maná |
-| **Druida** | Inteligencia + Agilidad | Magia | Cuero | Ligera | Espíritu |
+| **Druida** | Inteligencia + Agilidad | Magia | Cuero | Ligera | Luna |
 | **Arcanista** | Inteligencia | Magia | Tela | Ligera | Maná |
 
 **Daño.** Las clases de una stat pegan con toda ella. Las de dos cuentan dos partes de la principal y una de la segunda, y tienen un 20 % más sobre el resultado.
@@ -32,7 +32,7 @@ Cuanto peor está, más fuerte pega. **Pura rabia**: Pega hasta un 30 % más cua
 
 *Saluda antes y después. Durante, no.*
 
-Un arma enorme y ni un golpe de más. **Contraataque**: Desvía uno de cada ocho golpes. Siempre que desvía o esquiva, contesta con medio golpe.
+Una ropera de lazo, sombrero con pluma y ni un golpe de más. **Reparo**: Desvía un 10 % de los golpes y contesta. El Duelista hace así más reparos perfectos.
 
 ### Paladín
 
@@ -56,7 +56,7 @@ Golpea antes de que le vean. **Emboscada**: El primer golpe de cada combate hace
 
 *No tiene prisa nunca.*
 
-Se recompone cuando parece vencido. **Segundo aliento**: Una vez por combate, casi sin vida, recupera un 20 %.
+Cabeza rapada, túnica corta y un golpe para cada momento. **Segundo aliento**: Una vez por combate, casi sin vida, recupera un 20 %.
 
 ### Umbrío
 
@@ -68,13 +68,13 @@ La cara a oscuras, con los ojos morados encendidos, ropa ceñida, una daga hacia
 
 *Habla con los árboles. Contestan.*
 
-Pelea a zarpazos cuando los árboles se cansan de hablar. **Cambiaformas**: Se vuelve lince, lobo o lechuza: pelea siempre con el estilo que gana al enemigo.
+Descalzo, con hojas de roble en el pelo y un cayado que rebrota. Con la luna llena, un lince. **Cambiaformas**: Pelea siempre con el estilo que gana al enemigo. Con la luna llena puede ser también lobo o lechuza.
 
 ### Arcanista
 
 *Siempre con un libro a medias.*
 
-Lo que piensa, lo convierte en rayos. **Chispa**: Cada tres turnos lanza un rayo que ignora la defensa.
+Lo que piensa, lo convierte en rayos. **Chispa**: Cada tres turnos lanza un rayo del 80 % de su ataque que ignora la defensa.
 
 ## Cómo pelea cada clase
 
@@ -83,27 +83,56 @@ Cada una tiene combates buenos y malos. Unas se quitan de encima a los enemigos 
 | Clase | Ataque | Vida | Turnos sin que le toque un enemigo normal | Golpes de un jefe |
 | --- | --- | --- | --- | --- |
 | **Bárbaro** | −5 % | — | — | −20 % |
-| **Duelista** | — | — | — | −15 % |
-| **Paladín** | −17 % | — | — | −30 % |
+| **Duelista** | −17 % | — | — | −8 % |
+| **Paladín** | −25 % | −4 % | — | −24 % |
 | **Arquero** | +12 % | −35 % | 2 | — |
-| **Pícaro** | +25 % | −35 % | 2 | — |
-| **Monje** | — | — | — | −15 % |
-| **Umbrío** | +10 % | −35 % | 2 | — |
+| **Pícaro** | +29 % | −35 % | 2 | — |
+| **Monje** | −4 % | — | — | −15 % |
+| **Umbrío** | +20 % | −32 % | 2 | — |
 | **Druida** | −3 % | — | — | −10 % |
-| **Arcanista** | +30 % | −64 % | 3 | — |
+| **Arcanista** | +30 % | −61,5 % | 3 | — |
 
 ## Recursos
 
-Cada héroe tiene una barra de 0 a 100 que se llena durante el combate y paga su habilidad y sus técnicas. Si no llega al coste, solo golpea. En el combate la ves subir antes de cada turno y bajar justo al lanzar.
+Cada clase pelea con una barra propia. En el combate la ves llenarse antes de cada turno y bajar justo al lanzar. Las flechas y los puntos se cuentan de uno en uno.
 
-| Recurso | Cómo funciona | Coste por uso | Quién lo usa |
+| Recurso | Cómo funciona | Cuánto gasta | Quién lo usa |
 | --- | --- | --- | --- |
 | **Furia** | Empieza vacía y sube con cada golpe, dado o recibido. | 50 | Bárbaro |
-| **Resistencia** | Empieza llena y se recupera poco a poco. | 40 | Duelista |
-| **Concentración** | Se recupera deprisa, y recibir un golpe corta parte. | 45 | Arquero, Pícaro |
-| **Espíritu** | Sube con calma y se guarda para cuando hace falta. | 50 | Monje, Druida |
-| **Fe** | Crece poco a poco, y más con cada golpe que da. | 45 | Paladín |
+| **Destreza** | Sube cada turno estudiando al enemigo, y más con cada reparo perfecto. Llena, la gasta entera, y contra el mismo enemigo la siguiente se llena antes. | Entera | Duelista |
+| **Fe** | Sube cada turno. Al llenarse, la gasta entera. | Entera | Paladín |
+| **Carcaj** | Seis flechas, y cada turno que dispara gasta una. Vacío, pierde un turno en recuperarlas todas. Un crítico recupera la suya, y cada tercera flecha es la habilidad. | Una flecha | Arquero |
+| **Combo** | Un punto con cada golpe que da, hasta cinco. La habilidad los gasta todos. | Entera | Pícaro |
+| **Qi** | Se llena respirando, cada turno, y más con cada golpe que esquiva. Llena, la gasta entera. | Entera | Monje |
 | **Maná** | Empieza lleno. Con él lanza sus hechizos y los que aprende de los libros. | 35 | Umbrío, Arcanista |
+| **Luna** | Crece cada turno, y más con cada golpe que esquiva. Llena, danza y se convierte en lince mientras mengua. | Entera | Druida |
+
+### Golpes que elige según el momento
+
+Tres clases pegan de varias maneras. El héroe usa la que pide cada momento, y durante el combate ves cuál es.
+
+- **Duelista, sus golpes.**
+  - *Golpe con el pomo.* Cuando le queda poca vida. Hace poco daño, pero aturde: el enemigo pega menos ese turno.
+  - *Estocada.* Contra enemigos muy protegidos: atraviesa buena parte de la defensa.
+  - *Tajo.* El ataque que más daño hace, contra los demás.
+- **Arquero, flechas especiales, seis al día.**
+  - *Flecha perforante.* Contra enemigos muy protegidos: atraviesa la armadura y la deja rota dos turnos.
+  - *Flecha de fuego.* Cuando al enemigo le queda mucha vida: golpea y quema tres turnos.
+- **Monje, sus golpes.**
+  - *Serpiente.* Cuando le queda poca vida: golpea y se cura.
+  - *Leopardo.* Para rematar: tres golpes seguidos.
+  - *Grulla.* Contra quien pega fuerte: esquiva más y, si esquiva, contesta.
+  - *Tigre.* Un golpe fuerte, contra los demás.
+- **Druida, sus golpes.**
+  - *Muérdago.* Cuando le queda poca vida: le cura.
+  - *Raíces.* Contra quien pega fuerte: lo enredan, y pega menos durante unos turnos.
+  - *Hoguera.* En los demás casos: quema al enemigo varios turnos.
+- **Druida, con la luna llena.**
+  - *Lince.* Zarpazos rápidos y mucha esquiva.
+  - *Lobo.* Con el talento Cambiaformas, contra quien usa magia: un mordisco fuerte.
+  - *Lechuza.* Con el talento Cambiaformas, contra quien pelea cuerpo a cuerpo: vuela y cuesta mucho alcanzarla.
+
+El Arquero, con un artesano trabajando en el [taller](Guia-Poblado.md), tiene flechas especiales sin límite.
 
 ## Habilidades y técnicas
 
@@ -111,17 +140,19 @@ Cada héroe empieza con una habilidad. Los [libros](Guia-Libros.md) enseñan tre
 
 | Clase | Habilidad | 1.ª técnica | 2.ª técnica | 3.ª técnica |
 | --- | --- | --- | --- | --- |
-| **Bárbaro** | Golpe brutal: rayo del 60 % del ataque | Grito de guerra: el enemigo pega un 6 % menos hasta el final | Hachazo: rayo del 85 % del ataque | Ira sin fondo: rayo del 110 % del ataque |
-| **Duelista** | Estocada: rayo del 45 % del ataque | Finta: el siguiente golpe hace un 55 % menos | Doble tajo: rayo del 75 % del ataque | Estocada maestra: rayo del 100 % del ataque |
-| **Paladín** | Escudo de luz: el siguiente golpe hace un 50 % menos | Imponer las manos: cura un 10 % | Juicio: rayo del 80 % del ataque | Promesa: el siguiente golpe hace un 75 % menos |
-| **Arquero** | Tiro certero: rayo del 45 % del ataque | Flecha al pie: el enemigo pega un 6 % menos hasta el final | Tiro doble: rayo del 75 % del ataque | Flecha que silba: rayo del 100 % del ataque |
-| **Pícaro** | Puñalada: rayo del 45 % del ataque | Bomba de humo: el siguiente golpe hace un 60 % menos | Filo envenenado: el enemigo pega un 7 % menos hasta el final | Por la espalda: rayo del 100 % del ataque |
-| **Monje** | Palma serena: cura un 8 % | Puño del agua: rayo del 70 % del ataque | Respiración honda: cura un 13 % | Cien palmas: rayo del 100 % del ataque |
-| **Umbrío** | Toque gélido: rayo del 40 % del ataque | Manto de penumbra: el siguiente golpe hace un 55 % menos | Mano que arrastra: rayo del 70 % del ataque | Orden silenciosa: el enemigo pega un 9 % menos hasta el final |
-| **Druida** | Brote: cura un 8 % | Zarpazo: rayo del 70 % del ataque | Espinas: el enemigo pega un 7 % menos hasta el final | Salto del lince: rayo del 100 % del ataque |
-| **Arcanista** | Proyectil arcano: rayo del 40 % del ataque | Tinta que quema: rayo del 65 % del ataque | Círculo cerrado: el siguiente golpe hace un 60 % menos | Letra capital: rayo del 95 % del ataque |
+| **Bárbaro** | Golpe brutal: golpe extra del 60 % del ataque | Grito de guerra: el enemigo pega un 6 % menos hasta el final | Hachazo: golpe extra del 85 % del ataque | Ira sin fondo: golpe extra del 110 % del ataque |
+| **Duelista** | Estocada de cuarto de círculo: golpe extra del 60 % del ataque, siempre crítico | Movimiento de conclusión: el siguiente golpe hace un 55 % menos | Sagita: golpe extra del 75 % del ataque | Treta doble: golpe extra del 100 % del ataque |
+| **Paladín** | Luz divina: golpe extra del 110 % del ataque, y cura un 7 % | Imponer las manos: cura un 10 % | Juicio: golpe extra del 80 % del ataque | Promesa: el siguiente golpe hace un 75 % menos |
+| **Arquero** | Tiro certero: golpe extra del 100 % del ataque | Flecha al pie: el enemigo pega un 6 % menos hasta el final | Tiro doble: golpe extra del 75 % del ataque | Flecha que silba: golpe extra del 100 % del ataque |
+| **Pícaro** | Puñalada: golpe extra del 80 % del ataque | Bomba de humo: el siguiente golpe hace un 60 % menos | Filo envenenado: el enemigo pega un 7 % menos hasta el final | Por la espalda: golpe extra del 100 % del ataque |
+| **Monje** | Dragón: golpe extra del 110 % del ataque, y cura un 7 % | Puño del agua: golpe extra del 70 % del ataque | Respiración honda: cura un 13 % | Cien palmas: golpe extra del 100 % del ataque |
+| **Umbrío** | Toque gélido: golpe extra del 50 % del ataque | Manto de penumbra: el siguiente golpe hace un 55 % menos | Mano que arrastra: golpe extra del 70 % del ataque | Orden silenciosa: el enemigo pega un 9 % menos hasta el final |
+| **Druida** | Danza de la luna: el siguiente golpe hace un 40 % menos | Llamada del bosque: golpe extra del 70 % del ataque | Espinas: el enemigo pega un 7 % menos hasta el final | Tormenta de hojas: golpe extra del 100 % del ataque |
+| **Arcanista** | Proyectil arcano: golpe extra del 45 % del ataque | Tinta que quema: golpe extra del 65 % del ataque | Círculo cerrado: el siguiente golpe hace un 60 % menos | Letra capital: golpe extra del 95 % del ataque |
 
-Los rayos se suman al golpe normal e ignoran la defensa. Las curas esperan a que la vida baje del 70 %.
+Los golpes extra se suman al normal e ignoran la defensa. Las curas esperan a que la vida baje del 70 %.
+
+El Bárbaro, el Arquero, el Pícaro, el Umbrío y el Arcanista alternan la habilidad con las técnicas, y ambas gastan la barra. Los otros cuatro guardan la barra llena para su habilidad, y cada vez que llega a la mitad les sale una técnica gratis.
 
 ## El séquito del Umbrío
 
@@ -129,26 +160,3 @@ Los rayos se suman al golpe normal e ignoran la defensa. Las curas esperan a que
 - Un jefe levantado es un **capitán** con un nombre nuevo.
 - Todos juntos dan un golpe extra cada turno, que crece con cada uno que llega. Un capitán suma cuatro veces más que los demás.
 - Se quedan para siempre. Si cambias de clase, esperan a que vuelva a llevar el talento *Séquito*.
-
-<details><summary>Capitanes (destripa la historia)</summary>
-
-| Jefe | Como capitán |
-| --- | --- |
-| El Tocón Viejo | Raigambre |
-| La Molinera Hueca | Tolva |
-| El Roble que Escucha | Cinta Roja |
-| La Madre del Cieno | Ciénaga |
-| La Marea que se Fue | Salobre |
-| El Último Cantero | Buril |
-| El Campanero Sordo | Tañido |
-| El Rescoldo | Pavesa |
-| La Fontanera del Cielo | Sillar |
-| La Dama del Puerto | Cellisca |
-| Quien Camina Debajo | Remanso |
-| La Tejedora de Atajos | Hebra |
-| El Portero | Aldaba |
-| El Índice | Colofón |
-| El Faro Apagado | Bruma |
-| El Olvido | Nadie |
-
-</details>
