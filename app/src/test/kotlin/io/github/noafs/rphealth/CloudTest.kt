@@ -7,6 +7,7 @@ import io.github.noafs.rphealth.backup.Browsing
 import io.github.noafs.rphealth.backup.Cloud
 import io.github.noafs.rphealth.backup.CloudProblem
 import io.github.noafs.rphealth.backup.CloudState
+import io.github.noafs.rphealth.backup.CopyDays
 import io.github.noafs.rphealth.backup.Dav
 import io.github.noafs.rphealth.backup.DavAnswer
 import io.github.noafs.rphealth.backup.FolderList
@@ -28,10 +29,15 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private const val FILE = Cloud.NAME + Cloud.ENDING
+/** El día en que empiezan las pruebas. */
+private val DAY: LocalDate = Instant.ofEpochMilli(1_800_000_000_000L).atZone(ZoneId.systemDefault()).toLocalDate()
+private fun file(day: LocalDate = DAY, name: String = Cloud.NAME) = "$name-$day${Cloud.ENDING}"
 
 val fakeCloud = FakeCloud()
 val cloudSecret = MemoryVault()
@@ -68,6 +74,9 @@ class FakeCloud : Dav {
 
     /** Cuántas llamadas fallan antes de volver a contestar. */
     var hiccups = 0
+
+    /** Dice que guarda y no guarda. */
+    var isDeaf = false
     var writes = 0
     val revoked = mutableListOf<String>()
 
@@ -91,7 +100,7 @@ class FakeCloud : Dav {
             return if (url == root || url.trimEnd('/') in folders) DavAnswer(207, inside(url).encodeToByteArray()) else DavAnswer(404)
         }
         return DavAnswer(when (method) {
-            "DELETE" -> { revoked += "$url $user $password"; 200 }
+            "DELETE" -> if ("/ocs/" in url) { revoked += "$url $user $password"; 200 } else if (files.remove(url) != null) 204 else 404
             "MKCOL" -> url.trimEnd('/').let { if (!it.startsWith(root)) 403 else if (!hasFolderOf(it)) 409 else if (folders.add(it)) 201 else 405 }
             else -> when {
                 url !in files -> 404
@@ -109,7 +118,7 @@ class FakeCloud : Dav {
         if (body == null) return files[url]?.let { DavAnswer(200, it) } ?: DavAnswer(404)
         if (!hasFolderOf(url)) return DavAnswer(409)
         writes++
-        files[url] = body
+        if (!isDeaf) files[url] = body
         return DavAnswer(204)
     }
 }
@@ -144,7 +153,7 @@ class CloudTest {
         fun found() = (state as CloudState.Choosing).found.save.game!!.heroName
     }
 
-    private fun stored(secret: String) = sealer.open(secret, server.file!!)?.let { (Backup.read(it.text, engine) as BackupReading.Ready).backup.save.game!!.heroName }
+    private fun stored(secret: String, at: String? = null) = sealer.open(secret, if (at == null) server.file!! else server.files.getValue(at))?.let { (Backup.read(it.text, engine) as BackupReading.Ready).backup.save.game!!.heroName }
 
     @Test
     fun `encuentra los archivos de Nextcloud y guarda cada media hora`() = runBlocking {
@@ -277,14 +286,14 @@ class CloudTest {
         val root = "https://casa.example/remote.php/webdav/"
         server.reset(root)
         val phone = Phone("Ana").also { it.connect() }
-        assertEquals("con otro WebDAV va donde diga la dirección", setOf(root + FILE), server.files.keys)
+        assertEquals("con otro WebDAV va donde diga la dirección", setOf(root + file()), server.files.keys)
         val saved = stamp(phone)
         phone.cloud.browse("")
         phone.cloud.createFolder(" Mis juegos ")
         phone.cloud.createFolder("Año 1")
         phone.cloud.moveTo(phone.cloud.browsing.value.folder, "Ana + yo")
         assertEquals(CloudState.Connected(saved, folder = "Mis juegos/Año 1", name = "Ana + yo"), phone.state)
-        assertEquals(setOf(root + "Mis%20juegos/A%C3%B1o%201/Ana%20%2B%20yo.rphealth"), server.files.keys)
+        assertEquals(setOf(root + "Mis%20juegos/A%C3%B1o%201/Ana%20%2B%20yo-$DAY.rphealth"), server.files.keys)
         now += 3_600_000
         phone.cloud.sync()
         assertEquals("sigue siendo la suya", CloudState.Connected(now, folder = "Mis juegos/Año 1", name = "Ana + yo"), phone.state)
@@ -295,13 +304,13 @@ class CloudTest {
         phone.cloud.browse("Mis juegos")
         assertEquals(Browsing("Mis juegos", FolderList(listOf("Año 1"), emptyList())), phone.cloud.browsing.value)
         phone.cloud.browse("Mis juegos/Año 1")
-        assertEquals(FolderList(emptyList(), listOf("Ana + yo")), phone.cloud.browsing.value.list)
+        assertEquals(FolderList(emptyList(), listOf("Ana + yo-$DAY")), phone.cloud.browsing.value.list)
         phone.cloud.createFolder("a/b")
-        assertEquals(Browsing("Mis juegos/Año 1", FolderList(emptyList(), listOf("Ana + yo")), CloudProblem.BAD_FOLDER), phone.cloud.browsing.value)
+        assertEquals(Browsing("Mis juegos/Año 1", FolderList(emptyList(), listOf("Ana + yo-$DAY")), CloudProblem.BAD_FOLDER), phone.cloud.browsing.value)
         phone.cloud.browse("No está")
         assertEquals(Browsing("No está", problem = CloudProblem.NOT_FOUND), phone.cloud.browsing.value)
         phone.cloud.moveTo("", Cloud.NAME)
-        assertEquals(setOf(root + FILE), server.files.keys)
+        assertEquals(setOf(root + file()), server.files.keys)
 
         // Otro teléfono ya guarda en la carpeta nueva: se pregunta y no se pisa ninguna.
         val other = Phone("Berta")
@@ -315,7 +324,106 @@ class CloudTest {
         // Alguien borra la carpeta desde fuera.
         server.files.clear(); server.folders.clear()
         other.cloud.sync(force = true)
-        assertEquals(setOf(root + "RPHealth/" + FILE), server.files.keys)
+        assertEquals(setOf(root + "RPHealth/" + file()), server.files.keys)
+    }
+
+    private val day = 24 * 3_600_000L
+    private fun days(vararg n: Long) = n.map { server.root + file(DAY.plusDays(it)) }.toSet()
+
+    @Test
+    fun `una copia por dia, y se quedan las siete ultimas`() = runBlocking {
+        server.reset("https://casa.example/remote.php/webdav/")
+        // Se parecen, pero no son suyas.
+        val others = listOf("partida-vieja.rphealth", "partida-2020-01-01.txt", "partida-2020-13-01.rphealth", "otra-2020-01-01.rphealth").map { server.root + it }
+        others.forEach { server.files[it] = byteArrayOf(1) }
+        val phone = Phone("Ana")
+        phone.connect()
+        now += 3_600_000
+        phone.cloud.sync()
+        assertEquals("hoy se sustituye", days(0), server.files.keys - others.toSet())
+        // Falta algún día: cuentan los días con copia.
+        for (n in listOf(1L, 2, 3, 6, 7, 8)) { now = 1_800_000_000_000L + n * day; phone.cloud.sync() }
+        assertEquals(days(0, 1, 2, 3, 6, 7, 8), server.files.keys - others.toSet())
+        now += day
+        server.isDeaf = true
+        phone.cloud.sync()
+        assertEquals("si la nueva no llega bien, no se borra ninguna", days(0, 1, 2, 3, 6, 7, 8), server.files.keys - others.toSet())
+        server.isDeaf = false
+        phone.cloud.sync()
+        assertEquals(days(1, 2, 3, 6, 7, 8, 9), server.files.keys - others.toSet())
+        assertEquals(4, server.files.keys.count { it in others })
+        phone.cloud.createFolder("Otra")
+        phone.cloud.moveTo("Otra", "mía")
+        assertEquals("se mudan todas", 7, server.files.keys.count { "Otra/m%C3%ADa-2027-" in it })
+        assertEquals(4 + 7, server.files.size)
+    }
+
+    @Test
+    fun `se puede volver a la copia de otro dia`() = runBlocking {
+        server.reset("https://casa.example/remote.php/webdav/")
+        val phone = Phone("Ana").also { it.connect() }
+        val first = phone.save
+        now += day
+        phone.save = Phone("Ana dos").save
+        phone.cloud.sync()
+        val before = phone.state
+        phone.cloud.lookBack()
+        val all = listOf(DAY, DAY.plusDays(1))
+        assertEquals(CloudState.Locked(copies = CopyDays(all, canLeave = true)), phone.state)
+        phone.cloud.leave()
+        assertEquals(before, phone.state)
+        phone.cloud.lookBack()
+        phone.cloud.unlock(phone.secret)
+        assertEquals("Ana dos", phone.found())
+        phone.cloud.pick(DAY)
+        phone.cloud.unlock(phone.secret)
+        assertEquals("Ana", phone.found())
+        phone.save = first
+        phone.cloud.took((phone.state as CloudState.Choosing).found)
+        phone.cloud.sync()
+        assertEquals("no pregunta por la suya de hoy, la sustituye", CloudState.Connected(now), phone.state)
+        assertEquals(days(0, 1), server.files.keys)
+        assertEquals("Ana", stored(phone.secret, server.root + file(DAY.plusDays(1))))
+
+        // Otro teléfono, sin partida, elige también el día. Y al de antes se le pregunta si aparece una más reciente.
+        val other = Phone(null).also { it.connect() }
+        other.cloud.pick(DAY)
+        other.cloud.unlock(phone.secret)
+        other.save = Phone("Berta").save
+        other.cloud.took((other.state as CloudState.Choosing).found)
+        now += day
+        other.cloud.sync()
+        assertTrue(other.state is CloudState.Connected)
+        phone.cloud.sync(force = true)
+        assertEquals(CloudState.Locked(copies = CopyDays(all + DAY.plusDays(2))), phone.state)
+    }
+
+    @Test
+    fun `la copia unica de antes pasa a llevar su fecha`() = runBlocking {
+        server.reset("https://casa.example/remote.php/webdav/")
+        val old = server.root + "rphealth-partida.rphealth"
+        fun loosen() { server.files[old] = server.files.remove(server.root + file())!! }
+        val phone = Phone("Ana").also { it.connect() }
+        loosen()
+        now += day
+        phone.cloud.sync()
+        assertEquals(CloudState.Connected(now), phone.state)
+        assertEquals(days(0, 1), server.files.keys)
+
+        // Desde un teléfono nuevo, igual, también si no se puede abrir.
+        server.files.remove(server.root + file(DAY.plusDays(1)))
+        loosen()
+        val opens = Phone("Berta").also { it.connect() }
+        opens.cloud.unlock(phone.secret)
+        opens.cloud.keepMine()
+        assertEquals(days(0, 1), server.files.keys)
+        server.files.remove(server.root + file(DAY.plusDays(1)))
+        loosen()
+        val lost = Phone("Carla").also { it.connect() }
+        lost.cloud.keepMine()
+        lost.choosePassword()
+        assertEquals(days(1), server.files.keys)
+        assertEquals("Carla", stored(lost.secret))
     }
 
     @Test
@@ -339,9 +447,9 @@ class CloudTest {
         server.reset("https://casa.example/remote.php/webdav/")
         val first = Phone("Ana").also { it.connect() }
         val second = Phone("Berta").also { it.connect() }
-        assertEquals(CloudState.Locked(), second.state)
+        assertEquals(CloudState.Locked(copies = CopyDays(listOf(DAY))), second.state)
         second.cloud.unlock("no es esta")
-        assertEquals(CloudState.Locked(wrong = true), second.state)
+        assertEquals(CloudState.Locked(wrong = true, copies = CopyDays(listOf(DAY))), second.state)
         second.cloud.unlock(first.secret)
         assertEquals("Ana", second.found())
         assertEquals("Ana", stored(first.secret))
@@ -382,7 +490,7 @@ class CloudTest {
         phone.save = Save()
         phone.cloud.forgetCopy()
         phone.cloud.sync()
-        assertEquals(CloudState.Locked(), phone.state)
+        assertEquals(CloudState.Locked(copies = CopyDays(listOf(DAY))), phone.state)
         phone.cloud.keepMine()
         assertEquals("sin partida no se sube nada", "Ana", stored(phone.secret))
         phone.save = Phone("Nueva").save

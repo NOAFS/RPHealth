@@ -17,6 +17,10 @@ import java.net.URISyntaxException
 import java.net.URLEncoder
 import java.security.GeneralSecurityException
 import java.security.MessageDigest
+import java.text.Normalizer
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,7 +78,7 @@ fun readLimited(from: InputStream): ByteArray {
     }
 }
 
-enum class CloudProblem { OFFLINE, INSECURE, BAD_ADDRESS, BAD_KEY, NOT_FOUND, FULL, TOO_NEW, LATER, LOST_KEY, NOT_NEXTCLOUD, EXPIRED, BAD_FOLDER, DAMAGED }
+enum class CloudProblem { OFFLINE, INSECURE, BAD_ADDRESS, BAD_KEY, NOT_FOUND, FULL, TOO_NEW, LATER, LOST_KEY, NOT_NEXTCLOUD, EXPIRED, BAD_FOLDER, DAMAGED, GONE }
 
 sealed interface CloudState {
     data class Off(val problem: CloudProblem? = null) : CloudState
@@ -90,18 +94,22 @@ sealed interface CloudState {
     data object NeedsPassword : CloudState
 
     /** En la nube hay una copia que no subió este teléfono, y sin su contraseña no se sabe qué lleva. */
-    data class Locked(val wrong: Boolean = false, val problem: CloudProblem? = null) : CloudState
+    data class Locked(val wrong: Boolean = false, val problem: CloudProblem? = null, val copies: CopyDays = CopyDays()) : CloudState
 
     /** Ya abierta, decide la persona cuál se queda. */
-    data class Choosing(val found: Backup) : CloudState
+    data class Choosing(val found: Backup, val copies: CopyDays = CopyDays()) : CloudState
 
     /** [savedAt] es null mientras no se haya guardado nada. [folder] vacía es la raíz. */
     data class Connected(val savedAt: Long?, val problem: CloudProblem? = null, val folder: String = "", val name: String = Cloud.NAME) : CloudState
 }
 
+/** Los días de los que hay copia, el [day] que se está mirando y si se ha venido a mirar por gusto, con la partida al día. */
+data class CopyDays(val all: List<LocalDate> = emptyList(), val day: LocalDate? = all.lastOrNull(), val canLeave: Boolean = false)
+
 /**
- * La copia en Nextcloud o en cualquier WebDAV: un solo archivo, con la carpeta y el nombre que se elijan. Va cifrada con una
- * contraseña que no se guarda en ningún sitio.
+ * La copia en Nextcloud o en cualquier WebDAV: un archivo por día, con la carpeta y el nombre que se elijan y la fecha detrás. El de
+ * hoy se sustituye, y se quedan los de los últimos [Cloud.KEPT] días con copia. Van cifrados con una contraseña que no se guarda en
+ * ningún sitio.
  */
 class Cloud(
     private val vault: Vault,
@@ -118,11 +126,16 @@ class Cloud(
 ) {
     /**
      * [password] es la del servidor; la de las copias no está, solo [lock]. [server] solo está si la primera la dio Nextcloud al
-     * juego: sirve para devolverla. [folder] es null mientras no se elija. [lastHash] es la huella de lo último que subió este teléfono.
+     * juego: sirve para devolverla. [folder] es null mientras no se elija. [lastHash] y [lastDay] son la huella y el día de lo último que
+     * subió este teléfono, y [settled], las huellas de otras copias por las que ya se ha preguntado.
      */
     @Serializable
-    private data class Account(val base: String, val user: String, val password: String, val lastHash: String? = null, val savedAt: Long? = null, val server: String? = null, val folder: String? = null, val name: String = NAME, val lock: CopyLock? = null) {
-        val file get() = at(listOf(folder.orEmpty(), name + ENDING).filter { it.isNotEmpty() }.joinToString("/"))
+    private data class Account(val base: String, val user: String, val password: String, val lastHash: String? = null, val savedAt: Long? = null, val server: String? = null, val folder: String? = null, val name: String = NAME, val lock: CopyLock? = null, val lastDay: String? = null, val settled: List<String> = emptyList()) {
+        fun file(day: LocalDate) = file("$name-$day")
+        fun file(copy: String) = at(listOf(folder.orEmpty(), copy + ENDING).filter { it.isNotEmpty() }.joinToString("/"))
+
+        /** Si la copia de [day] con esa huella la subió otro teléfono y aún no se ha preguntado por ella. */
+        fun isForeign(day: LocalDate?, hash: String) = hash != lastHash && hash !in settled && !(day != null && lastDay != null && day.toString() < lastDay)
         fun folderAt(folder: String) = at(folder).trimEnd('/') + "/"
         private fun at(path: String) = (listOf(base) + path.split('/').filter { it.isNotEmpty() }.map { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }).joinToString("/")
     }
@@ -135,8 +148,13 @@ class Cloud(
     @Serializable
     private data class Kept(val login: Login? = null, val account: Account? = null)
 
-    /** La copia ajena de [CloudState.Locked] y [CloudState.Choosing]. [lock] se sabe al abrirla. */
-    private class Remote(val bytes: ByteArray, val lock: CopyLock? = null)
+    /** La copia de [CloudState.Locked] y [CloudState.Choosing], y la huella de la más reciente. Lo que lleva, [opened], se sabe al abrirla. */
+    private class Remote(val bytes: ByteArray, val newest: String, val isLoose: Boolean, val lock: CopyLock? = null, val opened: Backup? = null)
+
+    /** Lo que hay guardado con el nombre elegido: los días, en orden, y [loose], la copia única y sin fecha de antes de la 0.28. */
+    private class Copies(val days: List<LocalDate>, val loose: String?) {
+        val isEmpty get() = days.isEmpty() && loose == null
+    }
 
     @Serializable
     private data class Start(val poll: Poll, val login: String)
@@ -250,8 +268,9 @@ class Cloud(
         }
     }
 
-    private suspend fun list(a: Account, folder: String): FolderList {
+    private suspend fun list(a: Account, folder: String, canMiss: Boolean = false): FolderList {
         val answer = insist("mirar carpeta") { dav.send("PROPFIND", a.folderAt(folder), a.user, a.password) }
+        if (canMiss && answer.code == 404) return FolderList(emptyList(), emptyList())
         if (answer.code != 207) throw Failure(if (answer.code in 200..299) CloudProblem.NOT_FOUND else folderProblem(answer.code))
         return FolderList.read(answer.bytes) ?: throw Failure(CloudProblem.NOT_FOUND)
     }
@@ -262,7 +281,7 @@ class Cloud(
         mutableState.value = CloudState.Busy
         attempt { account ->
             val placed = account.copy(folder = folder, name = nameOf(name))
-            if (current()?.game == null && download(placed) == null) throw Failure(CloudProblem.NOT_FOUND)
+            if (current()?.game == null && copies(placed).isEmpty) throw Failure(CloudProblem.NOT_FOUND)
             placed
         }
     }
@@ -279,14 +298,74 @@ class Cloud(
         try { traced("devolver permiso") { dav.send("DELETE", "$server/ocs/v2.php/core/apppassword", account.user, account.password) } } catch (_: IOException) { }
     }
 
-    /** Sube la partida si se puede. Si falta la contraseña de las copias o la que hay la dejó otro, pregunta y no pisa nada. */
-    private suspend fun settle(account: Account) {
-        val found = download(account)
+    private suspend fun copies(a: Account): Copies {
+        val files = list(a, a.folder.orEmpty(), canMiss = !a.folder.isNullOrEmpty()).files
+        val days = files.filter { it.startsWith("${a.name}-") }.mapNotNull { runCatching { LocalDate.parse(it.removePrefix("${a.name}-")) }.getOrNull() }
+        return Copies(days.sorted(), files.firstOrNull { it == a.name || a.name == NAME && it == LOOSE })
+    }
+
+    /** Si la copia sin fecha es de esta partida, le pone la del día en que se guardó. */
+    private suspend fun dated(a: Account): Pair<Account, Copies> {
+        val copies = copies(a)
+        val loose = copies.loose
+        val savedAt = a.savedAt
+        if (loose == null || savedAt == null || download(a, loose)?.let(::hash) != a.lastHash) return a to copies
+        val day = dayOf(savedAt)
+        if (day in copies.days) delete(a, loose) else move(a, a.file(loose), a.file(day))
+        val next = a.copy(lastDay = day.toString())
+        save(next)
+        return next to Copies((copies.days + day).distinct().sorted(), null)
+    }
+
+    private fun dayOf(time: Long) = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate()
+
+    /** Sube la partida si se puede. Si falta la contraseña de las copias o la más reciente la dejó otro, pregunta y no pisa nada. */
+    private suspend fun settle(before: Account) {
+        val (account, copies) = dated(before)
+        val day = copies.days.lastOrNull()
+        val found = (day?.let { "${account.name}-$it" } ?: copies.loose)?.let { download(account, it) }
         when {
-            found != null && hash(found) != account.lastHash -> { remote = Remote(found); mutableState.value = CloudState.Locked() }
+            found != null && account.isForeign(day, hash(found)) -> {
+                remote = Remote(found, hash(found), isLoose = day == null)
+                mutableState.value = CloudState.Locked(copies = CopyDays(copies.days))
+            }
             current()?.game == null -> mutableState.value = connected(account)
             account.lock == null -> mutableState.value = CloudState.NeedsPassword
-            else -> upload(account, account.lock)
+            else -> upload(account, account.lock, copies.days)
+        }
+    }
+
+    /** Enseña los días guardados, para volver a uno de antes. [leave] lo deja como estaba. */
+    suspend fun lookBack() = locked {
+        val before = mutableState.value as? CloudState.Connected ?: return@locked
+        mutableState.value = CloudState.Busy
+        mutableState.value = try {
+            val (account, copies) = dated(load() ?: throw Failure(CloudProblem.LOST_KEY))
+            val day = copies.days.lastOrNull() ?: throw Failure(CloudProblem.GONE)
+            val found = download(account, "${account.name}-$day") ?: throw Failure(CloudProblem.GONE)
+            remote = Remote(found, hash(found), isLoose = false)
+            CloudState.Locked(copies = CopyDays(copies.days, canLeave = true))
+        } catch (e: Exception) {
+            before.copy(problem = problemOf(e))
+        }
+    }
+
+    suspend fun leave() = locked {
+        if (mutableState.value.let { it is CloudState.Locked && it.copies.canLeave || it is CloudState.Choosing && it.copies.canLeave }) load()?.let { mutableState.value = connected(it) }
+    }
+
+    /** Pasa a mirar la copia de otro día. Hay que volver a abrirla: puede tener otra contraseña. */
+    suspend fun pick(day: LocalDate) = locked {
+        val before = mutableState.value
+        val copies = ((before as? CloudState.Locked)?.copies ?: (before as? CloudState.Choosing)?.copies)?.takeIf { day in it.all } ?: return@locked
+        val newest = remote?.newest ?: return@locked
+        mutableState.value = CloudState.Busy
+        mutableState.value = try {
+            val account = load() ?: throw Failure(CloudProblem.LOST_KEY)
+            remote = Remote(download(account, "${account.name}-$day") ?: throw Failure(CloudProblem.GONE), newest, isLoose = false)
+            CloudState.Locked(copies = copies.copy(day = day))
+        } catch (e: Exception) {
+            CloudState.Locked(problem = problemOf(e), copies = copies)
         }
     }
 
@@ -313,18 +392,20 @@ class Cloud(
     /** Abre la copia que hay en la nube, para poder decidir. */
     suspend fun unlock(password: String) = locked {
         val found = remote
-        if (mutableState.value !is CloudState.Locked || found == null) return@locked
+        val before = mutableState.value as? CloudState.Locked ?: return@locked
+        if (found == null) return@locked
+        fun still(wrong: Boolean = false, problem: CloudProblem? = null) = CloudState.Locked(wrong, problem, before.copies)
         mutableState.value = CloudState.Busy
         mutableState.value = try {
             val opened = sealer.open(password, found.bytes)
             when (val r = opened?.let { read(it.text) }) {
-                null -> CloudState.Locked(wrong = true)
-                is BackupReading.Ready -> { remote = Remote(found.bytes, opened.lock); CloudState.Choosing(r.backup) }
-                BackupReading.TooNew -> CloudState.Locked(problem = CloudProblem.TOO_NEW)
-                BackupReading.Odd -> CloudState.Locked(problem = CloudProblem.DAMAGED)
+                null -> still(wrong = true)
+                is BackupReading.Ready -> { remote = Remote(found.bytes, found.newest, found.isLoose, opened.lock, r.backup); CloudState.Choosing(r.backup, before.copies) }
+                BackupReading.TooNew -> still(problem = CloudProblem.TOO_NEW)
+                BackupReading.Odd -> still(problem = CloudProblem.DAMAGED)
             }
         } catch (_: DamagedCopy) {
-            CloudState.Locked(problem = CloudProblem.DAMAGED)
+            still(problem = CloudProblem.DAMAGED)
         }
     }
 
@@ -362,43 +443,49 @@ class Cloud(
         }
     }
 
-    /** La persona se queda con la de este teléfono, que sustituye a la de la nube. No hace falta poder abrirla. */
+    /** La persona se queda con la de este teléfono, que sustituye a la de hoy. No hace falta poder abrir la otra. */
     suspend fun keepMine() = locked {
         val found = remote
         if (mutableState.value.let { it !is CloudState.Locked && it !is CloudState.Choosing } || found == null || current()?.game == null) return@locked
         mutableState.value = CloudState.Busy
-        attempt { it.copy(lastHash = hash(found.bytes), lock = it.lock ?: found.lock) }
+        attempt {
+            val known = it.known(found).copy(lock = it.lock ?: found.lock)
+            // La que no tenía fecha pasa a tenerla. Si no se sabe cuál, la de hoy, y se sustituye.
+            if (found.isLoose) known.copy(savedAt = found.opened?.savedAt ?: clock()) else known
+        }
     }
+
+    /** Por esa copia ya no se vuelve a preguntar. */
+    private fun Account.known(r: Remote) = copy(lastHash = r.newest, lastDay = null, settled = (settled + hash(r.bytes) + r.newest).distinct().takeLast(MANY))
 
     /** La de la nube ya está puesta en este teléfono: desde ahora es también la suya, y sigue con la misma contraseña. */
     suspend fun took(found: Backup) = locked {
         val there = remote ?: return@locked
-        val account = load()?.let { it.copy(lastHash = hash(there.bytes), savedAt = found.savedAt, lock = there.lock ?: it.lock) } ?: return@locked
+        val account = load()?.let { it.known(there).copy(savedAt = found.savedAt, lock = there.lock ?: it.lock) } ?: return@locked
         save(account)
         mutableState.value = connected(account)
     }
 
     /** Aquí ha cambiado la partida entera. Antes de pisar la de la nube habrá que preguntar. */
     suspend fun forgetCopy() = locked {
-        load()?.let { save(it.copy(lastHash = null, savedAt = null)) }
+        load()?.let { save(it.copy(lastHash = null, savedAt = null, lastDay = null, settled = emptyList())) }
         (mutableState.value as? CloudState.Connected)?.let { mutableState.value = it.copy(savedAt = null, problem = null) }
     }
 
-    /** Guarda desde ahora en [folder] con ese nombre y lleva allí la copia que haya. Si allí ya hay otra, pregunta cuál se queda. */
+    /** Guarda desde ahora en [folder] con ese nombre y lleva allí las copias que haya. Si allí ya hay otras, pregunta cuál se queda. */
     suspend fun moveTo(folder: String, name: String) = locked {
         val before = mutableState.value as? CloudState.Connected ?: return@locked
         mutableState.value = CloudState.Busy
         try {
-            val account = load() ?: throw Failure(CloudProblem.LOST_KEY)
-            val moved = account.copy(folder = folder, name = nameOf(name))
-            val there = if (moved.file == account.file) null else download(moved)
+            val asked = nameOf(name)
+            val (account, mine) = dated(load() ?: throw Failure(CloudProblem.LOST_KEY))
+            val moved = account.copy(folder = folder, name = asked)
             when {
-                moved.file == account.file -> mutableState.value = before
-                there != null -> { save(moved.copy(lastHash = null)); remote = Remote(there); mutableState.value = CloudState.Locked() }
-                download(account) == null -> { save(moved); settle(moved) }
+                moved == account -> mutableState.value = connected(account)
+                !copies(moved).isEmpty -> moved.copy(lastHash = null, lastDay = null, settled = emptyList()).let { save(it); settle(it) }
+                mine.days.isEmpty() -> { save(moved); settle(moved) }
                 else -> {
-                    val code = traced("mover") { dav.send("MOVE", account.file, account.user, account.password, moved.file) }.code
-                    if (code !in 200..204) throw Failure(folderProblem(code))
+                    moveAll(account, moved, mine.days)
                     save(moved)
                     mutableState.value = connected(moved)
                 }
@@ -406,6 +493,27 @@ class Cloud(
         } catch (e: Exception) {
             mutableState.value = runCatching { load() }.getOrNull()?.let { connected(it, problemOf(e)) } ?: before.copy(problem = problemOf(e))
         }
+    }
+
+    /** O van todas o no va ninguna. */
+    private fun moveAll(from: Account, to: Account, days: List<LocalDate>) {
+        val done = mutableListOf<LocalDate>()
+        try {
+            for (day in days) { move(from, from.file(day), to.file(day)); done += day }
+        } catch (e: Exception) {
+            for (day in done) runCatching { move(from, to.file(day), from.file(day)) }
+            throw e
+        }
+    }
+
+    private fun move(a: Account, from: String, to: String) {
+        val code = traced("mover") { dav.send("MOVE", from, a.user, a.password, to) }.code
+        if (code !in 200..204) throw Failure(folderProblem(code))
+    }
+
+    /** Si no se puede ahora, se vuelve a intentar con la siguiente copia. */
+    private fun delete(a: Account, copy: String) {
+        try { traced("borrar copia") { dav.send("DELETE", a.file(copy), a.user, a.password) } } catch (_: IOException) { }
     }
 
     /** Rehace el camino hasta la carpeta elegida. */
@@ -422,9 +530,9 @@ class Cloud(
 
     private fun folderProblem(code: Int) = if (code == 403) CloudProblem.BAD_FOLDER else problemOf(code)
 
-    /** El de una carpeta o el de la copia, que puede venir con su terminación. */
+    /** El de una carpeta o el de la copia, que puede venir con su fecha y su terminación. */
     private fun nameOf(typed: String): String {
-        val name = typed.trim().removeSuffix(ENDING).trim()
+        val name = FolderList.withoutDay(Normalizer.normalize(typed.trim().removeSuffix(ENDING), Normalizer.Form.NFC)).trim().let { if (it == LOOSE) NAME else it }
         if (name.isEmpty() || name.startsWith(".") || name.length > MAX_NAME || name.any { it < ' ' || it in "/\\:*?\"<>|" }) throw Failure(CloudProblem.BAD_FOLDER)
         return name
     }
@@ -488,9 +596,9 @@ class Cloud(
 
     private fun <T> parse(kind: KSerializer<T>, body: String): T = try { json.decodeFromString(kind, body) } catch (_: SerializationException) { throw Failure(CloudProblem.NOT_NEXTCLOUD) }
 
-    /** La copia que haya, o null si no hay ninguna. */
-    private suspend fun download(a: Account): ByteArray? {
-        val answer = insist("leer copia") { dav.call(a.file, a.user, a.password, null) }
+    /** La copia con ese nombre, o null si no está. */
+    private suspend fun download(a: Account, copy: String): ByteArray? {
+        val answer = insist("leer copia") { dav.call(a.file(copy), a.user, a.password, null) }
         return when (answer.code) {
             // Una web cualquiera también contesta 200.
             200 -> answer.bytes.also { if (!Sealer.looksRight(it)) throw Failure(CloudProblem.NOT_FOUND) }
@@ -499,18 +607,25 @@ class Cloud(
         }
     }
 
-    /** Guarda y vuelve a leer: hay servidores que contestan que sí a cualquier cosa. */
-    private suspend fun upload(a: Account, lock: CopyLock) {
+    /**
+     * Guarda la de hoy y la vuelve a leer: hay servidores que contestan que sí a cualquier cosa. Solo cuando ha llegado bien borra las
+     * que sobran de [days], y nada más que las que llevan justo el nombre elegido y una fecha.
+     */
+    private suspend fun upload(a: Account, lock: CopyLock, days: List<LocalDate>) {
         val backup = Backup.of(current()?.takeIf { it.game != null } ?: return, clock())
         val sealed = sealer.seal(lock, backup.write())
-        fun put() = dav.call(a.file, a.user, a.password, sealed)
+        val today = dayOf(backup.savedAt)
+        // Al viajar puede volver a ser ayer. La copia sigue siendo la más reciente.
+        val day = a.lastDay?.let(LocalDate::parse)?.takeIf { it == today.plusDays(1) } ?: today
+        fun put() = dav.call(a.file(day), a.user, a.password, sealed)
         var code = insist("guardar copia", ::put).code
         // Falta la carpeta: es la primera vez, o alguien la ha borrado.
         if ((code == 404 || code == 409) && !a.folder.isNullOrEmpty()) { makeFolders(a); code = insist("guardar copia", ::put).code }
         if (code !in 200..204) throw Failure(folderProblem(code))
-        if (download(a)?.contentEquals(sealed) != true) throw Failure(CloudProblem.NOT_FOUND)
-        val saved = a.copy(lastHash = hash(sealed), savedAt = backup.savedAt)
+        if (download(a, "${a.name}-$day")?.contentEquals(sealed) != true) throw Failure(CloudProblem.NOT_FOUND)
+        val saved = a.copy(lastHash = hash(sealed), savedAt = backup.savedAt, lastDay = day.toString())
         save(saved)
+        (days + day).distinct().sorted().dropLast(KEPT).filter { it != day }.forEach { delete(a, "${a.name}-$it") }
         mutableState.value = connected(saved)
     }
 
@@ -543,10 +658,18 @@ class Cloud(
     }
 
     companion object {
-        /** Los que se proponen. */
-        const val NAME = "rphealth-partida"
+        /** Los que se proponen. En inglés, el nombre es [NAME_EN]. */
+        const val NAME = "partida"
+        const val NAME_EN = "save"
         const val FOLDER = "RPHealth"
         const val ENDING = ".rphealth"
+
+        /** Los días que se guardan. */
+        const val KEPT = 7
+
+        /** Como se llamaba la copia única. */
+        private const val LOOSE = "rphealth-partida"
+        private const val MANY = 10
         private const val MAX_NAME = 80
         private val RETRIES = listOf(500L, 2_000L)
         private const val EVERY_MILLIS = 30 * 60_000L

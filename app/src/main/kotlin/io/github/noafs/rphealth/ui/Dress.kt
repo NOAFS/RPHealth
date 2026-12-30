@@ -155,7 +155,12 @@ private val garments: Map<String, Garment> = mapOf(
         this[f.middle, f.eyes - 1] = 'i'; this[f.middle, f.eyes] = 'i'
         for ((x, y) in listOf(f.off, f.hand)) paint(x - 1..x + 1, y - 2..y - 2) { _, _ -> 'i' }
     },
-    "arcanista-1" to Garment(Place.ARMS) { f -> for ((x, y) in listOf(f.off, f.hand)) paint(x - 2..x + 2, y - 1..y + 1, "sd") { px, py -> if ((px + py) % 2 == 0) 'i' else 'e' } },
+    "arcanista-1" to Garment(Place.ARMS) { f -> for ((x, y) in listOf(f.off, f.hand)) {
+        fun ink(px: Int, py: Int) = if ((px + py) % 2 == 0) 'i' else 'e'
+        // Con guantes no hay piel que pintar: los signos salen encima.
+        val isBare = (x - 2..x + 2).any { px -> (y - 1..y + 1).any { py -> this[px, py] in "sd" } }
+        if (isBare) paint(x - 2..x + 2, y - 1..y + 1, "sd", ::ink) else paint(x - 1..x + 1, y..y, ink = ::ink)
+    } },
     "arcanista-3" to Garment(Place.AROUND) { _ -> put(page, -5, 4); put(page, -3, 14); put(page, 21, 9); put(page, 20, 18) },
     "arcanista-4" to Garment(Place.FLAME) { f -> put(flame, f.to + 4, f.shoulder - 12) },
 )

@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 sealed interface FileNews {
     data object Saved : FileNews
@@ -219,6 +220,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun saveToCloud() = launch { nube.sync(force = true) }
     fun setCloudPassword(password: String) = launch { nube.setPassword(password) }
     fun unlockCloud(password: String) = launch { nube.unlock(password) }
+    fun lookBack() = launch { nube.lookBack() }
+    fun pickCloudDay(day: LocalDate) = launch { nube.pick(day) }
+    fun leaveCloudDays() = launch { nube.leave() }
     fun keepMine() = launch { nube.keepMine() }
     fun takeCloud(found: Backup) = launch { mutableAbsence.value = null; repository.restore(found.save); nube.took(found); refresh() }
     fun disconnectCloud() = launch { nube.disconnect() }

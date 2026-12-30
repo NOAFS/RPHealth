@@ -63,11 +63,14 @@ import io.github.noafs.rphealth.widget.WidgetKind
 import io.github.noafs.rphealth.widget.canPin
 import io.github.noafs.rphealth.widget.pin
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private fun stamp() = DateTimeFormatter.ofPattern(tr("EEE d MMM, H:mm", "EEE, MMM d, H:mm"), tr("es-ES", "en-US").let(Locale::forLanguageTag))
+
+fun dayText(day: LocalDate): String = DateTimeFormatter.ofPattern(tr("EEE d MMM", "EEE, MMM d"), tr("es-ES", "en-US").let(Locale::forLanguageTag)).format(day)
 
 fun dateText(time: Long): String = stamp().format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()))
 
