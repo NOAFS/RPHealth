@@ -38,7 +38,7 @@ El primer combate empieza enseguida. Después hay uno cada diez minutos, mientra
 | **Talentos** | El mapa de las nueve zonas |
 | **Libros** | Hechizos, técnicas y lo que estás leyendo. Sale al activar la lectura en *Ajustes* |
 | **Poblado** | El valle, la ficha de cada edificio, almacén y tareas |
-| **Crónica** | Todo lo que ha pasado, combate a combate |
+| **Crónica** | Todo lo que ha pasado, combate a combate. En *Historia* puedes leer la aventura entera desde el principio, porque esa parte no se borra nunca |
 
 ## Decisiones que merecen la pena
 

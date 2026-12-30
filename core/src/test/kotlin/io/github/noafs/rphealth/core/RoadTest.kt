@@ -49,6 +49,32 @@ class RoadTest {
     }
 
     @Test
+    fun `la historia entera se queda en la cronica`() {
+        // Con enemigos que no crecen se llega al final en un momento.
+        val content = engine.content.run { copy(rules = rules.copy(monsterGrowth = 1.0)) }
+        val engine = Engine(content, ZoneOffset.UTC)
+        val last = content.zones.size * content.rules.stagesPerZone
+        var s = strong().copy(energy = 1_000_000.0, village = Village(levels = mapOf("huerto" to 1, "forja" to 1)))
+        var i = 0
+        while (s.bestStage < last && i < 2_000) s = engine.advance(s, start + ++i * 600_000L)
+        assertTrue("llega al final: ${s.bestStage}", s.bestStage >= last)
+        // Después siguen pasando cosas, muchas más de las que caben.
+        repeat(20) { n -> s = engine.advance(s, start + (i + (n + 1) * 144L) * 600_000L) }
+
+        val told = s.chronicle.filter { it.isStory }.map { it.text }
+        assertTrue(told.first().startsWith(s.heroName))
+        for (z in content.zones) {
+            assertTrue(z.name, told.any { z.intro in it })
+            assertTrue(z.boss.name, told.any { z.outro in it })
+        }
+        assertEquals(s.allies.size, s.chronicle.count { it.kind == EventKind.ALLY })
+        assertEquals(s.neighbors.size, s.chronicle.count { it.kind == EventKind.NEIGHBOR })
+        assertEquals(s.familiars.size, s.chronicle.count { it.kind == EventKind.FAMILIAR })
+        assertEquals("lo demás se olvida", 150, s.chronicle.count { !it.isStory })
+        assertEquals("en orden", s.chronicle.map { it.time }.sorted(), s.chronicle.map { it.time })
+    }
+
+    @Test
     fun `los aliados se unen por el camino y ayudan, tambien en partidas ya empezadas`() {
         val s = engine.advance(strong().copy(stage = 48, checkpoint = 45, bestStage = 48), start + 600_000 * 3)
         assertEquals(setOf("lia", "bruno", "nela"), s.allies.keys)

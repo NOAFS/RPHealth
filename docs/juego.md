@@ -187,4 +187,4 @@ Si queda una esencial sin hacer, el poblado no crece ese día. En Poblado se pue
 
 ## La historia y la crónica
 
-Los caminos se han cerrado y nadie recuerda por qué. Cada zona cuenta un trozo. La crónica guarda los últimos 150 sucesos y 120 combates.
+Los caminos se han cerrado y nadie recuerda por qué. Cada zona cuenta un trozo. La crónica guarda para siempre la historia, los jefes vencidos y a quienes se unen por el camino o llegan al poblado (`Event.isStory`). De lo demás quedan los últimos 150 sucesos y 120 combates. La pestaña *Historia* solo enseña lo que no se borra, desde el principio.

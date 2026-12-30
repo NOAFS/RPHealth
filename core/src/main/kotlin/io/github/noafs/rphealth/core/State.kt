@@ -28,7 +28,14 @@ enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, M
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
-data class Event(val time: Long, val kind: EventKind, val text: String, val count: Int = 1)
+data class Event(val time: Long, val kind: EventKind, val text: String, val count: Int = 1) {
+    /** La historia, los jefes vencidos y quienes se unen por el camino: no se borra nunca. */
+    val isStory get() = kind in STORY
+
+    companion object {
+        private val STORY = setOf(EventKind.STORY, EventKind.VICTORY, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.FAMILIAR)
+    }
+}
 
 /** Un combate acabado, para la crónica. El texto se escribe al enseñarlo. */
 @Serializable

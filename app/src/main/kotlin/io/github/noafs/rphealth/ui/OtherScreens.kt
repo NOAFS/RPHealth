@@ -101,9 +101,13 @@ fun ChronicleScreen(engine: Engine, s: GameState, modifier: Modifier) {
     var show by rememberSaveable { mutableStateOf(LogFilter.ALL) }
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { LogFilter.entries.forEach { f -> Choice(f.label, f == show) { show = f } } }
-        val fights = if (show == LogFilter.STORY) emptyList() else s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }
-        val story = if (show == LogFilter.FIGHTS) emptyList() else s.chronicle
-        val all = (story + fights).sortedByDescending { it.time }
+        fun fights() = s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }
+        val all = when (show) {
+            LogFilter.ALL -> (s.chronicle + fights()).sortedByDescending { it.time }
+            // Se lee como un cuento, desde el principio.
+            LogFilter.STORY -> s.chronicle.filter { it.isStory }
+            LogFilter.FIGHTS -> fights().sortedByDescending { it.time }
+        }
         if (all.isEmpty()) Body(tr("Todavía no hay nada que contar.", "Nothing to tell yet."))
         all.forEach { EventRow(it) }
     }
