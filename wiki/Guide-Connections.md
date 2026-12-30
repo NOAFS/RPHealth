@@ -49,7 +49,7 @@ Everything is in *Settings*, under **Reading**, and off at first. The *Books* ta
 
 ## Backups
 
-Both options are in *Settings*.
+Both options are in *Settings*. Until you use one, a note there reminds you that the game is only on your phone.
 
 - **In a file.** Save the whole game wherever you like, and bring it back from *Settings* or when starting a new game, on this phone or another.
 - **In your own cloud.** With Nextcloud, enter its address and give permission in the browser; the game never sees your password. Any other WebDAV server asks for a user and a password.

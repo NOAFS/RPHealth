@@ -19,6 +19,20 @@ class Trades(private val content: Content) {
     /** Algunos edificios se descubren al avanzar por el camino. */
     fun canBuild(s: GameState, b: Building): Boolean = b.stage <= s.bestStage || built(s, b) > 0
 
+    /** Si ya se ha descubierto el edificio [id]. Sin edificio, no hay nada que descubrir. */
+    private fun isFound(s: GameState, id: String?) = id == null || canBuild(s, content.buildings.first { it.id == id })
+
+    /** De un edificio secreto no se dice ni que falta. */
+    fun isSecret(s: GameState, b: Building): Boolean = b.secret && !canBuild(s, b)
+
+    /** Lo que se puede encargar sin nombrar nada secreto. */
+    fun orders(s: GameState, b: Building): List<Order> = b.orders.filter { isFound(s, it.needs) }
+
+    fun materials(s: GameState): List<Material> = content.materials.filter { isFound(s, it.needs) }
+
+    /** Un [text] con lo que añade [later] de los edificios ya descubiertos. */
+    fun told(s: GameState, text: String, later: Map<String, String>): String = (listOf(text) + later.filterKeys { isFound(s, it) }.values).joinToString(" ")
+
     private fun built(s: GameState, b: Building) = s.village.levels[b.id] ?: 0
 
     /** Quién trabaja en cada edificio construido: primero lo elegido, luego cada cual en lo suyo y al final quien quede, donde más sepa. */
@@ -57,7 +71,7 @@ class Trades(private val content: Content) {
     private fun isPlenty(s: GameState, material: String) = (s.store[material] ?: 0.0) >= rules.storeMax / 2
 
     /** El encargo elegido, o null si hace lo de siempre. */
-    fun order(s: GameState, b: Building): Order? = s.orders[b.id]?.let { id -> b.orders.firstOrNull { it.id == id } }
+    fun order(s: GameState, b: Building): Order? = s.orders[b.id]?.let { id -> orders(s, b).firstOrNull { it.id == id } }
 
     // ---------- Para qué sirve ahora ----------
 
@@ -73,7 +87,8 @@ class Trades(private val content: Content) {
     fun lacks(s: GameState, b: Building, o: Order): List<Lack> {
         fun nearest(material: String, isSource: Boolean, options: List<Building>): Lack? {
             val (building, site) = options.map { it to site(s, it) }.minByOrNull { it.second } ?: return null
-            return if (site == Site.OPEN) null else Lack(content.materials.first { it.id == material }, building, site, isSource)
+            val known = materials(s).firstOrNull { it.id == material } ?: return null
+            return if (site == Site.OPEN) null else Lack(known, building, site, isSource)
         }
         o.saves?.let { save -> return listOfNotNull(nearest(save.material, false, content.buildings.filter { it.id == save.building })) }
         val usual = b.trade?.gathers.orEmpty()

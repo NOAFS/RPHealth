@@ -83,12 +83,17 @@ fun SaveCards(model: GameViewModel, hasGame: Boolean) {
 private fun FileCard(model: GameViewModel, hasGame: Boolean) {
     val news by model.file.collectAsStateWithLifecycle()
     val canGoBack by model.canGoBack.collectAsStateWithLifecycle()
+    val save by model.save.collectAsStateWithLifecycle()
+    val cloud by model.cloud.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { if (it != null) model.saveTo(it) }
     // Cada gestor de archivos llama a su manera a un archivo que no conoce, así que se enseñan todos y luego se comprueba.
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) model.openFrom(it) }
     Card(tr("Copia en un archivo", "Copy in a file")) {
         Body(if (hasGame) tr("Guarda la partida entera donde quieras y recupérala en este teléfono o en otro.", "Save the whole game wherever you like and bring it back on this phone or another one.") else tr("Abre el archivo que guardaste desde Ajustes.", "Open the file you saved from Settings."))
+        if (hasGame && save?.isInFile == false && cloud is CloudState.Off) {
+            Text(tr("Esta partida solo está en este teléfono: si lo pierdes, se pierde con él. Guárdala aquí o conecta tu nube.", "This game is only on this phone: if you lose it, the game goes with it. Save it here or connect your cloud."), style = MaterialTheme.typography.bodyMedium, color = Palette.clay)
+        }
         if (creating) {
             CreatePassword(tr("Elegir dónde guardarla", "Choose where to save it"), tr("Esta contraseña abre la copia. Hará falta para recuperar la partida.", "This password opens the copy. You will need it to restore the game.")) { password ->
                 creating = false

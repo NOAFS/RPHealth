@@ -49,7 +49,7 @@ Todo está en *Ajustes*, en **Lectura**, y apagado al empezar. La pestaña *Libr
 
 ## Copias
 
-Las dos opciones están en *Ajustes*.
+Las dos opciones están en *Ajustes*. Mientras no uses ninguna, allí mismo se avisa de que la partida solo está en tu teléfono.
 
 - **En un archivo.** Guarda la partida entera donde quieras y recupérala desde *Ajustes* o al empezar una nueva, en este teléfono o en otro.
 - **En tu propia nube.** Con Nextcloud, pon la dirección y da permiso en el navegador; el juego nunca ve tu contraseña. Otro servidor WebDAV pide usuario y contraseña.

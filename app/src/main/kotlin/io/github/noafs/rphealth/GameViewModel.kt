@@ -165,6 +165,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 FileNews.NotSaved
             }
         }
+        if (mutableFile.value == FileNews.Saved) repository.noteFile()
     }
 
     fun openFrom(source: Uri) = launch {
@@ -201,7 +202,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun restoreFile(backup: Backup) = launch {
         mutableFile.value = null
         mutableAbsence.value = null
-        repository.restore(backup.save)
+        repository.restore(backup.save.copy(isInFile = true))
         nube.forgetCopy()
         refresh()
     }

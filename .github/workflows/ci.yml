@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - run: ./gradlew --init-script .github/espejo.init.gradle.kts :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
       # El registro solo nombra la prueba que falla; aquí sale por qué.
       - if: failure()
         run: grep -h -A15 '<failure' {core,app}/build/test-results/*/*.xml
@@ -60,7 +60,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Aceptar las licencias del SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      - run: ./gradlew :app:${{ matrix.device }}DebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+      - run: ./gradlew --init-script .github/espejo.init.gradle.kts :app:${{ matrix.device }}DebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
       - name: Mostrar qué ha fallado
         if: failure()
         run: find app/build/outputs/androidTest-results -name 'TEST-*.xml' -exec grep -A15 '<failure' {} +

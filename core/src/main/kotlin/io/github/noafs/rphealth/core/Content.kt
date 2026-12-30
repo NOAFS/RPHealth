@@ -207,17 +207,21 @@ data class Familiar(val id: String, val name: String, val text: String, val stat
 /**
  * [perLevel] se suma por nivel; en DAILY_ENERGY y PROVISIONS es cantidad al día, en el resto fracción del multiplicador.
  * Si tiene [trade], puede trabajar alguien dentro. No se construye hasta llegar por primera vez a [stage].
- * De [orders], el primero es lo que hace si nadie dice nada.
+ * De [orders], el primero es lo que hace si nadie dice nada. De uno [secret] no se dice nada hasta descubrirlo: lo que lo nombra va en
+ * [later], frases que se añaden al descubrir el edificio de su clave, o lleva `needs`, el edificio sin el que no se enseña.
  */
 @Serializable
 data class Building(
     val id: String, val name: String, val text: String, val stat: Stat? = null, val perLevel: Double = 0.0, val trade: Trade? = null, val stage: Int = 0,
-    val orders: List<Order> = emptyList(),
+    val orders: List<Order> = emptyList(), val secret: Boolean = false, val later: Map<String, String> = emptyMap(),
 )
 
 /** Una profesión: lo que recoge con cada jornada de trabajo y lo que sabe hacer con lo que hay en el almacén. */
 @Serializable
-data class Trade(val name: String, val text: String, val gathers: Map<String, Double> = emptyMap(), val recipes: List<Recipe> = emptyList())
+data class Trade(
+    val name: String, val text: String, val gathers: Map<String, Double> = emptyMap(), val recipes: List<Recipe> = emptyList(),
+    val later: Map<String, String> = emptyMap(),
+)
 
 @Serializable
 enum class Product { ARMOR, WEAPON, AMULET, MEAL, POTION, ARROWS, ENCHANT }
@@ -234,6 +238,7 @@ data class Recipe(val makes: Product, val work: Double, val cost: Map<String, Do
 data class Order(
     val id: String, val name: String, val text: String = "", val gathers: Map<String, Double> = emptyMap(), val makes: Product? = null, val slot: Slot? = null,
     val saves: Saving? = null, val sells: Boolean = false, val oneByOne: Boolean = false,
+    val needs: String? = null, val later: Map<String, String> = emptyMap(),
 )
 
 /** Mientras haya alguien trabajando en [building], los demás solo gastan [material] si sobra. */
@@ -241,7 +246,7 @@ data class Order(
 data class Saving(val material: String, val building: String)
 
 @Serializable
-data class Material(val id: String, val name: String)
+data class Material(val id: String, val name: String, val needs: String? = null)
 
 /** Alguien que puede llegar al poblado si hay un edificio sin nadie. Aprende más deprisa la profesión de [home], un edificio. */
 @Serializable

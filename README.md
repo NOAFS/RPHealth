@@ -14,7 +14,7 @@ Walk, train, sleep and read. Your hero does the rest.
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84)
 ![Status: in development](https://img.shields.io/badge/status-in%20development-f8b500)
 
-<img src="docs/img/en/fight.png" alt="Alba the duelist fights a gossiping jay in the Deep Oakwood" width="24%"> <img src="docs/img/en/hero.png" alt="The Hero tab, with level and stats" width="24%"> <img src="docs/img/en/talents.png" alt="The talent map, with its nine regions" width="24%"> <img src="docs/img/en/village.png" alt="The village and its buildings" width="24%">
+<img src="docs/img/en/fight.png" alt="Alba the duelist fights an angry badger in the Deep Oakwood" width="24%"> <img src="docs/img/en/hero.png" alt="The Hero tab, with level and stats" width="24%"> <img src="docs/img/en/talents.png" alt="The talent map, with its nine regions" width="24%"> <img src="docs/img/en/village.png" alt="The village and its buildings" width="24%">
 
 [Game guide](https://github.com/NOAFS/healthConnect-game/wiki/Guide) · [Project docs](https://github.com/NOAFS/healthConnect-game/wiki/Docs) · [Try it](#try-it) · [Privacy](#privacy)
 
@@ -42,7 +42,7 @@ Your hero walks a long road alone, fights every ten minutes and gets stronger wi
 - **Nine classes, no walls.** The class is only a starting point. All of them share one map of 90 talents, and you can mix them as you like.
 - **Turn-based fights you can watch**, or read about later in the log.
 - **Loot with secrets.** Strange items to identify, blessings, and curses that only an altar can break.
-- **A village that works for you.** Sixteen buildings and thirteen professions, from farmer to enchanter.
+- **A village that works for you.** An orchard, a forge, a mine and more to discover along the road, each with its own people.
 - **Company on the road.** Nine familiars and eight allies, and you can rename them all.
 - **Home screen widgets** with your hero, your habits and a good word every day.
 - **8-bit looks and five themes**, including AMOLED and e-ink. In English and Spanish.

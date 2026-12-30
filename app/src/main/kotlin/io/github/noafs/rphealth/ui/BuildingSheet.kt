@@ -60,7 +60,7 @@ fun BuildingsCard(model: GameViewModel, s: GameState, open: (String) -> Unit) {
                 SideButton(if (level == 0) b.name else "${b.name} $level", Modifier.semantics { contentDescription = "${b.name}, ${levelText(level)}" }) { open(b.id) }
             }
         }
-        val waiting = engine.content.buildings.count { !trades.canBuild(s, it) }
+        val waiting = engine.content.buildings.count { !trades.canBuild(s, it) && !trades.isSecret(s, it) }
         if (waiting > 0) Muted(if (waiting == 1) tr("Queda uno por descubrir más adelante en el camino.", "One left to discover further along the road.") else tr("Quedan $waiting por descubrir más adelante en el camino.", "$waiting left to discover further along the road."))
         val vacant = trades.vacant(s).joinToString(", ") { it.name.lowercase() }
         if (vacant.isNotEmpty()) Muted(tr("Sin nadie que trabaje: $vacant. Puede que llegue alguien. Tarda, y cada victoria del héroe lo acerca.", "Nobody working at: $vacant. Someone may come. It takes a while, and each victory brings it closer."))
@@ -95,7 +95,7 @@ fun BuildingSheet(model: GameViewModel, s: GameState, id: String, modifier: Modi
                 TextButton(tapped(close)) { Text(tr("Cerrar", "Close")) }
             }
             Column(Modifier.verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Body(b.text + if (level > 0 && b.stat != null) tr(" Ahora: ${effect(b, level)}.", " Now: ${effect(b, level)}.") else "")
+                Body(engine.trades.told(s, b.text, b.later) + if (level > 0 && b.stat != null) tr(" Ahora: ${effect(b, level)}.", " Now: ${effect(b, level)}.") else "")
                 if (level > (s.village.levelsSeen(model.today())[id] ?: 0)) Muted(tr("Terminado hoy. Mañana se quitan los andamios.", "Finished today. The scaffolding comes down tomorrow."))
                 when {
                     level >= engine.content.rules.buildingMaxLevel -> Muted(tr("Completo: ya no puede crecer más.", "Complete: it can't grow any further."))
@@ -105,16 +105,17 @@ fun BuildingSheet(model: GameViewModel, s: GameState, id: String, modifier: Modi
                 if (level > 0) {
                     val worker = engine.trades.workers(s)[b]
                     if (b.trade != null) if (worker == null) Muted(tr("Nadie trabaja aquí todavía. Puede que llegue alguien.", "Nobody works here yet. Someone may come.")) else WorkerRow(model, s, b, worker)
-                    if (b.orders.isNotEmpty()) {
-                        val chosen = engine.trades.order(s, b) ?: b.orders.first()
+                    val orders = engine.trades.orders(s, b)
+                    if (orders.size > 1) {
+                        val chosen = engine.trades.order(s, b) ?: orders.first()
                         Text(tr("Encargo", "Orders"), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            b.orders.forEach { o -> Choice(o.name, o == chosen) { asked++; model.manage { order(it, id, o.id.takeIf { o != b.orders.first() }) } } }
+                            orders.forEach { o -> Choice(o.name, o == chosen) { asked++; model.manage { order(it, id, o.id.takeIf { o != orders.first() }) } } }
                         }
-                        Body(chosen.text)
-                        orderNotes(model, s, b, chosen).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
+                        Body(engine.trades.told(s, chosen.text, chosen.later))
+                        OrderNotes(model, s, b, chosen)
                         Muted(if (b.trade != null && worker == null) tr("Se hará cuando alguien trabaje aquí.", "It will be done once someone works here.") else tr("Cambia en qué se trabaja, no cuánto.", "It changes what gets done, not how much."))
-                    }
+                    } else orders.forEach { OrderNotes(model, s, b, it) }
                 }
             }
         }
@@ -122,6 +123,10 @@ fun BuildingSheet(model: GameViewModel, s: GameState, id: String, modifier: Modi
 }
 
 /** Por qué el encargo no sirve de nada todavía, si es que no sirve. */
+@Composable
+private fun OrderNotes(model: GameViewModel, s: GameState, b: Building, o: Order) =
+    orderNotes(model, s, b, o).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.clay) }
+
 private fun orderNotes(model: GameViewModel, s: GameState, b: Building, o: Order): List<String> {
     val trades = model.engine.trades
     val (needs, uses) = trades.lacks(s, b, o).partition { it.isSource }
@@ -159,7 +164,7 @@ private fun WorkerRow(model: GameViewModel, s: GameState, b: Building, n: Neighb
         neighborSprites[n.id]?.let { (art, tint) -> SpriteImage(art, tint, Modifier.background(Palette.backdrop, pixelCorners).padding(4.dp).size(44.dp, 52.dp)) }
         Column(Modifier.weight(1f)) {
             val level = trades.level(s, n, b)
-            Bar(trade.name, tr("Nivel $level", "Level $level"), trades.progress(s, n, b), Palette.sky, "$name. ${trade.text}")
+            Bar(trade.name, tr("Nivel $level", "Level $level"), trades.progress(s, n, b), Palette.sky, "$name. ${trades.told(s, trade.text, trade.later)}")
         }
     }
     if (choosing) {

@@ -39,6 +39,8 @@ import io.github.noafs.rphealth.core.Weight
 import io.github.noafs.rphealth.reading.Web
 import java.io.File
 import java.time.LocalDate
+import org.junit.Assert.assertFalse
+import io.github.noafs.rphealth.backup.CloudState
 import org.junit.Assert.assertEquals
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
@@ -174,9 +176,11 @@ class AppTest {
         waitText("Koldo, nivel")
 
         rule.onNode(hasText("Libros") and isSelectable()).assertDoesNotExist()
-        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Ajustes").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Apuntar yo mis libros").performScrollTo().performClick()
         shot("6a-ajustes-lectura")
+        rule.onNodeWithText("Esta partida solo está en este teléfono", substring = true).performScrollTo()
+        shot("6a-sin-copia")
         rule.onNodeWithText("Ocultar las cifras").performScrollTo()
         shot("6a-ajustes-widgets")
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Libros") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
@@ -194,7 +198,7 @@ class AppTest {
         rule.waitUntil(5_000) { model.save.value!!.game!!.library.books.isEmpty() }
         waitText("He terminado un libro")
 
-        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Ajustes").performScrollTo().performClick()
         fakeHardcover.read = 100
         rule.onNodeWithText("Conectar con Hardcover").performScrollTo().assertIsEnabled()
         rule.onNodeWithText("Tengo una clave personal").performScrollTo().performClick()
@@ -207,7 +211,7 @@ class AppTest {
         waitText("Desconectar")
         // Se vino de Libros, que aparece y desaparece al conectar y desconectar: Ajustes no se mueve de donde estaba.
         rule.onNode(hasText("Libros") and isSelectable()).performClick()
-        rule.onNodeWithText("Ajustes").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Ajustes").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Apuntar yo mis libros").performScrollTo().performClick()
         rule.waitUntil(5_000) { !model.save.value!!.game!!.library.byHand }
         rule.onNodeWithText("Con Hardcover").performScrollTo()
@@ -295,6 +299,12 @@ class AppTest {
         rule.onNodeWithText("Cerrar").assertDoesNotExist()
         rule.onNodeWithText("Almacén").performScrollTo()
         shot("7b-almacen")
+        // Hasta descubrir la torre, la botica solo hace pociones y no hay nada que elegir.
+        open("Botica")
+        rule.onNodeWithText("Encargo").assertDoesNotExist()
+        rule.onNodeWithText("torre", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Cerrar").performClick()
+        rule.onNodeWithText("Gemas").assertDoesNotExist()
         model.manage { s -> s.copy(village = s.village.copy(levels = content.buildings.associate { it.id to 3 }), neighbors = content.neighbors.associate { it.id to s.neighbors[it.id].orEmpty() }) }
         rule.waitUntil(5_000) { model.save.value!!.game!!.neighbors.size == 13 }
         rule.onNodeWithText("Edificios").performScrollTo()
@@ -344,7 +354,7 @@ class AppTest {
 
         rule.onNodeWithText("Crónica").performClick()
         shot("9-cronica")
-        rule.onNodeWithText("Ajustes").performClick()
+        rule.onNodeWithContentDescription("Ajustes").performClick()
         shot("10-ajustes")
         for ((label, name) in listOf("Claro" to "claro", "AMOLED" to "amoled", "Tinta electrónica" to "tinta")) {
             rule.onNodeWithText("Ajustes").performScrollTo()
@@ -352,7 +362,7 @@ class AppTest {
             rule.waitForIdle()
             shot("tema-$name-ajustes")
             for (tab in listOf("Camino", "Héroe", "Libros", "Poblado", "Crónica")) { rule.onNode(hasText(tab) and isSelectable()).performClick(); rule.waitForIdle(); shot("tema-$name-${tab.replace('é', 'e')}") }
-            rule.onNodeWithText("Ajustes").performClick()
+            rule.onNodeWithContentDescription("Ajustes").performClick()
         }
         assertEquals("la tinta electrónica empieza quieta", Look(Theme.EINK, animations = false), chosenLook.value)
         rule.onNodeWithText("Oscuro").performScrollTo().performClick()
@@ -447,12 +457,13 @@ class AppTest {
         shot("10b-recuperar")
         rule.onNodeWithText("Traer la de la nube").performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game?.heroName == "Maite" }
+        assertFalse(model.save.value!!.isInFile)
 
         // Lo mismo con un archivo, y vuelta atrás.
         val file = File(rule.activity.cacheDir, "copia.rphealth")
         model.useForFile("Mi gato Lolo")
         model.saveTo(Uri.fromFile(file))
-        rule.waitUntil(5_000) { model.file.value == FileNews.Saved }
+        rule.waitUntil(5_000) { model.file.value == FileNews.Saved && model.save.value!!.isInFile }
         model.manage { nameHero(it, "Otra") }
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Otra" }
         model.openFrom(Uri.fromFile(file))
@@ -464,8 +475,15 @@ class AppTest {
         rule.waitUntil(5_000) { model.file.value is FileNews.Found }
         model.restoreFile((model.file.value as FileNews.Found).backup)
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Maite" && model.canGoBack.value }
+        assertTrue("viene de un archivo, así que ya tiene copia", model.save.value!!.isInFile)
         model.goBack()
         rule.waitUntil(5_000) { model.save.value!!.game!!.heroName == "Otra" }
+
+        // Sin nube, pero con un archivo guardado, no hay nada de lo que avisar.
+        model.disconnectCloud()
+        rule.waitUntil(5_000) { model.cloud.value is CloudState.Off }
+        rule.onNodeWithText("Guardar en un archivo").performScrollTo()
+        rule.onNodeWithText("Esta partida solo está en este teléfono", substring = true).assertDoesNotExist()
     }
 
     /** Lo que se lee o dice el lector de pantalla y sigue en español. */
@@ -509,7 +527,7 @@ class AppTest {
         model.setSampleMode(true)
         rule.waitUntil(5_000) { model.save.value!!.sampleMode && model.save.value!!.game!!.unknown.isNotEmpty() }
         for (tab in listOf("Road", "Hero", "Talents", "Books", "Village", "Log", "Settings")) {
-            if (tab != "Road") rule.onNodeWithText(tab).performClick()
+            if (tab == "Settings") rule.onNodeWithContentDescription(tab).performClick() else if (tab != "Road") rule.onNodeWithText(tab).performClick()
             rule.waitForIdle()
             shot("en-$tab")
             assertEquals(tab, emptyList<String>(), spanishLeft())

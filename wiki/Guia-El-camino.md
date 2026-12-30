@@ -6,7 +6,7 @@
 
 El camino tiene 160 etapas: dieciséis zonas de diez, con un jefe al final de cada una. Cada victoria avanza una etapa. Al terminar vuelve a empezar, con enemigos más duros.
 
-<img src="../docs/img/es/road.png" alt="El héroe de camino" width="300"> <img src="../docs/img/es/log.png" alt="La crónica" width="300">
+<img src="../docs/img/es/road.png" alt="El héroe se repone junto al fuego" width="300"> <img src="../docs/img/es/log.png" alt="La crónica" width="300">
 
 ## Cómo va
 

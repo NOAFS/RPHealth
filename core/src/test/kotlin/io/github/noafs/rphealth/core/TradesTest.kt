@@ -19,7 +19,7 @@ class TradesTest {
 
     /** Un poblado con todo el mundo y todo construido, sin energía para que el héroe no cambie nada peleando. */
     private fun town(hero: String = "egida") = engine.newGame(hero, start, seed = 7).copy(
-        energy = 0.0, provisions = 0.0, bestStage = 40, village = Village(levels = content.buildings.associate { it.id to 1 }),
+        energy = 0.0, provisions = 0.0, bestStage = 120, village = Village(levels = content.buildings.associate { it.id to 1 }),
         neighbors = content.neighbors.associate { it.id to emptyMap() },
     )
 
@@ -282,5 +282,43 @@ class TradesTest {
         assertNull(engine.trades.unfit(s.copy(wears = Weight.LIGHT), building("sastreria"), order("sastreria", "falta")))
         assertEquals(Product.ARMOR, engine.trades.unfit(s.copy(wears = Weight.HEAVY), building("sastreria"), order("sastreria", "falta")))
         assertEquals(Product.ARROWS, engine.trades.unfit(s.copy(weapons = emptyMap()), building("flecheria"), order("flecheria", "flechas")))
+    }
+
+    @Test
+    fun `de la joyeria y la torre no se dice nada hasta descubrirlas`() {
+        val secret = mapOf(
+            Language.ES to listOf(Regex("joyer|gema|amulet", RegexOption.IGNORE_CASE), Regex("torre|encant", RegexOption.IGNORE_CASE)),
+            Language.EN to listOf(Regex("jewel|\\bgem|amulet", RegexOption.IGNORE_CASE), Regex("\\btower|enchant", RegexOption.IGNORE_CASE)),
+        )
+        for ((language, words) in secret) {
+            val game = Engine(Content.of(language), ZoneOffset.UTC)
+            val trades = game.trades
+            /** Todo lo que se puede leer del poblado con lo descubierto construido y sin nadie, que es cuando más avisos hay. */
+            fun said(stage: Int): String {
+                val open = game.content.buildings.filter { it.stage <= stage }
+                val s = town().copy(bestStage = stage, village = Village(levels = open.associate { it.id to 1 }), neighbors = emptyMap(), store = game.content.materials.associate { it.id to 1.0 })
+                return (trades.materials(s).map { it.name } + open.flatMap { b ->
+                    listOfNotNull(b.name, trades.told(s, b.text, b.later), b.trade?.let { "${it.name}. ${trades.told(s, it.text, it.later)}" }) +
+                        // Con un solo encargo no hay nada que elegir y solo se ven sus avisos.
+                        trades.orders(s, b).let { all -> if (all.size > 1) all.flatMap { listOf(it.name, trades.told(s, it.text, it.later)) } else emptyList() } +
+                        trades.orders(s, b).flatMap { o -> trades.lacks(s, b, o).flatMap { listOf(it.material.name, it.building.name) } }
+                }).joinToString("\n")
+            }
+            val (jewels, magic) = words
+            for (stage in listOf(0, 10, 94)) for (word in words) assertEquals("$language, etapa $stage", null, word.find(said(stage))?.value)
+            assertTrue(jewels.containsMatchIn(said(95)))
+            for (stage in listOf(95, 114)) assertEquals("$language, etapa $stage", null, magic.find(said(stage))?.value)
+            assertTrue(magic.containsMatchIn(said(115)))
+        }
+        assertEquals("un encargo que no se ofrece tampoco vale", null, engine.trades.order(engine.order(engine.newGame("egida", start, seed = 7), "botica", "torre"), building("botica")))
+    }
+
+    @Test
+    fun `quien trabaja en un edificio secreto no llega antes de descubrirlo`() {
+        val trades = content.neighbors.filter { building(it.home).secret }.map { it.id }.toSet()
+        // La labradora está en la mina y su huerto, vacío: puede venir cualquiera.
+        val s = town().copy(bestStage = 40, village = Village(levels = mapOf("huerto" to 1, "mina" to 1)), neighbors = mapOf("casilda" to emptyMap()), posts = mapOf("mina" to "casilda"), xp = 100_000.0, energy = 1e6)
+        val came = (1L..30L).map { engine.advance(s.copy(rng = it * 7919), start + 5 * day).neighbors.keys - "casilda" }
+        assertTrue("$came", came.count { it.isNotEmpty() } >= 10 && came.none { all -> all.any { it in trades } })
     }
 }
