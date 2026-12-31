@@ -277,6 +277,8 @@ class AppTest {
         model.manage { s -> s.copy(status = HeroStatus.CAMPING, resets = 2, energy = 0.0, provisions = 0.0, lastTick = still, regions = s.regions + ("picaro" to RegionProgress(talents.pointsForLevel(6), content.regions.first { it.id == "picaro" }.talents.take(6).map { it.id })) + ("monje" to RegionProgress(80.0, listOf("monje-0")))) }
         rule.onNodeWithText("Pícaro").performScrollTo().performClick()
         waitText("Te quedan 2 reinicios")
+        // El toque puede llegar antes que el cambio de arriba, y peleando no se puede reiniciar.
+        waitText("Elegir de nuevo")
         rule.onNodeWithText("Elegir de nuevo").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Añadir en niveles de Monje").performScrollTo().performClick()
         waitText("Monje: 0 de 1 elegidos")
