@@ -43,7 +43,7 @@ import kotlin.math.roundToInt
 fun number(v: Number): String = language.number(v)
 
 @Composable
-fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier, openChronicle: () -> Unit) {
+fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modifier, openChronicle: () -> Unit, openGrowth: () -> Unit) {
     val engine = model.engine
     val absence by model.absence.collectAsStateWithLifecycle()
     val status by model.healthStatus.collectAsStateWithLifecycle()
@@ -64,6 +64,7 @@ fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Mo
         Card(tr("Últimas noticias", "Latest news")) {
             s.chronicle.sortedByDescending { it.time }.take(3).forEach { EventRow(it) }
             LinkButton(tr("Leer la crónica", "Read the log"), openChronicle)
+            LinkButton(tr("Ver su evolución", "See their progress"), openGrowth)
         }
     }
 }

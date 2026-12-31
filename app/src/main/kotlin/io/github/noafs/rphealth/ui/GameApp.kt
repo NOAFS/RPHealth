@@ -23,6 +23,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -125,7 +127,7 @@ private fun Music(model: GameViewModel, s: GameState, tab: Tab?) {
 
 /** En semitonos. Cada zona suena algo más alta o más baja que la de antes. */
 private val ZONE_SHIFTS = listOf(0, -3, 2, -5, 4, -2)
-private val GOOD_NEWS = setOf(EventKind.LEVEL, EventKind.VILLAGE, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.FAMILIAR)
+private val GOOD_NEWS = setOf(EventKind.LEVEL, EventKind.LEARN, EventKind.VILLAGE, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.FAMILIAR)
 
 /** Lo primero que se ve. Está en los dos idiomas porque aún no se sabe cuál es el suyo. */
 @Composable
@@ -136,11 +138,14 @@ private fun ChooseLanguage(pick: (Language) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<Tab>, tab: Tab, settings: Boolean, go: (Tab, Boolean) -> Unit) {
     Music(model, state, tab.takeUnless { settings })
     // El edificio cuya ficha está abierta.
     var building by rememberSaveable(tab, settings) { mutableStateOf<String?>(null) }
+    // En Héroe, si se mira su evolución en vez de su ficha.
+    var growing by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = settings || tab != Tab.CAMINO) { if (settings) go(tab, false) else go(Tab.CAMINO, false) }
 
     Scaffold(
@@ -171,8 +176,14 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<
                 if (settings) {
                     SettingsScreen(model, save, width)
                 } else when (tab) {
-                    Tab.CAMINO -> AdventureScreen(model, save, state, width, openChronicle = { go(Tab.CRONICA, false) })
-                    Tab.HEROE -> HeroScreen(model, state, width)
+                    Tab.CAMINO -> AdventureScreen(model, save, state, width, openChronicle = { go(Tab.CRONICA, false) }, openGrowth = { growing = true; go(Tab.HEROE, false) })
+                    Tab.HEROE -> {
+                        FlowRow(width.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Choice(tr("Ficha", "Sheet"), !growing) { growing = false }
+                            Choice(tr("Evolución", "Progress"), growing) { growing = true }
+                        }
+                        if (growing) GrowthScreen(model.engine, state, width) else HeroScreen(model, state, width)
+                    }
                     Tab.TALENTOS -> TalentsScreen(model, state, width)
                     Tab.LIBROS -> BooksScreen(model, state, width)
                     Tab.POBLADO -> VillageScreen(model, save, state, width) { building = it }

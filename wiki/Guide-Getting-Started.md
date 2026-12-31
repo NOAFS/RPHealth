@@ -34,11 +34,11 @@ The first fight begins right away. After that there is one every ten minutes whi
 | Tab | What's there |
 | --- | --- |
 | **Road** | The hero walking or fighting, the next enemy, energy and today's challenges |
-| **Hero** | Stats, gear, strange items, familiars, allies and advice |
+| **Hero** | Stats, gear, strange items, familiars, allies and advice. Under *Progress*, how they have grown and what you did to raise them |
 | **Talents** | The map of the nine regions |
 | **Books** | Spells, techniques and what you are reading. It appears once you turn on reading in *Settings* |
 | **Village** | The valley, the details of each building, storehouse and tasks |
-| **Log** | Everything that has happened, fight by fight. Under *Story* you can read the whole adventure from the start, because that part is never deleted |
+| **Log** | *Story* is the whole adventure from the start, and is never deleted. *Progress* tells what your hero gains, and *Road*, the fights and what happens between them |
 
 ## Choices worth making
 

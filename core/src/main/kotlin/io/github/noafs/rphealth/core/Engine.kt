@@ -29,6 +29,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     val relics = Relics(content, stats)
     val trades = Trades(content)
     val coach = Coach(this)
+    val evolution = Evolution(stats)
     private val tickMillis = rules.minutesPerFight * 60_000L
 
     fun newGame(heroId: String, now: Long, seed: Long = now, name: String? = null): GameState {
@@ -40,7 +41,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             energy = rules.startEnergy,
             provisions = 1.0,
             edition = rules.talentEdition,
-            days = mapOf(today to DayLedger()),
+            days = mapOf(today to DayLedger(level = 1)),
         ).let { talents.begin(it, hero.region) }.let { it.log(now, EventKind.STORY, tr("${it.heroName} se pone en camino. ${first.intro}", "${it.heroName} sets out. ${first.intro}")) }
     }
 
@@ -422,7 +423,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     private fun tellTalents(state: GameState, news: List<Pair<Region, Talent>>, time: Long): GameState = news.fold(state) { s, (r, t) ->
         val level = s.regions.getValue(r.id).learned.indexOf(t.id) + 1
-        s.log(time, EventKind.TALENT, tr("${r.name}, nivel $level: ${s.heroName} aprende ${t.name}.", "${r.name}, level $level: ${s.heroName} learns ${t.name}."))
+        s.log(time, EventKind.LEARN, tr("${r.name}, nivel $level: ${s.heroName} aprende ${t.name}.", "${r.name}, level $level: ${s.heroName} learns ${t.name}."))
     }
 
     /** «Has meditado 10 minutos», con todo lo de ese día que sube [a]. */
@@ -840,13 +841,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val key = date.toString()
             s = s.copy(
                 lastDate = key,
-                days = if (key in s.days) s.days else s.days + (key to DayLedger()),
+                days = s.days + (key to (s.days[key] ?: DayLedger()).copy(level = heroLevel(s))),
                 energy = min(max(s.energy, energyCap), s.energy + rules.baseDailyEnergy),
                 provisions = min(max(s.provisions, provisionsMax(s).toDouble()), s.provisions + lived * provisionsPerDay(s)),
             ).let { work(it, lived * rules.dailyWork, now) }
         }
         val keep = today.minusDays(KEEP_DAYS).toString()
-        return s.copy(days = s.days.filterKeys { it >= keep })
+        return evolution.keep(s, keep).let { it.copy(days = it.days.filterKeys { day -> day >= keep }) }
     }
 
     private fun tick(state: GameState, time: Long, rng: Rng): GameState {
@@ -916,7 +917,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         activeFamiliar(s)?.let { s = s.copy(familiars = s.familiars + (it.id to s.familiars.getValue(it.id) + rules.practicePerWin)) }
         activeAlly(s)?.let { s = s.copy(allies = s.allies + (it.id to s.allies.getValue(it.id) + 1)) }
         val level = heroLevel(s)
-        if (level > heroLevel(state)) s = s.copy(resets = min(rules.maxResets, s.resets + level - heroLevel(state))).log(time, EventKind.LEVEL, tr("${s.heroName} sube al nivel $level.", "${s.heroName} reaches level $level."))
+        if (level > heroLevel(state)) s = s.copy(
+            resets = min(rules.maxResets, s.resets + level - heroLevel(state)),
+            days = dateOf(time).toString().let { s.days + (it to (s.days[it] ?: DayLedger()).copy(level = level)) },
+        ).log(time, EventKind.LEVEL, tr("${s.heroName} sube al nivel $level.", "${s.heroName} reaches level $level."))
         val (trained, news) = talents.win(s, rules.practicePerWin * if (here.isBoss) rules.xpBoss else 1.0, dateOf(time).toString())
         s = tellTalents(trained, news, time)
         s = raise(s, here, time, rng)
@@ -1299,9 +1303,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         } else {
             chronicle + Event(time, kind, text)
         }
-        if (next.count { !it.isStory } <= MAX_EVENTS) return copy(chronicle = next)
-        // Lo rutinario se olvida antes, y la historia, nunca.
-        val oldest = next.indexOfFirst { it.kind in ROUTINE }.takeIf { it >= 0 } ?: next.indexOfFirst { !it.isStory }
+        // Cada pantalla olvida lo suyo más antiguo, y así lo de una no echa a lo de otra.
+        val page = Event(time, kind, text).page
+        if (next.count { it.page == page && !it.isKept } <= MAX_EVENTS) return copy(chronicle = next)
+        val oldest = next.indexOfFirst { it.page == page && !it.isKept }
         return copy(chronicle = next.filterIndexed { i, _ -> i != oldest })
     }
 
@@ -1313,7 +1318,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         private val NOT_LETTERS = Regex("[^\\p{L}]+")
         /** Lo que se señala en el día en que pasó. */
         private val BIG = setOf(EventKind.LEVEL, EventKind.VICTORY, EventKind.SPELL)
-        /** Sin contar la historia. */
+        /** De cada pantalla, sin contar lo que no se borra. */
         private const val MAX_EVENTS = 150
         private const val MAX_FIGHTS = 120
         private const val MAX_SOULS = 5
@@ -1321,6 +1326,5 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         /** Desde cuánto se dice que un enemigo pega fuerte o va muy protegido. */
         private const val STRONG = 1.15
         private const val ARMORED = 1.2
-        private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP, EventKind.WORK, EventKind.LEVEL, EventKind.RELIC)
     }
 }

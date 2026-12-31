@@ -41,6 +41,7 @@ flowchart LR
 | `Talents.kt` | El mapa de talentos y las mezclas |
 | `Reading.kt` | Libros, hechizos y técnicas |
 | `Glances.kt` | Lo que cuentan los widgets. No cambia la partida |
+| `Evolution.kt` | Cómo ha crecido el héroe, día a día. No cambia la partida |
 | `Relics.kt` | Objetos sin identificar, benditos y malditos |
 | `Trades.kt` | Vecinos, profesiones, materiales y peso |
 | `Sessions.kt` | Convierte sesiones de sueño y ejercicio en minutos por día. Dos que se pisan cuentan una vez |

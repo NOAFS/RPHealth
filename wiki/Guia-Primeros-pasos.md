@@ -34,11 +34,11 @@ El primer combate empieza enseguida. Después hay uno cada diez minutos, mientra
 | Pestaña | Qué hay |
 | --- | --- |
 | **Camino** | El héroe andando o peleando, el próximo enemigo, la energía y los retos de hoy |
-| **Héroe** | Stats, equipo, objetos extraños, familiares, aliados y consejos |
+| **Héroe** | Stats, equipo, objetos extraños, familiares, aliados y consejos. En *Evolución*, cómo ha crecido y qué has hecho tú para que suba |
 | **Talentos** | El mapa de las nueve zonas |
 | **Libros** | Hechizos, técnicas y lo que estás leyendo. Sale al activar la lectura en *Ajustes* |
 | **Poblado** | El valle, la ficha de cada edificio, almacén y tareas |
-| **Crónica** | Todo lo que ha pasado, combate a combate. En *Historia* puedes leer la aventura entera desde el principio, porque esa parte no se borra nunca |
+| **Crónica** | *Historia* es la aventura entera desde el principio, y no se borra nunca. *Evolución* cuenta lo que gana tu héroe, y *Camino*, los combates y lo que pasa entre uno y otro |
 
 ## Decisiones que merecen la pena
 

@@ -16,7 +16,7 @@ Three permissions and two optional ones, all read-only. The game works with any 
 | Meditation, optional | Duration | Intelligence |
 | Reading in the background, optional | The same data, while the game is closed | Keeps the [widgets](Guide-Widgets.md) up to date |
 
-Daily totals are deleted after about ten weeks. Nothing is written to Health Connect.
+Daily totals are deleted after about ten weeks. After that, only your hero's level and stats over time remain, and how many days in all you did each thing. Nothing is written to Health Connect.
 
 ## Optional connections
 

@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -139,6 +140,12 @@ class AppTest {
         shot("4b-atascado")
 
         rule.onNodeWithText("Héroe").performClick()
+        rule.onNodeWithText("Evolución").performClick()
+        rule.onNodeWithText("Tus stats y qué las sube").assertExists()
+        for (span in listOf("Semana", "Todo")) { rule.onNodeWithText(span).performScrollTo().performClick(); rule.waitForIdle(); shot("5-evolucion-$span") }
+        rule.onNodeWithText("Ver los ", substring = true).performScrollTo().performClick()
+        rule.onNodeWithText("se pone en camino.", substring = true).assertExists()
+        rule.onNodeWithText("Ficha").performScrollTo().performClick()
         shot("5-heroe")
         rule.onNodeWithText("Qué forjar").performScrollTo()
         rule.onNodeWithText("Audaz").performClick()
@@ -353,7 +360,7 @@ class AppTest {
         shot("8c-conectado")
 
         rule.onNodeWithText("Crónica").performClick()
-        shot("9-cronica")
+        for (page in listOf("Camino", "Evolución", "Historia")) { rule.onNode(hasText(page) and isSelectable() and (hasText("Evolución") or hasAnySibling(hasText("Evolución")))).performClick(); rule.waitForIdle(); shot("9-cronica-$page") }
         rule.onNodeWithContentDescription("Ajustes").performClick()
         shot("10-ajustes")
         for ((label, name) in listOf("Claro" to "claro", "AMOLED" to "amoled", "Tinta electrónica" to "tinta")) {

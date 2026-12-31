@@ -61,7 +61,7 @@ class RoadTest {
         // Después siguen pasando cosas, muchas más de las que caben.
         repeat(20) { n -> s = engine.advance(s, start + (i + (n + 1) * 144L) * 600_000L) }
 
-        val told = s.chronicle.filter { it.isStory }.map { it.text }
+        val told = s.chronicle.filter { it.page == Page.STORY }.map { it.text }
         assertTrue(told.first().startsWith(s.heroName))
         for (z in content.zones) {
             assertTrue(z.name, told.any { z.intro in it })
@@ -70,7 +70,10 @@ class RoadTest {
         assertEquals(s.allies.size, s.chronicle.count { it.kind == EventKind.ALLY })
         assertEquals(s.neighbors.size, s.chronicle.count { it.kind == EventKind.NEIGHBOR })
         assertEquals(s.familiars.size, s.chronicle.count { it.kind == EventKind.FAMILIAR })
-        assertEquals("lo demás se olvida", 150, s.chronicle.count { !it.isStory })
+        for (page in listOf(Page.ROAD, Page.GROWTH)) assertTrue("lo demás se olvida: $page", s.chronicle.count { it.page == page && !it.isKept } <= 150)
+        // Lo último de cada pantalla está, aunque la otra tenga mucho: antes, lo de cada día se borraba al llegar.
+        val day = (s.lastTick / 86_400_000L) * 86_400_000L
+        assertTrue(s.chronicle.any { it.kind == EventKind.DUNGEON && it.time >= day - 86_400_000L })
         assertEquals("en orden", s.chronicle.map { it.time }.sorted(), s.chronicle.map { it.time })
     }
 

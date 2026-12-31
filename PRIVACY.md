@@ -56,5 +56,5 @@ If you save a copy of your game to a file or connect it to your cloud (Nextcloud
 - Apart from the copy you save, your health data never leaves the phone.
 - There are no accounts of our own, ads or usage statistics.
 - Nothing is written to Health Connect.
-- Daily totals are kept with your game for about ten weeks. They are not included in Android's cloud backups; they are copied when you move your data from one phone to another.
+- Daily totals are kept with your game for about ten weeks. After that, only your hero's level and stats over time remain, and how many days in all you did each thing. They are not included in Android's cloud backups; they are copied when you move your data from one phone to another.
 - You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud and Hardcover in Settings, and Urdimbre in Village whenever you want.
