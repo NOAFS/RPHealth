@@ -29,12 +29,15 @@ data class Save(
     val seen: Seen? = null,
     /** Si la persona ha guardado alguna vez esta partida en un archivo. */
     val isInFile: Boolean = false,
-    /** Lo siguiente es solo para compilaciones de prueba: tareas a mano, datos de salud inventados y reloj adelantado. */
+    /** Lo siguiente es solo para RPHealth Debug: tareas a mano, datos de salud inventados y reloj adelantado. */
     val sampleMode: Boolean = false,
     val sampleTasks: List<DayTasks> = emptyList(),
     val madeUpHealth: Boolean = false,
     val clockOffset: Long = 0,
-)
+) {
+    /** Con datos de salud de verdad y el reloj en hora. El motor ya sabe seguir si el reloj vuelve atrás. */
+    fun withoutTools() = copy(sampleMode = false, sampleTasks = emptyList(), madeUpHealth = false, clockOffset = 0)
+}
 
 @Serializable
 data class Seen(val tick: Long, val victories: Int, val defeats: Int, val stage: Int, val buildings: Int) {
@@ -54,6 +57,8 @@ class GameRepository(
     private val books: suspend () -> List<BookRead>? = { null },
     firstEngine: Engine = Engine(),
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Sin herramientas de prueba no habría forma de quitar lo que se puso con ellas, así que no cuenta. */
+    private val hasTools: Boolean = true,
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val mutex = Mutex()
@@ -89,7 +94,7 @@ class GameRepository(
     suspend fun restore(save: Save) = change { old ->
         if (old.game != null) withContext(Dispatchers.IO) { write(previous, json.encodeToString(Save.serializer(), old)) }
         mutableCanGoBack.value = old.game != null
-        save
+        usable(save)
     }
 
     suspend fun noteFile() = change { it.copy(isInFile = true) }
@@ -205,6 +210,9 @@ class GameRepository(
 
     private fun read(from: File): Save = json.decodeFromString(Save.serializer(), AtomicFile(from).readFully().decodeToString())
         .also { save -> require(save.game == null || save.game.version == GameState.VERSION) { "Es de otra versión del juego" } }
+        .let(::usable)
+
+    private fun usable(save: Save) = if (hasTools) save else save.withoutTools()
 
     private fun write(to: File, text: String) {
         val atomic = AtomicFile(to)

@@ -14,7 +14,7 @@ cd healthConnect-game
 
 La app funciona en Android 9 (API 28) o posterior. Está escrita en Kotlin con Jetpack Compose. Las versiones exactas están en [`libs.versions.toml`](https://github.com/NOAFS/healthConnect-game/blob/main/gradle/libs.versions.toml).
 
-La versión de pruebas se instala junto a la de publicar. En *Ajustes* trae herramientas para inventar datos de salud, adelantar horas y probar tareas a mano.
+Ese APK es RPHealth Debug: se instala junto a RPHealth, con su propia partida, y se distingue por el nombre y el rótulo del icono. En *Ajustes* trae herramientas para inventar datos de salud, adelantar horas y probar tareas a mano. Sus copias en la nube acaban en `.rphealth-debug`, así que no toca las de RPHealth ni en la misma carpeta. Urdimbre se conecta con un solo juego: conectar RPHealth Debug desconecta RPHealth.
 
 ## Probar
 

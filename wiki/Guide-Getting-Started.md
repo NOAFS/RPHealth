@@ -10,13 +10,13 @@
 
 ## Installing
 
-RPHealth isn't on Google Play or F-Droid yet. While it is in development you can install the test build:
+RPHealth isn't on Google Play or F-Droid yet. While it is in development you can install it from GitHub:
 
 1. Sign in to GitHub and open the [latest successful builds](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
-2. Open the most recent one and download the `.apk` under *Artifacts*.
+2. Open the most recent one and download `rphealth-<version>.apk` under *Artifacts*. The one named `rphealth-debug` is another app, for [testing](Docs-Development.md).
 3. Open it on your phone and allow the installation.
 
-The test build and the future store version are two separate apps for Android. You can move your game from one to the other with a [backup](Guide-Connections.md#backups).
+This version and the future store one are two separate apps for Android. You can move your game from one to the other with a [backup](Guide-Connections.md#backups).
 
 ## Your first game
 

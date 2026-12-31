@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew --init-script .github/espejo.init.gradle.kts :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - run: ./gradlew --init-script .github/espejo.init.gradle.kts :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assemblePrevia :app:assembleRelease
       # El registro solo nombra la prueba que falla; aquí sale por qué.
       - if: failure()
         run: grep -h -A15 '<failure' {core,app}/build/test-results/*/*.xml
@@ -23,15 +23,21 @@ jobs:
         run: |
           code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
           for language in en-US es-ES; do test -s "fastlane/metadata/android/$language/changelogs/$code.txt"; done
-      - name: Poner la versión en el nombre del APK
+      - name: Poner la versión en el nombre de los APK
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           test -n "$version"
-          cp app/build/outputs/apk/debug/app-debug.apk "rphealth-$version.apk"
+          mkdir juego debug
+          cp app/build/outputs/apk/previa/app-previa.apk "juego/rphealth-$version.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "debug/rphealth-debug-$version.apk"
       # Sin comprimir, para que en el teléfono se descargue el APK y no un zip.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: rphealth-*.apk
+          path: juego/*.apk
+          archive: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: debug/*.apk
           archive: false
       # Lo que prueba release-on-phones y firma después firmar.yml, sin volver a compilar.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

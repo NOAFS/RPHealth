@@ -24,7 +24,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Clave pública de pruebas, para poder actualizar el APK de prueba sin perder la partida. No sirve para publicar.
+    // Clave pública de pruebas, para poder actualizar sin perder la partida. No sirve para publicar.
     signingConfigs.getByName("debug") {
         storeFile = file("pruebas.keystore")
         storePassword = "android"
@@ -33,13 +33,21 @@ android {
     }
 
     buildTypes {
+        // RPHealth Debug: con herramientas de prueba, su nombre y su icono. Lo suyo está en src/debug.
         debug {
-            applicationIdSuffix = ".pruebas"
+            applicationIdSuffix = ".debug"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // La que se instala mientras no esté en las tiendas: igual que la de publicar, firmada con la clave de pruebas.
+        // Quien ya la tiene perdería la partida si cambiara su identificador.
+        create("previa") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".pruebas"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

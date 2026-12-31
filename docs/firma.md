@@ -45,4 +45,4 @@ Lo compila a partir de esa versión, lo firma y lo añade a la misma página de 
 - Solo la ven los pasos de firmar, que no ejecutan nada del repositorio. Los que publican van aparte y no la tienen.
 - Las piezas de terceros de los flujos están fijadas por su commit, para que nadie pueda cambiarlas sin que se note.
 
-La versión de publicar y la de pruebas son dos apps distintas para Android. La partida se pasa de una a otra con la copia de Ajustes.
+La versión de publicar y la que se instala desde GitHub son dos apps distintas para Android. La partida se pasa de una a otra con la copia de Ajustes.

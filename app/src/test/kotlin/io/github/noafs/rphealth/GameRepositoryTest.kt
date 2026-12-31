@@ -57,6 +57,19 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun `al pasar a la version sin herramientas de prueba, la partida sigue con datos de verdad y en hora`() = runBlocking {
+        val before = repository().run { start("egida", "Ana"); setMadeUpHealth(true); skipHours(24 * 3); setSampleMode(true); sync(); save.value!! }
+        val r = GameRepository(file, health, clock = { time }, hasTools = false)
+        r.ensureLoaded()
+        assertEquals(before.withoutTools(), r.save.value)
+        assertEquals(before.game, r.save.value!!.game)
+        time += 5 * 3_600_000; r.sync(); time += 5 * 3_600_000; r.sync()
+        assertTrue(r.save.value!!.game!!.totals.victories > before.game!!.totals.victories)
+        r.restore(before)
+        assertEquals("tampoco vuelven con una copia de RPHealth Debug", before.withoutTools(), r.save.value)
+    }
+
+    @Test
     fun `si falla la lectura no se juega el tiempo y luego se recupera`() = runBlocking {
         val r = repository()
         r.start("egida")

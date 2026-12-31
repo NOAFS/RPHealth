@@ -442,7 +442,7 @@ class AppTest {
         rule.waitUntil(5_000) { model.browsing.value.list != null }
         rule.onNodeWithText("Mover las copias aquí").performScrollTo().performClick()
         waitText("Nombre: Maite")
-        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Maite-${java.time.LocalDate.now()}.rphealth"), fakeCloud.files.keys)
+        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Maite-${java.time.LocalDate.now()}.rphealth-debug"), fakeCloud.files.keys)
         rule.onNodeWithText("Guardar ahora").performScrollTo()
         shot("10a-nube")
         rule.onNodeWithText("Copiar registro").performScrollTo()

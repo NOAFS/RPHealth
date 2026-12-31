@@ -1,6 +1,7 @@
 package io.github.noafs.rphealth.backup
 
 import android.util.Log
+import io.github.noafs.rphealth.BuildConfig
 import io.github.noafs.rphealth.data.Save
 import io.github.noafs.rphealth.link.Vault
 import io.github.noafs.rphealth.net.Coded
@@ -661,8 +662,10 @@ class Cloud(
         /** Los que se proponen. En inglés, el nombre es [NAME_EN]. */
         const val NAME = "partida"
         const val NAME_EN = "save"
-        const val FOLDER = "RPHealth"
-        const val ENDING = ".rphealth"
+        val FOLDER = if (BuildConfig.DEBUG) "RPHealth Debug" else "RPHealth"
+
+        /** RPHealth Debug tiene la suya: así no ve, pisa ni borra las copias de la partida de verdad, ni en la misma carpeta. */
+        val ENDING = if (BuildConfig.DEBUG) ".rphealth-debug" else ".rphealth"
 
         /** Los días que se guardan. */
         const val KEPT = 7

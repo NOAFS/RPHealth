@@ -265,7 +265,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
         status?.let { HealthCard(it, model::refreshSoon) }
         CalmCard(calm, model::refreshSoon)
         if (BuildConfig.DEBUG) Card(tr("Herramientas de prueba", "Test tools")) {
-            Muted(tr("Solo salen en esta versión de pruebas. Cambian tu partida.", "Only in this test version. They change your game."))
+            Muted(tr("Solo salen en RPHealth Debug. Cambian la partida de esta app, no la de RPHealth.", "Only in RPHealth Debug. They change the game in this app, not the one in RPHealth."))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Body(tr("Usar datos de salud inventados", "Use made-up health data"), Modifier.weight(1f))
                 Toggle(save.madeUpHealth, onChange = model::setMadeUpHealth, Modifier.semantics { contentDescription = tr("Usar datos de salud inventados", "Use made-up health data") })

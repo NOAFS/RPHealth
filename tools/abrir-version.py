@@ -38,8 +38,15 @@ def boot(api):
     adb("wait-for-device", seconds=180)
     adb("shell", 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done', seconds=300)
     # Para poder detener el juego un momento al leer la pantalla: estas imágenes, sin tienda, lo permiten.
-    adb("root")
-    adb("wait-for-device")
+    # Recién arrancado, a veces corta la conexión en vez de contestar.
+    for _ in range(5):
+        adb("root", check=False)
+        adb("wait-for-device")
+        if adb("shell", "id", "-u", check=False).strip() == "0":
+            break
+        time.sleep(3)
+    else:
+        sys.exit("El teléfono no deja ser administrador")
     # Un teléfono lento avisa de que algo del sistema no responde, y ese aviso taparía el juego.
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 

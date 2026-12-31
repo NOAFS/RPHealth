@@ -1,3 +1,4 @@
 • En Héroe, «Evolución» enseña cómo ha crecido tu héroe por semana, por mes o desde el principio: su nivel, sus stats, qué has hecho tú para subirlas y sus hitos.
 • La crónica se reparte en Historia, Evolución y Camino.
 • Los avisos nuevos ya no se pierden cuando la crónica se llena.
+• Las herramientas de prueba pasan a otra app, RPHealth Debug.

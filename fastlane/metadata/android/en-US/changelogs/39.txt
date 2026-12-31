@@ -1,3 +1,4 @@
 • In Hero, “Progress” shows how your hero has grown by week, by month or since the start: their level, their stats, what you did to raise them and their milestones.
 • The log is now split into Story, Progress and Road.
 • New entries no longer get lost when the log fills up.
+• The test tools move to another app, RPHealth Debug.

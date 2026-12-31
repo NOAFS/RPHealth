@@ -12,7 +12,7 @@ fun interface TaskSource {
     suspend fun read(): Reading
 }
 
-/** Un día vacío para las tareas a mano de la versión de pruebas. Usa los mismos niveles que Urdimbre. */
+/** Un día vacío para las tareas a mano de RPHealth Debug. Usa los mismos niveles que Urdimbre. */
 fun emptySampleDay(date: String) = DayTasks(
     date,
     listOf(

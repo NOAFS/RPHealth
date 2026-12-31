@@ -1,5 +1,6 @@
 package io.github.noafs.rphealth.ui
 
+import io.github.noafs.rphealth.BuildConfig
 import io.github.noafs.rphealth.language
 import io.github.noafs.rphealth.backup.Passwords
 import androidx.compose.ui.semantics.semantics
@@ -101,7 +102,7 @@ private fun FileCard(model: GameViewModel, hasGame: Boolean) {
             CreatePassword(tr("Elegir dónde guardarla", "Choose where to save it"), tr("Esta contraseña abre la copia. Hará falta para recuperar la partida.", "This password opens the copy. You will need it to restore the game.")) { password ->
                 creating = false
                 model.useForFile(password)
-                create.launch("rphealth-${LocalDate.now()}.rphealth")
+                create.launch("rphealth-${if (BuildConfig.DEBUG) "debug-" else ""}${LocalDate.now()}.rphealth")
             }
             LinkButton(tr("Cancelar", "Cancel")) { creating = false }
         } else {

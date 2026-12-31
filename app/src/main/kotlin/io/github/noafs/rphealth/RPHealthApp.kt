@@ -44,11 +44,11 @@ open class RPHealthApp : Application() {
     val health by lazy { HealthConnectSource(this) }
     val link by lazy { UrdimbreLink(this, vault()) }
     val hardcover by lazy { Hardcover(readingVault(), web()) }
-    val repository by lazy { GameRepository(File(filesDir, "partida.json"), health, tasks = { link.readDays() }, books = { hardcover.read() }, firstEngine = Engine(Content.of(language))) }
+    val repository by lazy { GameRepository(File(filesDir, "partida.json"), health, tasks = { link.readDays() }, books = { hardcover.read() }, firstEngine = Engine(Content.of(language)), hasTools = BuildConfig.DEBUG) }
 
     val sound by lazy { Sound(speaker()).also { it.tune(chosenVolume.value) } }
 
-    /** Solo en las versiones de prueba. */
+    /** Solo en RPHealth Debug. */
     val diary by lazy { Diary(if (BuildConfig.DEBUG) File(filesDir, "diagnostico.txt") else null) }
     val cloud by lazy { Cloud(cloudVault(), dav(), web(), current = { repository.ensureLoaded(); repository.save.value }, read = { Backup.read(it, repository.engine) }, note = diary::note) }
 

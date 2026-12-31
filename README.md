@@ -53,10 +53,10 @@ Your hero walks a long road alone, fights every ten minutes and gets stronger wi
 
 ## Try it
 
-The game is in development and **isn't on Google Play or F-Droid yet**. You can install the test build on Android 9 or later:
+The game is in development and **isn't on Google Play or F-Droid yet**. You can install it from here on Android 9 or later:
 
 1. Signed in to GitHub, open the [latest successful builds](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
-2. Open the most recent one and download the `.apk` under *Artifacts*.
+2. Open the most recent one and download `rphealth-<version>.apk` under *Artifacts*. The one named `rphealth-debug` is another app, with [test tools](https://github.com/NOAFS/healthConnect-game/wiki/Docs-Development).
 
 Then see [Getting started](https://github.com/NOAFS/healthConnect-game/wiki/Guide-Getting-Started).
 
