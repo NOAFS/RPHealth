@@ -33,7 +33,7 @@ Tap a building, in the valley or in the list below it, to open its **details**: 
 | **Stable** | Hides for leather and feathers for arrows. | — | 16 |
 | **Tailor's shop** | Cloth gear, the easiest to move in. | — | 22 |
 | **Leather shop** | Leather gear, the middle ground. | — | 28 |
-| **Fletcher's shop** | Bows, arrows, staves and wands. | — | 34 |
+| **Workshop** | Wood, bone and leather weapons, and the arrows. | — | 34 |
 | **Jetty** | Fish for the inn. | — | 42 |
 
 ## Orders
@@ -46,11 +46,11 @@ In the details of almost every building you can say what to do first. It is opti
 | **Forge** | Whatever is needed | Weapons first; Armor and boots first |
 | **Inn** | Provisions for the road | Meals to sell |
 | **Altar** | All at once | The worst one first |
-| **Sawmill** | For whoever asks | For the forge first; For the fletcher's shop first |
+| **Sawmill** | For whoever asks | For the forge first; For the workshop first |
 | **Stable** | Hides and feathers | More hides; More feathers |
 | **Tailor's shop** | Whatever is needed | Armor first; Boots first |
 | **Leather shop** | Whatever is needed | Armor first; Boots first |
-| **Fletcher's shop** | Whatever is needed | Arrows first; Weapons first |
+| **Workshop** | Whatever is needed | Arrows first; Weapons first |
 
 - **Tap one to see what it does**, where its materials come from and what is lost. If it is no use yet, because a building or a worker is missing or it doesn't suit your hero, it says so too.
 - **They change what gets done, never how much.** Whatever you ask more of is taken from something else, and they don't bring neighbors any sooner.
@@ -66,7 +66,7 @@ Several people can settle in the village. They turn up rarely, after a win, and 
 | Profession | Building | What they do | Who comes |
 | --- | --- | --- | --- |
 | **Farmer** | Garden | Grows grain, flax and herbs. | Casilda the farmer |
-| **Blacksmith** | Forge | Makes metal armor and boots, swords, axes and daggers. | Jacinta the blacksmith |
+| **Blacksmith** | Forge | Makes metal armor and boots, and metal weapons: swords, axes and daggers. | Jacinta the blacksmith |
 | **Cook** | Inn | Turns fish and grain into provisions. | Olalla the cook |
 | **Alchemist** | Apothecary | Brews potions from herbs, for the hero to drink when badly hurt. | Benita the alchemist |
 | **Lumberjack** | Sawmill | Brings wood. | Fermin the lumberjack |
@@ -74,41 +74,15 @@ Several people can settle in the village. They turn up rarely, after a win, and 
 | **Rancher** | Stable | Provides hides and feathers. | Anselmo the rancher |
 | **Tailor** | Tailor's shop | Makes cloth armor and boots from flax. | Ramiro the tailor |
 | **Leatherworker** | Leather shop | Makes leather armor and boots from hides. | Petra the leatherworker |
-| **Fletcher** | Fletcher's shop | Carves bows, staves and wands. Their arrows make bows hit harder. | Iria the fletcher |
+| **Artisan** | Workshop | Makes the weapons that are not metal. While they work there are always special arrows, and each improvement makes bows hit harder. | Iria the artisan |
 | **Angler** | Jetty | Brings fish. | Breogan the angler |
 
 - **Anyone can learn any profession.** They learn their own 50% faster, and keep what they know when they move.
 - **The more the village grows in a day, the more work gets done.** If you stop, the garden and the workers stop too.
 - **Materials.** The storehouse holds 100 of each. Improvements for the hero come first, and what is left over is made to sell.
 - **Potions.** Up to 5. The hero drinks one when about to fight with less than half their health, and recovers 40%.
-- **Arrows.** Bows hit 10% harder while there are any.
+- **Arrows.** While an artisan works, the Archer has no limit on special arrows. Each improvement they make gives bows 2% more damage, up to 10, depending on their level.
 
 ## Left to discover
 
-The village keeps some surprises for the end of the road, and the game says nothing about them until you get there.
-
-<details>
-<summary>Show me: spoils the end of the village</summary>
-
-| Building | What it does | Per level | From stage |
-| --- | --- | --- | --- |
-| **Jeweler's shop** | The finest amulets. | — | 95 |
-| **Enchanting tower** | Magic that stays in the gear. | — | 115 |
-
-| Building | As usual | It can also |
-| --- | --- | --- |
-| **Apothecary** | Potions | Save herbs for the tower |
-| **Mine** | Ore and the odd gem | Look for gems, with less ore |
-| **Jeweler's shop** | Amulets | Save gems for the tower |
-| **Enchanting tower** | The least enchanted | The weapons; The armor; The boots; The amulet |
-
-| Profession | Building | What they do | Who comes |
-| --- | --- | --- | --- |
-| **Jeweler** | Jeweler's shop | Makes amulets from gems. | Gaspar the jeweler |
-| **Enchanter** | Enchanting tower | Enchants gear with gems and herbs. The enchantment belongs to the slot: changing items doesn't lose it. | Elvira the enchanter |
-
-- **Gems.** The mine stores them from the start, but they stay out of sight until the jeweler's shop is discovered.
-- **New orders.** The mine's appear with the jeweler's shop, and those of the apothecary and the jeweler's shop, with the tower.
-- **Enchantments.** +3% each, up to 10 per slot, and they stay with the slot.
-
-</details>
+The village keeps some surprises for the end of the road. Neither the game nor this guide says anything about them until you get there.

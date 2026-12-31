@@ -33,7 +33,7 @@ Toca un edificio, en el valle o en la lista de debajo, para abrir su **ficha**: 
 | **Establo** | Pieles para el cuero y plumas para las flechas. | — | 16 |
 | **Sastrería** | Ropa de tela, la que mejor deja moverse. | — | 22 |
 | **Peletería** | Ropa de cuero, el término medio. | — | 28 |
-| **Flechería** | Arcos, flechas, bastones y varitas. | — | 34 |
+| **Taller** | Armas de madera, hueso y cuero, y las flechas. | — | 34 |
 | **Embarcadero** | Pescado para la posada. | — | 42 |
 
 ## Encargos
@@ -46,11 +46,11 @@ En la ficha de casi todos los edificios puedes decir qué hacer primero. Es opci
 | **Forja** | Lo que haga falta | Antes armas; Antes armaduras y botas |
 | **Posada** | Provisiones para el camino | Comidas para vender |
 | **Altar** | Todas a la vez | Primero la peor |
-| **Aserradero** | Para quien la pida | Primero para la forja; Primero para la flechería |
+| **Aserradero** | Para quien la pida | Primero para la forja; Primero para el taller |
 | **Establo** | Pieles y plumas | Más pieles; Más plumas |
 | **Sastrería** | Lo que haga falta | Antes armaduras; Antes botas |
 | **Peletería** | Lo que haga falta | Antes armaduras; Antes botas |
-| **Flechería** | Lo que haga falta | Antes flechas; Antes armas |
+| **Taller** | Lo que haga falta | Antes flechas; Antes armas |
 
 - **Toca uno para saber qué hace**, de dónde sale lo que gasta y qué se pierde. Si aún no sirve, porque falta un edificio, alguien que trabaje o a tu héroe no le vale, también lo dice.
 - **Cambian en qué se trabaja, nunca cuánto.** Lo que pidas de más se pierde de otra cosa, y no atraen vecinos antes.
@@ -66,7 +66,7 @@ Varias personas pueden quedarse a vivir en el poblado. Llegan rara vez, tras una
 | Profesión | Edificio | Qué hace | Quién viene |
 | --- | --- | --- | --- |
 | **Granjero** | Huerto | Cultiva grano, lino y hierbas. | Casilda, la labradora |
-| **Herrero** | Forja | Hace armaduras y botas de metal, espadas, hachas y dagas. | Jacinta, la herrera |
+| **Herrero** | Forja | Hace armaduras y botas de metal, y las armas de metal: espadas, hachas y dagas. | Jacinta, la herrera |
 | **Cocinero** | Posada | Con pescado y grano prepara provisiones. | Olalla, la cocinera |
 | **Alquimista** | Botica | Con hierbas hace pociones, que el héroe bebe cuando va malherido. | Benita, la alquimista |
 | **Leñador** | Aserradero | Trae madera. | Fermín, el leñador |
@@ -74,41 +74,15 @@ Varias personas pueden quedarse a vivir en el poblado. Llegan rara vez, tras una
 | **Ganadero** | Establo | Da pieles y plumas. | Anselmo, el ganadero |
 | **Sastre** | Sastrería | Con lino hace armaduras y botas de tela. | Ramiro, el sastre |
 | **Peletero** | Peletería | Con pieles hace armaduras y botas de cuero. | Petra, la peletera |
-| **Flechero** | Flechería | Talla arcos, bastones y varitas. Sus flechas hacen que los arcos peguen más. | Iria, la flechera |
+| **Artesano** | Taller | Hace las armas que no son de metal. Con su trabajo nunca faltan flechas especiales, y cada mejora hace que los arcos peguen más. | Iria, la artesana |
 | **Pescador** | Embarcadero | Trae pescado. | Breogán, el pescador |
 
 - **Cualquiera puede aprender cualquier profesión.** La suya la aprende un 50 % más deprisa, y al cambiar de sitio no olvida nada.
 - **Cuanto más crece el poblado en un día, más cunde el trabajo.** Si te paras, el huerto y los vecinos también.
 - **Materiales.** El almacén guarda 100 de cada cosa. Primero va lo que mejora al héroe, y lo que sobra se hace para vender.
 - **Pociones.** Hasta 5. El héroe bebe una si va a pelear con menos de media vida, y recupera un 40 %.
-- **Flechas.** Los arcos pegan un 10 % más mientras haya.
+- **Flechas.** Con un artesano trabajando, el Arquero tiene flechas especiales sin límite. Cada mejora que hace da a los arcos un 2 % más de daño, hasta 10 mejoras, según su nivel.
 
 ## Lo que falta por descubrir
 
-El poblado guarda sorpresas para el final del camino, y el juego no dice nada de ellas hasta que llegas.
-
-<details>
-<summary>Enséñamelas: destripa el final del poblado</summary>
-
-| Edificio | Qué hace | Por nivel | Desde la etapa |
-| --- | --- | --- | --- |
-| **Joyería** | Los mejores amuletos. | — | 95 |
-| **Torre de encantar** | Magia que se queda en el equipo. | — | 115 |
-
-| Edificio | Lo de siempre | También puede |
-| --- | --- | --- |
-| **Botica** | Pociones | Guardar hierbas para la torre |
-| **Mina** | Mineral y alguna gema | Buscar gemas, con menos mineral |
-| **Joyería** | Amuletos | Guardar gemas para la torre |
-| **Torre de encantar** | Lo menos encantado | Las armas; La armadura; Las botas; El amuleto |
-
-| Profesión | Edificio | Qué hace | Quién viene |
-| --- | --- | --- | --- |
-| **Joyero** | Joyería | Con gemas hace amuletos. | Gaspar, el joyero |
-| **Encantador** | Torre de encantar | Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto. | Elvira, la encantadora |
-
-- **Gemas.** La mina las guarda desde el principio, pero no se ven hasta descubrir la joyería.
-- **Encargos nuevos.** Los de la mina salen al descubrir la joyería, y los de la botica y la joyería, al descubrir la torre.
-- **Encantos.** +3 % cada uno, hasta 10 por hueco, y se quedan en el hueco.
-
-</details>
+El poblado guarda sorpresas para el final del camino. Ni el juego ni esta guía dicen nada de ellas hasta que llegas.

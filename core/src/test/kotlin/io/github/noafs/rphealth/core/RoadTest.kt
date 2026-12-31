@@ -37,7 +37,7 @@ class RoadTest {
     fun `los secretos y las trampas salen de vez en cuando y no tumban a nadie`() {
         var s = strong().copy(xp = 35_000.0, energy = 100_000.0)
         val kinds = mutableListOf<EventKind>()
-        for (i in 1..3000) {
+        for (i in 1..9000) {
             val next = engine.advance(s, start + i * 600_000L)
             if (next.totals.victories > s.totals.victories) assertTrue("una trampa no tumba", next.hpFraction > 0)
             next.chronicle.filter { it.time == next.lastTick }.mapTo(kinds) { it.kind }

@@ -62,7 +62,7 @@ private val spots = mapOf(
     "joyeria" to Spot(92, 103),
     "sastreria" to Spot(27, 137, 42 to 120),
     "peleteria" to Spot(53, 139),
-    "flecheria" to Spot(79, 134, 68 to 122),
+    "taller" to Spot(79, 134, 68 to 122),
     "huerto" to Spot(20, 168, 38 to 150, 42 to 120),
     "establo" to Spot(53, 170, 40 to 150, 42 to 120),
     "embarcadero" to Spot(98, 160, 88 to 142, 68 to 122),

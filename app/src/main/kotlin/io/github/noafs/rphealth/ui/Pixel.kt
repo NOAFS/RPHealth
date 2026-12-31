@@ -149,6 +149,21 @@ fun BlockBar(fraction: Float, color: Color) {
     }
 }
 
+/** Barra de las que se cuentan de una en una: flechas o puntos. Una casilla por cada una, llena o vacía. */
+@Composable
+fun CellBar(value: Int, max: Int, color: Color) {
+    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+        val line = 2.dp.toPx()
+        val cell = (size.width + line) / max
+        for (i in 0 until max) {
+            val left = floor(i * cell)
+            val wide = floor(cell - line)
+            drawRect(Palette.line, Offset(left, 0f), Size(wide, size.height))
+            drawRect(if (i < value) color else Palette.ink, Offset(left + line, line), Size(wide - 2 * line, size.height - 2 * line))
+        }
+    }
+}
+
 /** Barra que se arrastra o se toca, de 0 a [max]. A cero se ve apagada. */
 @Composable
 fun PixelSlider(value: Int, max: Int, label: String, reading: String, onChange: (Int) -> Unit) {

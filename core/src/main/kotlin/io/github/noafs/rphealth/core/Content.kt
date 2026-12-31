@@ -1,5 +1,6 @@
 package io.github.noafs.rphealth.core
 
+import kotlin.math.min
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -28,7 +29,7 @@ enum class Exercise(private val es: String, private val en: String) {
 /** Valores sobre los que pueden actuar héroes, familiares, edificios y posturas. */
 @Serializable
 enum class Stat {
-    HP, ATTACK, DEFENSE, CRIT, DODGE, HEAL, LOOT, GOLD, ENERGY_COST, FORGE_COST, REST, DAILY_ENERGY, FAMILIAR,
+    HP, ATTACK, DEFENSE, CRIT, DODGE, HEAL, LOOT, GOLD, ENERGY_COST, FORGE_COST, REST,
 
     /** Lo deprisa que se va una maldición. */
     CURSE,
@@ -46,8 +47,11 @@ enum class SpecialType {
     /** Se cura value de cada punto de daño que hace. */
     LIFESTEAL,
 
-    /** Desvía value de los golpes. Cuando desvía o esquiva, contesta con medio golpe. */
-    COUNTER,
+    /** Desvía value de los golpes y contesta con medio golpe. Quien ya sabía desviar contesta con uno entero. */
+    PARRY,
+
+    /** Lo que suma a esa respuesta, en veces su ataque, y lo que pega de más el ataque que sigue a un golpe evitado. */
+    ANSWER, AFTER_PARRY,
 
     /** El enemigo no llega a pegar en los primeros value turnos. */
     DISTANCE,
@@ -69,6 +73,92 @@ enum class SpecialType {
 
     /** Siempre tiene ventaja de estilo. */
     SHAPESHIFT,
+
+    // La barra. Los valores son partes de ella, menos QUIVER, que son flechas.
+
+    /** Empieza con algo más, se llena más deprisa, caben más flechas, cuesta menos y conserva parte al gastarla. */
+    HEADSTART, FILL, QUIVER, CHEAP, KEEP,
+
+    /** Lo que gana al acertar un golpe, con un crítico, al esquivar y, una vez por combate, al bajar de media vida. */
+    HIT_POWER, CRIT_POWER, DODGE_POWER, OATH,
+
+    /** Empieza con parte de lo que le quedó del combate anterior. */
+    CARRY,
+
+    // La habilidad. Con [Special.on], solo en esos golpes si el héroe los tiene.
+
+    /** Lo que lanza pega más. */
+    CAST_POWER,
+
+    /** Atraviesa parte de la defensa, cura, hace que el enemigo pegue menos, quema, rompe la armadura y da golpes de más. */
+    PIERCE, MEND, DAZE, BURN, BREAK, FLURRY,
+
+    /** Turnos de más que dura lo que quema, lo que enreda y la otra forma. */
+    BURN_TURNS, DAZE_TURNS, FORM_TURNS,
+
+    /** Hace perder el turno al enemigo. */
+    QUAKE,
+
+    /** Después de ella, el siguiente golpe no le hace nada. */
+    HALO,
+
+    /** El turno en que gasta la barra, recarga o está transformado, esquiva más. */
+    SPEND_DODGE,
+
+    /** La suma con dos cortes. */
+    CUTS,
+
+    /** Una vez por combate, dos en el mismo turno. */
+    HOURGLASS,
+
+    // Golpes.
+
+    /** Pega más cada turno que pasa, y el enemigo recibe más cada turno que pasa. */
+    LASTING, CURSE,
+
+    /** Pega más a quien le queda menos de media vida. */
+    FINISHER,
+
+    /** El primer disparo es un crítico, y el combate se abre con un golpe más. */
+    FIRST_CRIT, OPENING,
+
+    /** Cada golpe envenena. */
+    POISON,
+
+    /** La última flecha, o el ataque de cada seis turnos, sale por tres. */
+    VOLLEY,
+
+    /** Golpes de más: cada tercer golpe, cada tres turnos, cada cinco, cada turno y mientras el enemigo se acerca. */
+    HAMMER, FALCON, FINGER, WISP, KNIVES,
+
+    /** Una vez por combate, le quita fuerza al enemigo y se la queda. */
+    STEAL,
+
+    /** Su aliado pega más, los dos con su séquito, y le cura parte de lo que pegan. */
+    BANNER, RANKS, LEND,
+
+    /** Cada victoria le da un alma, hasta cinco, y cada una le hace pegar más. */
+    SOULS,
+
+    /** Cada libro terminado mejora lo que lanza. */
+    LIBRARY,
+
+    // Aguantar.
+
+    /** Se cura cada turno. */
+    SAP,
+
+    /** Recibe menos daño, siempre, de los jefes, los dos primeros turnos y tras cada golpe fuerte. */
+    WARD, BOSS_WARD, VIGIL, SCARS,
+
+    /** El primer golpe de un jefe, el primero de cualquiera, y alguno de vez en cuando, le hacen menos. */
+    BOSS_FIRST, PAPER, FOREARM,
+
+    /** Cada uno anula un golpe por combate. */
+    CAPE, BELL, CAPTAIN,
+
+    /** Después de un golpe, es más difícil que le den el siguiente. */
+    STEP_BACK,
 }
 
 /** Cada estilo gana al siguiente y el último al primero. */
@@ -121,7 +211,11 @@ data class Conversion(val metric: Metric, val attribute: Attribute, val per: Dou
 @Serializable
 data class SleepPoint(val minutes: Double, val life: Double)
 
-/** Lo que gasta un personaje al pelear, de 0 a [FULL]. Empieza cada combate en [start]. */
+/** Cómo gasta su barra: al llegar al coste, flecha a flecha o convirtiéndose en otra cosa mientras se vacía. */
+@Serializable
+enum class Way { SPEND, QUIVER, MOON }
+
+/** Lo que gasta un personaje al pelear, de 0 a [full]. Empieza cada combate en [start]. */
 @Serializable
 data class Resource(
     val id: String,
@@ -129,10 +223,20 @@ data class Resource(
     val text: String,
     val start: Double,
     /** Lo que gana cada turno, al acertar un golpe y al recibirlo. */
-    val perTurn: Double,
-    val perHit: Double,
-    val perWound: Double,
+    val perTurn: Double = 0.0,
+    val perHit: Double = 0.0,
+    val perWound: Double = 0.0,
+    /** Lo que gana al esquivar o desviar. */
+    val perDodge: Double = 0.0,
     val cost: Double,
+    val full: Double = FULL,
+    val way: Way = Way.SPEND,
+    /** Probabilidad de desviar un golpe con la barra vacía. Llena, el doble. */
+    val parry: Double = 0.0,
+    /** Cuánto más deprisa se llena cada vez que la gasta contra el mismo enemigo. */
+    val learns: Double = 0.0,
+    /** Las técnicas salen gratis a media barra, en vez de turnarse con la habilidad. */
+    val halfway: Boolean = false,
     /** Los hechizos aprendidos se lanzan con este recurso, por turno con el propio, en vez de cada tantas rondas. */
     val casts: Boolean = false,
 ) {
@@ -148,14 +252,47 @@ data class Resource(
 @Serializable
 data class Fighting(val attack: Double = 1.0, val life: Double = 1.0, val reach: Int = 0, val fromBoss: Double = 1.0, val text: String)
 
+/** Cuándo elige un golpe. En los que llevan vida, por debajo o por encima de [Move.below]. */
+@Serializable
+enum class Moment {
+    /** Va justo de vida, el enemigo está a punto de caer, o aún le queda mucha. */
+    HURT, FINISH, FRESH,
+
+    /** El enemigo pega fuerte, o va muy protegido. */
+    STRONG, ARMORED,
+
+    /** No hay nada quemando al enemigo. */
+    UNBURNT, ANY,
+}
+
+/**
+ * Una manera de golpear. Usa la primera de su lista que venga al caso. [power] multiplica el golpe y [hits], cuántos da. El enemigo
+ * pega [daze] menos y arde [burn] veces el ataque cada turno, durante [turns]; [breaks] es la armadura que le rompe.
+ */
+@Serializable
+data class Move(
+    val id: String, val name: String, val text: String, val at: Moment = Moment.ANY, val below: Double = 0.0,
+    val power: Double = 1.0, val pierce: Double = 0.0, val hits: Int = 1, val heal: Double = 0.0, val dodge: Double = 0.0,
+    val daze: Double = 0.0, val burn: Double = 0.0, val turns: Int = 1, val breaks: Double = 0.0,
+    /** De las formas, contra qué estilo tiene ventaja la suya. */
+    val style: Style? = null,
+)
+
 /** Un personaje: su aspecto, con qué recurso pelea, en qué lo gasta y en qué zona del mapa empieza. Las [techniques] las aprende leyendo, por orden. El nombre lo pone la persona. */
 @Serializable
-data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight, val techniques: List<Spell>, val fighting: Fighting)
+data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight, val techniques: List<Spell>, val fighting: Fighting,
+    /** Sus golpes, aquello en lo que se convierte y los que lleva contados para el día. */
+    val moves: List<Move> = emptyList(), val forms: List<Move> = emptyList(), val rare: List<Move> = emptyList(),
+)
 
+/** Si es de un golpe suyo, [on] dice de cuáles. A quien no tiene ninguno le vale con su habilidad. */
 @Serializable
-data class Special(val type: SpecialType, val value: Double)
+data class Special(val type: SpecialType, val value: Double = 1.0, val on: List<String> = emptyList())
 
-/** Se puede aprender cuando se sabe alguno de [requires]. Los [effects] son fracciones que se suman: 0.06 es un 6 % más. */
+/**
+ * Se puede aprender cuando se sabe alguno de [requires]. Los [effects] son fracciones que se suman: 0.06 es un 6 % más. En [text],
+ * `{RAGE}` es el valor de ese efecto en tanto por ciento, y `{#QUIVER}`, tal cual. Si [isSeen], se dibuja en quien lo lleva.
+ */
 @Serializable
 data class Talent(
     val id: String,
@@ -163,10 +300,13 @@ data class Talent(
     val text: String? = null,
     val requires: List<String> = emptyList(),
     val effects: Map<Stat, Double> = emptyMap(),
-    val special: Special? = null,
+    val specials: List<Special> = emptyList(),
+    /** Lo que ayudan sus [specials], para cuando elige el héroe: 0.06 es como pegar un 6 % más. */
+    val worth: Double = 0.0,
+    val isSeen: Boolean = false,
 )
 
-/** Una zona del mapa de talentos, que es también una clase. Sus armas pegan según [main] y, si la tiene, [second]. [weapons] va de peor a mejor. */
+/** Una zona del mapa de talentos, que es también una clase. Sus armas pegan según [main] y, si la tiene, [second]. [weapons] va de peor a mejor, y [metal] dice cuáles son de metal. */
 @Serializable
 data class Region(
     val id: String,
@@ -176,11 +316,21 @@ data class Region(
     val weight: Weight,
     val main: Attribute,
     val weapons: List<String>,
+    val metal: List<Int> = emptyList(),
     val talents: List<Talent>,
     val second: Attribute? = null,
-    /** Sus armas gastan flechas, si las hay. */
+    /** Sus armas disparan flechas. */
     val arrows: Boolean = false,
-)
+) {
+    /** La mejor de sus armas de nivel [level] o menos que sea de metal, o que no lo sea. null si no hay ninguna. */
+    fun weaponLevel(level: Int, isMetal: Boolean): Int? {
+        val top = min(level / LEVELS_PER_WEAPON, weapons.lastIndex)
+        val pick = (top downTo 0).firstOrNull { (it in metal) == isMetal } ?: return null
+        return if (pick == top) level else pick * LEVELS_PER_WEAPON + LEVELS_PER_WEAPON - 1
+    }
+
+    companion object { const val LEVELS_PER_WEAPON = 10 }
+}
 
 @Serializable
 data class Monster(val name: String, val sprite: String, val style: Style, val hp: Double = 1.0, val attack: Double = 1.0, val defense: Double = 1.0)
@@ -226,9 +376,9 @@ data class Trade(
 @Serializable
 enum class Product { ARMOR, WEAPON, AMULET, MEAL, POTION, ARROWS, ENCHANT }
 
-/** Con [work] de trabajo y los materiales de [cost] sale una pieza. [weight] es para la ropa y [regions] para las armas. */
+/** Con [work] de trabajo y los materiales de [cost] sale una pieza. [weight] es para la ropa. De las armas, las de [metal] o las demás. */
 @Serializable
-data class Recipe(val makes: Product, val work: Double, val cost: Map<String, Double>, val weight: Weight? = null, val regions: List<String> = emptyList())
+data class Recipe(val makes: Product, val work: Double, val cost: Map<String, Double>, val weight: Weight? = null, val metal: Boolean = false)
 
 /**
  * Un encargo: a qué se dedica primero un edificio. Cambia en qué se va el trabajo, nunca cuánto hay. [gathers] sustituye a lo que
@@ -441,9 +591,15 @@ data class Rules(
     val potionsMax: Int,
     val potionBelow: Double,
     val potionHeal: Double,
-    val arrowsPerBatch: Int,
-    val arrowsMax: Int,
+    /** Flechas especiales de cada día si nadie las hace, y lo que mejora cada tanda, hasta dónde sepa quien las hace. */
+    val rareArrows: Int,
     val arrowBonus: Double,
+    val arrowsBest: Int,
+    /** Lo que suma cada libro con el talento que los usa, y con cuántos se da por hecho: quien no lee cuenta como si llevara [libraryBase]. */
+    val libraryBase: Int,
+    val libraryMost: Int,
+    /** Sube cuando cambian los talentos: cada zona se puede repartir otra vez gratis. */
+    val talentEdition: Int,
     val enchantBonus: Double,
     val enchantMax: Int,
     /** Parte de la ropa que se encuentra que es del peso que lleva el héroe. El resto, de cualquiera. */

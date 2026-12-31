@@ -14,15 +14,17 @@ El héroe lleva lo mejor que encuentra y deshace el resto para sacar hierro. Un 
 
 | Zona | Peso | Armas, de peor a mejor |
 | --- | --- | --- |
-| **Bárbaro** | Pesada | Garrote, Hacha de leña, Hacha de cantera, Hacha de roble, Badajo de campana, Maza de ceniza, Hacha de espejo, Rompemurallas, Partemontes |
-| **Duelista** | Pesada | Espadón mellado, Montante, Montante de cantera, Montante de sal, Mandoble de bronce, Mandoble de ceniza, Mandoble de espejo, Penúltima palabra, Última palabra |
-| **Paladín** | Media | Maza de fresno, Espada corta, Espada de cantera, Maza de campana, Espada de bronce, Espada templada, Espada de espejo, Juramento escrito, Juramento del confín |
+| **Bárbaro** | Pesada | Garrote, *Hacha de leña*, *Hacha de cantera*, *Hacha de roble*, *Badajo de campana*, *Maza de ceniza*, *Hacha de espejo*, *Rompemurallas*, *Partemontes* |
+| **Duelista** | Pesada | *Ropera mellada*, *Ropera de lazo*, *Ropera de cantera*, *Ropera de sal*, *Ropera de bronce*, *Ropera de ceniza*, *Ropera de espejo*, *Penúltima palabra*, *Última palabra* |
+| **Paladín** | Media | Maza de fresno, *Espada corta*, *Espada de cantera*, *Maza de campana*, *Espada de bronce*, *Espada templada*, *Espada de espejo*, *Juramento escrito*, *Juramento del confín* |
 | **Arquero** | Pesada | Arco de fresno, Arco de tejo, Arco largo, Arco de roble, Arco de campanario, Arco de ceniza, Arco de hebra tensa, Arco de niebla, Arco del confín |
-| **Pícaro** | Ligera | Navaja, Hoz afilada, Dagas gemelas, Dagas de sal, Garfios de campanario, Estilete de ceniza, Tijeras de los telares, Abrecartas, Colmillos del confín |
+| **Pícaro** | Ligera | *Navaja*, *Hoz afilada*, *Dagas gemelas*, *Dagas de sal*, *Garfios de campanario*, *Estilete de ceniza*, *Tijeras de los telares*, *Abrecartas*, Colmillos del confín |
 | **Monje** | Media | Bastón de paseo, Bastón de roble, Puños de cuero, Bastón de salinero, Mazo de campanero, Bastón de ceniza, Puños de hilo, Bastón de silencio, Bastón del alba |
-| **Umbrío** | Media | Daga de hueso, Daga de tumba, Hoja de cantera, Filo de sal negra, Hoja de vísperas, Filo de penumbra, Hoja del reverso, Filo sin nombre, Filo del olvido |
+| **Umbrío** | Media | Daga de hueso, *Daga de tumba*, *Hoja de cantera*, *Filo de sal negra*, *Hoja de vísperas*, *Filo de penumbra*, *Hoja del reverso*, *Filo sin nombre*, *Filo del olvido* |
 | **Druida** | Ligera | Rama verde, Cayado nudoso, Garras de lince, Cayado de roble, Garras de tejón, Cayado de ceniza, Cayado de nenúfar, Raíz de tinta, Raíz del confín |
-| **Arcanista** | Ligera | Pluma afilada, Varita de avellano, Varita de cristal, Varita de sal, Orbe de bronce, Orbe de ceniza, Orbe de espejo, Tomo en blanco, Estrella del confín |
+| **Arcanista** | Ligera | Pluma afilada, Varita de avellano, Varita de cristal, Varita de sal, *Orbe de bronce*, Orbe de ceniza, Orbe de espejo, Tomo en blanco, Estrella del confín |
+
+En cursiva, las de metal, que se hacen en la [forja](Guia-Poblado.md). Las demás las hace el artesano en su taller.
 
 ## Rareza
 

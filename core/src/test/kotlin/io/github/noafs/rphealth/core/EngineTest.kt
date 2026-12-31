@@ -120,8 +120,8 @@ class EngineTest {
     fun `la energia no pasa del tope`() {
         var s = game()
         for (d in 0..3) s = engine.creditHealth(s, health(d, *fullDay), start + 72 * hour)
-        s = engine.advance(s.copy(energy = engine.energyCap(s)), start)
-        assertTrue(s.energy <= engine.energyCap(s) + 1e-6)
+        s = engine.advance(s.copy(energy = engine.energyCap), start)
+        assertTrue(s.energy <= engine.energyCap + 1e-6)
     }
 
     @Test
@@ -312,7 +312,11 @@ class EngineTest {
         assertEquals("cada atributo se puede entrenar", Attribute.entries.toSet(), c.conversions.map { it.attribute }.toSet())
         for (a in Attribute.entries) assertEquals("tres clases de ${a.name}, una pura", listOf(false, true, true), c.regions.filter { it.main == a }.map { it.second != null }.sorted())
         assertTrue(c.regions.none { it.second == it.main })
-        assertEquals("todas las armas las hace alguien", c.regions.map { it.id }.toSet(), trades.flatMap { t -> t.recipes.flatMap { it.regions } }.toSet())
+        assertEquals("las armas de metal las hace un edificio y las demás otro", listOf(false, true), trades.flatMap { t -> t.recipes.filter { it.makes == Product.WEAPON }.map { it.metal } }.sorted())
+        for (r in c.regions) assertTrue(r.id, r.metal.all { it in r.weapons.indices })
+        val barbarian = c.regions.first { it.id == "barbaro" }
+        assertEquals("la primera es un garrote", listOf(null, 9), listOf(barbarian.weaponLevel(6, true), barbarian.weaponLevel(25, false)))
+        assertEquals(25, barbarian.weaponLevel(25, true))
     }
 
     @Test

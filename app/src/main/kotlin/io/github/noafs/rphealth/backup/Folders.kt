@@ -8,9 +8,15 @@ import java.text.Normalizer
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 
-/** Lo que hay en una carpeta del servidor: las que tiene dentro y las copias del juego, por su nombre sin la terminación. */
-data class FolderList(val folders: List<String>, val copies: List<String>) {
+/** Lo que hay en una carpeta del servidor: las que tiene dentro y los archivos del juego, por su nombre sin la terminación. */
+data class FolderList(val folders: List<String>, val files: List<String>) {
+    /** Los nombres de copia que hay, cada uno una vez aunque tenga varios días. */
+    val copies get() = files.map(::withoutDay).distinct()
+
     companion object {
+        private val DAY = Regex("""-\d{4}-\d{2}-\d{2}$""")
+        fun withoutDay(file: String) = file.replace(DAY, "")
+
         /** Lee la respuesta de WebDAV. null si no lo es: una web cualquiera también contesta. */
         fun read(answer: ByteArray): FolderList? {
             val found = try { entries(answer) } catch (_: XmlPullParserException) { return null } catch (_: IllegalArgumentException) { return null }

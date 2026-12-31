@@ -115,7 +115,7 @@ class TradesTest {
         assertTrue("$potions", potions in 1..content.rules.potionsMax)
         assertEquals(setOf(Slot.ARMADURA, Slot.BOTAS, Slot.AMULETO), s.gear.keys)
         assertTrue("${s.enchants}", s.enchants.isNotEmpty())
-        assertTrue("sin arcos no hacen falta flechas", s.arrows == 0)
+        assertTrue("sin arcos no hacen falta flechas", s.fletching == 0)
     }
 
     @Test
@@ -171,13 +171,30 @@ class TradesTest {
     }
 
     @Test
-    fun `una pocion si va malherido y una flecha por combate`() {
-        val s = town("tejo").copy(energy = 3.5, hpFraction = 0.3, potions = 2, arrows = 5, weapons = mapOf("arquero" to Item(Slot.ARMA, 0, 5, "arquero")))
-        assertTrue(engine.heroFighter(s).attack > engine.heroFighter(s.copy(arrows = 0)).attack)
-        val after = engine.advance(s, start + 600_000)
-        assertEquals(1, after.potions)
-        assertEquals(4, after.arrows)
-        assertEquals(0, engine.advance(s.copy(hpFraction = 1.0, weapons = emptyMap(), potions = 0), start + 600_000).let { it.arrows - 5 })
+    fun `una pocion si va malherido`() {
+        val s = town("tejo").copy(energy = 3.5, hpFraction = 0.3, potions = 2)
+        assertEquals(1, engine.advance(s, start + 600_000).potions)
+    }
+
+    @Test
+    fun `sin quien las haga las flechas especiales se cuentan`() {
+        val alone = town("tejo").copy(neighbors = emptyMap(), energy = 1e6, hpFraction = 1.0)
+        val most = content.rules.rareArrows
+        assertEquals(most, engine.rareLeft(alone))
+        var s = alone
+        for (h in 1L..10L) s = engine.advance(s.copy(hpFraction = 1.0, stage = 30), start + h * 3_600_000)
+        val used = s.days.getValue(engine.dateOf(start).toString()).rare
+        assertTrue("$used", used in 1..most)
+        assertEquals(most - used, engine.rareLeft(s))
+        assertEquals("al día siguiente vuelve a tenerlas", most, engine.rareLeft(engine.advance(s.copy(status = HeroStatus.CAMPING, energy = 0.0, provisions = 0.0), start + day)).coerceAtLeast(most))
+        assertEquals(Int.MAX_VALUE, engine.rareLeft(town("tejo")))
+
+        val bow = mapOf("arquero" to Item(Slot.ARMA, 0, 5, "arquero"))
+        fun attack(g: GameState) = engine.heroFighter(g).attack
+        val plain = town("tejo").copy(weapons = bow)
+        assertEquals(1 + 5 * content.rules.arrowBonus, attack(plain.copy(fletching = 5)) / attack(plain), 1e-9)
+        val sword = plain.copy(weapons = mapOf("paladin" to Item(Slot.ARMA, 0, 5, "paladin")))
+        assertEquals("solo en los arcos", attack(sword), attack(sword.copy(fletching = 5)), 1e-9)
     }
 
     /** Lo que hay hecho tras unos días moviéndose, con los encargos que se digan. */
@@ -249,6 +266,8 @@ class TradesTest {
         fun cursed(slot: Slot, level: Int) = Item(slot, 0, level, aura = Aura.CURSED, weight = Weight.LIGHT.takeIf { slot != Slot.AMULETO })
         val gear = listOf(cursed(Slot.ARMADURA, 6), cursed(Slot.BOTAS, 6), cursed(Slot.AMULETO, 6))
         val worst = engine.relics.worst(gear)
+        // Sin nada que encontrar por el camino, que cambiaría lo que lleva puesto.
+        val engine = Engine(content.copy(rules = content.rules.copy(dropChance = 0.0, energyPerFight = 1e6)), ZoneOffset.UTC)
         fun days(n: Int, order: String): List<Double> {
             var g = engine.order(town().copy(neighbors = emptyMap(), gear = gear.take(n).associateBy { it.slot }), "altar", order)
             val ends = mutableListOf<Double>()
@@ -281,7 +300,7 @@ class TradesTest {
         assertEquals(listOf(Triple("hierbas", "torre", Site.EMPTY)), lacks(s.copy(neighbors = s.neighbors - content.neighbors.first { it.home == "torre" }.id), "botica", "torre"))
         assertNull(engine.trades.unfit(s.copy(wears = Weight.LIGHT), building("sastreria"), order("sastreria", "falta")))
         assertEquals(Product.ARMOR, engine.trades.unfit(s.copy(wears = Weight.HEAVY), building("sastreria"), order("sastreria", "falta")))
-        assertEquals(Product.ARROWS, engine.trades.unfit(s.copy(weapons = emptyMap()), building("flecheria"), order("flecheria", "flechas")))
+        assertEquals(Product.ARROWS, engine.trades.unfit(s.copy(weapons = emptyMap()), building("taller"), order("taller", "flechas")))
     }
 
     @Test
@@ -320,5 +339,24 @@ class TradesTest {
         val s = town().copy(bestStage = 40, village = Village(levels = mapOf("huerto" to 1, "mina" to 1)), neighbors = mapOf("casilda" to emptyMap()), posts = mapOf("mina" to "casilda"), xp = 100_000.0, energy = 1e6)
         val came = (1L..30L).map { engine.advance(s.copy(rng = it * 7919), start + 5 * day).neighbors.keys - "casilda" }
         assertTrue("$came", came.count { it.isNotEmpty() } >= 10 && came.none { all -> all.any { it in trades } })
+    }
+
+    @Test
+    fun `un edificio que cambia de identificador conserva su nivel, su gente y su experiencia`() {
+        fun old(id: String) = if (id == "taller") "de-antes" else id
+        val s = town().copy(bestStage = 40, energy = 0.0, provisions = 0.0)
+        val iria = content.neighbors.first { it.home == "taller" }.id
+        val now = s.copy(
+            village = Village(levels = mapOf("huerto" to 3, "taller" to 4), levelsBefore = mapOf("taller" to 3), nextChoice = "taller"),
+            neighbors = mapOf(iria to mapOf("taller" to 90.0, "huerto" to 2.0)), posts = mapOf("taller" to iria), orders = mapOf("aserradero" to "taller", "taller" to "flechas"), bench = mapOf("taller" to 1.5),
+        )
+        fun <V> Map<String, V>.before() = mapKeys { old(it.key) }
+        val before = now.copy(
+            edition = 0, village = now.village.copy(levels = now.village.levels.before(), levelsBefore = now.village.levelsBefore.before(), nextChoice = "de-antes"),
+            neighbors = now.neighbors.mapValues { it.value.before() }, posts = now.posts.before(), orders = now.orders.before().mapValues { old(it.value) }, bench = now.bench.before(),
+        )
+        val back = engine.advance(before, before.lastTick)
+        assertEquals(listOf<Any?>(now.village, now.neighbors, now.posts, now.orders, now.bench), listOf<Any?>(back.village, back.neighbors, back.posts, back.orders, back.bench))
+        assertEquals(iria, engine.trades.workers(back).getValue(building("taller")).id)
     }
 }

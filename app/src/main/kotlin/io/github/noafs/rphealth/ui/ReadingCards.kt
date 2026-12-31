@@ -164,7 +164,11 @@ private fun TechniquesCard(model: GameViewModel, s: GameState) {
     val hero = content.hero(s.heroId)
     val extra = spells.techniqueBooks(s) - hero.techniques.size
     Card(tr("Técnicas de ${model.engine.stats.calling(s).name}", "${model.engine.stats.calling(s).name} techniques")) {
-        Muted(tr("Las alterna con ${hero.skill.name}, gastando ${content.resource(hero).name.lowercase()}. No ocupan sitio.", "Alternated with ${hero.skill.name}, spending ${content.resource(hero).name.lowercase()}. They take up no slots."))
+        val bar = content.resource(hero).name.lowercase()
+        Muted(
+            if (content.resource(hero).halfway) tr("Hace una, por turno y sin gastar nada, cada vez que su barra de $bar llega a la mitad. No ocupan sitio.", "One is used, in turn and at no cost, each time the $bar bar reaches the middle. They take up no slots.")
+            else tr("Las alterna con ${hero.skill.name}, gastando $bar. No ocupan sitio.", "Alternated with ${hero.skill.name}, spending $bar. They take up no slots."),
+        )
         known.forEach { t -> Column { Text(t.name, style = MaterialTheme.typography.bodyMedium, color = Palette.ochre); Muted(techniqueText(content, hero, t)) } }
         if (extra >= 0) Muted(tr("Las sabe todas. Cada libro de más las hace un ${(content.rules.techniqueRank * 100).roundToInt()}$percentSign mejores.", "Knows them all. Every further book makes them ${(content.rules.techniqueRank * 100).roundToInt()}$percentSign better."))
     }
@@ -200,6 +204,10 @@ fun SpellsCard(model: GameViewModel, s: GameState) {
     }
 }
 
+/** Lo que hace un ataque además de pegar. */
+fun besides(s: Spell): String = (if (s.crit) tr(" Es siempre un golpe crítico.", " Always a critical hit.") else "") +
+    if (s.heal > 0) tr(" Recupera un ${(s.heal * 100).roundToInt()}$percentSign de la vida.", " Recovers ${(s.heal * 100).roundToInt()}$percentSign of health.") else ""
+
 fun spellText(s: Spell): String {
     val much = "${(s.value * 100).roundToInt()}$percentSign"
     return when (s.effect) {
@@ -207,7 +215,7 @@ fun spellText(s: Spell): String {
         SpellEffect.HEAL -> tr("Recupera un $much de la vida.", "Recovers $much of health.")
         SpellEffect.SHIELD -> tr("El siguiente golpe del enemigo hace un $much menos.", "The enemy's next hit does $much less.")
         SpellEffect.WEAKEN -> tr("El enemigo pega un $much menos hasta el final.", "The enemy hits $much weaker until the end.")
-    }
+    } + besides(s)
 }
 
 /** Las tres maneras de que el héroe aprenda de los libros. Todas están apagadas hasta que la persona quiera. */

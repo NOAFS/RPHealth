@@ -55,7 +55,10 @@ Both options are in *Settings*. Until you use one, a note there reminds you that
 - **In your own cloud.** With Nextcloud, enter its address and give permission in the browser; the game never sees your password. Any other WebDAV server asks for a user and a password.
   - It is copied automatically while you use the app, at most every 30 minutes, always over https.
   - After giving permission, you choose the folder by tapping it, as in a file browser: you can go in, go back and create a new one. You only type the name of the copy, and one is already suggested.
-  - You can change the folder and the name at any time, and the copy moves there.
+  - There is one file per day, with the date after the name, such as `save-2026-12-30.rphealth`. Today's is replaced as you go.
+  - The last seven days with a copy are kept. The game deletes the older ones, and only those with exactly that name and a date.
+  - “Go back to a saved day” lets you choose which one to restore. On a new phone you choose the day too.
+  - You can change the folder and the name at any time, and all the copies move there.
   - If there is already another copy with that name, you are asked for its password and which game to keep.
 
 A backup holds the whole game, including your daily health totals for the last ten weeks and your book titles. It is encrypted with a password: the game suggests six words, which you can copy, or you can write your own. **Write it down.** Without it the copy can't be opened, and nobody can recover it.

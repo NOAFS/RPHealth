@@ -27,6 +27,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -57,6 +59,7 @@ import io.github.noafs.rphealth.backup.Backup
 import io.github.noafs.rphealth.backup.Cloud
 import io.github.noafs.rphealth.backup.CloudProblem
 import io.github.noafs.rphealth.backup.CloudState
+import io.github.noafs.rphealth.backup.CopyDays
 import io.github.noafs.rphealth.core.Engine
 import java.time.LocalDate
 
@@ -164,7 +167,7 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
             is CloudState.Placing -> {
                 Body(if (hasGame) tr("Conectada. Elige dónde se guarda la copia.", "Connected. Choose where the copy is kept.") else tr("Conectada. Entra en la carpeta donde está tu copia y tócala.", "Connected. Go into the folder that has your copy and tap it."))
                 now.problem?.let { Problem(if (it == CloudProblem.NOT_FOUND && !hasGame) tr("En esa carpeta no hay ninguna copia con ese nombre.", "There is no copy with that name in that folder.") else firstProblemText(it)) }
-                PlaceBox(model, "", Cloud.NAME, if (hasGame) tr("Guardar aquí", "Save here") else tr("Recuperar esta copia", "Restore this copy"), model::placeCloud)
+                PlaceBox(model, "", tr(Cloud.NAME, Cloud.NAME_EN), if (hasGame) tr("Guardar aquí", "Save here") else tr("Recuperar esta copia", "Restore this copy"), model::placeCloud)
                 LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
             }
             CloudState.NeedsPassword -> {
@@ -172,36 +175,46 @@ private fun CloudCard(model: GameViewModel, hasGame: Boolean) {
                 LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
             }
             is CloudState.Locked -> {
-                Body(tr("En tu nube hay otra copia. Escribe su contraseña para ver qué partida es.", "There is another copy in your cloud. Enter its password to see which game it is."))
+                if (!now.copies.canLeave) Body(tr("En tu nube hay otra copia. Escribe su contraseña para ver qué partida es.", "There is another copy in your cloud. Enter its password to see which game it is."))
+                DayPicker(model, now.copies)
                 if (now.wrong) Problem(wrongPassword())
                 now.problem?.let { Problem(problemText(it)) }
                 var password by remember { mutableStateOf("") }
                 Field(password, tr("Contraseña de la copia", "Password of the copy"), KeyboardType.Password) { password = it }
                 MainButton(tr("Abrir la copia", "Open the copy"), enabled = password.isNotBlank()) { model.unlockCloud(password) }
-                if (hasGame) {
-                    SideButton(tr("Quedarme con la de este teléfono", "Keep the one on this phone")) { model.keepMine() }
-                    Muted(tr("Si te quedas con la de este teléfono, la de la nube se sustituye y ya no se podrá abrir.", "If you keep the one on this phone, the cloud one is replaced and can no longer be opened."))
+                if (now.copies.canLeave) LinkButton(tr("Cancelar", "Cancel"), model::leaveCloudDays)
+                else {
+                    if (hasGame) {
+                        SideButton(tr("Quedarme con la de este teléfono", "Keep the one on this phone")) { model.keepMine() }
+                        Muted(keepText())
+                    }
+                    LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
                 }
-                LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
             }
             is CloudState.Choosing -> {
-                Body(tr("En tu nube hay otra partida:", "There is another game in your cloud:"))
+                if (!now.copies.canLeave) Body(tr("En tu nube hay otra partida:", "There is another game in your cloud:"))
+                DayPicker(model, now.copies)
                 Body(summary(model.engine, now.found))
                 MainButton(tr("Traer la de la nube", "Bring the cloud one")) { model.takeCloud(now.found) }
-                if (hasGame) {
-                    SideButton(tr("Quedarme con la de este teléfono", "Keep the one on this phone")) { model.keepMine() }
-                    Muted(tr("La que no elijas deja de usarse. Si traes la de la nube, puedes volver a la de este teléfono; si te quedas con la del teléfono, la de la nube se sustituye.", "The one you don't choose is no longer used. If you bring the cloud one, you can go back to the one on this phone; if you keep the phone's, the cloud one is replaced."))
+                if (hasGame) Muted(tr("Si la traes, sustituye a la de este teléfono y pasa a ser la copia de hoy. Podrás volver a la de ahora desde Ajustes.", "If you bring it, it replaces the one on this phone and becomes today's copy. You can go back to the current one from Settings."))
+                if (now.copies.canLeave) LinkButton(tr("Cancelar", "Cancel"), model::leaveCloudDays)
+                else {
+                    if (hasGame) {
+                        SideButton(tr("Quedarme con la de este teléfono", "Keep the one on this phone")) { model.keepMine() }
+                        Muted(keepText())
+                    }
+                    LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
                 }
-                LinkButton(tr("Desconectar", "Disconnect"), model::disconnectCloud)
             }
             is CloudState.Connected -> {
                 now.problem?.let { Problem(problemText(it)) }
                 Body(now.savedAt?.let { tr("Última copia: ${dateText(it)}.", "Last copy: ${dateText(it)}.") } ?: tr("Conectada. Aún no hay copia de esta partida.", "Connected. There is no copy of this game yet."))
                 Body(tr("Carpeta: ${folderText(now.folder)}\nNombre: ${now.name}", "Folder: ${folderText(now.folder)}\nName: ${now.name}"))
-                Muted(tr("Se guarda sola al abrir el juego y cada media hora mientras lo tienes abierto.", "It saves by itself when you open the game and every half hour while it is open."))
+                Muted(tr("Se guarda sola al abrir el juego y cada media hora mientras lo tienes abierto. Hay un archivo por día, con la fecha detrás del nombre, y se quedan los ${Cloud.KEPT} últimos.", "It saves by itself when you open the game and every half hour while it is open. There is one file per day, with the date after the name, and the last ${Cloud.KEPT} are kept."))
                 if (hasGame) SideButton(tr("Guardar ahora", "Save now")) { model.saveToCloud() }
+                if (now.savedAt != null) LinkButton(tr("Volver a un día guardado", "Go back to a saved day"), model::lookBack)
                 if (moving) {
-                    PlaceBox(model, now.folder, now.name, tr("Mover la copia aquí", "Move the copy here")) { folder, name -> moving = false; model.moveCloud(folder, name) }
+                    PlaceBox(model, now.folder, now.name, tr("Mover las copias aquí", "Move the copies here")) { folder, name -> moving = false; model.moveCloud(folder, name) }
                     LinkButton(tr("Cancelar", "Cancel")) { moving = false }
                 } else LinkButton(tr("Cambiar de carpeta o de nombre", "Change the folder or the name")) { moving = true }
                 if (changing) {
@@ -236,6 +249,19 @@ private fun CloudForm(model: GameViewModel, problem: CloudProblem?, addressState
         LinkButton(tr("Uso otro servidor WebDAV", "I use another WebDAV server")) { other = true }
     }
     Muted(tr("La copia lleva la partida entera, también tus totales diarios de salud de las últimas diez semanas, y va directa a tu servidor, cifrada con una contraseña que eliges tú.", "The copy holds the whole game, including your daily health totals from the last ten weeks, and goes straight to your server, encrypted with a password you choose."))
+}
+
+private fun keepText() = tr("Si te quedas con la de este teléfono, pasa a ser la copia de hoy y sustituye a la que haya de hoy. Las de otros días no se tocan hasta que haya más de ${Cloud.KEPT}.", "If you keep the one on this phone, it becomes today's copy and replaces any other from today. Those from other days are left alone until there are more than ${Cloud.KEPT}.")
+
+/** De qué día es la copia que se va a abrir, cuando hay varias. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DayPicker(model: GameViewModel, copies: CopyDays) {
+    if (copies.all.isEmpty() || copies.all.size == 1 && !copies.canLeave) return
+    Body(tr("Elige el día:", "Choose the day:"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        copies.all.reversed().forEach { day -> Choice(dayText(day), day == copies.day) { if (day != copies.day) model.pickCloudDay(day) } }
+    }
 }
 
 private fun folderText(folder: String) = if (folder.isEmpty()) tr("la principal", "the main one") else folder.replace("/", " / ")
@@ -358,5 +384,6 @@ private fun problemText(p: CloudProblem) = when (p) {
     CloudProblem.NOT_NEXTCLOUD -> tr("En esa dirección no contesta un Nextcloud. Revísala o usa la opción de otro servidor WebDAV.", "No Nextcloud answers at that address. Check it or use the option for another WebDAV server.")
     CloudProblem.BAD_FOLDER -> tr("Ahí o con ese nombre no se puede guardar. Prueba en otra carpeta o con un nombre sencillo.", "It can't be saved there or with that name. Try another folder or a simple name.")
     CloudProblem.DAMAGED -> tr("Esa copia está dañada o es de una versión que este juego ya no lee.", "That copy is damaged or comes from a version this game no longer reads.")
+    CloudProblem.GONE -> tr("Esa copia ya no está en tu nube.", "That copy is no longer in your cloud.")
     CloudProblem.EXPIRED -> tr("El permiso ha caducado sin aceptarse. Vuelve a conectar.", "The request expired before it was accepted. Connect again.")
 }

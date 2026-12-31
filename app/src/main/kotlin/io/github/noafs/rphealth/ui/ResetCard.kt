@@ -30,12 +30,13 @@ fun ResetCard(model: GameViewModel, s: GameState, r: Region) {
     val max = model.engine.content.rules.maxResets
     var isOpen by remember { mutableStateOf(false) }
     Card(tr("Reiniciar esta zona", "Reset this region")) {
-        if (isOpen && model.engine.canReset(s)) ResetForm(model, s, r) { isOpen = false }
+        if (isOpen && model.engine.canReset(s, r.id)) ResetForm(model, s, r) { isOpen = false }
         else {
             Muted(tr("Para corregir lo que se eligió solo: olvida estos talentos y elige otros, o pasa parte de lo ganado aquí a una zona con una stat en común.", "To correct what was chosen on its own: forget these talents and pick others, or move part of what was earned here to a region that shares a stat."))
-            Body(if (s.resets == 1) tr("Te queda 1 reinicio.", "You have 1 reset left.") else tr("Te quedan ${s.resets} reinicios.", "You have ${s.resets} resets left."))
+            if (r.id in s.renewed) Body(tr("Los talentos han cambiado: puedes repartir esta zona de nuevo una vez, ahora mismo y sin gastar reinicios.", "The talents have changed: you can share out this region again once, right now and without spending resets."))
+            else Body(if (s.resets == 1) tr("Te queda 1 reinicio.", "You have 1 reset left.") else tr("Te quedan ${s.resets} reinicios.", "You have ${s.resets} resets left."))
             Muted(tr("Cada nivel de ${s.heroName} te da uno, y se guardan $max como mucho.", "Each of ${s.heroName}'s levels gives you one, and you can keep $max at most."))
-            if (model.engine.canReset(s)) SideButton(tr("Elegir de nuevo", "Choose again")) { isOpen = true }
+            if (model.engine.canReset(s, r.id)) SideButton(tr("Elegir de nuevo", "Choose again")) { isOpen = true }
             else if (s.resets > 0) Muted(tr("Se puede mientras acampa o se repone de una derrota.", "Available while they camp or recover from a defeat."))
         }
     }

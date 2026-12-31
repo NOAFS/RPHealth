@@ -2,7 +2,7 @@
 
 Un héroe recorre un camino, pelea y mejora sin que nadie toque nada. Lo que haces en tu día decide cuánto avanza. Todas las gestiones son opcionales.
 
-Los números son los de la 0.27.1 y salen de [`content.json`](../core/src/main/resources/content.json).
+Los números son los de la 0.28.0 y salen de [`content.json`](../core/src/main/resources/content.json).
 
 ## Tu día en el juego
 
@@ -28,20 +28,22 @@ La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada.
 | Clase | Stats | Estilo | Recurso | Habilidad | Ropa suya | Arma |
 | --- | --- | --- | --- | --- | --- | --- |
 | Bárbaro | Fuerza | cuerpo a cuerpo | Furia | Golpe brutal | metal | pesada |
-| Duelista | Fuerza y Agilidad | cuerpo a cuerpo | Resistencia | Estocada | cuero | pesada |
-| Paladín | Fuerza e Inteligencia | cuerpo a cuerpo | Fe | Escudo de luz | metal | media |
-| Arquero | Agilidad y Fuerza | distancia | Concentración | Tiro certero | cuero | pesada |
-| Pícaro | Agilidad | cuerpo a cuerpo | Concentración | Puñalada | cuero | ligera |
-| Monje | Agilidad e Inteligencia | cuerpo a cuerpo | Espíritu | Palma serena | tela | media |
+| Duelista | Fuerza y Agilidad | cuerpo a cuerpo | Destreza | Estocada de cuarto de círculo | cuero | pesada |
+| Paladín | Fuerza e Inteligencia | cuerpo a cuerpo | Fe | Luz divina | metal | media |
+| Arquero | Agilidad y Fuerza | distancia | Carcaj | Tiro certero | cuero | pesada |
+| Pícaro | Agilidad | cuerpo a cuerpo | Combo | Puñalada | cuero | ligera |
+| Monje | Agilidad e Inteligencia | cuerpo a cuerpo | Qi | Dragón | tela | media |
 | Umbrío | Inteligencia y Fuerza | magia | Maná | Toque gélido | tela | media |
-| Druida | Inteligencia y Agilidad | magia | Espíritu | Brote | cuero | ligera |
+| Druida | Inteligencia y Agilidad | magia | Luna | Danza de la luna | cuero | ligera |
 | Arcanista | Inteligencia | magia | Maná | Proyectil arcano | tela | ligera |
 
 - **Experiencia.** Sale solo de los combates: 10 más 0,2 por etapa, y el triple con un jefe. Cada nivel da un punto, que va a la stat de la clase si no se reparte.
 - **Daño.** Las clases puras pegan con su stat. Las mixtas, con dos partes de la principal y una de la segunda, por 1,2.
 - **Para todos.** La Fuerza da algo de defensa. La Agilidad, críticos, esquiva y percepción. La Inteligencia, curación y velocidad al identificar.
 - **Estilos.** Cuerpo a cuerpo gana a distancia, distancia a magia y magia a cuerpo a cuerpo: un 15 % más o menos de daño.
-- **Recurso.** Se llena durante el combate y paga la habilidad. Nadie lanza sin tener bastante. Los que usan maná lanzan también con él los hechizos de los libros; a los demás no les gastan nada.
+- **Recurso.** Cada clase tiene su barra, con sus reglas (`resources` en `content.json`, `Combat.kt`). Nadie lanza sin tener bastante. Los que usan maná lanzan también con él los hechizos de los libros; a los demás no les gastan nada.
+- **Técnicas.** Con Destreza, Fe, Qi y Luna, la barra entera es para la habilidad, y las técnicas de los libros salen gratis, por turno, cuando llega a la mitad (`halfway`). Con las demás se alternan con la habilidad y también gastan.
+- **Golpes.** El Duelista, el Monje y el Druida tienen varios (`moves`) y usan el primero que pide el momento. El Druida se convierte tres turnos en otra cosa con la luna llena (`forms`), y el Arquero tiene seis flechas especiales al día (`rare`).
 - **Posturas.** Equilibrada; prudente, con un 20 % más de defensa y un 12 % menos de ataque; audaz, con un 15 % más de ataque y un 20 % menos de defensa.
 
 ### Cómo pelea cada clase
@@ -51,16 +53,16 @@ Cada clase tiene combates buenos y malos, y se equilibra el conjunto del camino.
 | Clase | Ataque | Vida | Turnos sin que le toque un enemigo normal | Golpes de un jefe |
 | --- | --- | --- | --- | --- |
 | Bárbaro | −5 % | — | — | −20 % |
-| Duelista | — | — | — | −15 % |
-| Paladín | −17 % | — | — | −30 % |
+| Duelista | −17 % | — | — | −8 % |
+| Paladín | −25 % | −4 % | — | −24 % |
 | Arquero | +12 % | −35 % | 2 | — |
-| Pícaro | +25 % | −35 % | 2 | — |
-| Monje | — | — | — | −15 % |
-| Umbrío | +10 % | −35 % | 2 | — |
+| Pícaro | +29 % | −35 % | 2 | — |
+| Monje | −4 % | — | — | −15 % |
+| Umbrío | +20 % | −32 % | 2 | — |
 | Druida | −3 % | — | — | −10 % |
-| Arcanista | +30 % | −64 % | 3 | — |
+| Arcanista | +30 % | −61,5 % | 3 | — |
 
-Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más a cualquiera. Medido con 24 historias completas por clase y una vida de 8.000 pasos: duran de 163 a 183 días. El Arcanista gana el 95 % de los combates normales y el 1 % de los intentos contra jefes; el Paladín, el 64 % y el 12 %.
+Un jefe llega en el primer turno. El talento *A distancia* retrasa un turno más a cualquiera. Medido con 24 historias completas por clase y una vida de 8.000 pasos: duran de 163 a 180 días, 172 de media. El Arcanista sigue ganando casi todos los combates normales y solo un 1 o 2 % de los intentos contra jefes.
 
 ### Talentos
 
@@ -80,6 +82,10 @@ Una victoria vale 8 puntos (el triple con un jefe) si ese día se cumple el háb
 
 Una zona se puede **reiniciar** mientras el héroe acampa o se repone (`Talents.reset`). Cada nivel del héroe da un reinicio y se guardan dos. La zona olvida sus talentos, conserva los puntos y se eligen otros; los que falten los completa el héroe. Los puntos se pueden llevar a otra zona que ya tenga ganado su primer talento: enteros si comparten la stat principal, la mitad si es la segunda de la otra, y si no, nada. Sin esa condición, repartir una zona avanzada daría por muy poco el primer talento de otras, que es el que más se nota: en partidas simuladas, hasta un 35 % más de camino. Con ella, como mucho un 6 %, y casi siempre nada.
 
+Lo que hace cada talento está en `specials` y `effects`. Los que dependen de una barra o de un golpe de su clase tienen también efecto en las demás, y no hay reglas que impidan mezclarlos. Medido con 12 historias por clase y mezclas pensadas para abusar, el camino se acorta lo mismo que con los talentos de antes. Los que llevan `isSeen` se dibujan en cualquier héroe (`ui/Dress.kt`): si dos van en el mismo sitio, se ve el último que se ha puesto.
+
+Al cambiar los talentos (`talentEdition`), cada zona empezada se puede repartir de nuevo una vez, en cualquier momento y sin gastar reinicios.
+
 Aprender no tiene límite. Al combate se llevan 3 talentos, uno más cada 8 niveles del héroe, hasta 14. Al completar una zona, el héroe sigue por otra, primero las que usan las stats de su clase. Desde el nivel 10, la zona sigue mejorando cada vez más despacio, sin tope.
 
 ### El Umbrío
@@ -90,24 +96,7 @@ A veces levanta a los que vence (35 %), y a los jefes, siempre. Un jefe levantad
 
 Dieciséis zonas de diez etapas: 160 en total. La décima es el jefe, y hay un punto de control cada cinco. Al terminar, el camino vuelve a empezar, más difícil.
 
-| Etapas | Zona | Jefe | Como capitán | Familiar |
-| --- | --- | --- | --- | --- |
-| 1 a 10 | La Linde | El Tocón Viejo | Raigambre | Erizo Púas |
-| 11 a 20 | Molinos Quietos | La Molinera Hueca | Tolva | Lechuza Nana |
-| 21 a 30 | Robledal Hondo | El Roble que Escucha | Cinta Roja | Ardilla Trueno |
-| 31 a 40 | La Turbera | La Madre del Cieno | Ciénaga | Sapo Doblón |
-| 41 a 50 | Las Salinas | La Marea que se Fue | Salobre | Cangrejo Remiendo |
-| 51 a 60 | Cantera Rota | El Último Cantero | Buril | Topo Candil |
-| 61 a 70 | Valle de las Campanas | El Campanero Sordo | Tañido | Gato Vísperas |
-| 71 a 80 | Pinar Ceniciento | El Rescoldo | Pavesa | Zorro Brasa |
-| 81 a 90 | El Acueducto | La Fontanera del Cielo | Sillar |  |
-| 91 a 100 | Puerto Alto | La Dama del Puerto | Cellisca |  |
-| 101 a 110 | Lago del Revés | Quien Camina Debajo | Remanso |  |
-| 111 a 120 | Los Telares | La Tejedora de Atajos | Hebra |  |
-| 121 a 130 | Ciudad sin Puertas | El Portero | Aldaba |  |
-| 131 a 140 | Biblioteca Hundida | El Índice | Colofón | Corneja Tinta |
-| 141 a 150 | Mar de Niebla | El Faro Apagado | Bruma |  |
-| 151 a 160 | El Confín | El Olvido | Nadie |  |
+Los nombres de zonas, jefes, capitanes, familiares y aliados no se cuentan aquí para no destripar la historia. Están en `content.json`.
 
 - Hay un combate cada 10 minutos, y cada uno gasta 3 de energía. Entre dos peleas recupera un cuarto de la vida.
 - Esa recuperación se ve (`Playback`, en `ui/Battle.kt`): poción antes de pelear, barras que suben poco a poco y auras. La del recurso sube antes de actuar y baja al lanzar (`Turn.ready` y `Turn.left`). Solo es dibujo: los números se deciden en `Engine.kt`. La animación espera a que la partida esté al día y a que acabe la anterior.
@@ -116,7 +105,7 @@ Dieciséis zonas de diez etapas: 160 en total. La décima es el jefe, y hay un p
 - **Trampas y secretos.** Tras el 5 % de las victorias hay una trampa y tras el 4 %, un secreto. Verlos depende de la percepción.
 - **La Sima.** Desde el primer jefe, una bajada automática al día, de hasta 25 pisos, con un objeto cada cinco.
 - **Retos.** Tres al día, que se cobran solos, y uno siempre de pasos (`missions` en `content.json`, `Missions.kt`). Se eligen al empezar el día según las últimas cuatro semanas: solo de lo hecho en los últimos 7 días, y en la cantidad habitual o, una de cada tres veces, la siguiente. Lo que lleva de 8 a 28 días sin hacerse vuelve con un reto pequeño. Los tres días seguidos solo salen si hoy se pueden acabar, y los de tareas, si hay tareas de esas. Si falta alguno, se completa con dormir 7 horas o 10 minutos de ejercicio.
-- **Aliados.** Se unen al llegar a una etapa: Lía, la molinera (12), Bruno, el caminero (26), Nela, la cantera (46), Íker, el pregonero (66), Sabela, la arquera (86), Tomás, el del faro (106), Olmo, el campanero (124), Vera, la bibliotecaria (142). Va uno cada vez, y también un familiar.
+- **Aliados.** Ocho, que se unen al llegar a una etapa. Va uno cada vez, y también un familiar, de los nueve que se unen al vencer a algunos jefes.
 
 La historia dura de 3 a 4 meses para quien se mueve mucho, de 5 a 6 con unos 8.000 pasos al día y algo de deporte, y de 12 a 14 con 3.000 y sin deporte. Quien no hace nada no pasa de las primeras zonas. Son cuentas de partidas simuladas.
 
@@ -124,7 +113,7 @@ La historia dura de 3 a 4 meses para quien se mueve mucho, de 5 a 6 con unos 8.0
 
 Hay arma, armadura, botas y amuleto, con cinco rarezas. Suelta algo el 12 % de los enemigos corrientes, y siempre un jefe. El héroe se pone lo mejor y deshace el resto. La forja gasta sola el oro y el hierro en mejorar.
 
-- **Armas.** Una por zona de talentos, limitada por el nivel de esa zona. Con dos zonas a nivel 5 aparecen híbridas, un 15 % mejores.
+- **Armas.** Una por zona de talentos, limitada por el nivel de esa zona. Las de metal (`metal` en cada zona) las hace la forja, y las demás, el taller. Con dos zonas a nivel 5 aparecen híbridas, un 15 % mejores.
 - **Sin identificar.** El 40 % del botín. El héroe lo estudia solo: al principio, 8 horas uno común y 6 días uno legendario. Los libros, la práctica y la Inteligencia lo aceleran. También se puede poner sin mirar.
 - **Benditos y malditos.** El 20 % de los no identificados es bendito, un 15 % mejor. El 15 %, maldito, un 30 % peor.
 - **Maldiciones.** Hay seis, cada una con su efecto, y el objeto no se puede quitar. Solo las deshace el altar, en unos 9 días a nivel 1.
@@ -169,29 +158,27 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 | Edificio | Desde la etapa | Ayuda al héroe | Quién trabaja |
 | --- | --- | --- | --- |
 | Huerto | el principio | Da provisiones | Granjero. Cultiva grano, lino y hierbas. |
-| Forja | el principio | Abarata la forja | Herrero. Hace armaduras y botas de metal, espadas, hachas y dagas. |
+| Forja | el principio | Abarata la forja | Herrero. Hace armaduras, botas y armas de metal. |
 | Posada | el principio | Acorta el descanso tras perder | Cocinero. Con pescado y grano prepara provisiones. |
 | Botica | el principio | Mejora la curación | Alquimista. Con hierbas hace pociones, que el héroe bebe cuando va malherido. |
 | Ermita | el principio | Más vida | Nadie |
 | Atalaya | el principio | Más ataque | Nadie |
 | Altar | el principio | Deshace maldiciones | Nadie |
 | Aserradero | 5 | Solo el trabajo | Leñador. Trae madera. |
-| Mina | 10 | Solo el trabajo | Minero. Saca mineral y, desde el principio aunque no se vea, alguna gema. |
+| Mina | 10 | Solo el trabajo | Minero. Saca mineral. |
 | Establo | 16 | Solo el trabajo | Ganadero. Da pieles y plumas. |
 | Sastrería | 22 | Solo el trabajo | Sastre. Con lino hace armaduras y botas de tela. |
 | Peletería | 28 | Solo el trabajo | Peletero. Con pieles hace armaduras y botas de cuero. |
-| Flechería | 34 | Solo el trabajo | Flechero. Talla arcos, bastones y varitas. Sus flechas hacen que los arcos peguen más. |
+| Taller | 34 | Solo el trabajo | Artesano. Hace las armas que no son de metal. Con él trabajando no se acaban las flechas especiales, y cada mejora, hasta 10, da un 2 % más de daño a los arcos. |
 | Embarcadero | 42 | Solo el trabajo | Pescador. Trae pescado. |
-| Joyería | 95 | Solo el trabajo | Joyero. Con gemas hace amuletos. |
-| Torre de encantar | 115 | Solo el trabajo | Encantador. Con gemas y hierbas encanta el equipo. El encanto es del hueco: no se pierde al cambiar de objeto. |
 
-- **Vecinos.** Trece, uno por profesión. Llegan rara vez, y solo si hay un edificio construido y vacío. Se colocan solos o se eligen. En su oficio aprenden un 50 % más deprisa.
+- **Vecinos.** Uno por profesión. Llegan rara vez, y solo si hay un edificio construido y vacío. Se colocan solos o se eligen. En su oficio aprenden un 50 % más deprisa.
 - **Trabajo.** El huerto y los vecinos trabajan según lo que hiciste el día antes, y con medio día de movimiento o de tareas ya rinden todo. Si te paras, paran. Recogen materiales y fabrican primero lo que mejora al héroe. Lo que sobra se vende.
 - **Provisiones.** Cada una da 10 de energía, y se comen antes de acampar.
 - **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio. Se asignan solas por el nombre, en español o en inglés (`hints` en `content.json`), y se cambian en Poblado. Cada vez que se completa algo de meditación son 10 minutos y, de lectura, 10 páginas, ajustables de 5 a 60.
 - **El valle.** Cada edificio tiene un sitio fijo. Lo no descubierto se ve como monte o bosque. Hay una casa por vecino, y un edificio gana flores desde el nivel 4 y bandera desde el 8. Al tocarlo sale su ficha, y también desde una lista.
 - **Encargos.** Qué hacer primero en cada edificio (`orders` en `content.json`). El primero de la lista es lo de siempre. Cambian en qué se trabaja, nunca cuánto. La ficha explica cada uno al tocarlo y avisa si aún falta quien use el material, quien lo traiga o si al héroe no le sirve (`Trades.lacks` y `Trades.unfit`). Con el altar de una en una, la peor maldición va el doble de rápido y las demás esperan: con dos se tarda lo mismo de media, con más, algo más. `BalanceTest` comprueba que la historia dura lo mismo con encargos que sin ellos.
-- **Secretos.** La joyería y la torre (`secret` en `content.json`) no se nombran en el juego hasta descubrirlas. Hasta entonces no salen sus encargos ni las gemas (`needs`), las fichas callan lo que las nombra (`later`), no cuentan entre los edificios por descubrir y no llega nadie de su profesión. La mina guarda gemas desde el principio, así que al descubrir la joyería ya hay algunas. Un edificio con un solo encargo no da a elegir.
+- **Secretos.** Los edificios con `secret` en `content.json` no se nombran en el juego, ni aquí, hasta descubrirlos. Hasta entonces no salen sus encargos ni sus materiales (`needs`), las fichas callan lo que los nombra (`later`), no cuentan entre los edificios por descubrir y no llega nadie de su profesión. Un edificio con un solo encargo no da a elegir.
 - **Obras.** El edificio en marcha lleva andamios, y el que se termina los conserva hasta el día siguiente. Es solo aspecto: ya ayuda desde el momento.
 
 ### Tareas

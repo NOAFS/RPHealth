@@ -55,7 +55,10 @@ Las dos opciones están en *Ajustes*. Mientras no uses ninguna, allí mismo se a
 - **En tu propia nube.** Con Nextcloud, pon la dirección y da permiso en el navegador; el juego nunca ve tu contraseña. Otro servidor WebDAV pide usuario y contraseña.
   - Se copia sola mientras usas la app, cada 30 minutos como mucho y siempre por https.
   - Tras dar permiso eliges la carpeta tocándola, como en un explorador: puedes entrar, volver y crear una nueva. Solo escribes el nombre de la copia, y ya viene uno propuesto.
-  - Carpeta y nombre se cambian cuando quieras, y la copia se mueve allí.
+  - Hay un archivo por día, con la fecha detrás del nombre, como `partida-2026-12-30.rphealth`. El de hoy se va sustituyendo.
+  - Se guardan los siete últimos días con copia. El juego borra los más antiguos, y solo los que llevan justo ese nombre y una fecha.
+  - Con «Volver a un día guardado» eliges de cuál recuperar la partida. En un teléfono nuevo también se elige el día.
+  - Carpeta y nombre se cambian cuando quieras, y todas las copias se mueven allí.
   - Si ya hay otra copia con ese nombre, te pide su contraseña y te pregunta con qué partida te quedas.
 
 La copia lleva la partida entera, con tus totales diarios de salud de las últimas diez semanas y los títulos de tus libros. Va cifrada con una contraseña: el juego propone seis palabras, que puedes copiar, o escribes la tuya. **Apúntala.** Sin ella la copia no se puede abrir, y nadie puede recuperarla.

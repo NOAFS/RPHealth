@@ -2,7 +2,7 @@
 
 # RPHealth wiki
 
-<img src="../docs/img/en/fight.png" alt="A fight in the Deep Oakwood" width="300"> <img src="../docs/img/en/village.png" alt="The village" width="300">
+<img src="../docs/img/en/fight.png" alt="A fight" width="300"> <img src="../docs/img/en/village.png" alt="The village" width="300">
 
 RPHealth is an RPG for Android that plays itself, powered by what you do in your day.
 
