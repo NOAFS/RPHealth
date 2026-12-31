@@ -1,7 +1,6 @@
 package io.github.noafs.rphealth.core
 
 import kotlin.math.ceil
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
@@ -18,18 +17,50 @@ class Stats(private val content: Content) {
     /** Experiencia por ganar en [stage]. */
     fun xpFrom(stage: Int, isBoss: Boolean): Double = (rules.xpBase + rules.xpPerStage * stage) * if (isBoss) rules.xpBoss else 1.0
 
-    /** La clase del personaje, que dice adónde van los puntos que nadie reparte. */
+    /** La clase del personaje, que dice adónde van los puntos si nadie los reparte. */
     fun calling(s: GameState): Region = content.hero(s.heroId).region.let { id -> content.regions.first { it.id == id } }
 
-    /** Puntos de nivel sin repartir a mano. */
-    fun spare(s: GameState): Int = max(0, level(s) - 1 - s.given.values.sum())
+    /** Un punto por nivel. */
+    fun toShare(s: GameState): Int = level(s) - 1
+
+    private class Shared(val given: Map<Attribute, Int>, val at: Int, val all: Int, val main: Attribute, val points: Map<Attribute, Int>)
+
+    @Volatile private var shared: Shared? = null
+
+    /** Cuántos puntos de nivel tiene cada stat. Los que llegan después de repartirlos a mano siguen la proporción de ese reparto. */
+    fun points(s: GameState): Map<Attribute, Int> {
+        val main = calling(s).main
+        val all = toShare(s)
+        if (s.given.isEmpty()) return mapOf(main to all)
+        shared?.let { if (it.given == s.given && it.at == s.givenAt && it.all == all && it.main == main) return it.points }
+        val at = if (s.givenAt == 0) all else s.givenAt
+        val split = s.given + (main to (s.given[main] ?: 0) + at - s.given.values.sum())
+        val points = split.toMutableMap()
+        // Cada punto, a la que más lejos esté de lo suyo. Así ninguna baja nunca.
+        for (n in at + 1..all) {
+            val next = Attribute.entries.filter { (split[it] ?: 0) > 0 }.maxWith(compareBy<Attribute> { split.getValue(it).toDouble() * n / at - points.getValue(it) }.thenBy { it == main })
+            points.merge(next, 1, Int::plus)
+        }
+        return points.also { shared = Shared(s.given, s.givenAt, all, main, it) }
+    }
+
+    /** Reparte a mano los puntos de nivel. [points] son los de las stats que no son la de su clase, que se queda con el resto. */
+    fun share(s: GameState, points: Map<Attribute, Int>): GameState {
+        val main = calling(s).main
+        var left = toShare(s)
+        val given = Attribute.entries.filter { it != main }.associateWith { a -> (points[a] ?: 0).coerceIn(0, left).also { left -= it } }.filterValues { it > 0 }
+        return s.copy(given = given, givenAt = if (given.isEmpty()) 0 else toShare(s))
+    }
+
+    /** Vuelve a dejar que se repartan solos. */
+    fun shareAlone(s: GameState): GameState = s.copy(given = emptyMap(), givenAt = 0)
 
     /** Lo que ha subido entrenando. */
     fun trained(points: Double): Int = ((points / rules.attributeCurveBase).pow(1 / rules.attributeCurvePower) + 1e-9).toInt()
     fun pointsFor(level: Int): Double = rules.attributeCurveBase * level.toDouble().pow(rules.attributeCurvePower)
 
     fun of(s: GameState, a: Attribute): Int =
-        trained(s.attributePoints[a] ?: 0.0) + (s.given[a] ?: 0) + if (calling(s).main == a) spare(s) else 0
+        trained(s.attributePoints[a] ?: 0.0) + (points(s)[a] ?: 0)
 
     /** Las stats que cuentan para las armas de [r]: dos partes de la principal y una de la segunda. */
     fun fit(s: GameState, r: Region): Double = r.second?.let { (2.0 * of(s, r.main) + of(s, it)) / 3 } ?: of(s, r.main).toDouble()
@@ -56,13 +87,6 @@ class Stats(private val content: Content) {
         if (gap <= 0) return emptyMap()
         fun points(share: Double) = ceil(gap / share - 1e-9).toInt()
         return r.second?.let { mapOf(r.main to points(2.0 / 3), it to points(1.0 / 3)) } ?: mapOf(r.main to points(1.0))
-    }
-
-    /** Pone o quita puntos de nivel en una stat. */
-    fun give(s: GameState, a: Attribute, amount: Int): GameState {
-        val now = s.given[a] ?: 0
-        val next = amount.coerceIn(0, now + spare(s))
-        return s.copy(given = if (next == 0) s.given - a else s.given + (a to next))
     }
 
     /** Parte de su vida que tiene hoy según lo dormido. */

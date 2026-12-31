@@ -32,12 +32,12 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     val evolution = Evolution(stats)
     private val tickMillis = rules.minutesPerFight * 60_000L
 
-    fun newGame(heroId: String, now: Long, seed: Long = now, name: String? = null): GameState {
+    fun newGame(heroId: String, now: Long, seed: Long = now, name: String? = null, figure: Figure = Figure.HERO): GameState {
         val today = dateOf(now).toString()
         val hero = content.hero(heroId)
         val first = content.zones.first()
         return GameState(
-            startDate = today, lastTick = now, lastDate = today, rng = seed, heroId = hero.id, heroName = name?.let(::cleanName) ?: talents.region(hero.region).name,
+            startDate = today, lastTick = now, lastDate = today, rng = seed, heroId = hero.id, heroName = name?.let(::cleanName) ?: talents.region(hero.region).title(figure), figure = figure,
             energy = rules.startEnergy,
             provisions = 1.0,
             edition = rules.talentEdition,
@@ -110,9 +110,14 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     fun loadout(s: GameState): Loadout = talents.loadout(s, heroLevel(s))
 
+    /** Los talentos que sirven con [weapon]: a dos manos, los de la otra mano no hacen lo suyo. */
+    private fun loadout(s: GameState, weapon: Item?): Loadout = loadout(s).let { if (isTwoHanded(weapon)) it.twoHanded ?: it else it }
+
+    fun isTwoHanded(weapon: Item?): Boolean = weapon != null && kind(weapon).twoHands
+
     /** Multiplicador total de un valor: talentos, familiar, poblado y postura. */
-    fun multiplier(s: GameState, stat: Stat): Double {
-        val effects = loadout(s).effects
+    fun multiplier(s: GameState, stat: Stat, loadout: Loadout = loadout(s)): Double {
+        val effects = loadout.effects
         var m = bonus(effects[stat] ?: 0.0)
         activeFamiliar(s)?.takeIf { it.stat == stat }?.let {
             m *= bonus(it.perLevel * familiarLevel(s.familiars.getValue(it.id)))
@@ -186,13 +191,25 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         }
     }
 
-    /** El arma que más daño hace contra [enemy], o la mejor en general si es null. */
-    fun weaponFor(s: GameState, enemy: Style?): Item? = s.weapons.values.maxByOrNull { attack(s, it) * arrows(s, it) * if (enemy == null) 1.0 else edge(s, it, enemy) }
+    /** El arma que lleva: la que ha elegido la persona o, si no, la que más conviene contra [enemy], o en general si es null. */
+    fun weaponFor(s: GameState, enemy: Style?): Item? = s.wields?.let(s.weapons::get) ?: s.weapons.values.maxByOrNull { worth(s, it) * if (enemy == null) 1.0 else edge(s, it, enemy) }
+
+    /** Lo que vale llevar [weapon]. Las de una mano, además del golpe, aprovechan lo que lleve en la otra. */
+    private fun worth(s: GameState, weapon: Item): Double = attack(s, weapon) * arrows(s, weapon) * if (isTwoHanded(weapon)) 1.0 else 1 + loadout(s).offhand
 
     /** Lo que pega con [weapon], contando lo bien que lo maneja. */
     fun attack(s: GameState, weapon: Item?): Double =
         (14 + powerOf(s, weapon) + weaponPower(s, weapon) + 0.4 * gearPower(s, s.gear[Slot.AMULETO])) *
-            (weapon?.let { affinityFactor(affinity(s, it)) } ?: 1.0)
+            (weapon?.let { affinityFactor(affinity(s, it)) } ?: 1.0) * twoHandGain(s, weapon)
+
+    /** Con la otra mano ocupada, un arma a dos manos pega más, lleve uno o varios de esos talentos. */
+    fun twoHandGain(s: GameState, weapon: Item?): Double = if (isTwoHanded(weapon) && loadout(s).twoHanded != null) rules.twoHandGain else 1.0
+
+    /** Con un arma maldita pegada no puede elegir otra. */
+    fun canWield(s: GameState): Boolean = s.weapons.values.none { it.aura == Aura.CURSED }
+
+    /** Lleva siempre el arma de la zona [regionId]. Con null, elige el héroe. */
+    fun wield(s: GameState, regionId: String?): GameState = if (canWield(s) && (regionId == null || regionId in s.weapons)) s.copy(wields = regionId) else s
 
     /** Lo que ponen las stats. Un arma híbrida se queda con lo mejor de sus dos clases. */
     private fun powerOf(s: GameState, weapon: Item?): Double =
@@ -223,6 +240,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     fun heroFighter(s: GameState, enemy: Style? = null): Fighter {
         val weapon = weaponFor(s, enemy)
+        val loadout = loadout(s, weapon)
         fun stat(a: Attribute) = stats.of(s, a).toDouble()
         val level = heroLevel(s)
         fun gear(slot: Slot) = gearPower(s, s.gear[slot]) * (s.gear[slot]?.weight?.let { content.armor.getValue(it).protection } ?: 1.0)
@@ -233,14 +251,14 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val known = spells.active(s)
         return Fighter(
             name = s.heroName,
-            maxHp = (110 + 8.0 * level + 5 * gear(Slot.ARMADURA)) * multiplier(s, Stat.HP) * life(s) * hero.fighting.life,
-            attack = attack(s, weapon) * arrows(s, weapon) * multiplier(s, Stat.ATTACK) * hero.fighting.attack * (1 + loadout(s).of(SpecialType.SOULS) * s.souls),
+            maxHp = (110 + 8.0 * level + 5 * gear(Slot.ARMADURA)) * multiplier(s, Stat.HP, loadout) * life(s) * hero.fighting.life,
+            attack = attack(s, weapon) * arrows(s, weapon) * multiplier(s, Stat.ATTACK, loadout) * hero.fighting.attack * (1 + loadout.of(SpecialType.SOULS) * s.souls),
             defense = (8 + 1.0 * level + 0.5 * stat(Attribute.FUERZA) + 0.8 * gear(Slot.ARMADURA) + 0.8 * gear(Slot.BOTAS)) *
-                multiplier(s, Stat.DEFENSE),
-            crit = min(0.5, (0.05 + 0.003 * stat(Attribute.AGILIDAD)) * multiplier(s, Stat.CRIT) + arm.crit),
-            dodge = ((0.03 + 0.0015 * stat(Attribute.AGILIDAD)) * multiplier(s, Stat.DODGE) + burden(s) { it.dodge }).coerceIn(0.0, 0.4),
-            specials = loadout(s).specials + Special(SpecialType.CAST_POWER, library(s)),
-            retinue = loadout(s).of(SpecialType.MINION).let { if (it > 0) it + retinue(s) else 0.0 },
+                multiplier(s, Stat.DEFENSE, loadout),
+            crit = min(0.5, (0.05 + 0.003 * stat(Attribute.AGILIDAD)) * multiplier(s, Stat.CRIT, loadout) + arm.crit),
+            dodge = ((0.03 + 0.0015 * stat(Attribute.AGILIDAD)) * multiplier(s, Stat.DODGE, loadout) + burden(s) { it.dodge }).coerceIn(0.0, 0.4),
+            specials = loadout.specials + Special(SpecialType.CAST_POWER, library(s)),
+            retinue = loadout.of(SpecialType.MINION).let { if (it > 0) it + retinue(s) else 0.0 },
             edge = if (enemy == null) 1.0 else edge(s, weapon, enemy),
             ally = activeAlly(s)?.let { it.blow + rules.allyBlowPerLevel * (allyLevel(s.allies.getValue(it.id)) - 1) } ?: 0.0,
             spells = if (resource.casts) emptyList() else known,
@@ -327,6 +345,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     // ---------- Datos que llegan de fuera ----------
 
+    /** Apunta un rato de meditación hecho en el juego. Cuenta al leer los datos de salud, junto con lo que midan otras apps. */
+    fun sit(s: GameState, start: Long, end: Long): GameState =
+        s.copy(sittings = s.sittings.filter { it.end > end - rules.initialHistoryDays * 86_400_000L } + Sitting(start, end))
+
     /**
      * Abona datos de salud. Los totales de un día se pueden enviar tantas veces como haga falta: solo cuenta lo nuevo,
      * y si un dato baja (por ejemplo, porque se borró un registro) no se quita nada de lo ganado.
@@ -345,34 +367,43 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     private fun creditDay(
         state: GameState, day: DayHealth, date: LocalDate, today: LocalDate, now: Long,
-        fromTags: Map<Metric, Double> = state.days[day.date]?.fromTags.orEmpty(),
+        tags: Map<Metric, Double>? = null,
     ): GameState {
         var s = state
         val old = s.days[day.date] ?: DayLedger()
+        val fromTags = tags ?: old.fromTags
+        // Con una etiqueta mayor que lo medido, de las partidas de antes no se sabe cuánto se midió: la próxima lectura lo dirá.
+        val calm = maxOf(old.calm ?: (old.metrics[Metric.CALM_MIN] ?: 0.0).let { if (it > (old.fromTags[Metric.CALM_MIN] ?: 0.0)) it else 0.0 }, day.metrics[Metric.CALM_MIN] ?: 0.0)
         val metrics = Metric.entries.associateWith {
-            val before = old.metrics[it] ?: 0.0
-            val read = day.metrics[it] ?: 0.0
             val tagged = fromTags[it] ?: 0.0
             // La misma meditación puede llegar como sesión y como tarea: cuenta lo que más tenga, sin sumarlas.
-            if (it == Metric.CALM_MIN) maxOf(before, read, tagged) else max(before - (old.fromTags[it] ?: 0.0), read) + tagged
-        }.filterValues { it > 0 }
-        val gains = stats.earned(metrics).mapValues { (a, v) -> max(0.0, v - (old.attributePoints[a] ?: 0.0)) }
+            if (it == Metric.CALM_MIN) max(calm, tagged) else max((old.metrics[it] ?: 0.0) - (old.fromTags[it] ?: 0.0), day.metrics[it] ?: 0.0) + tagged
+        }.filterValues { it > 1e-9 }
+        // Lo medido nunca baja; las etiquetas sí, y entonces se devuelve justo lo que dieron.
+        val (had, earned) = stats.earned(old.metrics) to stats.earned(metrics)
+        val credited = earned.mapValues { (a, v) ->
+            val before = old.attributePoints[a] ?: 0.0
+            if (v < had.getValue(a)) max(0.0, before + v - had.getValue(a)) else max(before, v)
+        }
         val before = s
-        s = s.copy(
-            attributePoints = Attribute.entries.associateWith { (s.attributePoints[it] ?: 0.0) + gains.getValue(it) },
-        )
+        s = s.copy(attributePoints = Attribute.entries.associateWith { max(0.0, (s.attributePoints[it] ?: 0.0) + credited.getValue(it) - (old.attributePoints[it] ?: 0.0)) })
 
-        var ledger = old.copy(
-            metrics = metrics,
-            fromTags = fromTags,
-            attributePoints = Attribute.entries.associateWith { (old.attributePoints[it] ?: 0.0) + gains.getValue(it) },
-        )
+        var ledger = old.copy(metrics = metrics, fromTags = fromTags, attributePoints = credited, calm = calm)
+        for (c in content.crafts) if (c.per > 0) {
+            val steps = c.metric!!.let { m -> min(metrics[m] ?: 0.0, content.conversions.filter { it.metric == m }.maxOf { it.dailyCap }) / c.per + 1e-9 }.toInt().toDouble()
+            val was = ledger.crafts[c.id] ?: 0.0
+            val now = if (tags == null) max(was, steps) else steps
+            if (now != was) {
+                ledger = ledger.copy(crafts = (ledger.crafts + (c.id to now)).filterValues { it > 0 })
+                s = s.copy(crafts = (s.crafts + (c.id to max(0.0, (s.crafts[c.id] ?: 0.0) + now - was))).filterValues { it > 0 })
+            }
+        }
 
         fun gained(m: Metric, cap: Double) = min(metrics[m] ?: 0.0, cap) - min(old.metrics[m] ?: 0.0, cap)
         val pages = gained(Metric.READING_PAGES, rules.pagesPerDayCap)
         s = s.copy(library = s.library.copy(pages = s.library.pages + pages))
         // Con una biblioteca conectada o apuntando los libros a mano, los hechizos y técnicas salen de los libros de verdad.
-        if (pages > 0 && s.library.since == null && !s.library.byHand) s = readLoose(s, pages, day.date)
+        if (pages != 0.0 && s.library.since == null && !s.library.byHand) s = readLoose(s, pages, day.date)
 
         // La energía solo se recarga con días recientes; los antiguos cuentan para las stats y nada más.
         val recent = !date.isBefore(today.minusDays(rules.energyDaysBack.toLong()))
@@ -387,7 +418,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
                 ledger = ledger.copy(villageGrowth = growth, activityGrowth = growth, worked = max(ledger.worked, growth))
             }
         }
-        s = settle(s.copy(days = s.days + (day.date to ledger)), date, today, now)
+        s = s.copy(days = s.days + (day.date to ledger))
+        if (tags == null) s = settle(s, date, today, now)
         if (!date.isBefore(LocalDate.parse(s.startDate))) {
             val habits = Metric.entries.associateWith { (s.totals.habits[it] ?: 0.0) + (metrics[it] ?: 0.0) - (old.metrics[it] ?: 0.0) }
             s = s.copy(totals = s.totals.copy(habits = habits.filterValues { it > 0 }))
@@ -398,37 +430,45 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val to = stats.trained(s.attributePoints[a] ?: 0.0)
             if (to > from) s = s.log(now, EventKind.HEALTH, whatYouDid(a, metrics, date, today) + tr(": sube tu ${a.label(tr).lowercase()}, +${to - from}.", ": your ${a.label(tr).lowercase()} goes up, +${to - from}."))
         }
+        s = tellCrafts(before, s, now) { tr("Con lo que meditas, ${it.lowercase()}", "Your sessions raise ${it.lowercase()}") }
         return tellSpells(before, complete(s, date, today, now), now)
+    }
+
+    private fun tellCrafts(before: GameState, after: GameState, now: Long, why: (String) -> String): GameState = content.crafts.fold(after) { s, c ->
+        val level = craftLevel(s, c.id)
+        if (level <= craftLevel(before, c.id)) s else s.log(now, EventKind.CRAFT, why(c.name) + tr(" sube al nivel $level.", " to level $level."))
     }
 
     /** Si ese día ya cumple el hábito de una zona, da a sus victorias los puntos que les faltaban. */
     private fun complete(state: GameState, date: LocalDate, today: LocalDate, now: Long): GameState {
         var s = state
         val day = s.days.getValue(date.toString())
-        for ((id, owed) in day.owed) {
+        for (id in day.owed.keys) {
             val r = talents.region(id)
             if (!talents.isHabitDone(r, day)) continue
-            s = s.copy(days = s.days + (date.toString() to s.days.getValue(date.toString()).let { it.copy(owed = it.owed - id) }))
-            val (trained, news) = talents.train(s, owed.points, id)
-            s = tellTalents(trained.log(now, EventKind.TALENT, "${whatYouDid(r.main, day.metrics, date, today)}. ${inspired(s.heroName, r, date, today)}"), news, now)
+            val (trained, news) = talents.pay(s, r, date.toString())
+            s = tellTalents(trained.log(now, EventKind.TALENT, "${whatYouDid(r.main, day.metrics, date, today)}. ${inspired(s, r, date, today)}"), news, now)
         }
         return s
     }
 
     /** Por qué lo que ha hecho la persona ayuda al héroe. Cambia de un día a otro, sin gastar azar. */
-    private fun inspired(name: String, r: Region, date: LocalDate, today: LocalDate): String {
+    private fun inspired(s: GameState, r: Region, date: LocalDate, today: LocalDate): String {
+        val name = s.heroName
+        val title = r.title(s.figure)
+        val art = tr("arte ${if (s.figure == Figure.HEROINE) "de la" else "del"} $title", "art of the $title")
         val fights = if (date == today) tr("los combates de hoy", "today's fights") else tr("los combates de ese día", "that day's fights")
         val isOdd = date.toEpochDay() % 2 != 0L
         return when (r.main) {
             Attribute.FUERZA ->
-                if (isOdd) tr("Tu esfuerzo inspira a $name, que saca más provecho de $fights como ${r.name}.", "Your effort inspires $name, who gets more out of $fights as a ${r.name}.")
-                else tr("$name siente tu fuerza y entiende mejor lo que $fights enseñan del arte del ${r.name}.", "$name feels your strength and sees better what $fights teach about the art of the ${r.name}.")
+                if (isOdd) tr("Tu esfuerzo inspira a $name, que saca más provecho de $fights como $title.", "Your effort inspires $name, who gets more out of $fights as a $title.")
+                else tr("$name siente tu fuerza y entiende mejor lo que $fights enseñan del $art.", "$name feels your strength and sees better what $fights teach about the $art.")
             Attribute.AGILIDAD ->
-                if (isOdd) tr("$name siente tu impulso y repasa $fights: ahora entiende mejor el arte del ${r.name}.", "$name feels your drive and looks back on $fights: the art of the ${r.name} makes more sense now.")
-                else tr("Tu carrera inspira a $name, que descubre en $fights algo nuevo del arte del ${r.name}.", "Your run inspires $name, who finds in $fights something new about the art of the ${r.name}.")
+                if (isOdd) tr("$name siente tu impulso y repasa $fights: ahora entiende mejor el $art.", "$name feels your drive and looks back on $fights: the $art makes more sense now.")
+                else tr("Tu carrera inspira a $name, que descubre en $fights algo nuevo del $art.", "Your run inspires $name, who finds in $fights something new about the $art.")
             Attribute.INTELIGENCIA ->
-                if (isOdd) tr("$name encuentra la calma y ve con claridad lo que $fights enseñan del arte del ${r.name}.", "$name finds calm and sees clearly what $fights teach about the art of the ${r.name}.")
-                else tr("Tu calma inspira a $name, que comprende mejor $fights como ${r.name}.", "Your calm inspires $name, who learns more from $fights about the art of the ${r.name}.")
+                if (isOdd) tr("$name encuentra la calma y ve con claridad lo que $fights enseñan del $art.", "$name finds calm and sees clearly what $fights teach about the $art.")
+                else tr("Tu calma inspira a $name, que comprende mejor $fights como $title.", "Your calm inspires $name, who learns more from $fights about the $art.")
         }
     }
 
@@ -459,23 +499,31 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val chosen = missionsFor(state, date)
         val day = state.days.getValue(date.toString())
         val fresh = chosen.filter { it.id !in day.missionsDone && missions.progress(state, it, date).isDone }
-        var s = state.copy(days = state.days + (date.toString() to day.copy(missions = chosen.map { it.id }, missionsDone = day.missionsDone + fresh.map { it.id })))
-        val scale = 1 + s.bestStage / 10
-        for (m in fresh) s = s.copy(
-            gold = s.gold + m.gold * scale, iron = s.iron + m.iron * scale,
-            totals = s.totals.copy(missions = s.totals.missions + 1),
-        ).log(now, EventKind.MISSION, tr("Has cumplido un reto: ${m.text}. +${m.gold * scale} de oro y +${m.iron * scale} de hierro.", "You completed a challenge: ${m.text}. +${m.gold * scale} gold and +${m.iron * scale} iron."))
+        // Lo que se devolvió al deshacer un reto es justo lo que da al cumplirlo otra vez.
+        val prizes = fresh.associate { m -> m.id to (day.prizes[m.id] ?: prize(state, m)) }
+        var s = state.copy(days = state.days + (date.toString() to day.copy(missions = chosen.map { it.id }, missionsDone = day.missionsDone + prizes.keys, prizes = day.prizes + prizes)))
+        for (m in fresh) {
+            val (gold, iron) = prizes.getValue(m.id)
+            s = s.copy(gold = s.gold + gold, iron = s.iron + iron, totals = s.totals.copy(missions = s.totals.missions + 1))
+                .log(now, EventKind.MISSION, tr("Has cumplido un reto: ${m.text}. +$gold de oro y +$iron de hierro.", "You completed a challenge: ${m.text}. +$gold gold and +$iron iron."))
+        }
         return s
     }
 
-    /** Cada tantas páginas apuntadas con etiquetas valen por un libro sin título. */
+    private fun prize(s: GameState, m: Mission): Prize = (1 + s.bestStage / 10).let { Prize(m.gold.toLong() * it, m.iron.toLong() * it) }
+
+    /** Cada tantas páginas apuntadas con etiquetas valen por un libro sin título. Si se quitan páginas, se van los últimos. */
     private fun readLoose(state: GameState, pages: Double, on: String): GameState {
         var s = state.copy(library = state.library.copy(loose = state.library.loose + pages))
         while (s.library.loose >= rules.looseBookPages) {
             val book = spells.fromBook(s, BookRead("", "suelto-${s.library.books.size}", "", 0, 0.0), on)
             s = s.copy(library = s.library.copy(loose = s.library.loose - rules.looseBookPages, books = s.library.books + book))
         }
-        return s
+        while (s.library.loose < 0) {
+            val last = s.library.books.lastOrNull { it.bookId.startsWith("suelto-") } ?: break
+            s = without(s.copy(library = s.library.copy(loose = s.library.loose + rules.looseBookPages))) { it == last }
+        }
+        return s.copy(library = s.library.copy(loose = max(0.0, s.library.loose)))
     }
 
     /** Lo que crecería el poblado con las tareas de ese día. */
@@ -489,8 +537,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         else day.levels.associateWith { level -> s.levelRules[level.id]?.takeIf { it.required }?.let { it.needed(level.due) - min(level.done, level.due) } ?: 0 }.filterValues { it > 0 }
 
     /**
-     * Abona tareas. Cada día sustituye a lo que se sabía de él, así que aquí sí puede bajar: si se desmarca algo,
-     * ese crecimiento se descuenta del que esté por gastar, sin derribar nada.
+     * Abona tareas. Cada día sustituye a lo que se sabía de él, así que aquí sí puede bajar: si se desmarca algo, se devuelve
+     * todo lo que dio. Lo que ya se gastó, como un edificio de otro día, queda a deber.
      */
     fun creditTasks(state: GameState, days: List<DayTasks>, now: Long): GameState = creditTasks(state, days, now, again = false)
 
@@ -505,7 +553,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             val old = s.days[read.date] ?: DayLedger()
             // Una etiqueta que falta ya no se comparte: no es un cero, así que se conserva lo que se sabía de ella.
             val shared = read.tags.map { it.id }.toSet()
-            val day = read.copy(tags = read.tags + old.tasks?.tags.orEmpty().filter { it.id !in shared }.map { it.copy(kept = true) })
+            // Si se sigue compartiendo y ese día se ha desmarcado algo, sí lo es: era una tarea sin fecha.
+            val isLess = old.tasks?.let { isLess(read, it) } == true
+            val day = read.copy(tags = read.tags + old.tasks?.tags.orEmpty().filter { it.id !in shared }.map { if (isLess && it.id in read.blank) it.copy(due = 0, done = 0, minutes = null) else it.copy(kept = true) })
             // Un día que no ha cambiado se queda con el valor que se le dio entonces.
             if (old.tasks == day && !again) continue
             // Un nivel que el juego no conoce entra con un valor modesto hasta que la persona lo ajuste.
@@ -513,12 +563,65 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             // El oficio que sugiere el nombre queda fijado: cambiar de nombre una etiqueta no la cambia de oficio.
             val guessed = day.tags.filter { it.id !in s.tagRules }.associate { it.id to tagRule(s, it) }.filterValues { it.craft != null }
             s = s.copy(levelRules = s.levelRules + unknown, tagRules = s.tagRules + guessed)
+            val before = s
+            val isUndone = old.tasks?.let { isLess(day, it) } == true
             val growth = max(old.activityGrowth, taskGrowth(s, day))
             s = work(s.grow(growth - old.villageGrowth, now, date), growth - old.worked, now)
+            if (isUndone) s = s.unbuild(day.date)
             s = s.copy(days = s.days + (day.date to old.copy(tasks = day, villageGrowth = growth, worked = max(old.worked, growth))))
-            s = settle(creditTags(s, day, date, today, now), date, today, now)
+            s = creditTags(s, day, date, today, now)
+            if (isUndone) s = undo(before, s, date, now)
+            s = settle(s, date, today, now)
         }
         return s
+    }
+
+    /** Si en [now] hay menos hecho que en [before] en algo que está en los dos. Lo que falta no es que se haya desmarcado. */
+    private fun isLess(now: DayTasks, before: DayTasks): Boolean =
+        now.levels.any { a -> before.levels.any { it.id == a.id && it.done > a.done } } ||
+            now.tags.any { a -> before.tags.any { it.id == a.id && (it.done > a.done || (it.minutes ?: 0.0) > (a.minutes ?: 0.0) && a.minutes != null) } }
+
+    /** Deshace lo que se levantó en [date] con el crecimiento que ya no está. */
+    private fun GameState.unbuild(date: String): GameState {
+        var s = this
+        while (s.village.growth < -1e-9) {
+            val id = s.village.raised(date).maxByOrNull { s.village.levels.getValue(it) } ?: return s
+            s = s.copy(village = s.village.lower(id).let { it.copy(growth = it.growth + buildingCost(it.levels[id] ?: 0)) })
+        }
+        return s
+    }
+
+    /** Lo que queda por devolver de lo desmarcado: el premio de los retos y el hábito del día. Y lo cuenta todo junto. */
+    private fun undo(before: GameState, after: GameState, date: LocalDate, now: Long): GameState {
+        val key = date.toString()
+        var s = after
+        val told = mutableListOf<String>()
+        fun lost(name: String, from: Int, to: Int) { if (to < from) told += "−${from - to} ${tr("de", "")} ${name.lowercase()}".replace("  ", " ") }
+        for (a in Attribute.entries) lost(a.label(tr), stats.trained(before.attributePoints[a] ?: 0.0), stats.trained(s.attributePoints[a] ?: 0.0))
+        for (c in content.crafts) lost(c.name, craftLevel(before, c.id), craftLevel(s, c.id))
+        for (b in content.buildings) lost(b.name, before.village.levels[b.id] ?: 0, s.village.levels[b.id] ?: 0)
+        (before.library.books.size - s.library.books.size).let { if (it > 0) told += tr(if (it == 1) "un libro" else "$it libros", if (it == 1) "one book" else "$it books") }
+        for (id in s.days.getValue(key).missionsDone) {
+            val m = content.missions.firstOrNull { it.id == id } ?: continue
+            if (!missions.progress(before, m, date).isDone || missions.progress(s, m, date).isDone) continue
+            val day = s.days.getValue(key)
+            val paid = day.prizes[id] ?: prize(s, m)
+            val back = Prize(min(paid.gold, s.gold), min(paid.iron, s.iron))
+            s = s.copy(
+                gold = s.gold - back.gold, iron = s.iron - back.iron, totals = s.totals.copy(missions = max(0, s.totals.missions - 1)),
+                days = s.days + (key to day.copy(missionsDone = day.missionsDone - id, prizes = day.prizes + (id to back))),
+            )
+            told += tr("el reto «${m.text}» (−${back.gold} de oro y −${back.iron} de hierro)", "the challenge “${m.text}” (−${back.gold} gold and −${back.iron} iron)")
+        }
+        for (id in s.days.getValue(key).extra.keys) {
+            val r = talents.region(id)
+            if (!talents.isHabitDone(r, before.days[key]) || talents.isHabitDone(r, s.days[key])) continue
+            val (next, forgotten) = talents.takeBack(s, r, key)
+            s = next
+            forgotten.forEach { told += tr("el talento ${it.name}", "the talent ${it.name}") }
+        }
+        return if (told.isEmpty()) s
+        else s.log(now, EventKind.HEALTH, tr("Has desmarcado algo en Urdimbre y se devuelve lo que dio: ${told.joinToString(", ")}. Si lo marcas otra vez, vuelve.", "You unticked something in Urdimbre, so what it gave is returned: ${told.joinToString(", ")}. Tick it again and it comes back."))
     }
 
     /**
@@ -611,9 +714,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     /** Quita un libro apuntado a mano, y con él lo que enseñó. */
     fun removeBook(s: GameState, bookId: String): GameState {
-        val without = s.copy(library = s.library.copy(books = s.library.books.filterNot { it.byHand && it.bookId == bookId }))
-        val known = spells.known(without).map { it.id }.toSet()
-        return without.copy(library = without.library.copy(chosen = without.library.chosen.filter { it in known }))
+        return without(s) { it.byHand && it.bookId == bookId }
+    }
+
+    private fun without(s: GameState, isGone: (BookSpell) -> Boolean): GameState {
+        val left = s.copy(library = s.library.copy(books = s.library.books.filterNot(isGone)))
+        val known = spells.known(left).map { it.id }.toSet()
+        return left.copy(library = left.library.copy(chosen = left.library.chosen.filter { it in known }))
     }
 
     /** Sin fijarse en mayúsculas, tildes ni signos. */
@@ -637,28 +744,28 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return s.copy(library = s.library.copy(chosen = next))
     }
 
-    /** Los oficios siguen a lo marcado, también hacia atrás. Lo que ya subió atributos o enseñó hechizos se queda. */
+    /** Los oficios, las stats y los libros siguen a lo marcado, también hacia atrás. */
     private fun creditTags(state: GameState, day: DayTasks, date: LocalDate, today: LocalDate, now: Long): GameState {
         val old = state.days.getValue(day.date)
         val done = mutableMapOf<String, Double>()
-        val metrics = old.fromTags.toMutableMap()
-        val fresh = mutableMapOf<Metric, Double>()
+        val metrics = mutableMapOf<Metric, Double>()
         for (tag in day.tags) {
             val rule = tagRule(state, tag)
             val craft = content.crafts.firstOrNull { it.id == rule.craft } ?: continue
             // Una misma tarea puede llevar dos etiquetas: si van al mismo oficio cuenta la mayor, sin sumarlas.
-            if (tag.done > 0) done.merge(craft.id, tag.done.toDouble(), ::max)
+            if (tag.done > 0 && craft.per == 0.0) done.merge(craft.id, tag.done.toDouble(), ::max)
             craft.metric?.let { m ->
                 // Los minutos medidos solo valen para lo que se mide en minutos.
                 val amount = tag.minutes?.takeIf { m != Metric.READING_PAGES } ?: (tag.done * rule.amount.toDouble())
-                fresh.merge(m, amount, ::max)
+                if (amount > 0) metrics.merge(m, amount, ::max)
             }
         }
-        for ((m, v) in fresh) metrics[m] = max(metrics[m] ?: 0.0, v)
+        // Lo que se cuenta por minutos lo lleva [creditDay], venga de donde venga.
+        for (c in content.crafts) if (c.per > 0) old.crafts[c.id]?.let { done[c.id] = it }
         if (done == old.crafts && metrics == old.fromTags) return state
         val crafts = (state.crafts.keys + done.keys + old.crafts.keys).associateWith { max(0.0, (state.crafts[it] ?: 0.0) + (done[it] ?: 0.0) - (old.crafts[it] ?: 0.0)) }
         var s = state.copy(crafts = crafts.filterValues { it > 0 }, days = state.days + (day.date to old.copy(crafts = done)))
-        for (c in content.crafts) if (craftLevel(s, c.id) > craftLevel(state, c.id)) s = s.log(now, EventKind.CRAFT, tr("Con tus tareas, ${c.name.lowercase()} sube al nivel ${craftLevel(s, c.id)}.", "Your tasks raise ${c.name.lowercase()} to level ${craftLevel(s, c.id)}."))
+        s = tellCrafts(state, s, now) { tr("Con tus tareas, ${it.lowercase()}", "Your tasks raise ${it.lowercase()}") }
         return if (metrics == old.fromTags) s else creditDay(s, DayHealth(day.date, emptyMap()), date, today, now, metrics)
     }
 
@@ -804,6 +911,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         val oldest = now - rules.maxOfflineDays * 86_400_000L
         if (s.lastTick < oldest) s = s.copy(lastTick = oldest)
 
+        // Un reparto que aún no dice con cuántos puntos se hizo vale para los que hay ahora, y los próximos lo siguen.
+        if (s.given.isNotEmpty() && s.givenAt == 0) s = s.copy(givenAt = stats.toShare(s))
         s = renew(openDays(s, dateOf(now), now), now)
         val rng = Rng(s.rng)
         while (s.lastTick + tickMillis <= now) {
@@ -929,6 +1038,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         activeAlly(s)?.let { s = s.copy(allies = s.allies + (it.id to s.allies.getValue(it.id) + 1)) }
         val level = heroLevel(s)
         if (level > heroLevel(state)) s = s.copy(
+            // Un reparto de cuando los puntos nuevos iban todos a la stat de su clase: desde aquí, siguen la proporción.
+            givenAt = if (s.given.isNotEmpty() && s.givenAt == 0) stats.toShare(state) else s.givenAt,
             resets = min(rules.maxResets, s.resets + level - heroLevel(state)),
             days = dateOf(time).toString().let { s.days + (it to (s.days[it] ?: DayLedger()).copy(level = level)) },
         ).log(time, EventKind.LEVEL, tr("${s.heroName} sube al nivel $level.", "${s.heroName} reaches level $level."))
@@ -1104,7 +1215,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return next.log(time, EventKind.LOOT, tr("${if (item.slot == Slot.ARMA) "Nueva arma" else "Nuevo equipo"}: ${describe(item)}.", "${if (item.slot == Slot.ARMA) "New weapon" else "New gear"}: ${describe(item)}."))
     }
 
-    /** «Botas de barro (raro, bendito)». */
+    /** «Botas de barro (de cuero, calidad rara, con bendición)». */
     fun describe(item: Item): String = listOfNotNull(
         if (item.slot == Slot.ARMA) hybridNote(item) else item.weight?.cloth(tr)?.lowercase(), content.rarities[item.rarity].name.lowercase(), item.aura.label(tr).takeIf { item.aura != Aura.NORMAL },
     ).joinToString(", ", "${gearName(item)} (", ")")
@@ -1218,6 +1329,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     /** Cambia de personaje: su aspecto, el recurso con el que pelea y adónde van los puntos sin repartir. Lo aprendido y la zona en la que entrena siguen igual. */
     fun chooseHero(s: GameState, id: String) = dress(s.copy(heroId = content.hero(id).id))
+
+    /** Cambia el aspecto. Nada más. */
+    fun chooseFigure(s: GameState, figure: Figure) = s.copy(figure = figure)
 
     fun trainIn(s: GameState, regionId: String, now: Long): GameState {
         val moved = talents.goTo(s, regionId)

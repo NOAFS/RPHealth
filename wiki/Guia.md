@@ -36,4 +36,4 @@ RPHealth es un RPG que se juega solo. Tu héroe recorre un camino largo, pelea c
 10. [Widgets](Guia-Widgets.md): el juego en tu pantalla de inicio
 11. [Preguntas](Guia-Preguntas.md)
 
-Los números son los de la versión 0.31.0. La guía cuenta las reglas y no la historia: ni zonas, ni jefes, ni sorpresas.
+Los números son los de la versión 0.32.0. La guía cuenta las reglas y no la historia: ni zonas, ni jefes, ni sorpresas.

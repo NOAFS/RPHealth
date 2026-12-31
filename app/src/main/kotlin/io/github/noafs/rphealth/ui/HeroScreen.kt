@@ -4,6 +4,7 @@ import io.github.noafs.rphealth.core.Move
 import io.github.noafs.rphealth.language
 import io.github.noafs.rphealth.tr
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,12 +38,6 @@ import io.github.noafs.rphealth.core.Slot
 import io.github.noafs.rphealth.core.Stance
 import kotlin.math.roundToInt
 
-private fun source(a: Attribute, s: GameState) = when (a) {
-    Attribute.FUERZA -> tr("Sube con tu ejercicio: ", "Rises with your exercise: ") + (s.exercise.joinToString { it.label(language).lowercase() }.ifEmpty { tr("ninguno elegido", "none chosen") }) + tr(". Da algo de defensa.", ". Adds some defense.")
-    Attribute.AGILIDAD -> tr("Sube corriendo. Da críticos, esquiva y percepción.", "Rises by running. Adds critical hits, dodge and perception.")
-    Attribute.INTELIGENCIA -> tr("Sube meditando. Cura mejor y ayuda a identificar.", "Rises by meditating. Improves healing and helps to identify.")
-}
-
 /** «Fuerza y Agilidad». */
 fun callingText(r: Region) = listOfNotNull(r.main, r.second).joinToString(tr(" y ", " and ")) { it.label(language) }.replace(" y I", " e I")
 
@@ -57,19 +52,20 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Portrait(hero.id, Modifier.size(112.dp, 120.dp), engine.loadout(s).seen)
+                Portrait(outfit(engine, s, engine.monsterAt(s.stage).style), Modifier.size(112.dp, 120.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(tr("${s.heroName}, nivel ${engine.heroLevel(s)}", "${s.heroName}, level ${engine.heroLevel(s)}"), style = MaterialTheme.typography.titleMedium)
-                    Muted("${engine.stats.calling(s).name}: ${callingText(engine.stats.calling(s))}")
+                    Muted("${engine.stats.calling(s).title(s.figure)}: ${callingText(engine.stats.calling(s))}")
                     Body(tr("Entrena en la zona de ${engine.talents.region(s.region).name}.", "Training in the ${engine.talents.region(s.region).name} region."))
                 }
             }
             Bar(tr("Experiencia", "Experience"), "${(engine.stats.progress(s) * 100).toInt()}$percentSign", engine.stats.progress(s), Palette.ochre, tr("Solo se gana combatiendo.", "Only earned by fighting."))
             if (renaming == "") RenameBox(s.heroName, canBeEmpty = false, onSave = { name -> model.manage { nameHero(it, name) } }) { renaming = null }
             else LinkButton(tr("Cambiar nombre", "Rename")) { renaming = "" }
-            LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de personaje", "Change character")) { choosing = !choosing }
+            LinkButton(if (choosing) tr("Dejarlo como está", "Leave it as it is") else tr("Cambiar de personaje o de aspecto", "Change character or look")) { choosing = !choosing }
+            if (choosing) FigureChoice(s.figure) { f -> model.manage { chooseFigure(it, f) } }
             if (choosing) content.heroes.forEach { h ->
-                HeroOption(content, h, h.id == s.heroId) {
+                HeroOption(content, h, s.figure, h.id == s.heroId) {
                     // Con el personaje nuevo se pelea ya, sin esperar a que toque.
                     val now = model.now()
                     if (h.id != s.heroId) model.manage { advance(hurry(chooseHero(it, h.id), now), now) }
@@ -96,23 +92,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             StatRow(tr("Percepción", "Perception"), "${(engine.perception(s) * 100).roundToInt()}$percentSign")
             StatRow(tr("Esquiva", "Dodge"), "${(f.dodge * 100).roundToInt()}$percentSign")
         }
-        Card(tr("Armas", "Weapons")) {
-            val now = engine.weaponFor(s, engine.monsterAt(s.stage).style)
-            if (s.weapons.isEmpty()) Muted(tr("Nada todavía. Las irá encontrando.", "Nothing yet. They will turn up."))
-            s.weapons.values.sortedByDescending { engine.attack(s, it) }.forEach { w ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ItemIcon(engine, w)
-                    Column(Modifier.weight(1f)) {
-                        Text(engine.gearName(w), style = MaterialTheme.typography.bodyMedium, color = rarityColors[w.rarity])
-                        Muted(listOfNotNull(engine.weaponWeight(s, w).label(language).lowercase(), engine.hybridNote(w), content.rarities[w.rarity].name.lowercase()).joinToString(", ").replaceFirstChar { it.uppercase() })
-                        AffinityNote(engine, s, w)
-                        AuraNote(engine, s, w)
-                    }
-                    if (w == now) Text(tr("En uso", "In use"), color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-            Muted(tr("Usa la que más conviene contra cada enemigo, contando lo bien que la maneja. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.${s.enchants[Slot.ARMA]?.let { " Encanto: +$it." }.orEmpty()}", "Uses whichever works best against each enemy, counting how well they handle it. Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them.${s.enchants[Slot.ARMA]?.let { " Enchantment: +$it." }.orEmpty()}"))
-        }
+        WeaponsCard(model, s)
         Card(tr("Equipo", "Gear")) {
             Slot.entries.filter { it != Slot.ARMA }.forEach { slot ->
                 val item = s.gear[slot]
@@ -129,7 +109,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                     }
                 }
             }
-            Muted(tr("Se equipa y se forja solo. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.", "Equipped and forged automatically. The forging limit is now +${engine.temperCap(s)} and rises with your level."))
+            Muted(tr("Se equipa por su cuenta, y la forja trabaja sola. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.", "Equipped and forged automatically. The forging limit is now +${engine.temperCap(s)} and rises with your level."))
         }
         RetinueCard(engine, s)
         WeightCard(model, s)
@@ -165,7 +145,7 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                 if (renaming == a.id) RenameBox(engine.allyName(s, a), canBeEmpty = true, onSave = { name -> model.manage { rename(it, a.id, name) } }) { renaming = null }
             }
         }
-        Card(tr("Consejos para el héroe", "Advice for the hero")) {
+        Card(tr("Consejos para ${s.heroName}", "Advice for the hero")) {
             Muted(tr("Opcional. Si no tocas nada, se apaña.", "Optional. If you leave it alone, they manage."))
             Body(tr("Forma de luchar", "Fighting style"))
             Choices(Stance.entries, s.stance, { it.label(language) }) { v -> model.manage { it.copy(stance = v) } }
@@ -178,26 +158,46 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
 
 private fun percentOf(v: Double) = "${(v * 100).roundToInt()}$percentSign"
 
-/** Las tres stats: lo entrenado más los puntos de nivel, que van solos a la de su clase si nadie los reparte. */
+/** Sus armas. Al tocar una se puede pedir que la lleve siempre. */
 @Composable
-private fun StatsCard(model: GameViewModel, s: GameState) {
-    val stats = model.engine.stats
-    val calling = stats.calling(s)
-    Card("Stats") {
-        Muted(tr("Nunca bajan. Suben entrenando y con un punto por nivel. Los puntos que no repartas van solos a ${calling.main.label(language)}.", "They never go down. They rise with training and with one point per level. Points you don't hand out go to ${calling.main.label(language)}."))
-        Attribute.entries.forEach { a ->
-            val points = s.attributePoints[a] ?: 0.0
-            val level = stats.trained(points)
-            val from = stats.pointsFor(level)
-            val given = (s.given[a] ?: 0) + if (a == calling.main) stats.spare(s) else 0
-            Bar(a.label(language), number(stats.of(s, a)), (points - from) / (stats.pointsFor(level + 1) - from), Palette.moss, tr("$level de entrenar y $given de nivel. ", "$level from training and $given from levels. ") + source(a, s))
-            if (a != calling.main && given + stats.spare(s) > 0) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Muted(tr("Puntos de nivel aquí: $given", "Level points here: $given"), Modifier.weight(1f))
-                Stepper(tr("los puntos de ${a.label(language)}", "the points in ${a.label(language)}"), given, 0..given + stats.spare(s)) { n -> model.manage { it.let { g -> this.stats.give(g, a, n) } } }
+private fun WeaponsCard(model: GameViewModel, s: GameState) {
+    val engine = model.engine
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    Card(tr("Armas", "Weapons")) {
+        val now = engine.weaponFor(s, engine.monsterAt(s.stage).style)
+        val canWield = engine.canWield(s)
+        if (s.weapons.isEmpty()) return@Card Muted(tr("Nada todavía. Las irá encontrando.", "Nothing yet. They will turn up."))
+        Muted(
+            if (s.wields == null) tr("Automático: usa la que más conviene contra cada enemigo, contando lo bien que la maneja. Toca una si quieres que la lleve siempre.", "Automatic: uses whichever works best against each enemy, counting how well they handle it. Tap one to have it carried always.")
+            else tr("Lleva siempre la que has elegido, sea cual sea el enemigo.", "Always carries the one you chose, whatever the enemy."),
+        )
+        if (!canWield) Text(tr("Tiene un arma maldita pegada: hasta que el altar la deshaga, no se puede elegir otra.", "A cursed weapon is stuck to their hand: until the altar breaks it, no other can be chosen."), style = MaterialTheme.typography.bodyMedium, color = Palette.clay)
+        else if (s.wields != null) SideButton(tr("Volver a automático", "Back to automatic")) { model.manage { wield(it, null) } }
+        s.weapons.entries.sortedByDescending { engine.attack(s, it.value) }.forEach { (region, w) ->
+            val name = engine.gearName(w)
+            Row(
+                Modifier.fillMaxWidth().clickable(onClickLabel = tr("Ver qué hacer con ella", "See what to do with it"), onClick = tapped { open = region.takeIf { it != open } }),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ItemIcon(engine, w)
+                Column(Modifier.weight(1f)) {
+                    Text(name, style = MaterialTheme.typography.bodyMedium, color = rarityColors[w.rarity])
+                    Muted(listOfNotNull(engine.weaponWeight(s, w).label(language).lowercase(), tr("a dos manos", "two-handed").takeIf { engine.isTwoHanded(w) }, engine.hybridNote(w), engine.content.rarities[w.rarity].name.lowercase()).joinToString(", ").replaceFirstChar { it.uppercase() })
+                    AffinityNote(engine, s, w)
+                    if (engine.twoHandGain(s, w) > 1) Text(tr("Guarda lo de la otra mano y pega un ${gain(engine)}$percentSign más.", "Puts the off hand away and hits ${gain(engine)}$percentSign harder."), style = MaterialTheme.typography.bodySmall, color = Palette.moss)
+                    AuraNote(engine, s, w)
+                }
+                if (region == s.wields) Text(tr("Siempre", "Always"), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
+                else if (w == now) Text(tr("En uso", "In use"), color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
             }
+            if (open == region && region != s.wields) SideButton(tr("Llevar siempre esta", "Always carry this one"), enabled = canWield) { model.manage { wield(it, region) }; open = null }
         }
+        Muted(tr("Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.${s.enchants[Slot.ARMA]?.let { " Encanto: +$it." }.orEmpty()}", "Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them.${s.enchants[Slot.ARMA]?.let { " Enchantment: +$it." }.orEmpty()}"))
     }
 }
+
+/** Lo que pega de más un arma a dos manos con un talento de la otra mano, en tanto por ciento. */
+fun gain(engine: Engine) = ((engine.content.rules.twoHandGain - 1) * 100).roundToInt()
 
 /** Las stats que usa [w], cuánto se nota y qué falta para sacarle más. */
 @Composable

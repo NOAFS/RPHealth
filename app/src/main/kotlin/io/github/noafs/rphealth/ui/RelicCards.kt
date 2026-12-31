@@ -59,7 +59,7 @@ fun AuraNote(engine: Engine, s: GameState, item: Item) {
             val hasAltar = engine.content.buildings.any { it.stat == Stat.CURSE && (s.village.levels[it.id] ?: 0) > 0 }
             val days = ceil((1 - item.lifted) * engine.content.rules.curseDays / engine.multiplier(s, Stat.CURSE)).toInt()
             val end = if (hasAltar) tr("El altar la deshace en ${if (days == 1) "un día" else "$days días"}.", "The altar breaks it in ${if (days == 1) "a day" else "$days days"}.") else tr("No se va hasta que el poblado tenga altar.", "It won't leave until the village has an altar.")
-            Text(tr("Maldito, no se lo puede quitar. ", "Cursed, it can't come off. ") + "${curse.label(language)}: ${curse.text(language)} $end", style = MaterialTheme.typography.bodySmall, color = Palette.clay)
+            Text(tr("Tiene una maldición y no se puede quitar. ", "Cursed, it can't come off. ") + "${curse.label(language)}: ${curse.text(language)} $end", style = MaterialTheme.typography.bodySmall, color = Palette.clay)
         }
     }
 }
@@ -94,7 +94,7 @@ fun UnknownCard(model: GameViewModel, s: GameState) {
         AlertDialog(
             onDismissRequest = { risk = null },
             title = { Text(tr("¿Ponérselo sin saber qué es?", "Put it on without knowing what it is?")) },
-            text = { Text(tr("Sustituye a lo que lleva en ese hueco, que se deshace. Puede ser mejor o peor. Si está maldito, no se lo podrá quitar hasta que el altar lo deshaga, y cada maldición trae lo suyo.", "It replaces what is in that slot, which gets scrapped. It may be better or worse. If it is cursed, it won't come off until the altar breaks it, and each curse brings its own trouble.")) },
+            text = { Text(tr("Sustituye a lo que lleva en ese hueco, que se deshace. Puede ser mejor o peor. Si tiene una maldición, no se podrá quitar hasta que el altar la deshaga, y cada maldición trae lo suyo.", "It replaces what is in that slot, which gets scrapped. It may be better or worse. If it is cursed, it won't come off until the altar breaks it, and each curse brings its own trouble.")) },
             confirmButton = { TextButton(onClick = { risk = null; val now = model.now(); model.manage { wearUnknown(it, it.unknown.indexOf(item), now) } }) { Text(tr("Ponérselo", "Put it on")) } },
             dismissButton = { TextButton(onClick = { risk = null }) { Text(tr("Esperar", "Wait")) } },
         )
@@ -107,7 +107,7 @@ fun CraftsCard(model: GameViewModel, s: GameState) {
     val known = engine.content.crafts.filter { it.id in s.crafts }
     if (known.isEmpty()) return
     Card(tr("Oficios", "Crafts")) {
-        Muted(tr("Suben con las etiquetas de tus tareas. Se eligen en Poblado.", "They level up with your task tags. Choose them in Village."))
+        Muted(tr("Suben con las etiquetas de tus tareas, que se eligen en Poblado. Meditación sube igual con lo que midan tus apps y con lo que medites aquí.", "They level up with your task tags, which you choose in Village. Meditation rises just the same with what your apps measure and with what you meditate here."))
         known.forEach { c ->
             val level = engine.craftLevel(s, c.id)
             val from = engine.craftPoints(level)
@@ -123,7 +123,7 @@ fun TagRules(model: GameViewModel, s: GameState, day: DayTasks) {
     val shared = day.tags.filter { !it.kept }
     if (shared.isEmpty()) return
     Text(tr("Etiquetas", "Tags"), style = MaterialTheme.typography.titleMedium)
-    Muted(tr("Cada etiqueta puede alimentar un oficio del héroe. Si dos van al mismo, cuenta la que más tenga.", "Each tag can feed one of the hero's crafts. If two go to the same one, the larger counts."))
+    Muted(tr("Cada etiqueta puede alimentar un oficio de ${s.heroName}. Si dos van al mismo, cuenta la que más tenga.", "Each tag can feed one of the hero's crafts. If two go to the same one, the larger counts."))
     shared.forEach { TagRow(model, s, it) }
 }
 

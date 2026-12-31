@@ -91,8 +91,8 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
                         shape = pixelCorners, color = Palette.card,
                     ) {
                         Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Portrait(iconOf(content, r), Modifier.size(48.dp, 44.dp))
-                            Label(r.name)
+                            Portrait(Outfit(iconOf(content, r), s.figure), Modifier.size(48.dp, 44.dp))
+                            Label(r.title(s.figure))
                             Text(
                                 if (r.id !in s.regions) tr("Sin pisar", "Unvisited") else tr("Nivel $level", "Level $level"),
                                 style = MaterialTheme.typography.labelSmall, color = if (r.id == s.region) Palette.ochre else Palette.muted,
@@ -198,7 +198,8 @@ private fun TalentDetail(model: GameViewModel, s: GameState, r: Region, t: Talen
     val buildName = mixName(s.activeBuild ?: 0)
     Text(t.name, style = MaterialTheme.typography.titleMedium)
     Body(talentText(t))
-    if (t.isSeen) Muted(tr("Se ve en el héroe, sea de la clase que sea.", "Shows on the hero, whatever their class."))
+    if (t.isSeen) Muted(tr("Se ve en el dibujo, sea de la clase que sea.", "Shows on the drawing, whatever the class."))
+    if (t.isOffhand) Muted(tr("Va en la otra mano. Con un arma a dos manos la guarda: en vez de esto, esa arma pega un ${gain(engine)}$percentSign más, y no se acumula con otro así.", "Goes in the off hand. With a two-handed weapon it is put away: instead of this, that weapon hits ${gain(engine)}$percentSign harder, and it doesn't stack with another like it."))
     when {
         !isKnown && t.id == s.goal -> {
             val steps = engine.talents.pathTo(t.id, s.regions[r.id]?.learned.orEmpty().toSet()).size
@@ -234,12 +235,12 @@ private fun BuildCard(model: GameViewModel, s: GameState) {
     Card(tr("Lo que lleva al combate", "Carried into combat")) {
         Muted(tr("Sabe ${engine.talents.learned(s).size} talentos y puede llevar $slots a la vez. El límite crece con su nivel. Cambiar es gratis.", "Knows ${engine.talents.learned(s).size} talents and can carry $slots at once. The limit grows with level. Changing is free."))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice(tr("Elige el héroe", "Hero's choice"), s.activeBuild == null) { model.manage { useBuild(it, null) } }
+            Choice(tr("Elige ${s.heroName}", "Hero's choice"), s.activeBuild == null) { model.manage { useBuild(it, null) } }
             repeat(BUILDS) { i ->
                 Choice(mixName(i), s.activeBuild == i) { model.manage { useBuild(it, i) } }
             }
         }
-        if (s.activeBuild != null) Muted(tr("Toca un talento aprendido del mapa para fijarlo aquí. Los huecos libres los llena el héroe.", "Tap a learned talent on the map to pin it here. The hero fills the free slots."))
+        if (s.activeBuild != null) Muted(tr("Toca un talento aprendido del mapa para fijarlo aquí. Los huecos libres los llena ${s.heroName}.", "Tap a learned talent on the map to pin it here. The hero fills the free slots."))
         active.forEach { t ->
             Column {
                 Body(tr("${t.name}, ${engine.talents.regionOf(t.id)?.name}${if (t.id in fixed) " (fijado)" else ""}", "${t.name}, ${engine.talents.regionOf(t.id)?.name}${if (t.id in fixed) " (pinned)" else ""}"))

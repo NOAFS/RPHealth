@@ -39,7 +39,8 @@ Your hero walks a long road alone, fights every ten minutes and gets stronger wi
 ## What's inside
 
 - **A story of months, not days.** Sixteen zones, 160 stages and a boss at the end of each zone. In our simulations it lasts about four months if you move a lot, and a year or slightly more if you move little. If you stop, so does the hero.
-- **Nine classes, no walls.** The class is only a starting point. All of them share one map of 90 talents, and you can mix them as you like.
+- **Nine classes, no walls**, each with a hero and a heroine. The class is only a starting point. All of them share one map of 90 talents, and you can mix them as you like.
+- **Meditate by the fire**, without leaving the game and with the screen off.
 - **Turn-based fights you can watch**, or read about later in the log.
 - **Loot with secrets.** Strange items to identify, blessings, and curses that only an altar can break.
 - **A village that works for you.** An orchard, a forge, a mine and more to discover along the road, each with its own people.

@@ -9,8 +9,11 @@ import kotlin.math.sqrt
 @kotlinx.serialization.Serializable
 data class RegionProgress(val points: Double = 0.0, val learned: List<String> = emptyList())
 
-/** Los talentos que van al combate, ya sumados. En [seen], los que se dibujan: delante, el último que se ha puesto. */
-class Loadout(val talents: List<Talent>, val effects: Map<Stat, Double>, val specials: List<Special>, val seen: List<String>) {
+/**
+ * Los talentos que van al combate, ya sumados. En [seen], los que se dibujan: delante, el último que se ha puesto.
+ * Si alguno ocupa la otra mano, [twoHanded] es lo mismo sin él, para las armas a dos manos, y [offhand], lo que vale tenerlo.
+ */
+class Loadout(val talents: List<Talent>, val effects: Map<Stat, Double>, val specials: List<Special>, val seen: List<String>, val twoHanded: Loadout? = null, val offhand: Double = 0.0) {
     fun of(type: SpecialType): Double = specials.sumOf { if (it.type == type) it.value else 0.0 }
 }
 
@@ -75,10 +78,44 @@ class Talents(private val content: Content) {
     fun win(s: GameState, points: Double, date: String): Pair<GameState, List<Pair<Region, Talent>>> {
         val r = region(s.region)
         val day = s.days[date] ?: DayLedger()
-        if (isHabitDone(r, day)) return train(s, points)
+        if (isHabitDone(r, day)) return train(s.extra(date, r, Owed(1, points * (1 - rules.practiceIdle))), points)
         val now = points * rules.practiceIdle
         val owed = (day.owed[r.id] ?: Owed()).let { Owed(it.wins + 1, it.points + points - now) }
         return train(s.copy(days = s.days + (date to day.copy(owed = day.owed + (r.id to owed)))), now)
+    }
+
+    /** Apunta que a [r] se le ha dado [more] por cumplir su hábito el día [date]. */
+    private fun GameState.extra(date: String, r: Region, more: Owed): GameState {
+        val day = days[date] ?: DayLedger()
+        val before = day.extra[r.id] ?: Owed()
+        return copy(days = days + (date to day.copy(extra = day.extra + (r.id to Owed(before.wins + more.wins, before.points + more.points)))))
+    }
+
+    /** Ese día sí cumplió el hábito de [r]: da los puntos que faltaban. */
+    fun pay(s: GameState, r: Region, date: String): Pair<GameState, List<Pair<Region, Talent>>> {
+        val day = s.days.getValue(date)
+        val owed = day.owed[r.id] ?: return s to emptyList()
+        return train(s.copy(days = s.days + (date to day.copy(owed = day.owed - r.id))).extra(date, r, owed), owed.points, r.id)
+    }
+
+    /**
+     * Ese día al final no cumplió el hábito de [r]: quita los puntos que le dio, que quedan pendientes por si vuelve a cumplirlo, y olvida
+     * los últimos talentos que ya no le tocan. El primero no se olvida nunca.
+     */
+    fun takeBack(s: GameState, r: Region, date: String): Pair<GameState, List<Talent>> {
+        val day = s.days.getValue(date)
+        val given = day.extra[r.id] ?: return s to emptyList()
+        val before = s.regions.getValue(r.id)
+        val points = min(before.points, given.points)
+        val left = before.copy(points = before.points - points)
+        val learned = left.learned.take(max(1, level(left)))
+        val lost = left.learned.drop(learned.size)
+        val owed = day.owed[r.id] ?: Owed()
+        return s.copy(
+            regions = s.regions + (r.id to left.copy(learned = learned)),
+            builds = if (lost.isEmpty()) s.builds else s.builds.map { b -> b.copy(talents = b.talents - lost.toSet()) },
+            days = s.days + (date to day.copy(extra = day.extra - r.id, owed = day.owed + (r.id to Owed(owed.wins + given.wins, owed.points + points)))),
+        ) to lost.mapNotNull(::talent)
     }
 
     /** Añade puntos a una zona, que suele ser en la que se entrena. Devuelve también lo aprendido, para contarlo. */
@@ -192,6 +229,13 @@ class Talents(private val content: Content) {
         val chosen = s.build()?.talents.orEmpty().mapNotNull { id -> known.firstOrNull { it.id == id } }.take(slots)
         val rest = (known - chosen.toSet()).sortedByDescending { score(s, it) }.filter { score(s, it) > 0 }
         val active = chosen + rest.take(slots - chosen.size)
+        val seen = (chosen.reversed() + active.drop(chosen.size)).filter { it.isSeen }.map { it.id }
+        val (offhand, free) = active.partition { it.isOffhand }
+        val alone = if (offhand.isEmpty()) null else sum(s, free, seen)
+        return sum(s, active, seen, alone, offhand.sumOf { value(s, it) })
+    }
+
+    private fun sum(s: GameState, active: List<Talent>, seen: List<String>, twoHanded: Loadout? = null, offhand: Double = 0.0): Loadout {
         val effects = mutableMapOf<Stat, Double>()
         val specials = mutableListOf<Special>()
         for (t in active) {
@@ -200,15 +244,17 @@ class Talents(private val content: Content) {
             // Lo que se cuenta de uno en uno no crece.
             specials += t.specials.map { if (it.value < 1) it.copy(value = it.value * mastery) else it }
         }
-        return Loadout(active, effects, specials, (chosen.reversed() + active.drop(chosen.size)).filter { it.isSeen }.map { it.id })
+        return Loadout(active, effects, specials, seen, twoHanded, offhand)
     }
 
     private fun score(s: GameState, t: Talent): Double {
-        val mastery = mastery(s, regionOf(t.id)!!.id)
         // A igualdad, los de su clase: cada una pelea a su manera.
         val own = if (regionOf(t.id)!!.id == content.hero(s.heroId).region) OWN else 1.0
-        return own * mastery * (t.worth + t.effects.entries.sumOf { (stat, v) -> v * weight(stat, s.stance) })
+        return own * value(s, t)
     }
+
+    private fun value(s: GameState, t: Talent): Double =
+        mastery(s, regionOf(t.id)!!.id) * (t.worth + t.effects.entries.sumOf { (stat, v) -> v * weight(stat, s.stance) })
 
     private fun weight(stat: Stat, stance: Stance): Double = when (stat) {
         Stat.ATTACK -> if (stance == Stance.AUDAZ) 1.3 else if (stance == Stance.PRUDENTE) 0.7 else 1.0

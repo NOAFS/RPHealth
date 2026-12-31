@@ -180,16 +180,16 @@ class Glances(private val engine: Engine) {
         (if (tr == Language.ES) WALKS_ES else WALKS_EN).lastOrNull { it.first <= km }?.let { (_, walk) -> tr("Has andado $walk.", "You have walked $walk.").let { add(Line(it, it, Drawing.ROAD)) } }
         val books = s.library.books.size
         if (books > 0) add(Line(
-            if (books == 1) tr("Has leído un libro con tu héroe.", "You have read a book with your hero.") else tr("Has leído ${tr.number(books)} libros con tu héroe.", "You have read ${tr.number(books)} books with your hero."),
-            tr("Tu héroe aprende de los libros que lees.", "Your hero learns from the books you read."), Drawing.READING,
+            if (books == 1) tr("Has leído un libro con tu ${s.figure.label(Language.ES).lowercase()}.", "You have read a book with your hero.") else tr("Has leído ${tr.number(books)} libros con tu ${s.figure.label(Language.ES).lowercase()}.", "You have read ${tr.number(books)} books with your hero."),
+            tr("Tu ${s.figure.label(Language.ES).lowercase()} aprende de los libros que lees.", "Your hero learns from the books you read."), Drawing.READING,
         ))
         fun hours(m: Metric, es: String, en: String, quietEs: String, quietEn: String, drawing: Drawing) {
             val hours = ((s.totals.habits[m] ?: 0.0) / 60).toInt()
-            if (hours >= 2) add(Line(tr("Has $es ${tr.number(hours)} horas con tu héroe.", "You have $en for ${tr.number(hours)} hours with your hero."), tr(quietEs, quietEn), drawing))
+            if (hours >= 2) add(Line(tr("Has $es ${tr.number(hours)} horas con tu ${s.figure.label(Language.ES).lowercase()}.", "You have $en for ${tr.number(hours)} hours with your hero."), tr(quietEs, quietEn), drawing))
         }
         hours(Metric.RUN_MIN, "corrido", "run", "Lo que has corrido ya va en sus piernas.", "All your running is in your hero's legs.", Drawing.RUN)
         hours(Metric.EXERCISE_MIN, "entrenado", "trained", "Lo que has entrenado ya va en sus brazos.", "All your training is in your hero's arms.", Drawing.EXERCISE)
-        hours(Metric.CALM_MIN, "meditado", "meditated", "Tu calma ya va con tu héroe.", "Your calm travels with your hero.", Drawing.CALM)
+        hours(Metric.CALM_MIN, "meditado", "meditated", "Tu calma ya va con tu ${s.figure.label(Language.ES).lowercase()}.", "Your calm travels with your hero.", Drawing.CALM)
         val days = max(1, ChronoUnit.DAYS.between(LocalDate.parse(s.startDate), today).toInt() + 1)
         if (isEmpty()) add(Line(
             if (days == 1) tr("Hoy empieza vuestro camino.", "Your journey together starts today.") else tr("Lleváis ${tr.number(days)} días de camino.", "You have been on the road for ${tr.number(days)} days."),

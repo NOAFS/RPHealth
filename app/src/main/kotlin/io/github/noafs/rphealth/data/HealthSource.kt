@@ -7,6 +7,8 @@ import androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.MindfulnessSessionRecord
+import androidx.health.connect.client.records.metadata.Device
+import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -17,17 +19,21 @@ import io.github.noafs.rphealth.core.DayHealth
 import io.github.noafs.rphealth.core.Exercise
 import io.github.noafs.rphealth.core.Metric
 import io.github.noafs.rphealth.core.Session
+import io.github.noafs.rphealth.core.Sitting
 import io.github.noafs.rphealth.core.minutesPerDay
+import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId
 import kotlin.random.Random
 import kotlin.reflect.KClass
 
-/** De dónde salen los datos de salud. Devuelve totales por día, ambos extremos incluidos. [exercise] es lo que cuenta como ejercicio. */
+/** De dónde salen los datos de salud. Devuelve totales por día, ambos extremos incluidos. [exercise] es lo que cuenta como ejercicio, y [own], los ratos de meditación hechos en el juego: si otra app apuntó el mismo rato, cuenta una vez. */
 interface HealthSource {
-    suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth>
+    suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>, own: List<Sitting>): List<DayHealth>
 }
+
+private fun sessions(own: List<Sitting>) = own.map { Session(Metric.CALM_MIN, Instant.ofEpochMilli(it.start), Instant.ofEpochMilli(it.end)) }
 
 enum class HealthStatus { READY, PARTIAL, NEEDS_PERMISSION, NEEDS_UPDATE, UNAVAILABLE }
 
@@ -57,6 +63,19 @@ class HealthConnectSource(private val context: Context) : HealthSource {
     /** La meditación que apuntan otras apps. Las versiones antiguas de Health Connect no la guardan: ahí ni se pide ni se lee. */
     suspend fun calm(): OptionalAccess = access(HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION, CALM)
 
+    /** Guardar ahí la meditación hecha en el juego. */
+    suspend fun saving(): OptionalAccess = access(HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION, SAVE)
+
+    /** Guarda un rato de meditación, si la persona ha dado ese permiso. */
+    suspend fun save(start: Long, end: Long) {
+        if (saving() != OptionalAccess.ON) return
+        val zone = ZoneId.systemDefault().rules
+        val (from, to) = Instant.ofEpochMilli(start) to Instant.ofEpochMilli(end)
+        // Con su propio nombre, si se envía dos veces se guarda una.
+        val source = Metadata.activelyRecorded(Device(type = Device.TYPE_PHONE), "rphealth-$start")
+        client()?.insertRecords(listOf(MindfulnessSessionRecord(from, zone.getOffset(from), to, zone.getOffset(to), source, MindfulnessSessionRecord.MINDFULNESS_SESSION_TYPE_MEDITATION)))
+    }
+
     /** Leer con el juego cerrado, para que los widgets estén al día. */
     suspend fun background(): OptionalAccess = access(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND, BACKGROUND)
 
@@ -67,31 +86,32 @@ class HealthConnectSource(private val context: Context) : HealthSource {
     }
 
     /** Cada permiso es independiente: se lee lo que haya concedido y lo demás se queda a cero. */
-    override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth> {
-        val client = client() ?: return emptyList()
+    override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>, own: List<Sitting>): List<DayHealth> {
+        // Lo meditado aquí cuenta también sin Health Connect.
+        val client = client()
         val granted = granted()
         val days = mutableMapOf<LocalDate, MutableMap<Metric, Double>>()
 
         // El agregado de Health Connect ya evita contar dos veces los pasos del reloj y del teléfono.
-        if (STEPS in granted) {
+        if (client != null && STEPS in granted) {
             val range = TimeRangeFilter.between(from.atStartOfDay(), to.plusDays(1).atStartOfDay())
             for (group in client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(StepsRecord.COUNT_TOTAL), range, Period.ofDays(1)))) {
                 group.result[StepsRecord.COUNT_TOTAL]?.let { days.getOrPut(group.startTime.toLocalDate()) { mutableMapOf() }[Metric.STEPS] = it.toDouble() }
             }
         }
 
-        val sessions = mutableListOf<Session>()
+        val sessions = sessions(own).toMutableList()
         // El sueño puede empezar el día anterior.
         val range = TimeRangeFilter.between(from.minusDays(1).atStartOfDay(), to.plusDays(1).atStartOfDay())
-        if (SLEEP in granted) {
+        if (client != null && SLEEP in granted) {
             readAll(client, SleepSessionRecord::class, range).mapTo(sessions) { Session(Metric.SLEEP_MIN, it.startTime, it.endTime) }
         }
-        if (EXERCISE in granted) {
+        if (client != null && EXERCISE in granted) {
             readAll(client, ExerciseSessionRecord::class, range).mapNotNullTo(sessions) { r ->
                 metricOf(r.exerciseType, exercise)?.let { Session(it, r.startTime, r.endTime) }
             }
         }
-        if (calm() == OptionalAccess.ON) {
+        if (client != null && calm() == OptionalAccess.ON) {
             readAll(client, MindfulnessSessionRecord::class, range).mapTo(sessions) { Session(Metric.CALM_MIN, it.startTime, it.endTime) }
         }
         for ((date, minutes) in minutesPerDay(sessions, ZoneId.systemDefault())) {
@@ -115,6 +135,7 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         private val SLEEP = HealthPermission.getReadPermission(SleepSessionRecord::class)
         val PERMISSIONS = setOf(STEPS, EXERCISE, SLEEP)
         val CALM = HealthPermission.getReadPermission(MindfulnessSessionRecord::class)
+        val SAVE = HealthPermission.getWritePermission(MindfulnessSessionRecord::class)
         const val BACKGROUND = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
 
         /** Correr y respirar van siempre a lo suyo. Lo demás solo cuenta si la persona lo ha elegido como su ejercicio. */
@@ -136,8 +157,9 @@ class HealthConnectSource(private val context: Context) : HealthSource {
 
 /** Datos inventados, siempre los mismos para cada fecha. Solo se ofrece en las compilaciones de prueba. */
 class MadeUpHealthSource : HealthSource {
-    override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth> =
-        generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.map { date ->
+    override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>, own: List<Sitting>): List<DayHealth> {
+        val sat = minutesPerDay(sessions(own), ZoneId.systemDefault())
+        return generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.map { date ->
             val r = Random(date.toEpochDay())
             DayHealth(
                 date.toString(),
@@ -146,8 +168,10 @@ class MadeUpHealthSource : HealthSource {
                     put(Metric.SLEEP_MIN, r.nextInt(330, 500).toDouble())
                     if (r.nextInt(3) == 0) put(Metric.RUN_MIN, r.nextInt(20, 60).toDouble())
                     if (r.nextInt(4) == 0) put(Metric.EXERCISE_MIN, r.nextInt(20, 50).toDouble())
-                    if (r.nextInt(5) == 0) put(Metric.CALM_MIN, r.nextInt(10, 30).toDouble())
+                    val calm = (if (r.nextInt(5) == 0) r.nextInt(10, 30).toDouble() else 0.0) + (sat[date]?.get(Metric.CALM_MIN) ?: 0.0)
+                    if (calm > 0) put(Metric.CALM_MIN, calm)
                 },
             )
         }.toList()
+    }
 }

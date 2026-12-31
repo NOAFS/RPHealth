@@ -2,10 +2,13 @@ package io.github.noafs.rphealth
 
 import android.app.Application
 import android.content.res.Configuration
+import android.util.Log
 import io.github.noafs.rphealth.backup.Backup
 import io.github.noafs.rphealth.backup.Cloud
 import io.github.noafs.rphealth.backup.Dav
 import io.github.noafs.rphealth.backup.RealDav
+import io.github.noafs.rphealth.calm.CalmService
+import io.github.noafs.rphealth.calm.Meditation
 import io.github.noafs.rphealth.core.Content
 import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.Language
@@ -48,6 +51,18 @@ open class RPHealthApp : Application() {
 
     val sound by lazy { Sound(speaker()).also { it.tune(chosenVolume.value) } }
 
+    val meditation: Meditation by lazy {
+        Meditation(getSharedPreferences("meditacion", MODE_PRIVATE)) { start, end ->
+            scope.launch {
+                repository.sit(start, end, isOpen)
+                runCatching { health.save(start, end) }.onFailure { Log.w("RPHealth", "La meditación no se pudo guardar en Health Connect: ${it.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    /** Empieza a meditar. Sigue con la pantalla apagada. */
+    open fun meditate(planned: Int, isGuided: Boolean) { meditation.begin(planned, isGuided); CalmService.start(this) }
+
     /** Solo en RPHealth Debug. */
     val diary by lazy { Diary(if (BuildConfig.DEBUG) File(filesDir, "diagnostico.txt") else null) }
     val cloud by lazy { Cloud(cloudVault(), dav(), web(), current = { repository.ensureLoaded(); repository.save.value }, read = { Backup.read(it, repository.engine) }, note = diary::note) }
@@ -60,6 +75,7 @@ open class RPHealthApp : Application() {
             settings.getBoolean(ANIMATIONS, true), settings.getBoolean(EASY_TEXT, false), settings.getBoolean(QUIET_WIDGETS, false),
         )
         Volume().let { chosenVolume.value = Volume(settings.getInt(MUSIC, it.music), settings.getInt(EFFECTS, it.effects)) }
+        meditation.recover()
         // Cualquier cambio en la partida, el aspecto o el idioma se ve también en la pantalla de inicio.
         scope.launch { combine(repository.save, chosenLook, chosenLanguage) { save, _, _ -> save }.filterNotNull().conflate().collect { drawWidgets(this@RPHealthApp) } }
     }

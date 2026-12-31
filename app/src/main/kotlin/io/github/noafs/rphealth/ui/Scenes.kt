@@ -151,13 +151,17 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
     val walked = walked(moving)
     val hero = s.heroName
     val type = engine.content.hero(s.heroId)
-    val heroStyle = engine.talents.region(type.region).style
+    // Cómo ataca lo dice el arma que lleva; la magia de sus hechizos, su clase.
+    val weapon = engine.weaponFor(s, monster.style)
+    val isMage = engine.talents.region(type.region).style == Style.MAGIC
+    val heroStyle = weapon?.let { engine.weaponStyles(it, s).first() } ?: engine.talents.region(type.region).style
     val power = resourceColor(type.resource)
     val measurer = rememberTextMeasurer()
     val numbers = MaterialTheme.typography.titleMedium
     val words = MaterialTheme.typography.labelLarge
     val loadout = engine.loadout(s)
-    val suit = remember(s.heroId, loadout) { dressed(s.heroId, loadout.seen) }
+    val look = outfit(engine, s, monster.style)
+    val suit = remember(look) { dressed(look) }
     val names = remember(playback) { playback?.fight?.turns.orEmpty().flatMap { listOfNotNull(it.cast, it.form, it.move) }.distinct().associateWith { if (it == Combat.RELOAD) tr("Recarga", "Reload") else engine.spells.name(s, it).orEmpty() } }
     // Lo que sale por un talento lleva su nombre. Desviar también sabe quien no lo tiene.
     val skilled = remember(playback) { loadout.talents.flatMap { t -> t.specials.map { it.type to t.name } }.toMap().let { it + (SpecialType.PARRY to tr("Reparo", "Parry")) } }
@@ -268,7 +272,7 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
                 val above = Offset(heroCenter.x, heroTop - 5 * pixel)
                 if (heroTurn) {
                     // La habilidad de quien no hace magia es un golpe suyo, no una bola de luz.
-                    val orb = effect == SpellEffect.BOLT && (cast != type.skill.id && type.techniques.none { it.id == cast } || heroStyle == Style.MAGIC)
+                    val orb = effect == SpellEffect.BOLT && (cast != type.skill.id && type.techniques.none { it.id == cast } || isMage)
                     if ((heroStyle != Style.MELEE || orb) && !(play.now.windup && cast == null) && cast != Combat.RELOAD) missile(if (orb) Style.MAGIC else heroStyle, if (Palette.isGray) ember else power, heroCenter, monsterCenter, phase, pixel)
                     if (effect != null) aura(effect, if (effect == SpellEffect.WEAKEN) monsterCenter else heroCenter, phase, pixel)
                     val what = cast ?: play.now.form ?: play.now.move
@@ -290,6 +294,26 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
             glow(Offset(fireX, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)
             sprite(campfire, plainTint, Offset(fireX - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
         }
+    }
+}
+
+/** De noche, sentado ante la hoguera. Con [breath], el fuego crece y mengua con la respiración. */
+@Composable
+fun CalmScene(engine: Engine, s: GameState, breath: Float? = null, modifier: Modifier = Modifier) {
+    val place = engine.place(s.stage)
+    val beat = if (LocalAnimations.current) beat() else 0f
+    val look = outfit(engine, s, engine.monsterAt(s.stage).style)
+    val suit = remember(look) { seated(look) }
+    val description = tr("${s.heroName} medita junto al fuego en ${place.zone.name}", "${s.heroName} meditates by the fire in ${place.zone.name}")
+    Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().inked().semantics { contentDescription = description }) {
+        val pixel = scenePixel()
+        val dusk = if (Palette.isGray) 0.15f else 0.5f
+        landscape(lerp(hex(place.zone.sky), night, dusk), lerp(hex(place.zone.ground), night, dusk), floor(size.height * 0.66f / pixel) * pixel, place.zone.id.length + s.stage / 10)
+        val feet = size.height * 0.88f
+        val fireX = size.width * 0.62f
+        glow(Offset(fireX, feet - pixel * 3), if (breath != null) 7 + (breath * 11).toInt() else if (beat > 0.5f) 14 else 12, pixel)
+        sprite(campfire, plainTint, Offset(fireX - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
+        sprite(suit.sprite, heroTints[s.heroId] ?: heroTints.values.first(), Offset(size.width * 0.3f - suit.left * pixel, feet - suit.sprite.height * pixel), pixel)
     }
 }
 

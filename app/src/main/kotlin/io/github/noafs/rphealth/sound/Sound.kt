@@ -157,7 +157,7 @@ class Sound(private val speaker: Speaker) {
         claim(louder)
     }
 
-    fun scene(track: Track) = change { scene = track }
+    fun scene(track: Track?) = change { scene = track }
     fun play(effect: Effect) = change { if (isOpen) mixer.play(effect) }
 
     fun start() = change {

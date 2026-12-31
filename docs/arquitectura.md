@@ -37,7 +37,7 @@ flowchart LR
 | `Combat.kt` | Un combate, turno a turno |
 | `State.kt` | `GameState`, lo que se guarda. `VERSION` es 6 |
 | `Content.kt` | Lee `content.json` y define sus tipos |
-| `Stats.kt` | Stats, puntos de nivel y su peso en el daño |
+| `Stats.kt` | Stats, puntos de nivel, su reparto y su peso en el daño |
 | `Talents.kt` | El mapa de talentos y las mezclas |
 | `Reading.kt` | Libros, hechizos y técnicas |
 | `Glances.kt` | Lo que cuentan los widgets. No cambia la partida |

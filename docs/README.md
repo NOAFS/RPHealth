@@ -1,6 +1,6 @@
 # Documentación de RPHealth
 
-Describe la versión 0.28.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.32.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -56,6 +56,7 @@ Todas son de diciembre de 2026.
 | 0.29.0 | [32](https://github.com/NOAFS/healthConnect-game/pull/32) | La crónica guarda la historia para siempre, y hay una letra fácil de leer |
 | 0.30.0 | [33](https://github.com/NOAFS/healthConnect-game/pull/33) | La pantalla Evolución enseña cómo crece el héroe, y la crónica se reparte en Historia, Evolución y Camino. Las herramientas de prueba pasan a RPHealth Debug, otra app |
 | 0.31.0 | [34](https://github.com/NOAFS/healthConnect-game/pull/34) | Cada tipo de arma tiene su dibujo. El héroe usa cualquier arma, y lo bien que la maneja depende de sus stats en tres rangos |
+| 0.32.0 | [35](https://github.com/NOAFS/healthConnect-game/pull/35) | Nueve heroínas, meditar dentro del juego, reparto de los puntos de nivel, elegir el arma, armas a dos manos y nombres nuevos, y desmarcar una tarea devuelve lo que dio |
 
 ## Mantenerla al día
 

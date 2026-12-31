@@ -12,7 +12,7 @@ Los números son los de la 0.28.0 y salen de [`content.json`](../core/src/main/r
 | Dormir | La vida del héroe ese día | 4 h, 50 %; 5 h, 65 %; 6 h, 80 %; 7 h 30, 100 %. Sin dato, 50 %, o lo que se elija en Ajustes |
 | El ejercicio que elijas | Fuerza | 2,5 puntos por minuto, hasta 90 minutos al día |
 | Correr | Agilidad | 2,5 puntos por minuto, hasta 90 minutos |
-| Meditar | Inteligencia | 4 puntos por minuto, hasta 45 minutos |
+| Meditar, en el juego o con otra app | Inteligencia | 4 puntos por minuto, hasta 45 minutos |
 | Terminar un libro | Un hechizo o una técnica | Con Hardcover, apuntándolo a mano, o 300 páginas apuntadas en Urdimbre |
 | Cumplir tareas | El poblado crece | Esenciales 6, importantes 3, opcionales 1 al día |
 
@@ -23,7 +23,7 @@ Los números son los de la 0.28.0 y salen de [`content.json`](../core/src/main/r
 
 ## El héroe
 
-La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada.
+La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada. De cada una hay un héroe y una heroína (`Figure`, `heroine` en `content.json`): solo cambian el dibujo y las palabras, y se elige al empezar o en *Héroe*, gratis y cuando se quiera.
 
 | Clase | Stats | Estilo | Recurso | Habilidad | Ropa suya | Arma |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,7 +37,8 @@ La clase decide el aspecto y por dónde se empieza. Cambiarla no pierde nada.
 | Druida | Inteligencia y Agilidad | magia | Luna | Danza de la luna | cuero | ligera |
 | Arcanista | Inteligencia | magia | Maná | Proyectil arcano | tela | ligera |
 
-- **Experiencia.** Sale solo de los combates: 10 más 0,2 por etapa, y el triple con un jefe. Cada nivel da un punto, que va a la stat de la clase si no se reparte.
+- **Experiencia.** Sale solo de los combates: 10 más 0,2 por etapa, y el triple con un jefe. Cada nivel da un punto.
+- **Reparto.** Solo, todos los puntos de nivel van a la stat de la clase. En *Héroe* se pueden pasar a las otras dos (`Stats.share`), y lo que no se mueva se queda en la de la clase. Los puntos nuevos siguen siempre esa proporción, sin tocar nada. Se cambia o se vuelve a automático cuando se quiera, gratis.
 - **Daño.** Las clases puras pegan con su stat. Las mixtas, con dos partes de la principal y una de la segunda, por 1,2.
 - **Para todos.** La Fuerza da algo de defensa. La Agilidad, críticos, esquiva y percepción. La Inteligencia, curación y velocidad al identificar.
 - **Estilos.** Cuerpo a cuerpo gana a distancia, distancia a magia y magia a cuerpo a cuerpo: un 15 % más o menos de daño.
@@ -140,6 +141,14 @@ El héroe puede usar cualquier arma. Lo bien que la maneja sale de sus stats y n
 
 De una híbrida cuenta la clase que mejor se le dé. El héroe elige arma contando la afinidad, y en *Héroe* se ve qué falta para el rango siguiente. Los números son `affinityFrom`, `affinityHigh`, `affinityLoss` y `affinityGain`.
 
+### Elegir el arma
+
+De serie es automático: contra cada enemigo usa la que más conviene. En *Héroe*, al tocar un arma se puede pedir que la lleve siempre (`Engine.wield`). Con una maldita pegada no se puede cambiar hasta que el altar la deshaga. El héroe se dibuja con el arma que lleva, también si es de otra clase.
+
+### A dos manos
+
+La gran hacha, el arco, el bastón, el cayado, las dagas gemelas, los puños y las garras ocupan las dos manos (`WeaponKind.twoHands`). Los talentos que van en la otra mano, la daga de vela y el escudo (`isOffhand`), no hacen con ellas lo suyo: a cambio, el arma pega un 10 % más (`twoHandGain`). No se acumula. La daga se ve al cinto y el escudo, a la espalda. Al elegir arma en automático se tiene en cuenta.
+
 ## Libros
 
 Cada libro terminado enseña un hechizo o una técnica, a elegir, y ayuda a identificar. Si no se elige, los magos aprenden hechizos y los demás, técnicas.
@@ -172,7 +181,7 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 | Huerto | el principio | Da provisiones | Granjero. Cultiva grano, lino y hierbas. |
 | Forja | el principio | Abarata la forja | Herrero. Hace armaduras, botas y armas de metal. |
 | Posada | el principio | Acorta el descanso tras perder | Cocinero. Con pescado y grano prepara provisiones. |
-| Botica | el principio | Mejora la curación | Alquimista. Con hierbas hace pociones, que el héroe bebe cuando va malherido. |
+| Botica | el principio | Mejora la curación | Alquimista. Con hierbas hace pociones para cuando queda poca vida. |
 | Ermita | el principio | Más vida | Nadie |
 | Atalaya | el principio | Más ataque | Nadie |
 | Altar | el principio | Deshace maldiciones | Nadie |
@@ -187,7 +196,7 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 - **Vecinos.** Uno por profesión. Llegan rara vez, y solo si hay un edificio construido y vacío. Se colocan solos o se eligen. En su oficio aprenden un 50 % más deprisa.
 - **Trabajo.** El huerto y los vecinos trabajan según lo que hiciste el día antes, y con medio día de movimiento o de tareas ya rinden todo. Si te paras, paran. Recogen materiales y fabrican primero lo que mejora al héroe. Lo que sobra se vende.
 - **Provisiones.** Cada una da 10 de energía, y se comen antes de acampar.
-- **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio. Se asignan solas por el nombre, en español o en inglés (`hints` en `content.json`), y se cambian en Poblado. Cada vez que se completa algo de meditación son 10 minutos y, de lectura, 10 páginas, ajustables de 5 a 60.
+- **Oficios.** Ocho, que suben con las etiquetas de Urdimbre: meditación, lectura, música, cocina, idiomas, dibujo, manualidades y estudio. Se asignan solas por el nombre, en español o en inglés (`hints` en `content.json`), y se cambian en Poblado. Cada vez que se completa algo de meditación son 10 minutos y, de lectura, 10 páginas, ajustables de 5 a 60. El de Meditación sube igual con cualquier forma de meditar: un paso por cada 10 minutos de los que cuentan ese día.
 - **El valle.** Cada edificio tiene un sitio fijo. Lo no descubierto se ve como monte o bosque. Hay una casa por vecino, y un edificio gana flores desde el nivel 4 y bandera desde el 8. Al tocarlo sale su ficha, y también desde una lista.
 - **Encargos.** Qué hacer primero en cada edificio (`orders` en `content.json`). El primero de la lista es lo de siempre. Cambian en qué se trabaja, nunca cuánto. La ficha explica cada uno al tocarlo y avisa si aún falta quien use el material, quien lo traiga o si al héroe no le sirve (`Trades.lacks` y `Trades.unfit`). Con el altar de una en una, la peor maldición va el doble de rápido y las demás esperan: con dos se tarda lo mismo de media, con más, algo más. `BalanceTest` comprueba que la historia dura lo mismo con encargos que sin ellos.
 - **Secretos.** Los edificios con `secret` en `content.json` no se nombran en el juego, ni aquí, hasta descubrirlos. Hasta entonces no salen sus encargos ni sus materiales (`needs`), las fichas callan lo que los nombra (`later`), no cuentan entre los edificios por descubrir y no llega nadie de su profesión. Un edificio con un solo encargo no da a elegir.
@@ -196,6 +205,14 @@ Crece con las tareas de Urdimbre o, si no está conectada, con el movimiento. Ca
 ### Tareas
 
 Si queda una esencial sin hacer, el poblado no crece ese día. En Poblado se puede encender un margen de error, de 1 a 50 %: lo que puede faltar se redondea hacia arriba, así que con un 10 % y 6 esenciales basta con 5. Siempre hay que hacer al menos la mitad y, si solo hay una, esa. Lo que falte no suma. Los días de descanso no exigen nada y lo hecho suma, también para los retos de tareas. Lo que un descanso deja en pausa no cuenta en el total. El valor de cada nivel se cambia en Poblado.
+
+**Desmarcar** una tarea devuelve lo que dio: poblado, stat, oficio, páginas, hábito del día y los retos que cumplía, con su oro y su hierro. El oro y el hierro nunca bajan de cero, y si ya se han gastado, no se deben. Los combates ganados no se deshacen, y lo que midió otra app se queda. Una etiqueta que deja de compartirse o un fallo de conexión no quitan nada. Al marcarla otra vez vuelve todo, una sola vez.
+
+### Meditar en el juego
+
+En *Camino*, junto a la hoguera: 5, 10 o 15 minutos, o libre, hasta dos horas. Si se quiere, el fuego guía la respiración: cuatro segundos para tomar aire y seis para soltarlo. Suena un cuenco al empezar y al acabar, también con la pantalla apagada (`calm/`). Si se corta, cuenta lo hecho desde el primer minuto, aunque Android cierre el juego a la mitad.
+
+Vale lo mismo que meditar con otra app o con una etiqueta. Los ratos distintos se suman, los que se pisan cuentan una vez, y entre lo medido y las etiquetas vale lo que más minutos tenga ese día.
 
 ## La historia y la crónica
 

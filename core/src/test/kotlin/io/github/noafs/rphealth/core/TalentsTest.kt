@@ -168,6 +168,36 @@ class TalentsTest {
     }
 
     @Test
+    fun `el arma se puede elegir a mano, salvo con una maldita pegada`() {
+        val axe = Item(Slot.ARMA, 0, 5, "barbaro")
+        val wand = Item(Slot.ARMA, 0, 5, "arcanista")
+        val s = fit(20, 19, 0).copy(weapons = mapOf("barbaro" to axe, "arcanista" to wand))
+        val chosen = engine.wield(s, "arcanista")
+        for (style in Style.entries + null) assertEquals(wand, engine.weaponFor(chosen, style))
+        assertEquals("otra mejor de la misma zona la sustituye", 3, engine.weaponFor(chosen.copy(weapons = chosen.weapons + ("arcanista" to wand.copy(rarity = 3))), null)!!.rarity)
+        assertEquals(s, engine.wield(chosen, null))
+        assertEquals("solo de las que tiene", s, engine.wield(s, "druida"))
+        val cursed = s.copy(weapons = s.weapons + ("barbaro" to axe.copy(aura = Aura.CURSED)))
+        assertEquals(cursed, engine.wield(cursed, "arcanista"))
+    }
+
+    @Test
+    fun `a dos manos la daga y el escudo dan golpe en vez de lo suyo`() {
+        val sword = Item(Slot.ARMA, 0, 15, "paladin")
+        val bow = Item(Slot.ARMA, 0, 15, "arquero")
+        assertTrue(engine.isTwoHanded(bow) && !engine.isTwoHanded(sword))
+        val plain = fit(20, 19, 19, 19).copy(activeBuild = 0, builds = listOf(Build("a")), regions = mapOf("paladin" to RegionProgress(0.0, listOf("paladin-0"))))
+        val shield = plain.copy(regions = mapOf("paladin" to RegionProgress(0.0, listOf("paladin-0", "paladin-1"))))
+        val both = shield.copy(regions = shield.regions + ("duelista" to RegionProgress(0.0, listOf("duelista-1"))))
+        fun hero(s: GameState, item: Item) = engine.heroFighter(s.copy(weapons = mapOf(item.region!! to item)))
+        assertEquals(hero(plain, bow).defense, hero(shield, bow).defense, 1e-9)
+        assertEquals(1.1, hero(shield, bow).attack / hero(plain, bow).attack, 1e-9)
+        assertEquals("no se acumula", hero(shield, bow).attack, hero(both, bow).attack, 1e-9)
+        assertEquals(0, hero(both, bow).specials.count { it.type == SpecialType.PARRY })
+        assertTrue(hero(shield, sword).defense > hero(plain, sword).defense && hero(shield, sword).attack == hero(plain, sword).attack)
+    }
+
+    @Test
     fun `cada arma dice que clase de arma es`() {
         for (r in content.regions) assertEquals(r.id, r.weapons.size, r.kinds.size)
         assertEquals(WeaponKind.entries.toSet(), content.regions.flatMap { it.kinds }.toSet())

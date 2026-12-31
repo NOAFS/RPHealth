@@ -31,15 +31,19 @@ With any other name, choose the craft by hand once.
 
 ## Meditating
 
-Meditating is what raises **Intelligence**. It can count in three ways:
+Meditating is what raises **Intelligence**. Every way counts the same:
+
+<img src="../docs/img/en/meditate.png" alt="Meditating by the fire" width="300">
+
+- **In the game.** In *Road*, press **Meditate by the fire** and choose 5, 10 or 15 minutes, or open. A bowl sounds at the start and at the end, and you can turn the screen off. If you like, the fire guides your breathing. If you stop early, what you did still counts. In *Settings* you can let it be saved in Health Connect too.
 
 - **With a tag.** Each time you complete something with it counts as 10 minutes. If you usually meditate for more or less, change it in *Village*, from 5 to 60 minutes.
 - **With your watch.** Guided breathing sessions that reach Health Connect count for as long as they lasted, with no tag.
 - **With another meditation app.** If it saves its sessions in Health Connect as meditation or “mindfulness”, allow it in *Settings*, under *Meditation from other apps*. It is optional, and only appears if your phone's Health Connect stores that data.
 
-The same session never counts twice. If both your watch and the app record it, it counts once. Between what was measured and what your tags say, the one with more minutes counts that day; they are not added up. And whatever already counts as your exercise, such as yoga if you ticked it, does not count as meditating too.
+Separate sessions add up, and the same session never counts twice. If both your watch and the app record it, it counts once. Between what was measured and what your tags say, the one with more minutes counts that day; they are not added up. And whatever already counts as your exercise, such as yoga if you ticked it, does not count as meditating too.
 
-Up to **45 minutes a day** count, and every 10 minutes give 40 points of Intelligence. Each time you meditate also raises the Meditation craft, which shortens resting after a defeat.
+Up to **45 minutes a day** count, and every 10 minutes give 40 points of Intelligence. Every 10 minutes, however you do them, also raise the Meditation craft by one step, which shortens resting after a defeat.
 
 **An example.** You complete something tagged “Meditation” twice: that is 20 minutes and 80 points of Intelligence, and the craft moves forward twice.
 
@@ -54,5 +58,5 @@ Only the number of times counts. What each one gives is in [Connections](Guide-C
 ## If something doesn't add up
 
 - **Two tags in the same craft** don't add up: the one with more that day counts.
-- **If you untick a task**, the craft goes back down. Stat points already earned stay.
+- **If you untick a task**, what it gave is taken back: village, stat, craft and challenges, with their gold and iron, which never go below zero. Fights won are not undone, and what another app measured stays. If you tick it again, it all comes back.
 - **If you stop sharing a tag**, what was learned stays.

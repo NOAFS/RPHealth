@@ -4,7 +4,7 @@ Sin conectar nada, el juego solo lee Health Connect y no usa internet. Todo lo d
 
 ## Health Connect
 
-Tres permisos y uno opcional, solo de lectura. El juego funciona aunque falte alguno.
+Tres permisos de lectura y dos opcionales, uno de lectura y otro de escritura. El juego funciona aunque falte alguno.
 
 | Permiso | Qué lee | Qué hace en el juego |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Tres permisos y uno opcional, solo de lectura. El juego funciona aunque falte al
 | Entrenamientos | Tipo y duración | Correr, Agilidad. Respiración guiada, Inteligencia. El ejercicio elegido, Fuerza |
 | Sueño | Duración | Vida del héroe ese día |
 | Meditación, opcional | Duración de las sesiones de *mindfulness* de otras apps | Inteligencia |
+| Guardar la meditación, opcional | Nada: escribe los ratos meditados en el juego, con su principio y su fin | Nada. Es para que los vean tus otras apps |
 
 - Cada vez que se abre relee los últimos 20 días, por si el reloj sincronizó tarde.
 - El sueño cuenta para el día en que se despierta.
@@ -19,7 +20,7 @@ Tres permisos y uno opcional, solo de lectura. El juego funciona aunque falte al
 - Una meditación cuenta una vez. Si dos registros se pisan, vale el tiempo que cubren entre los dos. Lo que ya cuenta como correr o como ejercicio no cuenta además como meditar. Entre las sesiones y las etiquetas de Urdimbre, ese día vale lo que más minutos tenga.
 - Los totales diarios se borran a los 70 días. Hacen falta dos meses para comparar semanas en los widgets. De los días borrados queda en la partida cómo iban el nivel y las stats, y cuántos días en total se hizo cada cosa.
 - Con el juego cerrado solo se lee si se da el permiso aparte de segundo plano. Lo piden los widgets, desde Ajustes, y leen lo mismo cada hora, más o menos. Sin él enseñan lo último que se supo.
-- No escribe nada en Health Connect.
+- Solo escribe la meditación hecha en el juego, y solo si se da ese permiso aparte, en Ajustes. Lo que escribe lo vuelve a leer si puede leer la meditación, y al pisarse con el mismo rato apuntado en la partida cuenta una vez.
 
 ## Urdimbre
 
@@ -85,6 +86,13 @@ La copia de seguridad de Android no incluye la partida. Pasar los datos directam
 | `INTERNET` | Hardcover y la nube propia, si se conectan |
 | `health.READ_STEPS`, `READ_EXERCISE`, `READ_SLEEP` | Lo de arriba |
 | `health.READ_MINDFULNESS` | La meditación de otras apps, si se permite |
+| `health.WRITE_MINDFULNESS` | Guardar en Health Connect la meditación del juego, si se permite |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `WAKE_LOCK` | Que la meditación del juego siga y suene el cuenco con la pantalla apagada. Solo mientras dura |
 | `health.READ_HEALTH_DATA_IN_BACKGROUND` | Poner al día los widgets con el juego cerrado, si se permite |
 
 Ni ubicación, ni contactos, ni cámara, ni avisos.
+
+### Para la ficha de Google Play
+
+- **Declaración de salud.** Lee pasos, ejercicio y sueño para el juego. Aparte y opcional, lee la meditación de otras apps (`READ_MINDFULNESS`) y guarda la que se hace en el juego (`WRITE_MINDFULNESS`), para que la persona la tenga junto a la demás.
+- **Servicio en primer plano, `specialUse`.** Es un temporizador de meditación que la persona empieza a mano y puede terminar cuando quiera. Tiene que seguir con la pantalla apagada para tocar el cuenco del final a su hora. Ninguno de los otros tipos sirve: no reproduce contenido, no usa sensores y no transfiere datos.
