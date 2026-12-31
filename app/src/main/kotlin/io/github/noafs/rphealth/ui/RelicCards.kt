@@ -33,6 +33,7 @@ import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.HeroStatus
 import io.github.noafs.rphealth.core.Item
 import io.github.noafs.rphealth.core.Metric
+import io.github.noafs.rphealth.core.Slot
 import io.github.noafs.rphealth.core.Stat
 import io.github.noafs.rphealth.core.TaskTag
 import kotlin.math.ceil
@@ -42,9 +43,9 @@ val rarityColors get() = listOf(Palette.parchment, Palette.moss, Palette.sky, Pa
 private val strangeTint = Tint(Color(0xFF8890B8), Color(0xFF505880), Color(0xFFC0C8E8))
 
 @Composable
-fun ItemIcon(item: Item, known: Boolean = true) {
+fun ItemIcon(engine: Engine, item: Item, known: Boolean = true) {
     val color = rarityColors[item.rarity]
-    SpriteImage(itemSprites.getValue(item.slot), if (known) Tint(color, lerp(color, Color.Black, 0.4f), Palette.parchment) else strangeTint, Modifier.size(36.dp))
+    SpriteImage(if (item.slot == Slot.ARMA) weaponSprites.getValue(engine.kind(item)) else itemSprites.getValue(item.slot), if (known) Tint(color, lerp(color, Color.Black, 0.4f), Palette.parchment) else strangeTint, Modifier.size(36.dp))
 }
 
 /** «bendito», o cuánto le queda a la maldición. */
@@ -79,7 +80,7 @@ fun UnknownCard(model: GameViewModel, s: GameState) {
         if (s.unknown.isEmpty()) Body(tr("Ahora no tiene nada que estudiar.", "Nothing to study right now."))
         s.unknown.forEachIndexed { i, item ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                ItemIcon(item, known = false)
+                ItemIcon(engine, item, known = false)
                 val name = engine.strangeName(item)
                 Column(Modifier.weight(1f)) {
                     Body(name)

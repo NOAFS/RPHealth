@@ -107,15 +107,17 @@ class TradesTest {
     fun `el almacen no pasa del tope ni baja de cero`() {
         var s = town()
         var potions = 0
+        var bow = false
         for (d in 0L..60L) {
             s = move(engine.advance(s, start + d * day), 9_000.0, start + d * day)
             potions = maxOf(potions, s.potions)
+            bow = bow || s.weapons.values.any { "arquero" in listOf(it.region, it.second) }
+            assertTrue("sin arcos no hacen falta flechas", bow || s.fletching == 0)
             assertTrue("${s.store}", s.store.values.all { it > -1e-9 && it <= content.rules.storeMax })
         }
         assertTrue("$potions", potions in 1..content.rules.potionsMax)
         assertEquals(setOf(Slot.ARMADURA, Slot.BOTAS, Slot.AMULETO), s.gear.keys)
         assertTrue("${s.enchants}", s.enchants.isNotEmpty())
-        assertTrue("sin arcos no hacen falta flechas", s.fletching == 0)
     }
 
     @Test

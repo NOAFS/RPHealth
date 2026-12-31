@@ -9,8 +9,24 @@ El héroe lleva lo mejor que encuentra y deshace el resto para sacar hierro. Un 
 ## Armas
 
 - Hay un arma por zona de talentos, y el héroe usa la que más conviene contra cada enemigo.
-- Son mejores cuanto más lejos, pero lo que les saca depende de **lo entrenada que esté su zona**.
+- Puede salir cualquiera, y son mejores cuanto más lejos. Lo que les saca depende de **sus stats**, no de su clase.
 - Con dos zonas a nivel 5 aparecen armas **híbridas**: un 15 % más fuertes y con los dos estilos.
+
+### Afinidad
+
+<img src="../docs/img/es/weapons.png" alt="Las armas, con las stats que usan y lo que falta" width="300">
+
+Cada arma usa una o dos stats, las mismas que [su clase](Guia-Heroes.md). Se comparan con el nivel del héroe:
+
+| Stats del arma | Su golpe |
+| --- | --- |
+| Menos de la mitad del nivel | −15 % |
+| Desde la mitad | Normal |
+| Desde 1,25 veces el nivel | +10 % |
+
+Si usa dos stats, la principal cuenta el doble que la segunda. De una híbrida cuenta la clase que mejor se le dé. En *Héroe*, cada arma dice qué te falta para el rango siguiente: por ejemplo, correr más si usa Agilidad.
+
+### Todas las armas
 
 | Zona | Peso | Armas, de peor a mejor |
 | --- | --- | --- |

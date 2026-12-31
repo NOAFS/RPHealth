@@ -1,0 +1,5 @@
+• Each kind of weapon has its own drawing.
+• Your hero can use any weapon. How well they handle it depends on their stats and not on their class: 15% softer hits if the stats fall short, 10% harder if there are plenty.
+• Each weapon shows the stats it uses and what you need to get more out of it.
+• Any weapon can turn up, whatever its class.
+• Enemies last a little longer, so the adventure takes as long as before.

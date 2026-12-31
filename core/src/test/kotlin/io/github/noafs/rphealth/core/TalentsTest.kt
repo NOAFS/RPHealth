@@ -122,13 +122,56 @@ class TalentsTest {
         assertEquals(1.15, engine.edge(s, sword.copy(second = "arcanista"), Style.MELEE), 1e-9)
     }
 
+    /** Un héroe de nivel [level] con las stats justas que se piden, todas puestas a mano. */
+    private fun fit(level: Int, strength: Int, agility: Int, mind: Int = 0) = game().copy(
+        xp = engine.stats.xpFor(level), given = mapOf(Attribute.FUERZA to level - 1), attributePoints = mapOf(
+            Attribute.FUERZA to engine.stats.pointsFor(maxOf(0, strength - level + 1)), Attribute.AGILIDAD to engine.stats.pointsFor(agility), Attribute.INTELIGENCIA to engine.stats.pointsFor(mind),
+        ),
+    )
+
     @Test
-    fun `hace falta subir la zona para aprovechar un arma buena`() {
-        val great = Item(Slot.ARMA, 0, 60, "paladin")
-        val beginner = engine.weaponPower(game(), great)
-        assertTrue(engine.weaponPower(game().train(8), great) > beginner * 2)
-        val hybrid = great.copy(second = "monje")
-        assertEquals("la híbrida pide saber de las dos", engine.weaponCap(engine.trainIn(game(), "monje", start), hybrid), engine.weaponCap(engine.trainIn(game().train(8), "monje", start), hybrid))
+    fun `lo bien que maneja un arma sale de sus stats y del nivel`() {
+        val bow = Item(Slot.ARMA, 0, 5, "arquero")
+        val pure = content.regions.first { it.second == null && it.main == Attribute.AGILIDAD }
+        val item = bow.copy(region = pure.id)
+        fun at(agility: Int) = engine.affinity(fit(20, 19, agility), item)
+        assertEquals(listOf(Affinity.LOW, Affinity.NORMAL, Affinity.NORMAL, Affinity.HIGH), listOf(9, 10, 24, 25).map(::at))
+        assertEquals(mapOf(Attribute.AGILIDAD to 2), engine.missing(fit(20, 19, 8), item))
+        assertEquals(mapOf(Attribute.AGILIDAD to 15), engine.missing(fit(20, 19, 10), item))
+        assertEquals(emptyMap<Attribute, Int>(), engine.missing(fit(20, 19, 25), item))
+        assertEquals(0.85 / 1.1, engine.affinityFactor(Affinity.LOW) / engine.affinityFactor(Affinity.HIGH), 1e-9)
+    }
+
+    @Test
+    fun `lo que dice que falta basta para subir de rango`() {
+        for (r in content.regions) for (agility in listOf(0, 4, 8, 12)) for (mind in listOf(0, 5, 9)) {
+            val item = Item(Slot.ARMA, 0, 5, r.id)
+            val stats = mapOf(Attribute.FUERZA to 19, Attribute.AGILIDAD to agility, Attribute.INTELIGENCIA to mind)
+            fun hero(m: Map<Attribute, Int>) = fit(20, m.getValue(Attribute.FUERZA), m.getValue(Attribute.AGILIDAD), m.getValue(Attribute.INTELIGENCIA))
+            val before = engine.affinity(hero(stats), item)
+            for ((a, n) in engine.missing(hero(stats), item)) {
+                assertTrue("${r.id} $stats $a $n", engine.affinity(hero(stats + (a to stats.getValue(a) + n)), item) > before)
+                assertEquals("${r.id} $stats $a $n", before, engine.affinity(hero(stats + (a to stats.getValue(a) + n - 1)), item))
+            }
+        }
+    }
+
+    @Test
+    fun `elige arma por afinidad y de una hibrida cuenta lo mejor`() {
+        val s = fit(20, 19, 0)
+        val axe = Item(Slot.ARMA, 0, 5, "barbaro")
+        val wand = Item(Slot.ARMA, 0, 5, "arcanista")
+        assertEquals(Affinity.LOW, engine.affinity(s, wand))
+        assertEquals(engine.affinity(s, axe), engine.affinity(s, wand.copy(second = "barbaro")))
+        assertEquals(axe, engine.weaponFor(s.copy(weapons = mapOf("barbaro" to axe, "arcanista" to wand)), null))
+        assertEquals(wand, engine.weaponFor(fit(20, 19, 0, 60).copy(weapons = mapOf("barbaro" to axe, "arcanista" to wand)), null))
+    }
+
+    @Test
+    fun `cada arma dice que clase de arma es`() {
+        for (r in content.regions) assertEquals(r.id, r.weapons.size, r.kinds.size)
+        assertEquals(WeaponKind.entries.toSet(), content.regions.flatMap { it.kinds }.toSet())
+        assertEquals("Arma extraña: arco", engine.strangeName(Item(Slot.ARMA, 0, 5, "arquero")))
     }
 
     @Test

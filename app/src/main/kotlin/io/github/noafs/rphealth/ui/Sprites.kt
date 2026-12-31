@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import io.github.noafs.rphealth.core.Drawing
 import io.github.noafs.rphealth.core.Slot
+import io.github.noafs.rphealth.core.WeaponKind
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -1225,10 +1226,36 @@ val neighborSprites = mapOf(
 
 /** Objetos del equipo, teñidos con el color de su rareza. */
 val itemSprites = mapOf(
-    Slot.ARMA to Sprite("..........kkk", ".........kcak", "........kcabk", ".......kcabk.", "......kcabk..", ".....kcabk...", ".kk.kcabk....", ".kykcabk.....", "..kyabk......", "..ktykk......", ".kttkyyk.....", "kttk.kkk.....", "kkk.........."),
     Slot.ARMADURA to Sprite(".kkk.....kkk.", "kcaak...kaabk", "kcaaakkkaaabk", "kcaaaaaaaaabk", "kkcaaaaaaabkk", ".kkcaaaaabkk.", "..kcaaaaabk..", "..kyyyyyyyk..", "..kcaaaaabk..", "..kcaaaaabk..", "..kcaaaabbk..", "..kkkkkkkkk.."),
     Slot.BOTAS to Sprite(".kkkkk.......", ".kcaabk.kkkk.", ".kyyyyk.kcabk", ".kcaabk.kyyyk", ".kcaabk.kcabk", ".kcaabkkkcabk", ".kcaaaakkcaak", ".kcaaaaakcaaa", ".kbbbbbbkbbbb", ".kuuuuuukuuuu", ".kkkkkkkkkkkk"),
     Slot.AMULETO to Sprite("...kkkkkk....", "..ky....yk...", ".ky......yk..", ".ky......yk..", ".ky......yk..", "..ky....yk...", "...kykkyk....", "...kkyykk....", "..kcaaabk....", "..kcawabk....", "..kaaaabk....", "...kabbk.....", "....kkk......"),
+)
+
+/** Un dibujo por clase de arma, teñido como el resto del equipo. */
+val weaponSprites = mapOf(
+    WeaponKind.CLUB to Sprite("........kkk..", ".......kaaak.", "......kacaaak", ".....kacaaabk", ".....kcaaaabk", "....kacaaabk.", "....kaaaabk..", "...ktaabbk...", "..ktutkkk....", ".ktutk.......", "ktutk........", "kutk.........", ".kk.........."),
+    WeaponKind.AXE to Sprite("...kkk...kk..", "..kaaak.kttk.", ".kacaaaktuk..", "kacaaaatuk...", "kacaaaauaak..", "kacaaatuaabk.", ".kaaatukaabk.", "..katukkabk..", "..ktuk..kk...", ".ktuk........", "ktuk.........", "kuk..........", ".k..........."),
+    WeaponKind.MACE to Sprite("......k.k.k..", ".....kakakak.", ".....kkaaakk.", "....kaacaaaak", ".....kcaaabk.", "....kaaaaabak", ".....kaaabkk.", "....ktuakak..", "...kyukk.k...", "..ktuk.......", ".ktuk........", "ktuk.........", ".kk.........."),
+    WeaponKind.HAMMER to Sprite("..kkkk.kkkk..", ".kaaaakaaaak.", "kacaaaaaaaabk", "kacaaaaaaaabk", "kaaaaaaaaaabk", ".kbbbbybbbbk.", "..kkkktukkk..", ".....ktuk....", ".....ktuk....", ".....ktuk....", ".....ktuk....", ".....kyyk....", "......kk....."),
+    WeaponKind.RAPIER to Sprite("...........k.", "..........kck", ".........kck.", "........kak..", ".......kck...", "..kk..kak....", ".kyykkck.....", "kykkyak......", "kykkyk.......", ".kyyyyk......", ".ktukyk......", "ktuk.k.......", ".kk.........."),
+    WeaponKind.SWORD to Sprite("..........kkk", ".........kcak", "........kcabk", ".......kcabk.", "......kcabk..", ".....kcabk...", ".kk.kcabk....", ".kykcabk.....", "..kyabk......", "..ktykk......", ".kttkyyk.....", "kttk.kkk.....", "kkk.........."),
+    WeaponKind.BOW to Sprite("....kk.......", "...kcak......", "...kwkak.....", "..kwkkbak....", "..kwk.kbak...", ".kkwkkkkakkk.", "krtttttttycck", ".kkwkkkkakkk.", "..kwk.kbak...", "..kwkkbak....", "...kwkak.....", "...kcak......", "....kk......."),
+    WeaponKind.DAGGER to Sprite(".............", ".........kkk.", "........kccak", ".......kccabk", "......kccabk.", "..k..kccabk..", ".kykkccabk...", ".kyyccabk....", "..kyyabk.....", "..ktyyyk.....", ".ktukkyk.....", "ktuk..k......", ".kk.........."),
+    WeaponKind.TWIN to Sprite(".k.........k.", "kck.......kck", "kcak.....kack", ".kcak...kack.", "..kcak.kack..", "...kcakack...", "..k.kcack.k..", ".kykkacakkyk.", "..kyackcayk..", "..ktyykyytk..", ".ktukk.kkutk.", "ktuk.....kutk", ".kk.......kk."),
+    WeaponKind.SICKLE to Sprite("....kkkk.....", "...kaaaakk...", "..kacccaaak..", ".kackkkkaabk.", ".kak....kaabk", "..k......kabk", ".........kabk", "........kaabk", "......kkaabk.", ".....ktuabk..", "....ktukkk...", "...ktuk......", "....kk......."),
+    WeaponKind.HOOKS to Sprite("..kkk...kkk..", ".kaaak.kaaak.", "kackabkackabk", "kak.kbkak.kbk", ".k..kbkk..kbk", "...kabk..kabk", "...kbk...kbk.", "..kabk..kabk.", "..kyyk..kyyk.", "..ktuk..ktuk.", "..ktuk..ktuk.", "..ktuk..ktuk.", "...kk....kk.."),
+    WeaponKind.SHEARS to Sprite(".k.........k.", "kak.......kak", "kcak.....kack", ".kcak...kack.", "..kcak.kack..", "...kcakack...", "....kcyck....", "...kkykykk...", "..kyyk.kyyk..", ".kykkykykkyk.", ".kykkykykkyk.", "..kyyk.kyyk..", "...kk...kk..."),
+    WeaponKind.STAFF to Sprite(".........kk..", "........kaak.", ".......kacak.", ".......kaabk.", "......ktuyk..", ".....ktukk...", "....kack.....", "...kaabk.....", "...ktuk......", "..ktuk.......", ".kauk........", ".kbk.........", "..k.........."),
+    WeaponKind.FISTS to Sprite("...kk.kk.kk..", "..kaakaakaak.", ".kacaacaacabk", ".kaaaaaaaaabk", ".kaaaaaaaaabk", "kaakaaaaaaabk", "kacaaaaaaabk.", ".kaaaaaaaabk.", "..kaaaaaabk..", "..kpppppppk..", "..kaaaaaabk..", "..kpppppppk..", "...kkkkkkk..."),
+    WeaponKind.BLADE to Sprite(".........kkk.", ".......kkaack", "......kaaacbk", ".....kaaacbk.", "....kaaacbk..", "...kaaacbk...", ".k.kaacbk....", "kykkaacbk....", ".kyyacbk.....", "..kyybk......", ".ktuyyk......", "ktukkyk......", ".kk..k......."),
+    WeaponKind.CROOK to Sprite("......kkkk...", ".....kttttk..", "....ktukktuk.", "...ktukkkkuk.", "...ktukackuk.", "...ktukaabk..", "...ktukkbk...", "...ktuk.k....", "..katuk......", "...ktuak.....", "...ktuk......", "...ktuk......", "....kk......."),
+    WeaponKind.BRANCH to Sprite("........kk...", ".......kaak..", "...kk.kacabk.", "..kaakktabkk.", ".kacabktukaak", "..kabtutaacak", "...kkttuukabk", "..kakktuk.kk.", ".kacaktuk....", "..kabtuk.....", "...kttuk.....", "...ktuk......", "....kk......."),
+    WeaponKind.CLAWS to Sprite(".k...k...k...", "kck.kck.kck..", "kcakkcakkcak.", ".kak.kak.kak.", ".kabkkabkkabk", ".kabkkabkkabk", ".kabkkabkkabk", ".kttttttttttk", ".ktuuuuuuuutk", "..kaaaaaaaak.", "..ktuuuuuutk.", "..kttttttttk.", "...kkkkkkkk.."),
+    WeaponKind.QUILL to Sprite(".........kkk.", ".......kkaack", "......kaaacak", ".....kaaacabk", "....kaaacabk.", "...kaaacaabk.", "...kaacaabk..", "..kaacaabk...", "..kacaabk....", "..kyabkk.....", ".kykkk.......", "kyk..........", ".k..........."),
+    WeaponKind.WAND to Sprite("........k....", ".......kck...", "......kkakk..", ".....kcaaack.", "......kkakk..", "......kyck...", ".....ktuk....", "....ktuk.....", "...ktuk......", "..ktuk.......", ".kyuk........", "kyyk.........", ".kk.........."),
+    WeaponKind.ORB to Sprite("....kkkkk....", "...kaaaaak...", "..kaaaaaaak..", ".kaccaaaaabk.", ".kaccaaaaabk.", ".kacaaaaaabk.", ".kaaaaaaabbk.", ".kaaaaaaabbk.", "..kaaaabbbk..", ".kykbbbbkyk..", ".kyyyyyyyyk..", "..kyyyyyyk...", "...kkkkkk...."),
+    WeaponKind.TOME to Sprite("..kkkkkkkkk..", ".kaaaaaaaaak.", "kacaaaaaaaabk", "kacayyyyyaabk", "kacayaaayaabk", "kacayaccyaabk", "kacayaaayaabk", "kacayyyyyaabk", "kacaaaaaaaabk", "kaaaaaaaaaabk", ".kwwwwwwwwwbk", ".kbbbbbbbbbk.", "..kkkkkkkkk.."),
+    WeaponKind.STAR to Sprite("......k......", ".....kck.....", ".....kcak....", ".kkkkcaakkkk.", "kcccccaaaaaak", ".kcaaaaaaabk.", "..kcaaaaabk..", "...kcaaaabk..", "..kcaaaaabk..", "..kcaabkaabk.", ".kcabkk.kabk.", ".kckk....kbk.", "..k.......k.."),
 )
 
 /** Iconos de la barra inferior. Se tiñen enteros con el color de la pestaña. */

@@ -113,7 +113,7 @@ La historia dura de 3 a 4 meses para quien se mueve mucho, de 5 a 6 con unos 8.0
 
 Hay arma, armadura, botas y amuleto, con cinco rarezas. Suelta algo el 12 % de los enemigos corrientes, y siempre un jefe. El héroe se pone lo mejor y deshace el resto. La forja gasta sola el oro y el hierro en mejorar.
 
-- **Armas.** Una por zona de talentos, limitada por el nivel de esa zona. Las de metal (`metal` en cada zona) las hace la forja, y las demás, el taller. Con dos zonas a nivel 5 aparecen híbridas, un 15 % mejores.
+- **Armas.** Una por zona de talentos, y puede salir cualquiera: la mitad, de las zonas que conoce, y la otra mitad, de todas. Las de metal (`metal` en cada zona) las hace la forja, y las demás, el taller. Con dos zonas a nivel 5 aparecen híbridas, un 15 % mejores.
 - **Sin identificar.** El 40 % del botín. El héroe lo estudia solo: al principio, 8 horas uno común y 6 días uno legendario. Los libros, la práctica y la Inteligencia lo aceleran. También se puede poner sin mirar.
 - **Benditos y malditos.** El 20 % de los no identificados es bendito, un 15 % mejor. El 15 %, maldito, un 30 % peor.
 - **Maldiciones.** Hay seis, cada una con su efecto, y el objeto no se puede quitar. Solo las deshace el altar, en unos 9 días a nivel 1.
@@ -127,6 +127,18 @@ Hay arma, armadura, botas y amuleto, con cinco rarezas. Suelta algo el 12 % de l
 | Metal | +14 % | Esquiva menos, los hechizos cuestan más y gasta más energía |
 
 Las armas ligeras dan tres golpes cada dos turnos, con más críticos. Las medias, uno por turno. Las pesadas, dos cada tres, más fuertes, y atraviesan parte de la defensa. Cualquier clase puede llevar cualquier ropa.
+
+### Afinidad con las armas
+
+El héroe puede usar cualquier arma. Lo bien que la maneja sale de sus stats y no de su clase. Se comparan las stats del arma con el nivel del héroe. Si el arma usa dos, cuentan dos partes de la principal y una de la segunda.
+
+| Stats del arma | Su golpe |
+| --- | --- |
+| Menos de la mitad del nivel | −15 % |
+| Desde la mitad | Normal |
+| Desde 1,25 veces el nivel | +10 % |
+
+De una híbrida cuenta la clase que mejor se le dé. El héroe elige arma contando la afinidad, y en *Héroe* se ve qué falta para el rango siguiente. Los números son `affinityFrom`, `affinityHigh`, `affinityLoss` y `affinityGain`.
 
 ## Libros
 

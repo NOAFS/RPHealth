@@ -1,5 +1,6 @@
 package io.github.noafs.rphealth.core
 
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -30,9 +31,32 @@ class Stats(private val content: Content) {
     fun of(s: GameState, a: Attribute): Int =
         trained(s.attributePoints[a] ?: 0.0) + (s.given[a] ?: 0) + if (calling(s).main == a) spare(s) else 0
 
-    /** Lo que suman las stats al golpe de un arma de [r]: dos partes de la principal y una de la segunda. */
-    fun power(s: GameState, r: Region): Double =
-        r.second?.let { rules.mixedPower * (2.0 * of(s, r.main) + of(s, it)) / 3 } ?: (rules.purePower * of(s, r.main))
+    /** Las stats que cuentan para las armas de [r]: dos partes de la principal y una de la segunda. */
+    fun fit(s: GameState, r: Region): Double = r.second?.let { (2.0 * of(s, r.main) + of(s, it)) / 3 } ?: of(s, r.main).toDouble()
+
+    /** Lo que suman las stats al golpe de un arma de [r]. */
+    fun power(s: GameState, r: Region): Double = fit(s, r) * if (r.second == null) rules.purePower else rules.mixedPower
+
+    fun affinity(s: GameState, r: Region): Affinity = when {
+        fit(s, r) < need(s, Affinity.NORMAL) -> Affinity.LOW
+        fit(s, r) < need(s, Affinity.HIGH) -> Affinity.NORMAL
+        else -> Affinity.HIGH
+    }
+
+    /** Se compara con el nivel, así que el listón sube con el héroe. */
+    private fun need(s: GameState, to: Affinity): Double = level(s) * when (to) {
+        Affinity.LOW -> 0.0
+        Affinity.NORMAL -> rules.affinityFrom
+        Affinity.HIGH -> rules.affinityHigh
+    }
+
+    /** Cuánto le falta de cada stat para manejar un arma de [r] como dice [to], si solo subiera esa. */
+    fun missing(s: GameState, r: Region, to: Affinity): Map<Attribute, Int> {
+        val gap = need(s, to) - fit(s, r)
+        if (gap <= 0) return emptyMap()
+        fun points(share: Double) = ceil(gap / share - 1e-9).toInt()
+        return r.second?.let { mapOf(r.main to points(2.0 / 3), it to points(1.0 / 3)) } ?: mapOf(r.main to points(1.0))
+    }
 
     /** Pone o quita puntos de nivel en una stat. */
     fun give(s: GameState, a: Attribute, amount: Int): GameState {

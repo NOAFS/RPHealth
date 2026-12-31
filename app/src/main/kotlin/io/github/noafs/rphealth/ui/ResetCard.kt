@@ -73,7 +73,7 @@ private fun ResetForm(model: GameViewModel, s: GameState, r: Region, close: () -
             }
         }
     }
-    Muted(tr("Lo que no pases se queda aquí. Si esta zona baja de nivel, también baja hasta qué arma suya sabe usar.", "Whatever you don't move stays here. If this region drops in level, so does the best weapon of it they can use."))
+    Muted(tr("Lo que no pases se queda aquí.", "Whatever you don't move stays here."))
 
     for (zone in listOf(r) + near.filter { (moves[it.id] ?: 0) > 0 }) {
         val before = if (zone == r) emptyList() else s.regions[zone.id]?.learned.orEmpty()

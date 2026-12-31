@@ -9,8 +9,24 @@ The hero wears the best they find and takes the rest apart for iron. A normal fi
 ## Weapons
 
 - There is one weapon per talent region, and the hero uses the best one against each enemy.
-- Weapons get better further down the road, but how much of one the hero can use depends on **how trained its region is**.
+- Any of them can turn up, and they get better further down the road. How much the hero gets out of one depends on **their stats**, not on their class.
 - With two regions at level 5, **hybrid** weapons appear: 15% stronger and with both styles.
+
+### Affinity
+
+<img src="../docs/img/en/weapons.png" alt="Weapons, with the stats they use and what is missing" width="300">
+
+Each weapon uses one or two stats, the same as [its class](Guide-Heroes.md). They are compared with the hero's level:
+
+| The weapon's stats | Its hit |
+| --- | --- |
+| Less than half the level | −15% |
+| From half | Normal |
+| From 1.25 times the level | +10% |
+
+If it uses two stats, the main one counts twice as much as the second. For a hybrid, the class that suits the hero best is the one that counts. In *Hero*, each weapon says what you need for the next rank: running more if it uses Agility, for example.
+
+### All the weapons
 
 | Region | Weight | Weapons, worst to best |
 | --- | --- | --- |

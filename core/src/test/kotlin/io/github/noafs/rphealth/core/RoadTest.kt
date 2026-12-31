@@ -67,7 +67,7 @@ class RoadTest {
             assertTrue(z.name, told.any { z.intro in it })
             assertTrue(z.boss.name, told.any { z.outro in it })
         }
-        assertEquals(s.allies.size, s.chronicle.count { it.kind == EventKind.ALLY })
+        assertEquals("los aliados y los jefes que se levantan", s.allies.size + engine.captains(s).size, s.chronicle.count { it.kind == EventKind.ALLY })
         assertEquals(s.neighbors.size, s.chronicle.count { it.kind == EventKind.NEIGHBOR })
         assertEquals(s.familiars.size, s.chronicle.count { it.kind == EventKind.FAMILIAR })
         for (page in listOf(Page.ROAD, Page.GROWTH)) assertTrue("lo demás se olvida: $page", s.chronicle.count { it.page == page && !it.isKept } <= 150)

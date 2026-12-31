@@ -24,7 +24,7 @@ One map for everybody, with nine regions of ten talents. There are no closed cla
 - **Mixes.** The hero picks the best set on their own, or you can save your own combinations and switch between them.
 - **No ceiling.** From level 10 a region keeps rising and strengthens its talents, a little less each time. When a region is complete the hero moves on to another, starting with those that use their class's stats.
 
-Each region also has its own weapons, and their strength depends on the region's level. See [Gear](Guide-Gear.md).
+Each region also has its own weapons, but there is no need to train it to use them: stats are what counts. See [Gear](Guide-Gear.md).
 
 ## Resetting a region
 
@@ -37,7 +37,7 @@ If you don't like what the hero picked on their own, you can correct it in *Tale
 
 Version 0.28 changed the talents. In games from before, each region can be shared out again once, at any time and without spending resets.
 
-Nothing changes until you tap *Reset*. If the region drops in level, so does the best weapon of it they can use.
+Nothing changes until you tap *Reset*.
 
 ## All talents
 

@@ -24,7 +24,7 @@ Un solo mapa para todos, con nueve zonas de diez talentos. No hay clases cerrada
 - **Mezclas.** El héroe elige solo los que mejor le van, o guardas tus propias combinaciones y cambias entre ellas.
 - **Sin tope.** Desde el nivel 10 la zona sigue subiendo y refuerza sus talentos, cada vez un poco menos. Al completar una zona, el héroe pasa a otra, primero las que usan las stats de su clase.
 
-Cada zona tiene también sus armas, y lo fuertes que son depende del nivel de la zona. Mira [Objetos](Guia-Objetos.md).
+Cada zona tiene también sus armas, pero no hace falta entrenarla para usarlas: cuentan las stats. Mira [Objetos](Guia-Objetos.md).
 
 ## Reiniciar una zona
 
@@ -37,7 +37,7 @@ Si no te gusta lo que el héroe eligió solo, puedes corregirlo en *Talentos*, e
 
 Con la versión 0.28 los talentos cambiaron. En partidas de antes, cada zona se puede repartir de nuevo una vez, en cualquier momento y sin gastar reinicios.
 
-Nada cambia hasta que pulsas *Reiniciar*. Si la zona baja de nivel, también baja hasta qué arma suya sabe usar.
+Nada cambia hasta que pulsas *Reiniciar*.
 
 ## Todos los talentos
 
