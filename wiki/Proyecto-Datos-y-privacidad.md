@@ -16,7 +16,7 @@ Tres permisos y dos opcionales, todos solo de lectura. El juego funciona aunque 
 | Meditación, opcional | Duración | Inteligencia |
 | Leer en segundo plano, opcional | Lo mismo, con el juego cerrado | Tener al día los [widgets](Guia-Widgets.md) |
 
-Los totales diarios se borran a las diez semanas, más o menos. No se escribe nada en Health Connect.
+Los totales diarios se borran a las diez semanas, más o menos. Después solo queda cómo iban el nivel y las stats de tu héroe, y cuántos días en total has hecho cada cosa. No se escribe nada en Health Connect.
 
 ## Conexiones opcionales
 

@@ -187,4 +187,14 @@ Si queda una esencial sin hacer, el poblado no crece ese día. En Poblado se pue
 
 ## La historia y la crónica
 
-Los caminos se han cerrado y nadie recuerda por qué. Cada zona cuenta un trozo. La crónica guarda para siempre la historia, los jefes vencidos y a quienes se unen por el camino o llegan al poblado (`Event.isStory`). De lo demás quedan los últimos 150 sucesos y 120 combates. La pestaña *Historia* solo enseña lo que no se borra, desde el principio.
+Los caminos se han cerrado y nadie recuerda por qué. Cada zona cuenta un trozo. La crónica guarda para siempre la historia, los jefes vencidos y a quienes se unen por el camino o llegan al poblado . Se lee en tres partes (`Event.page`):
+
+- **Historia**, desde el principio.
+- **Evolución**: niveles, stats, talentos, hechizos, equipo, retos y poblado. Los niveles, los talentos, los hechizos y el equipo nuevo tampoco se borran (`Event.isMilestone`).
+- **Camino**: combates, trampas, secretos, mazmorra y acampadas.
+
+De lo que se borra quedan los últimos 150 sucesos de Evolución, los últimos 150 de Camino y 120 combates. Cada parte olvida solo lo suyo.
+
+## Evolución
+
+En Héroe, *Evolución* enseña una semana, un mes o todo el viaje (`Evolution.kt`): el nivel en escalones, cuánto ha subido cada stat entrenando y los días que se ha hecho lo que la sube, y los hitos con su fecha. Lo entrenado sale de lo que se ganó cada día, así que un dato que llega tarde cuenta en su fecha. Los puntos de nivel no entran en esas barras.

@@ -4,7 +4,7 @@
 
 Nine classes, three for each main stat. The class sets the look, the resource, the skill, where level points go and which talent region comes first. That region learns twice as fast on days you do [its habit](Guide-Talents.md): exercise, running or meditation. You can change class in *Hero* without losing anything, and any class can learn from every region.
 
-<img src="../docs/img/en/hero.png" alt="The Hero tab" width="300">
+<img src="../docs/img/en/hero.png" alt="The Hero tab" width="300"> <img src="../docs/img/en/growth.png" alt="Progress: level, stats and the days of each habit" width="300">
 
 | Class | Stats | Style | Prefers to wear | Weapon | Resource |
 | --- | --- | --- | --- | --- | --- |

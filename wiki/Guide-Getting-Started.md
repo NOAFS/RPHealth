@@ -10,13 +10,13 @@
 
 ## Installing
 
-RPHealth isn't on Google Play or F-Droid yet. While it is in development you can install the test build:
+RPHealth isn't on Google Play or F-Droid yet. While it is in development you can install it from GitHub:
 
 1. Sign in to GitHub and open the [latest successful builds](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
-2. Open the most recent one and download the `.apk` under *Artifacts*.
+2. Open the most recent one and download `rphealth-<version>.apk` under *Artifacts*. The one named `rphealth-debug` is another app, for [testing](Docs-Development.md).
 3. Open it on your phone and allow the installation.
 
-The test build and the future store version are two separate apps for Android. You can move your game from one to the other with a [backup](Guide-Connections.md#backups).
+This version and the future store one are two separate apps for Android. You can move your game from one to the other with a [backup](Guide-Connections.md#backups).
 
 ## Your first game
 
@@ -34,11 +34,11 @@ The first fight begins right away. After that there is one every ten minutes whi
 | Tab | What's there |
 | --- | --- |
 | **Road** | The hero walking or fighting, the next enemy, energy and today's challenges |
-| **Hero** | Stats, gear, strange items, familiars, allies and advice |
+| **Hero** | Stats, gear, strange items, familiars, allies and advice. Under *Progress*, how they have grown and what you did to raise them |
 | **Talents** | The map of the nine regions |
 | **Books** | Spells, techniques and what you are reading. It appears once you turn on reading in *Settings* |
 | **Village** | The valley, the details of each building, storehouse and tasks |
-| **Log** | Everything that has happened, fight by fight. Under *Story* you can read the whole adventure from the start, because that part is never deleted |
+| **Log** | *Story* is the whole adventure from the start, and is never deleted. *Progress* tells what your hero gains, and *Road*, the fights and what happens between them |
 
 ## Choices worth making
 

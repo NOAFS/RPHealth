@@ -96,6 +96,7 @@ private fun ConnectCard(model: GameViewModel, problem: LinkProblem?) {
         MainButton(tr("Conectar con Urdimbre", "Connect to Urdimbre"), onClick = model::pair)
         val open = remember { context.packageManager.getLaunchIntentForPackage(UrdimbreLink.PACKAGE) }
         if (open != null) LinkButton(tr("Abrir Urdimbre", "Open Urdimbre")) { context.startActivity(open) }
+        if (BuildConfig.DEBUG) Muted(tr("Urdimbre se conecta con un solo juego. Si conectas RPHealth Debug, RPHealth deja de recibir tus tareas hasta que lo conectes otra vez.", "Urdimbre connects to only one game. If you connect RPHealth Debug, RPHealth stops getting your tasks until you connect it again."))
         if (BuildConfig.DEBUG) LinkButton(tr("Probar con tareas a mano", "Try with manual tasks")) { model.setSampleMode(true) }
     }
 }
@@ -154,7 +155,7 @@ private fun problemText(p: LinkProblem) = when (p) {
     LinkProblem.LATER -> tr("Urdimbre no ha contestado. Se probará otra vez en un par de minutos.", "Urdimbre didn't answer. The game will try again in a couple of minutes.")
 }
 
-/** Tareas marcadas a mano. Solo en la versión de pruebas. */
+/** Tareas marcadas a mano. Solo en RPHealth Debug. */
 @Composable
 private fun SampleCard(model: GameViewModel, save: Save, s: GameState) {
     val date = model.today()

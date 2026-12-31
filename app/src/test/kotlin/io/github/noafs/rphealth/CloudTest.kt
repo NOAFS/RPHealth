@@ -293,7 +293,7 @@ class CloudTest {
         phone.cloud.createFolder("Año 1")
         phone.cloud.moveTo(phone.cloud.browsing.value.folder, "Ana + yo")
         assertEquals(CloudState.Connected(saved, folder = "Mis juegos/Año 1", name = "Ana + yo"), phone.state)
-        assertEquals(setOf(root + "Mis%20juegos/A%C3%B1o%201/Ana%20%2B%20yo-$DAY.rphealth"), server.files.keys)
+        assertEquals(setOf(root + "Mis%20juegos/A%C3%B1o%201/Ana%20%2B%20yo-$DAY${Cloud.ENDING}"), server.files.keys)
         now += 3_600_000
         phone.cloud.sync()
         assertEquals("sigue siendo la suya", CloudState.Connected(now, folder = "Mis juegos/Año 1", name = "Ana + yo"), phone.state)
@@ -331,10 +331,28 @@ class CloudTest {
     private fun days(vararg n: Long) = n.map { server.root + file(DAY.plusDays(it)) }.toSet()
 
     @Test
+    fun `RPHealth Debug no ve ni toca las copias de la partida de verdad`() = runBlocking {
+        server.reset("https://casa.example/remote.php/webdav/")
+        // Los nombres con los que las guarda RPHealth, en la misma carpeta y con el mismo nombre.
+        val real = ((0L..6L).map { server.root + "partida-${DAY.minusDays(it)}.rphealth" } + (server.root + "rphealth-partida.rphealth")).toSet()
+        real.forEach { server.files[it] = byteArrayOf(7) }
+        val phone = Phone("Ana")
+        phone.connect()
+        assertEquals("no pregunta cuál se queda", now, (phone.state as CloudState.Connected).savedAt)
+        for (n in 1L..9L) { now += day; phone.cloud.sync() }
+        phone.cloud.moveTo("Otra", Cloud.NAME)
+        phone.cloud.moveTo("", Cloud.NAME)
+        assertEquals(7, server.files.keys.count { it.endsWith(".rphealth-debug") })
+        assertEquals(real, server.files.filterValues { it.contentEquals(byteArrayOf(7)) }.keys)
+        phone.cloud.browse("")
+        assertEquals("tampoco las enseña", 7, phone.cloud.browsing.value.list!!.files.size)
+    }
+
+    @Test
     fun `una copia por dia, y se quedan las siete ultimas`() = runBlocking {
         server.reset("https://casa.example/remote.php/webdav/")
         // Se parecen, pero no son suyas.
-        val others = listOf("partida-vieja.rphealth", "partida-2020-01-01.txt", "partida-2020-13-01.rphealth", "otra-2020-01-01.rphealth").map { server.root + it }
+        val others = listOf("partida-vieja${Cloud.ENDING}", "partida-2020-01-01.txt", "partida-2020-13-01${Cloud.ENDING}", "otra-2020-01-01${Cloud.ENDING}").map { server.root + it }
         others.forEach { server.files[it] = byteArrayOf(1) }
         val phone = Phone("Ana")
         phone.connect()
@@ -401,7 +419,7 @@ class CloudTest {
     @Test
     fun `la copia unica de antes pasa a llevar su fecha`() = runBlocking {
         server.reset("https://casa.example/remote.php/webdav/")
-        val old = server.root + "rphealth-partida.rphealth"
+        val old = server.root + "rphealth-partida${Cloud.ENDING}"
         fun loosen() { server.files[old] = server.files.remove(server.root + file())!! }
         val phone = Phone("Ana").also { it.connect() }
         loosen()
@@ -530,7 +548,7 @@ class CloudTest {
         fun read(vararg entries: String) = FolderList.read("<D:multistatus xmlns:D='DAV:'>${entries.joinToString("")}</D:multistatus>".encodeToByteArray())
         assertEquals(
             FolderList(listOf("a+b", "Árbol", "Zorro & liebre"), listOf("mía")),
-            read(entry("https://casa.example/dav/Zorro%20%26%20liebre", true), entry("https://casa.example/dav/", true), entry("https://casa.example/dav/%C3%81rbol/", true), entry("https://casa.example/dav/a+b/", true), entry("https://casa.example/dav/.oculta/", true), entry("https://casa.example/dav/foto.jpg", false), entry("https://casa.example/dav/m%C3%ADa.rphealth", false)),
+            read(entry("https://casa.example/dav/Zorro%20%26%20liebre", true), entry("https://casa.example/dav/", true), entry("https://casa.example/dav/%C3%81rbol/", true), entry("https://casa.example/dav/a+b/", true), entry("https://casa.example/dav/.oculta/", true), entry("https://casa.example/dav/foto.jpg", false), entry("https://casa.example/dav/m%C3%ADa${Cloud.ENDING}", false)),
         )
         assertEquals(FolderList(emptyList(), emptyList()), read(entry("/", true)))
         for (bad in listOf("", "hola", "<html><body>Hola</body></html>", "<multistatus/>")) assertNull(bad, FolderList.read(bad.encodeToByteArray()))

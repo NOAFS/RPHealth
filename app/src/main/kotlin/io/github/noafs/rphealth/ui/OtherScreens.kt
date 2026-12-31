@@ -54,6 +54,7 @@ import io.github.noafs.rphealth.core.Event
 import io.github.noafs.rphealth.core.EventKind
 import io.github.noafs.rphealth.core.Exercise
 import io.github.noafs.rphealth.core.GameState
+import io.github.noafs.rphealth.core.Page
 import io.github.noafs.rphealth.data.OptionalAccess
 import io.github.noafs.rphealth.data.HealthConnectSource
 import io.github.noafs.rphealth.data.HealthStatus
@@ -75,7 +76,7 @@ fun dayText(day: LocalDate): String = DateTimeFormatter.ofPattern(tr("EEE d MMM"
 fun dateText(time: Long): String = stamp().format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()))
 
 private fun eventColor(kind: EventKind): Color = when (kind) {
-    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.LEVEL -> Palette.ochre
+    EventKind.STORY, EventKind.LOOT, EventKind.TALENT, EventKind.SPELL, EventKind.RELIC, EventKind.SECRET, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.LEVEL, EventKind.LEARN -> Palette.ochre
     EventKind.VICTORY, EventKind.HEALTH, EventKind.MISSION, EventKind.FAMILIAR, EventKind.CRAFT, EventKind.WORK -> Palette.moss
     EventKind.DEFEAT, EventKind.TRAP, EventKind.CURSE -> Palette.clay
     EventKind.VILLAGE, EventKind.DUNGEON, EventKind.CAMP -> Palette.sky
@@ -91,7 +92,7 @@ fun EventRow(e: Event) {
 }
 
 private enum class LogFilter(private val es: String, private val en: String) {
-    ALL("Todo", "All"), STORY("Historia", "Story"), FIGHTS("Combates", "Fights");
+    STORY("Historia", "Story"), GROWTH("Evolución", "Progress"), ROAD("Camino", "Road");
 
     val label get() = tr(es, en)
 }
@@ -99,15 +100,14 @@ private enum class LogFilter(private val es: String, private val en: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChronicleScreen(engine: Engine, s: GameState, modifier: Modifier) {
-    var show by rememberSaveable { mutableStateOf(LogFilter.ALL) }
+    var show by rememberSaveable { mutableStateOf(LogFilter.STORY) }
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { LogFilter.entries.forEach { f -> Choice(f.label, f == show) { show = f } } }
-        fun fights() = s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }
         val all = when (show) {
-            LogFilter.ALL -> (s.chronicle + fights()).sortedByDescending { it.time }
             // Se lee como un cuento, desde el principio.
-            LogFilter.STORY -> s.chronicle.filter { it.isStory }
-            LogFilter.FIGHTS -> fights().sortedByDescending { it.time }
+            LogFilter.STORY -> s.chronicle.filter { it.page == Page.STORY }
+            LogFilter.GROWTH -> s.chronicle.filter { it.page == Page.GROWTH }.sortedByDescending { it.time }
+            LogFilter.ROAD -> (s.chronicle.filter { it.page == Page.ROAD } + s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }).sortedByDescending { it.time }
         }
         if (all.isEmpty()) Body(tr("Todavía no hay nada que contar.", "Nothing to tell yet."))
         all.forEach { EventRow(it) }
@@ -265,7 +265,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
         status?.let { HealthCard(it, model::refreshSoon) }
         CalmCard(calm, model::refreshSoon)
         if (BuildConfig.DEBUG) Card(tr("Herramientas de prueba", "Test tools")) {
-            Muted(tr("Solo salen en esta versión de pruebas. Cambian tu partida.", "Only in this test version. They change your game."))
+            Muted(tr("Solo salen en RPHealth Debug. Cambian la partida de esta app, no la de RPHealth.", "Only in RPHealth Debug. They change the game in this app, not the one in RPHealth."))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Body(tr("Usar datos de salud inventados", "Use made-up health data"), Modifier.weight(1f))
                 Toggle(save.madeUpHealth, onChange = model::setMadeUpHealth, Modifier.semantics { contentDescription = tr("Usar datos de salud inventados", "Use made-up health data") })
@@ -338,6 +338,6 @@ fun PrivacyText(modifier: Modifier = Modifier) {
         Body(tr("Los widgets enseñan en la pantalla de inicio lo que has hecho hoy y estos días, y ahí lo ve cualquiera que mire el teléfono. Solo están si los pones tú, y en Ajustes se pueden ocultar las cifras. Si das el permiso aparte de leer en segundo plano, el juego lee los mismos datos con la app cerrada, más o menos cada hora, para que estén al día.", "Widgets show what you have done today and these days on your home screen, where anyone looking at the phone can see it. They are only there if you add them, and you can hide the figures in Settings. If you grant the separate permission to read in the background, the game reads the same data while the app is closed, about once an hour, to keep them up to date."))
         Body(tr("Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud de las últimas diez semanas y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada con una contraseña que solo tienes tú: ni tu servidor puede leerla, ni nadie puede recuperar la contraseña si se pierde. El juego no la guarda. La de tu servidor sí, cifrada en el teléfono. Con Nextcloud, el juego no ve la tuya: tu servidor le da una propia, que se devuelve al desconectar. Está apagado hasta que lo conectas. El juego deja ahí las de los siete últimos días con copia y borra las más antiguas. Al desconectar no borra ninguna: eso está en tu mano.", "If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last ten weeks' daily health totals and your book titles. It goes straight to the place you choose, encrypted with a password that only you have: not even your server can read it, and nobody can recover the password if it is lost. The game doesn't keep it. It does keep the one for your server, encrypted on the phone. With Nextcloud, the game never sees yours: your server gives it one of its own, which is handed back when you disconnect. It is off until you connect it. The game keeps the last seven days with a copy there and deletes older ones. It deletes none when you disconnect: that is up to you."))
         Body(tr("Solo usa internet para Hardcover y para tu nube, si los conectas. Fuera de esa copia, tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.", "It only uses the internet for Hardcover and for your cloud, if you connect them. Apart from that copy, your health data never leaves the phone. There are no accounts of our own, ads or usage statistics. Nothing is written to Health Connect."))
-        Body(tr("Los totales diarios se guardan con la partida unas diez semanas. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube y Hardcover en Ajustes, y Urdimbre en Poblado.", "Daily totals are kept with your game for about ten weeks. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud and Hardcover in Settings, and Urdimbre in Village."))
+        Body(tr("Los totales diarios se guardan con la partida unas diez semanas. Después solo queda cómo iban el nivel y las stats de tu héroe, y cuántos días en total has hecho cada cosa. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube y Hardcover en Ajustes, y Urdimbre en Poblado.", "Daily totals are kept with your game for about ten weeks. After that, only your hero's level and stats over time remain, and how many days in all you did each thing. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud and Hardcover in Settings, and Urdimbre in Village."))
     }
 }

@@ -17,7 +17,7 @@ Tres permisos y uno opcional, solo de lectura. El juego funciona aunque falte al
 - El sueño cuenta para el día en que se despierta.
 - La meditación se pide aparte, en Ajustes, y solo si el Health Connect del teléfono la guarda. No darla no deja nada a medias.
 - Una meditación cuenta una vez. Si dos registros se pisan, vale el tiempo que cubren entre los dos. Lo que ya cuenta como correr o como ejercicio no cuenta además como meditar. Entre las sesiones y las etiquetas de Urdimbre, ese día vale lo que más minutos tenga.
-- Los totales diarios se borran a los 70 días. Hacen falta dos meses para comparar semanas en los widgets.
+- Los totales diarios se borran a los 70 días. Hacen falta dos meses para comparar semanas en los widgets. De los días borrados queda en la partida cómo iban el nivel y las stats, y cuántos días en total se hizo cada cosa.
 - Con el juego cerrado solo se lee si se da el permiso aparte de segundo plano. Lo piden los widgets, desde Ajustes, y leen lo mismo cada hora, más o menos. Sin él enseñan lo último que se supo.
 - No escribe nada en Health Connect.
 

@@ -4,7 +4,7 @@
 
 Nueve clases, tres por cada stat principal. La clase decide el aspecto, el recurso, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Esa zona aprende el doble de rápido los días que cumples [su hábito](Guia-Talentos.md): ejercicio, correr o meditar. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
 
-<img src="../docs/img/es/hero.png" alt="La pestaña Héroe" width="300">
+<img src="../docs/img/es/hero.png" alt="La pestaña Héroe" width="300"> <img src="../docs/img/es/growth.png" alt="Evolución: el nivel, las stats y los días de cada hábito" width="300">
 
 | Clase | Stats | Estilo | Ropa que prefiere | Arma | Recurso |
 | --- | --- | --- | --- | --- | --- |

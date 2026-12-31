@@ -41,6 +41,7 @@ flowchart LR
 | `Talents.kt` | El mapa de talentos y las mezclas |
 | `Reading.kt` | Libros, hechizos y técnicas |
 | `Glances.kt` | Lo que cuentan los widgets. No cambia la partida |
+| `Evolution.kt` | Cómo ha crecido el héroe, día a día. No cambia la partida |
 | `Relics.kt` | Objetos sin identificar, benditos y malditos |
 | `Trades.kt` | Vecinos, profesiones, materiales y peso |
 | `Sessions.kt` | Convierte sesiones de sueño y ejercicio en minutos por día. Dos que se pisan cuentan una vez |
@@ -59,7 +60,7 @@ flowchart LR
 | `link/` | Emparejar con Urdimbre, cifrar y comprobar quién llama |
 | `reading/` | Hardcover |
 | `backup/` | Copia en archivo, Nextcloud y WebDAV, y su cifrado (`Sealer.kt`) |
-| `net/` | Internet y el registro de la versión de pruebas |
+| `net/` | Internet y el registro de RPHealth Debug |
 | `widget/` | Los widgets: `Widgets.kt` los pone al día y `Face.kt` los dibuja |
 | `ui/` | Pestañas Camino, Héroe, Talentos, Libros, Poblado y Crónica. `Sprites.kt` tiene los dibujos, `Valley.kt` pinta el valle y `BuildingSheet.kt` es la ficha de un edificio |
 
@@ -70,5 +71,5 @@ flowchart LR
 | `partida.json` | La partida. Se escribe de forma que un corte a medias no la estropee |
 | `partida-anterior.json` | La que había antes de recuperar una copia, para poder volver |
 | `partida-ilegible-<hora>.json` | Una partida que no se pudo leer o es de una versión con otro formato. Se aparta, no se borra |
-| `diagnostico.txt` | Registro de la conexión con la nube, 300 líneas. Solo en la versión de pruebas |
+| `diagnostico.txt` | Registro de la conexión con la nube, 300 líneas. Solo en RPHealth Debug |
 | `urdimbre`, `hardcover`, `nube` | Claves de cada conexión, cifradas con el almacén de claves de Android y fuera de cualquier copia |

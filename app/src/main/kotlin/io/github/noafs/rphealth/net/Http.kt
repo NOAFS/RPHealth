@@ -20,8 +20,11 @@ val http: OkHttpClient by lazy {
         .build()
 }
 
+/** Es el nombre que Nextcloud enseña al dar permiso y en su lista de dispositivos. */
+private val NAME = if (BuildConfig.DEBUG) "RPHealth-Debug" else "RPHealth"
+
 fun request(url: String): Request.Builder = try {
-    Request.Builder().url(url).header("User-Agent", "RPHealth/${BuildConfig.VERSION_NAME}")
+    Request.Builder().url(url).header("User-Agent", "$NAME/${BuildConfig.VERSION_NAME}")
 } catch (e: IllegalArgumentException) {
     throw java.io.IOException("Dirección imposible", e)
 }

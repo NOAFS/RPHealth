@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- En un solo color el rótulo no se distinguiría encima de la hoguera: va debajo, y ella más pequeña. -->
+    <item>
+        <inset
+            android:drawable="@drawable/ic_launcher_monochrome"
+            android:insetLeft="12%"
+            android:insetTop="2%"
+            android:insetRight="12%"
+            android:insetBottom="22%" />
+    </item>
+    <item android:drawable="@drawable/ic_debug_mark_monochrome" />
+</layer-list>

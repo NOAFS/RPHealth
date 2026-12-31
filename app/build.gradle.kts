@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.noafs.rphealth"
         minSdk = 28
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.29.0"
+        versionCode = 39
+        versionName = "0.30.0"
         // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
         // Identificador público del juego en Hardcover. No es una clave.
         buildConfigField("String", "HARDCOVER_CLIENT_ID", "\"40c71947-2b46-4d1d-a1a1-dadac4123393\"")
@@ -24,7 +24,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Clave pública de pruebas, para poder actualizar el APK de prueba sin perder la partida. No sirve para publicar.
+    // Clave pública de pruebas, para poder actualizar sin perder la partida. No sirve para publicar.
     signingConfigs.getByName("debug") {
         storeFile = file("pruebas.keystore")
         storePassword = "android"
@@ -33,13 +33,21 @@ android {
     }
 
     buildTypes {
+        // RPHealth Debug: con herramientas de prueba, su nombre y su icono. Lo suyo está en src/debug.
         debug {
-            applicationIdSuffix = ".pruebas"
+            applicationIdSuffix = ".debug"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // La que se instala mientras no esté en las tiendas: igual que la de publicar, firmada con la clave de pruebas.
+        // Quien ya la tiene perdería la partida si cambiara su identificador.
+        create("previa") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".pruebas"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

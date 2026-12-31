@@ -20,7 +20,15 @@ Hace falta JDK 21 y el SDK de Android 37.1.
 
 Las versiones exactas están en [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
 
-La versión de pruebas se instala aparte (`.pruebas`). En Ajustes trae herramientas para inventar datos de salud, adelantar el reloj, apuntar tareas y copiar el registro de la conexión.
+Hay tres versiones, y cada una es una app distinta para Android:
+
+| Versión | Identificador | Para qué |
+| --- | --- | --- |
+| `release` | `io.github.noafs.rphealth` | La que se publica, firmada con la clave del juego |
+| `previa` | La misma con `.pruebas` | La que se instala desde GitHub hasta entonces. Igual que la de publicar, firmada con la clave de pruebas |
+| `debug` | La misma con `.debug` | RPHealth Debug, con su nombre, un rótulo en el icono y herramientas en Ajustes para inventar datos de salud, adelantar el reloj, apuntar tareas y copiar el registro de la conexión |
+
+RPHealth Debug tiene su propia partida. Sus copias en la nube acaban en `.rphealth-debug` y se proponen en otra carpeta, así que no ve, pisa ni borra las de RPHealth. Una copia en un archivo sí pasa de una a otra; al abrirla en RPHealth se quitan los datos inventados y el reloj adelantado. Urdimbre se conecta con un solo juego: conectar RPHealth Debug desconecta RPHealth.
 
 ## Probar
 
@@ -28,7 +36,7 @@ La versión de pruebas se instala aparte (`.pruebas`). En Ajustes trae herramien
 ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-GitHub lo pasa en cada PR y, además, prueba en teléfonos virtuales con Android 9, 11, 14 y 16 la conexión con Urdimbre y que el APK de publicar abre y conserva la partida. El APK queda en la ejecución, sin zip.
+GitHub lo pasa en cada PR y, además, prueba en teléfonos virtuales con Android 9, 11, 14 y 16 la conexión con Urdimbre y que el APK de publicar abre y conserva la partida. Los APK de `previa` y `debug` quedan en la ejecución, sin zip.
 
 Dos pruebas vigilan el juego entero:
 

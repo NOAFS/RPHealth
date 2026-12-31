@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El rótulo que distingue a RPHealth Debug. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="300"
+    android:viewportHeight="300">
+    <path android:fillColor="#7CF0D0" android:strokeColor="#120606" android:strokeWidth="4" android:pathData="M0,182H300V234H0Z" />
+    <path android:fillColor="#120606" android:pathData="M84,194h16.5v5.5h-16.5zM84,199.5h5.5v5.5h-5.5zM100.5,199.5h5.5v5.5h-5.5zM84,205h5.5v5.5h-5.5zM100.5,205h5.5v5.5h-5.5zM84,210.5h5.5v5.5h-5.5zM100.5,210.5h5.5v5.5h-5.5zM84,216h16.5v5.5h-16.5zM111.5,194h22v5.5h-22zM111.5,199.5h5.5v5.5h-5.5zM111.5,205h16.5v5.5h-16.5zM111.5,210.5h5.5v5.5h-5.5zM111.5,216h22v5.5h-22zM139,194h16.5v5.5h-16.5zM139,199.5h5.5v5.5h-5.5zM155.5,199.5h5.5v5.5h-5.5zM139,205h16.5v5.5h-16.5zM139,210.5h5.5v5.5h-5.5zM155.5,210.5h5.5v5.5h-5.5zM139,216h16.5v5.5h-16.5zM166.5,194h5.5v5.5h-5.5zM183,194h5.5v5.5h-5.5zM166.5,199.5h5.5v5.5h-5.5zM183,199.5h5.5v5.5h-5.5zM166.5,205h5.5v5.5h-5.5zM183,205h5.5v5.5h-5.5zM166.5,210.5h5.5v5.5h-5.5zM183,210.5h5.5v5.5h-5.5zM172,216h11v5.5h-11zM199.5,194h16.5v5.5h-16.5zM194,199.5h5.5v5.5h-5.5zM194,205h5.5v5.5h-5.5zM205,205h11v5.5h-11zM194,210.5h5.5v5.5h-5.5zM210.5,210.5h5.5v5.5h-5.5zM199.5,216h16.5v5.5h-16.5z" />
+</vector>

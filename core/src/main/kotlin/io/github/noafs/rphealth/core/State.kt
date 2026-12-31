@@ -24,16 +24,27 @@ data class Item(
 data class Build(val name: String, val talents: List<String> = emptyList())
 
 @Serializable
-enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY, CURSE, NEIGHBOR, WORK, LEVEL }
+enum class EventKind { STORY, VICTORY, DEFEAT, LOOT, HEALTH, VILLAGE, DUNGEON, MISSION, FAMILIAR, CAMP, TALENT, SPELL, RELIC, CRAFT, SECRET, TRAP, ALLY, CURSE, NEIGHBOR, WORK, LEVEL, LEARN }
+
+/** Dónde se lee un suceso: la historia y el camino, en la crónica; lo que crece, en la pantalla Evolución. */
+enum class Page { STORY, ROAD, GROWTH }
 
 /** [count] agrupa sucesos repetidos seguidos (por ejemplo, varias derrotas ante el mismo monstruo). */
 @Serializable
 data class Event(val time: Long, val kind: EventKind, val text: String, val count: Int = 1) {
-    /** La historia, los jefes vencidos y quienes se unen por el camino: no se borra nunca. */
-    val isStory get() = kind in STORY
+    val page get() = when (kind) {
+        EventKind.STORY, EventKind.VICTORY, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.FAMILIAR -> Page.STORY
+        EventKind.DEFEAT, EventKind.DUNGEON, EventKind.CAMP, EventKind.SECRET, EventKind.TRAP -> Page.ROAD
+        else -> Page.GROWTH
+    }
+
+    /** Los hitos del héroe: niveles, talentos, hechizos y equipo. */
+    val isMilestone get() = kind in MILESTONES
+    /** La historia y los hitos no se borran nunca. */
+    val isKept get() = page == Page.STORY || isMilestone
 
     companion object {
-        private val STORY = setOf(EventKind.STORY, EventKind.VICTORY, EventKind.ALLY, EventKind.NEIGHBOR, EventKind.FAMILIAR)
+        private val MILESTONES = setOf(EventKind.LEVEL, EventKind.LEARN, EventKind.SPELL, EventKind.LOOT)
     }
 }
 
@@ -135,7 +146,13 @@ data class DayLedger(
     val marks: Set<EventKind> = emptySet(),
     /** Por zona, lo que se añadirá si ese día acaba cumpliendo el hábito de la zona. Al añadirlo, se borra. */
     val owed: Map<String, Owed> = emptyMap(),
+    /** El nivel más alto que se le ha visto ese día. 0 si no se apuntó. */
+    val level: Int = 0,
 )
+
+/** Cómo acabó un día el héroe: su nivel, si se sabe, y lo subido entrenando. */
+@Serializable
+data class Growth(val level: Int? = null, val trained: Map<Attribute, Int> = emptyMap())
 
 @Serializable
 data class Village(
@@ -259,6 +276,10 @@ data class GameState(
     /** Como el temple, es del hueco y no del objeto. */
     val enchants: Map<Slot, Int> = emptyMap(),
     val days: Map<String, DayLedger> = emptyMap(),
+    /** Cómo iba creciendo en los días que ya no están en [days]. Sin datos de salud. */
+    val growth: Map<String, Growth> = emptyMap(),
+    /** Cuántos de esos días hizo cada cosa. */
+    val practiced: Map<Metric, Int> = emptyMap(),
     val totals: Totals = Totals(),
     val chronicle: List<Event> = emptyList(),
     val fights: List<Fight> = emptyList(),

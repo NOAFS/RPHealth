@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -139,6 +140,12 @@ class AppTest {
         shot("4b-atascado")
 
         rule.onNodeWithText("Héroe").performClick()
+        rule.onNodeWithText("Evolución").performClick()
+        rule.onNodeWithText("Tus stats y qué las sube").assertExists()
+        for (span in listOf("Semana", "Todo")) { rule.onNodeWithText(span).performScrollTo().performClick(); rule.waitForIdle(); shot("5-evolucion-$span") }
+        rule.onNodeWithText("Ver los ", substring = true).performScrollTo().performClick()
+        rule.onNodeWithText("se pone en camino.", substring = true).assertExists()
+        rule.onNodeWithText("Ficha").performScrollTo().performClick()
         shot("5-heroe")
         rule.onNodeWithText("Qué forjar").performScrollTo()
         rule.onNodeWithText("Audaz").performClick()
@@ -270,6 +277,8 @@ class AppTest {
         model.manage { s -> s.copy(status = HeroStatus.CAMPING, resets = 2, energy = 0.0, provisions = 0.0, lastTick = still, regions = s.regions + ("picaro" to RegionProgress(talents.pointsForLevel(6), content.regions.first { it.id == "picaro" }.talents.take(6).map { it.id })) + ("monje" to RegionProgress(80.0, listOf("monje-0")))) }
         rule.onNodeWithText("Pícaro").performScrollTo().performClick()
         waitText("Te quedan 2 reinicios")
+        // El toque puede llegar antes que el cambio de arriba, y peleando no se puede reiniciar.
+        waitText("Elegir de nuevo")
         rule.onNodeWithText("Elegir de nuevo").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Añadir en niveles de Monje").performScrollTo().performClick()
         waitText("Monje: 0 de 1 elegidos")
@@ -353,7 +362,7 @@ class AppTest {
         shot("8c-conectado")
 
         rule.onNodeWithText("Crónica").performClick()
-        shot("9-cronica")
+        for (page in listOf("Camino", "Evolución", "Historia")) { rule.onNode(hasText(page) and isSelectable() and (hasText("Evolución") or hasAnySibling(hasText("Evolución")))).performClick(); rule.waitForIdle(); shot("9-cronica-$page") }
         rule.onNodeWithContentDescription("Ajustes").performClick()
         shot("10-ajustes")
         for ((label, name) in listOf("Claro" to "claro", "AMOLED" to "amoled", "Tinta electrónica" to "tinta")) {
@@ -435,7 +444,7 @@ class AppTest {
         rule.waitUntil(5_000) { model.browsing.value.list != null }
         rule.onNodeWithText("Mover las copias aquí").performScrollTo().performClick()
         waitText("Nombre: Maite")
-        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Maite-${java.time.LocalDate.now()}.rphealth"), fakeCloud.files.keys)
+        assertEquals(setOf("https://casa.example/remote.php/webdav/Juegos/Maite-${java.time.LocalDate.now()}.rphealth-debug"), fakeCloud.files.keys)
         rule.onNodeWithText("Guardar ahora").performScrollTo()
         shot("10a-nube")
         rule.onNodeWithText("Copiar registro").performScrollTo()
