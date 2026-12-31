@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.noafs.rphealth"
         minSdk = 28
         targetSdk = 36
-        versionCode = 37
-        versionName = "0.28.0"
+        versionCode = 38
+        versionName = "0.29.0"
         // En los teléfonos virtuales, el APK de pruebas hace de Urdimbre: otra app, con su nombre y su propio uid.
         // Identificador público del juego en Hardcover. No es una clave.
         buildConfigField("String", "HARDCOVER_CLIENT_ID", "\"40c71947-2b46-4d1d-a1a1-dadac4123393\"")
@@ -62,8 +62,11 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         managedDevices.localDevices {
+            // La más antigua que admite el juego. No existe en la variante ligera de las demás.
+            create("api28") { device = "Pixel 2"; apiLevel = 28; systemImageSource = "aosp"; require64Bit = true }
             create("api30") { device = "Pixel 2"; apiLevel = 30; systemImageSource = "aosp-atd" }
             create("api34") { device = "Pixel 2"; apiLevel = 34; systemImageSource = "aosp-atd" }
+            create("api36") { device = "Pixel 2"; apiLevel = 36; systemImageSource = "aosp-atd" }
         }
     }
 

@@ -37,6 +37,7 @@ import io.github.noafs.rphealth.ui.glanceIcons
 import io.github.noafs.rphealth.ui.grays
 import io.github.noafs.rphealth.ui.habit
 import io.github.noafs.rphealth.ui.dressed
+import io.github.noafs.rphealth.ui.EASY_SCALE
 import io.github.noafs.rphealth.ui.heroTints
 import io.github.noafs.rphealth.ui.of
 import io.github.noafs.rphealth.ui.pieces
@@ -50,11 +51,11 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /** Lo que enseñan los widgets, dibujado entero con los píxeles y las letras del juego. Las medidas van en dp. */
-class Face(private val context: Context, private val engine: Engine, private val s: GameState?, private val now: Long, private val inks: Inks, private val isQuiet: Boolean, private val radius: Float) {
+class Face(private val context: Context, private val engine: Engine, private val s: GameState?, private val now: Long, private val inks: Inks, private val isQuiet: Boolean, private val isEasy: Boolean, private val radius: Float) {
     private val glances = Glances(engine)
     private val today: LocalDate = engine.dateOf(now)
     private val arcade = ResourcesCompat.getFont(context, R.font.press_start_2p) ?: Typeface.MONOSPACE
-    private val terminal = ResourcesCompat.getFont(context, R.font.vt323) ?: Typeface.MONOSPACE
+    private val plain = ResourcesCompat.getFont(context, if (isEasy) R.font.atkinson_hyperlegible else R.font.vt323) ?: Typeface.MONOSPACE
 
     /** Con el juego sin abrir hoy, lo que falta por hacer no se sabe. */
     private val isOld = s != null && s.lastDate < today.toString()
@@ -152,7 +153,7 @@ class Face(private val context: Context, private val engine: Engine, private val
         val rest = Box(x, box.y + name + 4, box.w - w - GAP, h - name - 4)
         if (lines.size == 1) return paragraph(lines.single(), inks.parchment, rest)
         val each = min(19f, rest.h / lines.size)
-        lines.forEachIndexed { i, text -> line(text, terminal, inks.parchment, x, rest.y + i * each, rest.w, each) }
+        lines.forEachIndexed { i, text -> line(text, plain, inks.parchment, x, rest.y + i * each, rest.w, each) }
     }
 
     private fun Pen.week(s: GameState, box: Box) {
@@ -163,12 +164,12 @@ class Face(private val context: Context, private val engine: Engine, private val
         val each = box.w / bars.size
         bars.forEachIndexed { i, b ->
             val isToday = i == bars.lastIndex
-            line(days[b.date.dayOfWeek.value - 1].toString(), terminal, if (isToday) inks.ochre else inks.muted, box.x + i * each, box.y + box.h - letters + 1, each, 15f, isCentered = true)
+            line(days[b.date.dayOfWeek.value - 1].toString(), plain, if (isToday) inks.ochre else inks.muted, box.x + i * each, box.y + box.h - letters + 1, each, 15f, isCentered = true)
         }
     }
 
     private fun Pen.month(s: GameState, box: Box) {
-        val title = line(tr("Últimas 4 semanas", "Last 4 weeks"), terminal, inks.muted, box.x, box.y, box.w, 15f)
+        val title = line(tr("Últimas 4 semanas", "Last 4 weeks"), plain, inks.muted, box.x, box.y, box.w, 15f)
         chart(glances.bars(s, today, 28), box.below(title + 2), 3f)
     }
 
@@ -235,9 +236,9 @@ class Face(private val context: Context, private val engine: Engine, private val
     /** De cuándo es lo que se ve, si ya tiene unas horas. */
     private fun Pen.stamp(time: Long, box: Box) {
         val text = DateFormat.getTimeFormat(context).format(Date(time))
-        val w = widthOf(text, terminal, 13f)
+        val w = widthOf(text, plain, 13f)
         rect(inks.card, box.x + box.w - w - 2, box.y - 6, w + 4, 13f)
-        line(text, terminal, inks.muted, box.x + box.w - w, box.y - 7, w + 2, 13f)
+        line(text, plain, inks.muted, box.x + box.w - w, box.y - 7, w + 2, 13f)
     }
 
     /** Escribe y dibuja en dp sobre píxeles enteros. */
@@ -286,7 +287,10 @@ class Face(private val context: Context, private val engine: Engine, private val
             if (isGray) canvas.restore()
         }
 
-        fun widthOf(text: String, face: Typeface, size: Float): Float = paint.run { typeface = face; textSize = size * scale; measureText(text) / scale }
+        fun widthOf(text: String, face: Typeface, size: Float): Float = paint.run { typeface = face; textSize = sized(face, size); measureText(text) / scale }
+
+        /** El tamaño con el que se pide cada letra para que ocupe [size] de alto. */
+        private fun sized(face: Typeface, size: Float) = size * scale * if (isEasy && face == plain) EASY_SCALE else 1f
 
         /** Una línea que se encoge si no cabe. Devuelve lo que ocupa de alto. */
         fun line(text: String, face: Typeface, color: Color, x: Float, y: Float, w: Float, size: Float, isCentered: Boolean = false): Float {
@@ -302,7 +306,7 @@ class Face(private val context: Context, private val engine: Engine, private val
 
         private fun write(text: String, face: Typeface, color: Color, x: Float, y: Float, size: Float) {
             paint.typeface = face
-            paint.textSize = size * scale
+            paint.textSize = sized(face, size)
             paint.color = color.toArgb()
             scope.drawContext.canvas.nativeCanvas.drawText(text, x * scale, y * scale - paint.fontMetrics.ascent, paint)
         }
@@ -312,19 +316,19 @@ class Face(private val context: Context, private val engine: Engine, private val
             val largest = (box.h / 4).coerceIn(LARGEST, LARGEST * 1.4f) * min(1.3f, context.resources.configuration.fontScale)
             var size = largest
             var lines = wrap(text, box.w, size)
-            while (size > SMALLEST && (lines.size * size > box.h || lines.any { widthOf(it, terminal, size) > box.w })) {
+            while (size > SMALLEST && (lines.size * size > box.h || lines.any { widthOf(it, plain, size) > box.w })) {
                 size -= 1
                 lines = wrap(text, box.w, size)
             }
             val most = max(1, (box.h / size).toInt())
-            if (lines.size > most) lines = lines.take(most - 1) + cut(lines.drop(most - 1).joinToString(" ") + "  ", terminal, box.w)
+            if (lines.size > most) lines = lines.take(most - 1) + cut(lines.drop(most - 1).joinToString(" ") + "  ", plain, box.w)
             val top = box.y + max(0f, (box.h - lines.size * size) / 2)
-            lines.forEachIndexed { i, l -> write(l, terminal, color, box.x, top + i * size, size) }
+            lines.forEachIndexed { i, l -> write(l, plain, color, box.x, top + i * size, size) }
         }
 
         private fun wrap(text: String, w: Float, size: Float): List<String> = text.split(' ').fold(emptyList()) { lines, word ->
             val longer = lines.lastOrNull()?.let { "$it $word" }
-            if (longer != null && widthOf(longer, terminal, size) <= w) lines.dropLast(1) + longer else lines + word
+            if (longer != null && widthOf(longer, plain, size) <= w) lines.dropLast(1) + longer else lines + word
         }
     }
 

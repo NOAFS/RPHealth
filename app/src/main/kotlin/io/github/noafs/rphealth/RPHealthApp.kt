@@ -55,7 +55,10 @@ open class RPHealthApp : Application() {
     override fun onCreate() {
         super.onCreate()
         chosenLanguage.value = Language.of(settings.getString(LANGUAGE, null))
-        chosenLook.value = Look(Theme.entries.firstOrNull { it.code == settings.getString(THEME, null) } ?: Theme.DARK, settings.getBoolean(ANIMATIONS, true), settings.getBoolean(QUIET_WIDGETS, false))
+        chosenLook.value = Look(
+            Theme.entries.firstOrNull { it.code == settings.getString(THEME, null) } ?: Theme.DARK,
+            settings.getBoolean(ANIMATIONS, true), settings.getBoolean(EASY_TEXT, false), settings.getBoolean(QUIET_WIDGETS, false),
+        )
         Volume().let { chosenVolume.value = Volume(settings.getInt(MUSIC, it.music), settings.getInt(EFFECTS, it.effects)) }
         // Cualquier cambio en la partida, el aspecto o el idioma se ve también en la pantalla de inicio.
         scope.launch { combine(repository.save, chosenLook, chosenLanguage) { save, _, _ -> save }.filterNotNull().conflate().collect { drawWidgets(this@RPHealthApp) } }
@@ -68,7 +71,7 @@ open class RPHealthApp : Application() {
     }
 
     fun show(look: Look) {
-        settings.edit().putString(THEME, look.theme.code).putBoolean(ANIMATIONS, look.animations).putBoolean(QUIET_WIDGETS, look.quietWidgets).apply()
+        settings.edit().putString(THEME, look.theme.code).putBoolean(ANIMATIONS, look.animations).putBoolean(EASY_TEXT, look.easyText).putBoolean(QUIET_WIDGETS, look.quietWidgets).apply()
         chosenLook.value = look
     }
 
@@ -96,6 +99,7 @@ open class RPHealthApp : Application() {
         const val LANGUAGE = "idioma"
         const val THEME = "tema"
         const val ANIMATIONS = "animaciones"
+        const val EASY_TEXT = "letra-facil"
         const val QUIET_WIDGETS = "widgets-sin-cifras"
         const val MUSIC = "musica"
         const val EFFECTS = "efectos"

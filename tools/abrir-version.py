@@ -16,6 +16,7 @@ APP = "io.github.noafs.rphealth"
 OUT = Path("build/telefono")
 SDK = Path(os.environ["ANDROID_HOME"])
 ADB = str(SDK / "platform-tools/adb")
+READ = "uiautomator dump /sdcard/ui.xml 2>&1"
 
 
 def adb(*args, seconds=120, check=True):
@@ -36,16 +37,43 @@ def boot(api):
                       "-no-metrics", "-gpu", "swiftshader_indirect"], stdout=log, stderr=log)
     adb("wait-for-device", seconds=180)
     adb("shell", 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done', seconds=300)
+    # Para poder detener el juego un momento al leer la pantalla: estas imágenes, sin tienda, lo permiten.
+    adb("root")
+    adb("wait-for-device")
     # Un teléfono lento avisa de que algo del sistema no responde, y ese aviso taparía el juego.
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 
 
+def centre(node):
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
+    return str((left + right) // 2), str((top + bottom) // 2)
+
+
 def screen():
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+    nodes = dump()
+    texts = {node.get("text", ""): node for node in nodes}
+    # El aviso puede salir antes de poder apagarlo. Solo se quita el del sistema: si quien no responde es el juego, la prueba falla.
+    if "System UI isn't responding" in texts and "Wait" in texts:
+        print("El sistema del teléfono no respondía: se le da más tiempo", flush=True)
+        adb("shell", "input", "tap", *centre(texts["Wait"]))
+        return []
+    return nodes
+
+
+def dump():
+    # Sin borrar la lectura anterior, si esta falla se tomaría por buena una pantalla que ya no está.
+    adb("shell", "rm", "-f", "/sdcard/ui.xml")
+    said = adb("shell", READ, check=False).strip()
+    if "could not get idle state" in said:
+        # Android solo lee una pantalla quieta, y en Android 9 el parpadeo del cursor o el combate cuentan como movimiento.
+        # Con la lectura ya empezada, se detiene el juego lo justo para que la dé por quieta, y sigue a tiempo de responder con lo
+        # que muestra. Detenido desde antes no vale: el juego tiene que enterarse de que alguien va a leer su pantalla.
+        said = adb("shell", f"P=$(pidof {APP}); (sleep 3; kill -STOP $P; sleep 2; kill -CONT $P) & {READ}; wait", check=False).strip()
     text = adb("shell", "cat", "/sdcard/ui.xml", check=False)
     try:
         return list(ET.fromstring(text).iter("node"))
     except ET.ParseError:
+        print(f"No se ha podido leer la pantalla: {said}", flush=True)
         return []
 
 
@@ -57,9 +85,8 @@ def find(text):
         for match in (text.__eq__, lambda seen: text in seen):
             for node in nodes:
                 if match(node.get("text", "")):
-                    left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
                     print(f"Se ve «{text}»", flush=True)
-                    return str((left + right) // 2), str((top + bottom) // 2)
+                    return centre(node)
         time.sleep(2)
     seen = sorted({node.get("text") for node in nodes if node.get("text")})
     sys.exit(f"No se ve «{text}». Lo que hay: {seen}")
@@ -81,6 +108,19 @@ def touch(text, then=None):
     sys.exit(f"Tocar «{text}» no lleva a «{then}». Lo que hay: {sorted(set(filter(None, seen)))}")
 
 
+def write(field, text):
+    """Escribe en ese campo y comprueba que ha llegado: la primera vez que sale el teclado, lo escrito se puede perder."""
+    for turn in range(3):
+        touch(field)
+        adb("shell", "input", "text", text)
+        for _ in range(5):
+            time.sleep(2)
+            if any(text in node.get("text", "") for node in screen()):
+                return
+        print(f"Intento {turn + 1} de escribir «{text}» sin efecto", flush=True)
+    sys.exit(f"No se puede escribir en «{field}»")
+
+
 def start():
     print(adb("shell", "am", "start", "-W", "-n", f"{APP}/{APP}.MainActivity"), flush=True)
 
@@ -96,13 +136,11 @@ def main(api, unsigned):
         adb("install", apk)
         start()
         touch("Español", then="Nombre")
-        touch("Nombre")
-        adb("shell", "input", "text", "Maite")
+        write("Nombre", "Maite")
         # Quita el teclado, que puede tapar el botón.
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)
-        touch("Empezar")
-        find("La Linde")
+        touch("Empezar", then="La Linde")
         adb("shell", "am", "force-stop", APP)
         adb("install", "-r", apk)
         start()

@@ -84,4 +84,4 @@ Ideas and bugs are welcome in [Issues](https://github.com/NOAFS/healthConnect-ga
 
 ## License
 
-[GPL-3.0 or later](LICENSE). The drawings are original. The fonts are [Press Start 2P](licencias/PressStart2P-OFL.txt) and [VT323](licencias/VT323-OFL.txt), under the SIL OFL 1.1. The password [word lists](licencias/palabras-MIT.txt) are under the MIT license.
+[GPL-3.0 or later](LICENSE). The drawings are original. The fonts are [Press Start 2P](licencias/PressStart2P-OFL.txt), [VT323](licencias/VT323-OFL.txt) and [Atkinson Hyperlegible](licencias/AtkinsonHyperlegible-OFL.txt), under the SIL OFL 1.1. The password [word lists](licencias/palabras-MIT.txt) are under the MIT license.

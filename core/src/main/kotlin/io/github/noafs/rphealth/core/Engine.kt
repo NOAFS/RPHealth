@@ -1299,9 +1299,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         } else {
             chronicle + Event(time, kind, text)
         }
-        if (next.size <= MAX_EVENTS) return copy(chronicle = next)
-        // Lo rutinario se olvida antes que la historia.
-        val oldest = next.indexOfFirst { it.kind in ROUTINE }.coerceAtLeast(0)
+        if (next.count { !it.isStory } <= MAX_EVENTS) return copy(chronicle = next)
+        // Lo rutinario se olvida antes, y la historia, nunca.
+        val oldest = next.indexOfFirst { it.kind in ROUTINE }.takeIf { it >= 0 } ?: next.indexOfFirst { !it.isStory }
         return copy(chronicle = next.filterIndexed { i, _ -> i != oldest })
     }
 
@@ -1313,6 +1313,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         private val NOT_LETTERS = Regex("[^\\p{L}]+")
         /** Lo que se señala en el día en que pasó. */
         private val BIG = setOf(EventKind.LEVEL, EventKind.VICTORY, EventKind.SPELL)
+        /** Sin contar la historia. */
         private const val MAX_EVENTS = 150
         private const val MAX_FIGHTS = 120
         private const val MAX_SOULS = 5
@@ -1320,6 +1321,6 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         /** Desde cuánto se dice que un enemigo pega fuerte o va muy protegido. */
         private const val STRONG = 1.15
         private const val ARMORED = 1.2
-        private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP, EventKind.WORK, EventKind.LEVEL)
+        private val ROUTINE = setOf(EventKind.DEFEAT, EventKind.CAMP, EventKind.DUNGEON, EventKind.MISSION, EventKind.HEALTH, EventKind.TRAP, EventKind.WORK, EventKind.LEVEL, EventKind.RELIC)
     }
 }

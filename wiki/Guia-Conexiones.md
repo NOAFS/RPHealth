@@ -71,4 +71,8 @@ Música y efectos de 8 bits, cada uno con su volumen en *Ajustes*. Al mínimo qu
 
 <img src="../docs/img/es/themes.png" alt="Los temas claro, AMOLED y tinta electrónica" width="760">
 
-Claro, oscuro, seguir al sistema, AMOLED y tinta electrónica. Las animaciones se pueden quitar en cualquiera, y con tinta electrónica empiezan quitadas. El juego está en español y en inglés.
+Claro, oscuro, seguir al sistema, AMOLED y tinta electrónica. Las animaciones se pueden quitar en cualquiera, y con tinta electrónica empiezan quitadas.
+
+Si las letras de píxeles te cuestan, enciende *Letra fácil de leer* en *Ajustes*. El texto pasa a una letra pensada para baja visión, también en los widgets, y los títulos siguen igual.
+
+El juego está en español y en inglés.

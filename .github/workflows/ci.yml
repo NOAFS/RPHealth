@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [api30, api34]
+        device: [api28, api30, api34, api36]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -60,6 +60,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Aceptar las licencias del SDK de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      # Las imágenes ligeras lo traen; la de Android 9 no, y sin él Gradle falla sin decir por qué.
+      - name: Instalar el emulador
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator > /dev/null
       - run: ./gradlew --init-script .github/espejo.init.gradle.kts :app:${{ matrix.device }}DebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
       - name: Mostrar qué ha fallado
         if: failure()
@@ -78,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: [28, 30, 34, 36]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

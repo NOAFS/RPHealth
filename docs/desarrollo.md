@@ -28,7 +28,7 @@ La versión de pruebas se instala aparte (`.pruebas`). En Ajustes trae herramien
 ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-GitHub lo pasa en cada PR y, además, prueba en teléfonos virtuales con Android 11 y 14 la conexión con Urdimbre y que el APK de publicar abre y conserva la partida. El APK queda en la ejecución, sin zip.
+GitHub lo pasa en cada PR y, además, prueba en teléfonos virtuales con Android 9, 11, 14 y 16 la conexión con Urdimbre y que el APK de publicar abre y conserva la partida. El APK queda en la ejecución, sin zip.
 
 Dos pruebas vigilan el juego entero:
 

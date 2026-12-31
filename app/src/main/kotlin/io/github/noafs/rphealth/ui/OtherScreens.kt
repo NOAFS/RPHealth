@@ -96,14 +96,19 @@ private enum class LogFilter(private val es: String, private val en: String) {
     val label get() = tr(es, en)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChronicleScreen(engine: Engine, s: GameState, modifier: Modifier) {
     var show by rememberSaveable { mutableStateOf(LogFilter.ALL) }
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { LogFilter.entries.forEach { f -> Choice(f.label, f == show) { show = f } } }
-        val fights = if (show == LogFilter.STORY) emptyList() else s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }
-        val story = if (show == LogFilter.FIGHTS) emptyList() else s.chronicle
-        val all = (story + fights).sortedByDescending { it.time }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { LogFilter.entries.forEach { f -> Choice(f.label, f == show) { show = f } } }
+        fun fights() = s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }
+        val all = when (show) {
+            LogFilter.ALL -> (s.chronicle + fights()).sortedByDescending { it.time }
+            // Se lee como un cuento, desde el principio.
+            LogFilter.STORY -> s.chronicle.filter { it.isStory }
+            LogFilter.FIGHTS -> fights().sortedByDescending { it.time }
+        }
         if (all.isEmpty()) Body(tr("Todavía no hay nada que contar.", "Nothing to tell yet."))
         all.forEach { EventRow(it) }
     }
@@ -146,6 +151,11 @@ private fun LookCard(model: GameViewModel) {
             val text = tr("Animaciones", "Animations")
             Body(text, Modifier.weight(1f))
             Toggle(look.animations, onChange = { model.show(look.copy(animations = it)) }, Modifier.semantics { contentDescription = text })
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val text = tr("Letra fácil de leer", "Easy-to-read text")
+            Body(text, Modifier.weight(1f))
+            Toggle(look.easyText, onChange = { model.show(look.copy(easyText = it)) }, Modifier.semantics { contentDescription = text })
         }
     }
 }
@@ -269,7 +279,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
         }
         Card(tr("Partida", "Game")) {
             SideButton(tr("Empezar de nuevo", "Start over")) { confirm = true }
-            Muted(tr("RPHealth ${BuildConfig.VERSION_NAME}. Software libre con licencia GPL-3.0 o posterior. Letras: Press Start 2P y VT323, con licencia OFL 1.1.", "RPHealth ${BuildConfig.VERSION_NAME}. Free software under the GPL-3.0 license or later. Fonts: Press Start 2P and VT323, under the OFL 1.1 license."))
+            Muted(tr("RPHealth ${BuildConfig.VERSION_NAME}. Software libre con licencia GPL-3.0 o posterior. Letras: Press Start 2P, VT323 y Atkinson Hyperlegible, con licencia OFL 1.1.", "RPHealth ${BuildConfig.VERSION_NAME}. Free software under the GPL-3.0 license or later. Fonts: Press Start 2P, VT323 and Atkinson Hyperlegible, under the OFL 1.1 license."))
         }
         SideButton(tr("Declaración de privacidad", "Privacy statement")) { context.startActivity(Intent(context, PrivacyActivity::class.java)) }
     }

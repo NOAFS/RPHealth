@@ -73,10 +73,11 @@ class WidgetsTest {
             val engine = Engine(Content.of(l))
             for (kind in WidgetKind.entries) {
                 val (w, h) = sizes.getValue(kind)
-                fun face(s: GameState?, theme: Theme = Theme.DARK, isQuiet: Boolean = false, radius: Float = 6f, at: Long = now) = Face(app, engine, s, at, inksFor(theme, true), isQuiet, radius)
+                fun face(s: GameState?, theme: Theme = Theme.DARK, isQuiet: Boolean = false, radius: Float = 6f, at: Long = now, isEasy: Boolean = false) = Face(app, engine, s, at, inksFor(theme, true), isQuiet, isEasy, radius)
                 val s = game(engine)
                 save("${kind.name.lowercase()}-${l.code}", face(s).draw(kind, w, h, 2f))
                 if (l == Language.ES) {
+                    save("${kind.name.lowercase()}-facil", face(s, isEasy = true).draw(kind, w, h, 2f))
                     save("${kind.name.lowercase()}-alto", face(s).draw(kind, 340f, h + 110, 2f))
                     save("${kind.name.lowercase()}-estrecho", face(s).draw(kind, 180f, maxOf(h, 100f), 2f))
                     save("${kind.name.lowercase()}-tinta", face(s, Theme.EINK).draw(kind, w, h, 2f))

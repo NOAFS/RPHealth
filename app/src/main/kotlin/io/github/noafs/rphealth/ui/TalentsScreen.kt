@@ -92,7 +92,7 @@ private fun WorldMap(engine: Engine, s: GameState, shown: String, onPick: (Strin
                     ) {
                         Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Portrait(iconOf(content, r), Modifier.size(48.dp, 44.dp))
-                            Text(r.name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                            Label(r.name)
                             Text(
                                 if (r.id !in s.regions) tr("Sin pisar", "Unvisited") else tr("Nivel $level", "Level $level"),
                                 style = MaterialTheme.typography.labelSmall, color = if (r.id == s.region) Palette.ochre else Palette.muted,
@@ -182,7 +182,7 @@ private fun TalentTree(engine: Engine, s: GameState, r: Region, picked: String?,
                 contentColor = if (t.id in active) Palette.onAccent else if (t.id in known) Palette.parchment else Palette.muted,
             ) {
                 Box(Modifier.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                    Text(t.name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Label(t.name, lines = 2)
                 }
             }
         }

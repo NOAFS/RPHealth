@@ -38,7 +38,7 @@ The first fight begins right away. After that there is one every ten minutes whi
 | **Talents** | The map of the nine regions |
 | **Books** | Spells, techniques and what you are reading. It appears once you turn on reading in *Settings* |
 | **Village** | The valley, the details of each building, storehouse and tasks |
-| **Log** | Everything that has happened, fight by fight |
+| **Log** | Everything that has happened, fight by fight. Under *Story* you can read the whole adventure from the start, because that part is never deleted |
 
 ## Choices worth making
 
