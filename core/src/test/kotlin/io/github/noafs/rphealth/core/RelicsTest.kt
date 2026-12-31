@@ -21,7 +21,7 @@ class RelicsTest {
         val after = engine.advance(s, start + 5 * hour)
         assertEquals(boots(Aura.BLESSED), after.gear[Slot.BOTAS])
         assertTrue(after.unknown.isEmpty() && after.appraisal.practice > 0)
-        assertTrue(after.chronicle.any { it.kind == EventKind.RELIC && "bendito" in it.text })
+        assertTrue(after.chronicle.any { it.kind == EventKind.RELIC && "con bendición" in it.text })
     }
 
     @Test
@@ -194,6 +194,63 @@ class RelicsTest {
         val back = engine.creditTasks(none, tasks(TaskTag("g", "Guitarra", 5, 5)), start)
         assertEquals("al volver sigue con el mismo id y sustituye", 5.0, back.crafts["musica"])
         assertEquals(listOf("g"), engine.lastTasks(back)!!.tags.filter { !it.kept }.map { it.id })
+    }
+
+    private val today = day0.toString()
+    private fun GameState.essence() = listOf(gold, iron, attributePoints.filterValues { it > 0 }, crafts, library, village, regions, totals, days.getValue(today).missionsDone, days.getValue(today).metrics)
+
+    @Test
+    fun `desmarcar devuelve todo lo que dio y volver a marcar lo da otra vez`() {
+        val calm = engine.content.missions.first { it.metric == Metric.CALM_MIN && it.kind == MissionKind.DAILY && it.target <= 20 }
+        fun day(done: Int) = listOf(DayTasks(today, listOf(TaskLevel("essential", "Esencial", 1, done)), tags = listOf(TaskTag("a", "Meditar", 2, 2 * done), TaskTag("l", "Leer", 40, 40 * done))))
+        val clean = engine.connectTasks(engine.newGame("tinta", start, seed = 7), Urdimbre.defaultRules, start).let { s ->
+            s.copy(gold = 5, iron = 5, library = Library(loose = 290.0), days = s.days + (today to s.days.getValue(today).copy(missions = listOf(calm.id), owed = mapOf("arcanista" to Owed(20, engine.talents.pointsForLevel(3))))))
+        }
+        val start0 = engine.creditTasks(clean, day(0), start)
+        val done = engine.creditTasks(start0, day(1), start)
+        assertTrue(calm.id in done.days.getValue(today).missionsDone && done.gold > start0.gold)
+        assertTrue(done.regions.getValue("arcanista").learned.size >= 3 && done.library.books.isNotEmpty() && done.crafts["meditacion"] == 2.0)
+        val undone = engine.creditTasks(done, day(0), start)
+        assertEquals(start0.essence(), undone.essence())
+        assertEquals(start0.days.getValue(today).owed, undone.days.getValue(today).owed)
+        assertEquals(1, undone.chronicle.count { "Has desmarcado algo en Urdimbre" in it.text })
+        assertEquals("sin duplicar", done.essence(), engine.creditTasks(undone, day(1), start).essence())
+
+        val spent = engine.creditTasks(done.copy(gold = 3, iron = 0), day(0), start)
+        assertEquals("nunca en negativo", 0L to 0L, spent.gold to spent.iron)
+        assertEquals("vuelve lo que se devolvió", 3L to 0L, engine.creditTasks(spent, day(1), start).let { it.gold to it.iron })
+    }
+
+    @Test
+    fun `lo medido por otra app se queda al desmarcar`() {
+        val health = listOf(DayHealth(today, mapOf(Metric.CALM_MIN to 15.0)))
+        var s = engine.creditHealth(engine.creditTasks(connected(), tasks(TaskTag("a", "Meditar", 2, 2)), start), health, start)
+        assertEquals(20.0, s.days.getValue(today).metrics[Metric.CALM_MIN])
+        s = engine.creditTasks(s, tasks(TaskTag("a", "Meditar", 2, 0)), start)
+        assertEquals(15.0, s.days.getValue(today).metrics[Metric.CALM_MIN])
+        assertEquals(60.0, s.attributePoints.getValue(Attribute.INTELIGENCIA), 1e-9)
+        assertEquals(1.0, s.crafts["meditacion"])
+    }
+
+    @Test
+    fun `una tarea sin fecha que se desmarca tambien se quita`() {
+        fun day(done: Int, vararg tags: TaskTag) = listOf(DayTasks(today, listOf(TaskLevel("essential", "Esencial", 3, done)), tags = tags.toList(), blank = if (tags.isEmpty()) setOf("a") else emptySet()))
+        val done = engine.creditTasks(connected(), day(2, TaskTag("a", "Meditar", 1, 1)), start)
+        assertEquals("si no se ha desmarcado nada, se conserva", 1.0, engine.creditTasks(done, day(2), start).crafts["meditacion"])
+        assertEquals(null, engine.creditTasks(done, day(1), start).crafts["meditacion"])
+    }
+
+    @Test
+    fun `meditar sube lo mismo venga de donde venga`() {
+        fun health(minutes: Double) = engine.creditHealth(connected(), listOf(DayHealth(today, mapOf(Metric.CALM_MIN to minutes))), start)
+        fun tagged(times: Int) = engine.creditTasks(connected(), tasks(TaskTag("a", "Meditar", times, times)), start)
+        for (n in 1..6) {
+            val (a, b) = health(n * 10.0) to tagged(n)
+            assertEquals(a.crafts, b.crafts)
+            assertEquals(a.attributePoints, b.attributePoints)
+            assertEquals(a.days.getValue(today).missionsDone, b.days.getValue(today).missionsDone)
+        }
+        assertEquals("cada diez minutos, hasta 45 al día", listOf(null, 1.0, 1.0, 4.0, 4.0), listOf(9.0, 10.0, 19.0, 45.0, 90.0).map { health(it).crafts["meditacion"] })
     }
 
     @Test

@@ -6,7 +6,7 @@ Sin conectar nada, el juego solo lee Health Connect y nunca usa internet. Esta p
 
 ## Health Connect
 
-Tres permisos y dos opcionales, todos solo de lectura. El juego funciona aunque falte alguno.
+Tres permisos de lectura y tres opcionales. El juego funciona aunque falte alguno.
 
 | Permiso | Qué se lee | Qué hace |
 | --- | --- | --- |
@@ -14,9 +14,10 @@ Tres permisos y dos opcionales, todos solo de lectura. El juego funciona aunque 
 | Ejercicio | Tipo y duración | Fuerza, Agilidad e Inteligencia |
 | Sueño | Duración | La vida del héroe ese día |
 | Meditación, opcional | Duración | Inteligencia |
+| Guardar tu meditación, opcional | Nada: guarda en Health Connect la que haces en el juego | Que la vean tus otras apps |
 | Leer en segundo plano, opcional | Lo mismo, con el juego cerrado | Tener al día los [widgets](Guia-Widgets.md) |
 
-Los totales diarios se borran a las diez semanas, más o menos. Después solo queda cómo iban el nivel y las stats de tu héroe, y cuántos días en total has hecho cada cosa. No se escribe nada en Health Connect.
+Los totales diarios se borran a las diez semanas, más o menos. Después solo queda cómo iban el nivel y las stats de tu héroe, y cuántos días en total has hecho cada cosa. En Health Connect solo se escribe, si lo permites, la meditación hecha en el juego.
 
 ## Conexiones opcionales
 

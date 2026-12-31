@@ -63,7 +63,7 @@ fun BuildingsCard(model: GameViewModel, s: GameState, open: (String) -> Unit) {
         val waiting = engine.content.buildings.count { !trades.canBuild(s, it) && !trades.isSecret(s, it) }
         if (waiting > 0) Muted(if (waiting == 1) tr("Queda uno por descubrir más adelante en el camino.", "One left to discover further along the road.") else tr("Quedan $waiting por descubrir más adelante en el camino.", "$waiting left to discover further along the road."))
         val vacant = trades.vacant(s).joinToString(", ") { it.name.lowercase() }
-        if (vacant.isNotEmpty()) Muted(tr("Sin nadie que trabaje: $vacant. Puede que llegue alguien. Tarda, y cada victoria del héroe lo acerca.", "Nobody working at: $vacant. Someone may come. It takes a while, and each victory brings it closer."))
+        if (vacant.isNotEmpty()) Muted(tr("Sin nadie que trabaje: $vacant. Puede que llegue alguien. Tarda, y cada victoria lo acerca.", "Nobody working at: $vacant. Someone may come. It takes a while, and each victory brings it closer."))
         val busy = trades.workers(s).values.toSet()
         val idle = engine.content.neighbors.filter { it.id in s.neighbors && it !in busy }
         if (idle.isNotEmpty()) Muted(tr("Sin sitio donde trabajar todavía: ", "Nowhere to work yet: ") + idle.joinToString("; ") { engine.neighborName(s, it) } + ".")
@@ -142,7 +142,7 @@ private fun orderNotes(model: GameViewModel, s: GameState, b: Building, o: Order
         needs.ifEmpty { null }?.let { tr("Aún no se puede hacer. Falta ${list(it)}.", "Can't be done yet. Missing: ${list(it)}.") },
         uses.ifEmpty { null }?.let { tr("Aún no hay quien use: ${list(it)}. Se guarda en el almacén.", "Nobody to use it yet: ${list(it)}. It is kept in the storehouse.") },
         when (trades.unfit(s, b, o)) {
-            Product.ARMOR -> tr("A ${s.heroName} no le sirve ahora, porque viste ${trades.wears(s).label(language).lowercase()}. Lo que se haga se vende si sobra material.", "No use to ${s.heroName} now, who wears ${trades.wears(s).label(language).lowercase()}. Whatever is made gets sold if there is material to spare.")
+            Product.ARMOR -> tr("A ${s.heroName} no le sirve ahora, porque lleva ropa ${trades.wears(s).label(language).lowercase()}, de ${trades.wears(s).cloth(language).lowercase()}. Lo que se haga se vende si sobra material.", "No use to ${s.heroName} now, who wears ${trades.wears(s).label(language).lowercase()}. Whatever is made gets sold if there is material to spare.")
             Product.WEAPON -> tr("A ${s.heroName} no le sirve ahora: ni ha entrenado con esas armas ni tiene stats de sobra para ellas.", "No use to ${s.heroName} now: they haven't trained with those weapons, nor have stats to spare for them.")
             Product.ARROWS -> tr("A ${s.heroName} no le sirven ahora, porque no lleva arco.", "No use to ${s.heroName} now, who carries no bow.")
             else -> null

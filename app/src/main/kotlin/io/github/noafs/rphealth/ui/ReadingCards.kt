@@ -63,7 +63,7 @@ private fun nextBook(model: GameViewModel, s: GameState): String {
     val technique = hero.techniques.getOrNull(spells.techniqueBooks(s))
     val spell = next?.let { tr("el hechizo ${it.name}", "the spell ${it.name}") } ?: tr("un hechizo con su nombre", "a spell named after it")
     val skill = technique?.let { tr("la técnica ${it.name}", "the technique ${it.name}") } ?: tr("mejores técnicas", "better techniques")
-    return tr("Del próximo libro que termines puede sacar $spell o $skill. Elige él, y tú puedes cambiarlo.", "From the next book you finish they can take $spell or $skill. The hero chooses, and you can change it.")
+    return tr("Del próximo libro que termines puede sacar $spell o $skill. Elige por su cuenta, y tú puedes cambiarlo.", "From the next book you finish they can take $spell or $skill. The hero chooses, and you can change it.")
 }
 
 @Composable
@@ -127,7 +127,7 @@ private fun FinishedCard(model: GameViewModel, s: GameState) {
     val books = s.library.books
     if (books.isEmpty()) return
     val content = model.engine.content
-    fun className(heroId: String) = content.hero(heroId).region.let { id -> content.regions.first { it.id == id }.name }
+    fun className(heroId: String) = content.hero(heroId).region.let { id -> content.regions.first { it.id == id }.title(s.figure) }
     val mine = content.hero(s.heroId).id
     Card(tr("Libros terminados", "Finished books")) {
         Muted(tr("Cada uno enseña un hechizo o una técnica de clase, y hace más fácil identificar objetos para siempre.", "Each one teaches a spell or a class technique, and makes identifying items easier for good."))
@@ -163,7 +163,7 @@ private fun TechniquesCard(model: GameViewModel, s: GameState) {
     val content = model.engine.content
     val hero = content.hero(s.heroId)
     val extra = spells.techniqueBooks(s) - hero.techniques.size
-    Card(tr("Técnicas de ${model.engine.stats.calling(s).name}", "${model.engine.stats.calling(s).name} techniques")) {
+    Card(tr("Técnicas de ${model.engine.stats.calling(s).title(s.figure)}", "${model.engine.stats.calling(s).title(s.figure)} techniques")) {
         val bar = content.resource(hero).name.lowercase()
         Muted(
             if (content.resource(hero).halfway) tr("Hace una, por turno y sin gastar nada, cada vez que su barra de $bar llega a la mitad. No ocupan sitio.", "One is used, in turn and at no cost, each time the $bar bar reaches the middle. They take up no slots.")
@@ -185,7 +185,7 @@ fun SpellsCard(model: GameViewModel, s: GameState) {
     val resource = model.engine.content.run { resource(hero(s.heroId)) }
     val how = if (resource.casts) tr(", gastando ${resource.name.lowercase()}", ", spending ${resource.name.lowercase()}") else tr(", uno cada ${model.engine.spellEvery(s)} rondas y sin gastar ${resource.name.lowercase()}", ", one every ${model.engine.spellEvery(s)} rounds and without spending ${resource.name.lowercase()}")
     Card(tr("Hechizos", "Spells")) {
-        Muted(tr("Sabe ${known.size} y lleva hasta $slots. Los lanza por turno$how. Elige él, salvo que fijes alguno.", "Knows ${known.size} and carries up to $slots. Casts them in turn$how. The hero chooses, unless you pin some."))
+        Muted(tr("Sabe ${known.size} y lleva hasta $slots. Los lanza por turno$how. Elige por su cuenta, salvo que fijes alguno.", "Knows ${known.size} and carries up to $slots. Casts them in turn$how. The hero chooses, unless you pin some."))
         (if (all) active + (known - active.toSet()).reversed() else active).forEach { spell ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

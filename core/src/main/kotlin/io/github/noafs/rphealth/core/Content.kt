@@ -187,13 +187,13 @@ enum class Weight(private val es: String, private val en: String, private val cl
     fun cloth(t: Language) = t(clothEs, clothEn)
 }
 
-/** Qué clase de arma es, para dibujarla y nombrarla. */
+/** Qué clase de arma es, para dibujarla y nombrarla. Las de [twoHands] no dejan mano libre para otra cosa. */
 @Serializable
-enum class WeaponKind(private val es: String, private val en: String) {
-    CLUB("garrote", "club"), AXE("hacha", "axe"), MACE("maza", "mace"), HAMMER("mazo", "hammer"), RAPIER("ropera", "rapier"), SWORD("espada", "sword"),
-    BOW("arco", "bow"), DAGGER("daga", "dagger"), TWIN("dagas gemelas", "twin daggers"), SICKLE("hoz", "sickle"), HOOKS("garfios", "hooks"), SHEARS("tijeras", "shears"),
-    STAFF("bastón", "staff"), FISTS("puños", "fist wraps"), BLADE("filo", "blade"), CROOK("cayado", "crook"), BRANCH("rama", "branch"), CLAWS("garras", "claws"),
-    QUILL("pluma", "quill"), WAND("varita", "wand"), ORB("orbe", "orb"), TOME("tomo", "tome"), STAR("estrella", "star");
+enum class WeaponKind(private val es: String, private val en: String, val twoHands: Boolean = false) {
+    CLUB("garrote", "club"), AXE("hacha", "axe"), GREATAXE("gran hacha", "greataxe", true), MACE("maza", "mace"), RAPIER("ropera", "rapier"), SWORD("espada", "sword"),
+    BOW("arco", "bow", true), DAGGER("daga", "dagger"), TWIN("dagas gemelas", "twin daggers", true), SICKLE("hoz", "sickle"),
+    STAFF("bastón", "staff", true), FISTS("puños", "fist wraps", true), BLADE("filo", "blade"), CROOK("cayado", "crook", true), BRANCH("rama", "branch"), CLAWS("garras", "claws", true),
+    QUILL("pluma", "quill"), WAND("varita", "wand"), ORB("orbe", "orb"), STAR("estrella", "star");
 
     fun label(t: Language) = t(es, en)
 }
@@ -292,6 +292,14 @@ data class Move(
     val style: Style? = null,
 )
 
+/** El aspecto de quien juega. Solo cambia el dibujo y las palabras. */
+@Serializable
+enum class Figure(private val es: String, private val en: String) {
+    HERO("Héroe", "Hero"), HEROINE("Heroína", "Heroine");
+
+    fun label(t: Language) = t(es, en)
+}
+
 /** Un personaje: su aspecto, con qué recurso pelea, en qué lo gasta y en qué zona del mapa empieza. Las [techniques] las aprende leyendo, por orden. El nombre lo pone la persona. */
 @Serializable
 data class HeroType(val id: String, val region: String, val text: String, val resource: String, val skill: Spell, val wears: Weight, val techniques: List<Spell>, val fighting: Fighting,
@@ -305,7 +313,8 @@ data class Special(val type: SpecialType, val value: Double = 1.0, val on: List<
 
 /**
  * Se puede aprender cuando se sabe alguno de [requires]. Los [effects] son fracciones que se suman: 0.06 es un 6 % más. En [text],
- * `{RAGE}` es el valor de ese efecto en tanto por ciento, y `{#QUIVER}`, tal cual. Si [isSeen], se dibuja en quien lo lleva.
+ * `{RAGE}` es el valor de ese efecto en tanto por ciento, y `{#QUIVER}`, tal cual. Si [isSeen], se dibuja en quien lo lleva. Los de [isOffhand] ocupan la otra mano:
+ * con un arma a dos manos no hacen lo suyo, y a cambio esa arma pega más.
  */
 @Serializable
 data class Talent(
@@ -318,6 +327,7 @@ data class Talent(
     /** Lo que ayudan sus [specials], para cuando elige el héroe: 0.06 es como pegar un 6 % más. */
     val worth: Double = 0.0,
     val isSeen: Boolean = false,
+    val isOffhand: Boolean = false,
 )
 
 /** Una zona del mapa de talentos, que es también una clase. Sus armas pegan según [main] y, si la tiene, [second]. [weapons] va de peor a mejor, y [metal] dice cuáles son de metal. */
@@ -325,6 +335,8 @@ data class Talent(
 data class Region(
     val id: String,
     val name: String,
+    /** El nombre de su heroína. */
+    val heroine: String,
     val text: String,
     val style: Style,
     val weight: Weight,
@@ -338,6 +350,8 @@ data class Region(
     /** Sus armas disparan flechas. */
     val arrows: Boolean = false,
 ) {
+    fun title(figure: Figure) = if (figure == Figure.HEROINE) heroine else name
+
     /** La mejor de sus armas de nivel [level] o menos que sea de metal, o que no lo sea. null si no hay ninguna. */
     fun weaponLevel(level: Int, isMetal: Boolean): Int? {
         val top = min(level / LEVELS_PER_WEAPON, weapons.lastIndex)
@@ -420,6 +434,7 @@ data class Neighbor(val id: String, val name: String, val text: String, val home
 
 /**
  * Un oficio, que sube con las etiquetas de tareas que se le asignen. Si tiene [metric], lo hecho cuenta como esa medida del día;
+ * si tiene [per], cada tantas unidades de esa medida valen por una vez, venga de una etiqueta o de donde sea;
  * si tiene [stat], cada nivel suma [perLevel]. [hints] son comienzos de palabra, en minúsculas y sin
  * tildes, para asignar una etiqueta sin preguntar. Van los de los dos idiomas juntos.
  */
@@ -430,6 +445,7 @@ data class Craft(
     val text: String,
     val hints: List<String> = emptyList(),
     val metric: Metric? = null,
+    val per: Double = 0.0,
     val stat: Stat? = null,
     val perLevel: Double = 0.0,
 )
@@ -550,6 +566,8 @@ data class Rules(
     /** Por lo que se multiplica su golpe si no llegan, y si van sobradas. */
     val affinityLoss: Double,
     val affinityGain: Double,
+    /** Lo que pega de más un arma a dos manos con un talento de la otra mano. */
+    val twoHandGain: Double,
     val spellEvery: Int,
     val spellSlots: Int,
     val maxSpellSlots: Int,

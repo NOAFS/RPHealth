@@ -155,12 +155,20 @@ class EngineTest {
     }
 
     @Test
-    fun `desmarcar una tarea descuenta crecimiento pero no derriba edificios`() {
-        val grown = engine.creditTasks(engine.connectTasks(game(), levels, start), tasks(0, 2, 2), start)
+    fun `desmarcar una tarea quita lo que crecio el poblado y marcarla lo devuelve`() {
+        val new = engine.connectTasks(game(), levels, start)
+        val grown = engine.creditTasks(new, tasks(0, 2, 2), start)
         val undone = engine.creditTasks(grown, tasks(0, 1, 2, updated = 2), start)
-        assertEquals(grown.village.levels, undone.village.levels)
-        assertEquals(-8.0, undone.village.growth, 1e-9)
+        assertEquals("lo levantado ese día se deshace", emptyMap<String, Int>(), undone.village.levels)
+        assertEquals(0.0, undone.village.growth, 1e-9)
+        assertTrue(undone.chronicle.any { "Has desmarcado algo" in it.text })
         assertEquals(grown.village, engine.creditTasks(undone, tasks(0, 2, 2, updated = 3), start).village)
+
+        val later = start + 24 * hour
+        val next = engine.creditTasks(grown, tasks(1, 2, 2), later)
+        val old = engine.creditTasks(next, tasks(0, 1, 2, updated = 2), later)
+        assertEquals("lo de otro día queda a deber", next.village.growth - 9, old.village.growth, 1e-9)
+        assertEquals("una tarea nueva sin hacer no es desmarcar", grown.village.levels, engine.creditTasks(grown, listOf(tasks(0, 2, 2).single().let { d -> d.copy(levels = d.levels.map { it.copy(due = 3) }) }), start).village.levels)
     }
 
     @Test
@@ -274,10 +282,22 @@ class EngineTest {
         val s = game().copy(xp = 900.0)
         val level = engine.heroLevel(s)
         assertEquals("sin tocar nada van a la de su clase", level - 1, engine.stats.of(s, Attribute.FUERZA))
-        val given = engine.stats.give(s, Attribute.INTELIGENCIA, 2)
+        val given = engine.stats.share(s, mapOf(Attribute.INTELIGENCIA to 2))
         assertEquals(listOf(level - 3, 0, 2), Attribute.entries.map { engine.stats.of(given, it) })
-        assertEquals("no se puede repartir lo que no hay", level - 1, engine.stats.of(engine.stats.give(s, Attribute.AGILIDAD, 99), Attribute.AGILIDAD))
-        assertEquals("quitar lo devuelve", s, engine.stats.give(given, Attribute.INTELIGENCIA, 0))
+        assertEquals("no se puede repartir lo que no hay", level - 1, engine.stats.of(engine.stats.share(s, mapOf(Attribute.AGILIDAD to 99)), Attribute.AGILIDAD))
+        assertEquals("quitar lo devuelve", s, engine.stats.shareAlone(given))
+        val more = given.copy(xp = engine.stats.xpFor(1 + 2 * (level - 1)))
+        assertEquals("los nuevos siguen la proporción", listOf(2 * (level - 3), 0, 4), Attribute.entries.map { engine.stats.of(more, it) })
+        var last = given
+        for (l in level..60) {
+            val now = given.copy(xp = engine.stats.xpFor(l))
+            assertEquals(l - 1, engine.stats.points(now).values.sum())
+            assertTrue("ninguna baja", Attribute.entries.all { engine.stats.of(now, it) >= engine.stats.of(last, it) })
+            last = now
+        }
+        val before = s.copy(given = mapOf(Attribute.INTELIGENCIA to 2))
+        assertEquals("un reparto de antes se queda como estaba", engine.stats.points(given), engine.stats.points(before))
+        assertEquals("y los próximos ya lo siguen", engine.heroLevel(before) - 1, engine.advance(before, before.lastTick).givenAt)
         assertEquals("y siguen a su personaje", level - 1, engine.stats.of(engine.chooseHero(s, "tinta"), Attribute.INTELIGENCIA))
     }
 

@@ -2,7 +2,7 @@
 
 # Estado
 
-**Versión 0.31.0, en desarrollo.** Se puede jugar de principio a fin, pero no está publicada. Puede cambiar.
+**Versión 0.32.0, en desarrollo.** Se puede jugar de principio a fin, pero no está publicada. Puede cambiar.
 
 ## Ya funciona
 

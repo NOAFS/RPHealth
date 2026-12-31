@@ -9,6 +9,12 @@
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <!-- Opcional y aparte: solo se pide desde Ajustes, para la meditación que apuntan otras apps. -->
     <uses-permission android:name="android.permission.health.READ_MINDFULNESS" />
+    <!-- Opcional y aparte: solo se pide desde Ajustes, para guardar también ahí la meditación hecha en el juego. -->
+    <uses-permission android:name="android.permission.health.WRITE_MINDFULNESS" />
+    <!-- Para que la meditación del juego siga y suene el cuenco con la pantalla apagada: calm/CalmService.kt. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Opcional y aparte: solo se pide desde Ajustes, para que los widgets estén al día con el juego cerrado. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
@@ -40,6 +46,15 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".calm.CalmService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Meditation timer started by the user: it keeps time with the screen off and plays a bell at the end." />
+        </service>
 
         <receiver
             android:name=".widget.HeroWidget"

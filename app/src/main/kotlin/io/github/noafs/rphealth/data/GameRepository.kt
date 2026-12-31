@@ -5,6 +5,7 @@ import android.util.Log
 import io.github.noafs.rphealth.core.BookRead
 import io.github.noafs.rphealth.core.DayTasks
 import io.github.noafs.rphealth.core.Engine
+import io.github.noafs.rphealth.core.Figure
 import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.Urdimbre
 import io.github.noafs.rphealth.link.Reading
@@ -82,7 +83,7 @@ class GameRepository(
     fun now(): Long = clock() + (mutableSave.value?.clockOffset ?: 0)
     fun today(): LocalDate = engine.dateOf(now())
 
-    suspend fun start(heroId: String, name: String? = null) = change { it.copy(game = now().let { t -> engine.advance(engine.hurry(engine.newGame(heroId, t, name = name), t), t) }) }
+    suspend fun start(heroId: String, name: String? = null, figure: Figure = Figure.HERO) = change { it.copy(game = now().let { t -> engine.advance(engine.hurry(engine.newGame(heroId, t, name = name, figure = figure), t), t) }) }
 
     suspend fun restart() {
         change { Save() }
@@ -116,7 +117,7 @@ class GameRepository(
         val from = maxOf(LocalDate.parse(game.startDate).minusDays(engine.content.rules.initialHistoryDays.toLong()), today.minusDays(READ_DAYS))
         val source = if (current.madeUpHealth) MadeUpHealthSource() else realHealth
         val health = try {
-            source.read(from, today, game.exercise).also { healthError.value = false }
+            source.read(from, today, game.exercise, game.sittings).also { healthError.value = false }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -157,6 +158,12 @@ class GameRepository(
     }
 
     suspend fun manage(action: Engine.(GameState) -> GameState) = change { s -> s.copy(game = s.game?.let { engine.action(it) }) }
+
+    /** Apunta un rato de meditación hecho aquí, con el reloj de verdad. Con el juego delante cuenta ya; si no, al abrirlo. */
+    suspend fun sit(start: Long, end: Long, isOpen: Boolean) {
+        change { s -> s.copy(game = s.game?.let { engine.sit(it, start + s.clockOffset, end + s.clockOffset) }) }
+        if (isOpen) sync(isAway = true)
+    }
 
     suspend fun setSampleMode(on: Boolean) = change { save ->
         val game = save.game?.let { if (on) engine.connectTasks(it, Urdimbre.defaultRules, now()) else engine.disconnectTasks(it) }

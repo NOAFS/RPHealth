@@ -6,7 +6,7 @@ With nothing connected, the game only reads Health Connect and never uses the in
 
 ## Health Connect
 
-Three permissions and two optional ones, all read-only. The game works with any of them missing.
+Three read permissions and three optional ones. The game works with any of them missing.
 
 | Permission | What is read | What it does |
 | --- | --- | --- |
@@ -14,9 +14,10 @@ Three permissions and two optional ones, all read-only. The game works with any 
 | Exercise | Type and duration | Strength, Agility and Intelligence |
 | Sleep | Duration | The hero's health that day |
 | Meditation, optional | Duration | Intelligence |
+| Saving your meditation, optional | Nothing: it saves in Health Connect what you do in the game | Lets your other apps see it |
 | Reading in the background, optional | The same data, while the game is closed | Keeps the [widgets](Guide-Widgets.md) up to date |
 
-Daily totals are deleted after about ten weeks. After that, only your hero's level and stats over time remain, and how many days in all you did each thing. Nothing is written to Health Connect.
+Daily totals are deleted after about ten weeks. After that, only your hero's level and stats over time remain, and how many days in all you did each thing. The only thing written to Health Connect, if you allow it, is the meditation done in the game.
 
 ## Optional connections
 

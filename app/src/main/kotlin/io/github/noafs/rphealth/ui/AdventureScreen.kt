@@ -48,9 +48,12 @@ fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Mo
     val absence by model.absence.collectAsStateWithLifecycle()
     val status by model.healthStatus.collectAsStateWithLifecycle()
     val healthError by model.healthError.collectAsStateWithLifecycle()
+    val round by model.meditation.round.collectAsStateWithLifecycle()
+    round?.let { return CalmScreen(model, s, it, modifier) }
     val battle = rememberBattle(model, s)
     AdventureScene(engine, s, battle.playback)
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        MeditationCard(model)
         FightCard(model, s, battle)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(engine.zoneName(s.stage), style = MaterialTheme.typography.titleMedium)
@@ -58,7 +61,7 @@ fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Mo
         }
         absence?.let { AbsenceCard(it, model::dismissAbsence) }
         if (!save.madeUpHealth && status != null && status != HealthStatus.READY) HealthCard(status!!, model::refreshSoon)
-        if (healthError) Card(tr("No se han podido leer tus datos", "Your data couldn't be read")) { Body(tr("El héroe espera. Se volverá a intentar en un par de minutos y no se perderá nada.", "Your hero is waiting. The game will try again in a couple of minutes and nothing will be lost.")) }
+        if (healthError) Card(tr("No se han podido leer tus datos", "Your data couldn't be read")) { Body(tr("${s.heroName} espera. Se volverá a intentar en un par de minutos y no se perderá nada.", "Your hero is waiting. The game will try again in a couple of minutes and nothing will be lost.")) }
         NowCard(engine, s)
         TodayCard(engine, s, s.days[model.today()] ?: DayLedger(), model.today())
         Card(tr("Últimas noticias", "Latest news")) {
@@ -164,7 +167,7 @@ private fun NowCard(engine: Engine, s: GameState) {
         val fights = floor(s.energy / engine.energyPerFight(s)).toInt()
         Bar(tr("Energía", "Energy"), "${number(s.energy)} / ${number(cap)}", s.energy / cap, Palette.ochre, when (fights) { 0 -> tr("No da para otro combate.", "Not enough for another fight."); 1 -> tr("Da para 1 combate.", "Enough for 1 fight."); else -> tr("Da para $fights combates.", "Enough for $fights fights.") })
         Muted(tr("Provisiones: ${number(s.provisions)} de ${engine.provisionsMax(s)}. Come una, de ${number(engine.content.rules.provisionEnergy)} de energía, antes de tener que acampar.", "Provisions: ${number(s.provisions)} of ${engine.provisionsMax(s)}. Eats one, worth ${number(engine.content.rules.provisionEnergy)} energy, before having to camp."))
-        if (s.potions > 0) Muted(tr("Pociones: ${s.potions}. Bebe una si va a pelear malherido.", "Potions: ${s.potions}. Drinks one before fighting badly hurt."))
+        if (s.potions > 0) Muted(tr("Pociones: ${s.potions}. Bebe una si va a pelear con poca vida.", "Potions: ${s.potions}. Drinks one before fighting badly hurt."))
         if (engine.content.hero(s.heroId).rare.isNotEmpty()) Muted(tr("Flechas especiales: ${rareText(engine, s)}.", "Special arrows: ${rareText(engine, s)}."))
         Muted(tr("${number(s.gold)} de oro, ${number(s.iron)} de hierro. Se gastan solos en la forja.", "${number(s.gold)} gold, ${number(s.iron)} iron. Spent on forging automatically."))
     }

@@ -4,7 +4,11 @@
 
 Nueve clases, tres por cada stat principal. La clase decide el aspecto, el recurso, la habilidad, adónde van los puntos de nivel y qué zona de talentos va primero. Esa zona aprende el doble de rápido los días que cumples [su hábito](Guia-Talentos.md): ejercicio, correr o meditar. Puedes cambiar de clase en *Héroe* sin perder nada, y cualquiera puede aprender de todas las zonas.
 
-<img src="../docs/img/es/hero.png" alt="La pestaña Héroe" width="300"> <img src="../docs/img/es/growth.png" alt="Evolución: el nivel, las stats y los días de cada hábito" width="300">
+Cada clase tiene héroe y heroína. Lo eliges al empezar y lo cambias cuando quieras, gratis: solo cambian el dibujo y las palabras.
+
+**Puntos de nivel.** Cada nivel da un punto, y se reparten solos en la stat de tu clase. En *Héroe*, con **Editar**, puedes pasar los que quieras a las otras dos. Los que lleguen después seguirán tu reparto sin que hagas nada, y siempre puedes volver a automático.
+
+<img src="../docs/img/es/hero.png" alt="La pestaña Héroe" width="300"> <img src="../docs/img/es/stats.png" alt="Las stats, con lo que entrenas y lo que dan los niveles" width="300"> <img src="../docs/img/es/heroines.png" alt="La Paladina y la Arquera al elegir personaje" width="300"> <img src="../docs/img/es/growth.png" alt="Evolución: el nivel, las stats y los días de cada hábito" width="300">
 
 | Clase | Stats | Estilo | Ropa que prefiere | Arma | Recurso |
 | --- | --- | --- | --- | --- | --- |

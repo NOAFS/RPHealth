@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_hero">El héroe</string>
+    <string name="widget_hero">Tu personaje</string>
     <string name="widget_hero_text">Lo ganado hoy y tus últimos días</string>
     <string name="widget_today">Hoy puedes</string>
     <string name="widget_today_text">Tus hábitos de hoy y lo que tienes más cerca</string>
     <string name="widget_praise">Bien hecho</string>
     <string name="widget_praise_text">Una frase buena sobre lo que has hecho</string>
     <string name="widget_big">El grande</string>
-    <string name="widget_big_text">El héroe, tus hábitos y una frase buena</string>
+    <string name="widget_big_text">Tu personaje, tus hábitos y una frase buena</string>
     <string name="widget_day">El día</string>
-    <string name="widget_day_text">El héroe, tus últimos días y lo que te falta hoy</string>
+    <string name="widget_day_text">Tu personaje, tus últimos días y lo que te falta hoy</string>
 </resources>

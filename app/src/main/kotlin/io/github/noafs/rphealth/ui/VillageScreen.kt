@@ -131,7 +131,7 @@ private fun ConnectedCard(model: GameViewModel, s: GameState, problem: LinkProbl
             LevelRules(model, s, day)
             TagRules(model, s, day)
         }
-        Muted(tr("Urdimbre también puede ver el nivel de tu héroe y de tu poblado. Nunca tus datos de salud.", "Urdimbre can also see your hero's name and level and the size of your village. Never your health data."))
+        Muted(tr("Urdimbre también puede ver el nivel de tu personaje y de tu poblado. Nunca tus datos de salud.", "Urdimbre can also see your hero's name and level and the size of your village. Never your health data."))
         LinkButton(tr("Desconectar", "Disconnect")) { confirm = true }
     }
     if (confirm) AlertDialog(

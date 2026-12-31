@@ -7,12 +7,14 @@ import io.github.noafs.rphealth.core.EventKind
 import io.github.noafs.rphealth.core.HeroStatus
 import io.github.noafs.rphealth.sound.Effect
 import io.github.noafs.rphealth.sound.Track
+import io.github.noafs.rphealth.language
 import io.github.noafs.rphealth.tr
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import io.github.noafs.rphealth.core.Engine
+import io.github.noafs.rphealth.core.Figure
 import io.github.noafs.rphealth.core.Language
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.geometry.Size
@@ -93,7 +95,7 @@ fun GameApp(model: GameViewModel) {
             when {
                 current == null -> Box(Modifier.fillMaxSize())
                 chosen == null -> ChooseLanguage(model::speak)
-                current.game == null -> ChooseHero(model) { id, name -> tab = Tab.CAMINO; settings = false; model.start(id, name) }
+                current.game == null -> ChooseHero(model) { id, name, figure -> tab = Tab.CAMINO; settings = false; model.start(id, name, figure) }
                 else -> {
                     val reading by model.reading.collectAsStateWithLifecycle()
                     // Quien no usa la lectura no ve una pestaña vacía.
@@ -111,7 +113,10 @@ private fun Music(model: GameViewModel, s: GameState, tab: Tab?) {
     val place = model.engine.place(s.stage)
     val zone = model.engine.content.zones.indexOf(place.zone)
     val isWatching = model.isWatching.collectAsStateWithLifecycle().value && tab == Tab.CAMINO
+    val isCalm = model.meditation.round.collectAsStateWithLifecycle().value != null
     val track = when {
+        // Para meditar, silencio.
+        isCalm -> null
         isWatching -> Track("combate", shift = ZONE_SHIFTS[zone % ZONE_SHIFTS.size] / 2, speed = if (place.isBoss) 1.15 else 1.0)
         tab == Tab.POBLADO -> Track("poblado")
         s.status != HeroStatus.FIGHTING -> Track("campamento")
@@ -146,6 +151,7 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<
     var building by rememberSaveable(tab, settings) { mutableStateOf<String?>(null) }
     // En Héroe, si se mira su evolución en vez de su ficha.
     var growing by rememberSaveable { mutableStateOf(false) }
+    fun name(t: Tab) = if (t == Tab.HEROE) state.figure.label(language) else t.label
     BackHandler(enabled = settings || tab != Tab.CAMINO) { if (settings) go(tab, false) else go(Tab.CAMINO, false) }
 
     Scaffold(
@@ -153,7 +159,7 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<
             Row(Modifier.fillMaxWidth().background(Palette.card).drawBehind { drawRect(Palette.line, size = Size(size.width, 2.dp.toPx())) }.navigationBarsPadding()) {
                 tabs.forEach { t ->
                     val selected = t == tab && !settings
-                    NavItem(t.label, t.icon, selected) { go(t, false) }
+                    NavItem(name(t), t.icon, selected) { go(t, false) }
                 }
             }
         },
@@ -166,7 +172,7 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (settings) tr("Ajustes", "Settings") else tab.label, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                    Text(if (settings) tr("Ajustes", "Settings") else name(tab), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
                     if (settings) TextButton(onClick = { go(tab, false) }) { Text(tr("Cerrar", "Close")) }
                     else IconButton(onClick = { go(tab, true) }, Modifier.semantics { contentDescription = tr("Ajustes", "Settings") }) {
                         SpriteImage(gear, MaterialTheme.colorScheme.primary.let { Tint(it, it, it) }, Modifier.size(28.dp))
@@ -202,7 +208,7 @@ private fun Game(model: GameViewModel, save: Save, state: GameState, tabs: List<
 }
 
 @Composable
-private fun ChooseHero(model: GameViewModel, start: (String, String) -> Unit) {
+private fun ChooseHero(model: GameViewModel, start: (String, String, Figure) -> Unit) {
     val content = model.engine.content
     var restoring by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = restoring) { restoring = false }
@@ -218,6 +224,7 @@ private fun ChooseHero(model: GameViewModel, start: (String, String) -> Unit) {
         return
     }
     var chosen by rememberSaveable { mutableStateOf(content.heroes.first().id) }
+    var figure by rememberSaveable { mutableStateOf(Figure.HERO) }
     var name by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
@@ -225,14 +232,15 @@ private fun ChooseHero(model: GameViewModel, start: (String, String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(tr("¿Quién se pone en camino?", "Who is setting out?"), style = MaterialTheme.typography.headlineSmall)
-            Body(tr("Tu héroe avanza solo. Caminar le da energía, dormir le da vida, y entrenar, correr o meditar lo hacen más fuerte.", "Your hero travels alone. Walking gives them energy, sleeping gives them health, and training, running or meditating make them stronger."))
+            Body(tr("Tu personaje avanza por su cuenta. Caminar le da energía, dormir le da vida, y entrenar, correr o meditar le dan más fuerza.", "Your hero travels alone. Walking gives them energy, sleeping gives them health, and training, running or meditating make them stronger."))
             LinkButton(tr("Ya tengo una partida guardada", "I already have a saved game")) { restoring = true }
-            content.heroes.forEach { hero -> HeroOption(content, hero, hero.id == chosen) { chosen = hero.id } }
+            FigureChoice(figure) { figure = it }
+            content.heroes.forEach { hero -> HeroOption(content, hero, figure, hero.id == chosen) { chosen = hero.id } }
             Muted(tr("Esto decide el aspecto, el recurso con el que pelea y por dónde empieza. Después podrá aprender de todas las zonas.", "This decides the look, the resource they fight with and the starting region. Later they can learn from every region."))
         }
         Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NameField(name) { name = it }
-            MainButton(tr("Empezar", "Start"), Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { start(chosen, name) }
+            MainButton(tr("Empezar", "Start"), Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { start(chosen, name, figure) }
         }
     }
 }
@@ -258,19 +266,26 @@ fun RenameBox(current: String, canBeEmpty: Boolean, onSave: (String) -> Unit, on
     }
 }
 
+/** Héroe o heroína. Solo cambia el dibujo y las palabras, y se puede cambiar cuando se quiera. */
 @Composable
-fun HeroOption(content: Content, hero: HeroType, selected: Boolean, onSelect: () -> Unit) {
+fun FigureChoice(figure: Figure, onPick: (Figure) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Figure.entries.forEach { Choice(it.label(language), it == figure) { onPick(it) } } }
+    Muted(tr("Solo cambia el dibujo. Pelean igual, y puedes cambiarlo cuando quieras.", "Only the drawing changes. They fight the same, and you can switch whenever you like."))
+}
+
+@Composable
+fun HeroOption(content: Content, hero: HeroType, figure: Figure, selected: Boolean, onSelect: () -> Unit) {
     Surface(
         Modifier.fillMaxWidth().border(2.dp, if (selected) Palette.ochre else Palette.line, pixelCorners).selectable(selected, role = Role.RadioButton, onClick = onSelect),
         shape = pixelCorners,
         color = if (selected) Palette.cardHigh else Palette.card,
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Portrait(hero.id, Modifier.size(68.dp, 80.dp))
+            Portrait(Outfit(hero.id, figure), Modifier.size(68.dp, 80.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val region = content.regions.first { it.id == hero.region }
                 val first = region.talents.first()
-                Text(region.name, style = MaterialTheme.typography.titleMedium)
+                Text(region.title(figure), style = MaterialTheme.typography.titleMedium)
                 Body(hero.text)
                 Muted(hero.fighting.text)
                 Muted("${first.name}: ${talentText(first)}")

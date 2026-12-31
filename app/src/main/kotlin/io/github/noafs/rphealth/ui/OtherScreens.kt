@@ -123,9 +123,9 @@ fun HealthCard(status: HealthStatus, onChange: () -> Unit) {
         when (status) {
             HealthStatus.READY -> Body(tr("Conectado. Se leen pasos, entrenamientos y sueño.", "Connected. Steps, workouts and sleep are read."))
             HealthStatus.PARTIAL -> Body(tr("Conectado, pero sin todos los permisos. El juego usa lo que has permitido.", "Connected, but without every permission. The game uses what you have allowed."))
-            HealthStatus.NEEDS_PERMISSION -> Body(tr("Para que el héroe se haga fuerte con lo que caminas, entrenas y duermes, necesita leerlo de Health Connect. Esos datos no salen del teléfono.", "To make your hero stronger with your walking, training and sleep, the game needs to read them from Health Connect. That data never leaves the phone."))
+            HealthStatus.NEEDS_PERMISSION -> Body(tr("Para que tu personaje gane fuerza con lo que caminas, entrenas y duermes, el juego necesita leerlo de Health Connect. Esos datos no salen del teléfono.", "To make your hero stronger with your walking, training and sleep, the game needs to read them from Health Connect. That data never leaves the phone."))
             HealthStatus.NEEDS_UPDATE -> Body(tr("Hay que instalar o actualizar Health Connect.", "Health Connect has to be installed or updated."))
-            HealthStatus.UNAVAILABLE -> Body(tr("Este teléfono no tiene Health Connect. El héroe avanzará muy despacio, solo con la energía de cada día.", "This phone doesn't have Health Connect. Your hero will advance very slowly, with just the energy each day brings."))
+            HealthStatus.UNAVAILABLE -> Body(tr("Este teléfono no tiene Health Connect. Tu personaje avanzará muy despacio, solo con la energía de cada día.", "This phone doesn't have Health Connect. Your hero will advance very slowly, with just the energy each day brings."))
         }
         when (status) {
             HealthStatus.NEEDS_PERMISSION, HealthStatus.PARTIAL -> MainButton(if (status == HealthStatus.PARTIAL) tr("Dar los que faltan", "Grant the missing ones") else tr("Conectar", "Connect")) { ask.launch(HealthConnectSource.PERMISSIONS) }
@@ -241,7 +241,7 @@ private fun ExerciseCard(model: GameViewModel, s: GameState) {
 @Composable
 private fun SleepCard(model: GameViewModel, s: GameState) {
     Card(tr("Si no hay datos de sueño", "If there is no sleep data")) {
-        Muted(tr("Con qué parte de su vida pelea tu héroe el día que no llega lo que has dormido, ni hoy ni ayer.", "How much of their health your hero fights with when no sleep has been recorded, today or yesterday."))
+        Muted(tr("Con qué parte de su vida pelea tu personaje el día que no llega lo que has dormido, ni hoy ni ayer.", "How much of their health your hero fights with when no sleep has been recorded, today or yesterday."))
         PercentField(s.noSleepLife, tr("Vida sin datos", "Health with no data"), 1..100) { n -> model.manage { it.copy(noSleepLife = n) } }
     }
 }
@@ -250,6 +250,7 @@ private fun SleepCard(model: GameViewModel, s: GameState) {
 fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
     val status by model.healthStatus.collectAsStateWithLifecycle()
     val calm by model.calm.collectAsStateWithLifecycle()
+    val saving by model.saving.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf(false) }
     val context = LocalContext.current
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -264,6 +265,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
         SaveCards(model, hasGame = true)
         status?.let { HealthCard(it, model::refreshSoon) }
         CalmCard(calm, model::refreshSoon)
+        SaveCalmCard(saving, model::refreshSoon)
         if (BuildConfig.DEBUG) Card(tr("Herramientas de prueba", "Test tools")) {
             Muted(tr("Solo salen en RPHealth Debug. Cambian la partida de esta app, no la de RPHealth.", "Only in RPHealth Debug. They change the game in this app, not the one in RPHealth."))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -286,7 +288,7 @@ fun SettingsScreen(model: GameViewModel, save: Save, modifier: Modifier) {
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text(tr("¿Empezar de nuevo?", "Start over?")) },
-        text = { Text(tr("Se borran el héroe, el poblado y la crónica de este teléfono. No se puede deshacer. Si tienes una copia en un archivo o en tu nube, esa se queda.", "The hero, the village and the log on this phone will be deleted. This can't be undone. If you have a copy in a file or in your cloud, that one stays.")) },
+        text = { Text(tr("Se borran tu personaje, el poblado y la crónica de este teléfono. No se puede deshacer. Si tienes una copia en un archivo o en tu nube, esa se queda.", "The hero, the village and the log on this phone will be deleted. This can't be undone. If you have a copy in a file or in your cloud, that one stays.")) },
         confirmButton = { TextButton(onClick = { confirm = false; model.restart() }) { Text(tr("Borrar y empezar", "Delete and start")) } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(tr("Cancelar", "Cancel")) } },
     )
@@ -316,9 +318,26 @@ fun CalmCard(calm: OptionalAccess, onChange: () -> Unit) {
             Body(tr("Activada. Las sesiones de meditación que tus otras apps guardan en Health Connect suben la inteligencia.", "On. The meditation sessions your other apps save in Health Connect raise intelligence."))
             Muted(tr("Para quitarla, retira el permiso en Health Connect.", "To turn it off, withdraw the permission in Health Connect."))
         } else {
-            Body(tr("Si meditas con otra app que guarda sus sesiones en Health Connect, pueden subir la inteligencia de tu héroe.", "If you meditate with another app that saves its sessions in Health Connect, they can raise your hero's intelligence."))
+            Body(tr("Si meditas con otra app que guarda sus sesiones en Health Connect, pueden subir la inteligencia de tu personaje.", "If you meditate with another app that saves its sessions in Health Connect, they can raise your hero's intelligence."))
             Muted(tr("Es opcional. Sin ese permiso cuentan igual la respiración guiada y las etiquetas de tus tareas.", "It is optional. Without that permission, guided breathing and your task tags still count."))
             MainButton(tr("Permitir", "Allow")) { ask.launch(setOf(HealthConnectSource.CALM)) }
+        }
+    }
+}
+
+/** Lo meditado aquí, también en Health Connect. Va con su propio permiso, y el juego está completo sin él. */
+@Composable
+fun SaveCalmCard(saving: OptionalAccess, onChange: () -> Unit) {
+    val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { onChange() }
+    if (saving == OptionalAccess.UNAVAILABLE) return
+    Card(tr("Guardar tu meditación", "Save your meditation")) {
+        if (saving == OptionalAccess.ON) {
+            Body(tr("Activado. Lo que medites en el juego se guarda también en Health Connect.", "On. What you meditate in the game is also saved in Health Connect."))
+            Muted(tr("Para quitarlo, retira el permiso en Health Connect.", "To turn it off, withdraw the permission in Health Connect."))
+        } else {
+            Body(tr("Lo que medites en el juego se puede guardar también en Health Connect, para que lo vean tus otras apps.", "What you meditate in the game can also be saved in Health Connect, for your other apps to see."))
+            Muted(tr("Es opcional: en el juego cuenta igual, y nunca dos veces.", "It is optional: it counts just the same in the game, and never twice."))
+            MainButton(tr("Permitir", "Allow")) { ask.launch(setOf(HealthConnectSource.SAVE)) }
         }
     }
 }
@@ -328,16 +347,16 @@ fun CalmCard(calm: OptionalAccess, onChange: () -> Unit) {
 fun PrivacyText(modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Body(tr("RPHealth lee estos datos de Health Connect y los usa solo para el juego:", "RPHealth reads this data from Health Connect and uses it only for the game:"))
-        Body(tr("Pasos: dan energía al héroe, que la gasta en combatir.", "Steps: they give the hero energy, spent on fighting."))
+        Body(tr("Pasos: dan energía a tu personaje, que la gasta en combatir.", "Steps: they give the hero energy, spent on fighting."))
         Body(tr("Entrenamientos (tipo y duración): correr sube la agilidad, los ejercicios de respiración la inteligencia, y el ejercicio que elijas, la fuerza.", "Workouts (type and duration): running raises agility, breathing exercises raise intelligence, and the exercise you choose raises strength."))
-        Body(tr("Sueño (duración): decide la vida que tiene el héroe ese día.", "Sleep (duration): it decides how much health the hero has that day."))
-        Body(tr("Meditación (duración), solo si das ese permiso aparte: sube la inteligencia.", "Meditation (duration), only if you grant that separate permission: it raises intelligence."))
-        Body(tr("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu héroe y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.", "If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is encrypted and never leaves the phone."))
+        Body(tr("Sueño (duración): decide la vida que tiene tu personaje ese día.", "Sleep (duration): it decides how much health the hero has that day."))
+        Body(tr("Meditación (duración): la que haces en el juego y, solo si das ese permiso aparte, la de tus otras apps. Sube la inteligencia.", "Meditation (duration): what you do in the game and, only if you grant that separate permission, what your other apps save. It raises intelligence."))
+        Body(tr("Si conectas Urdimbre, el juego lee de ella cuántas tareas tocaban y cuántas hiciste cada día, por nivel, y si descansabas. Nunca sus nombres. Si en Urdimbre eliges compartir alguna etiqueta, también lee su nombre y cuántas veces la cumpliste. A cambio, Urdimbre puede leer el nombre y el nivel de tu personaje y el tamaño del poblado, nunca tus datos de salud. Va cifrado y no sale del teléfono.", "If you connect Urdimbre, the game reads how many tasks were due and how many you did each day, by level, and whether you were resting. Never their names. If you choose to share a tag in Urdimbre, it also reads its name and how many times you did it. In return, Urdimbre can read your hero's name and level and the size of the village, never your health data. It is encrypted and never leaves the phone."))
         Body(tr("Si conectas Hardcover, el juego lee de tu cuenta qué libros has leído, por qué página vas y cuándo los terminaste, y guarda con la partida los títulos terminados. Pide esos datos directamente a Hardcover y no le envía nada de tu salud, de tus tareas ni de tu partida. Está apagado hasta que lo conectas.", "If you connect Hardcover, the game reads from your account which books you have read, what page you are on and when you finished them, and keeps the finished titles with your game. It asks Hardcover directly for that data and sends it nothing about your health, your tasks or your game. It is off until you connect it."))
         Body(tr("Si apuntas tus libros a mano, el juego guarda con la partida el título y el día. No salen del teléfono, salvo en tu copia.", "If you log your books by hand, the game keeps the title and the day with your game. They never leave the phone, except in your backup."))
         Body(tr("Los widgets enseñan en la pantalla de inicio lo que has hecho hoy y estos días, y ahí lo ve cualquiera que mire el teléfono. Solo están si los pones tú, y en Ajustes se pueden ocultar las cifras. Si das el permiso aparte de leer en segundo plano, el juego lee los mismos datos con la app cerrada, más o menos cada hora, para que estén al día.", "Widgets show what you have done today and these days on your home screen, where anyone looking at the phone can see it. They are only there if you add them, and you can hide the figures in Settings. If you grant the separate permission to read in the background, the game reads the same data while the app is closed, about once an hour, to keep them up to date."))
         Body(tr("Si guardas una copia de la partida en un archivo o la conectas con tu nube (Nextcloud u otro servidor WebDAV), la copia lleva la partida entera, con los totales diarios de salud de las últimas diez semanas y los títulos de tus libros. Va directa al sitio que tú pongas, cifrada con una contraseña que solo tienes tú: ni tu servidor puede leerla, ni nadie puede recuperar la contraseña si se pierde. El juego no la guarda. La de tu servidor sí, cifrada en el teléfono. Con Nextcloud, el juego no ve la tuya: tu servidor le da una propia, que se devuelve al desconectar. Está apagado hasta que lo conectas. El juego deja ahí las de los siete últimos días con copia y borra las más antiguas. Al desconectar no borra ninguna: eso está en tu mano.", "If you save a copy of your game to a file or connect it to your cloud (Nextcloud or another WebDAV server), the copy holds the whole game, with the last ten weeks' daily health totals and your book titles. It goes straight to the place you choose, encrypted with a password that only you have: not even your server can read it, and nobody can recover the password if it is lost. The game doesn't keep it. It does keep the one for your server, encrypted on the phone. With Nextcloud, the game never sees yours: your server gives it one of its own, which is handed back when you disconnect. It is off until you connect it. The game keeps the last seven days with a copy there and deletes older ones. It deletes none when you disconnect: that is up to you."))
-        Body(tr("Solo usa internet para Hardcover y para tu nube, si los conectas. Fuera de esa copia, tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. No escribe nada en Health Connect.", "It only uses the internet for Hardcover and for your cloud, if you connect them. Apart from that copy, your health data never leaves the phone. There are no accounts of our own, ads or usage statistics. Nothing is written to Health Connect."))
-        Body(tr("Los totales diarios se guardan con la partida unas diez semanas. Después solo queda cómo iban el nivel y las stats de tu héroe, y cuántos días en total has hecho cada cosa. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube y Hardcover en Ajustes, y Urdimbre en Poblado.", "Daily totals are kept with your game for about ten weeks. After that, only your hero's level and stats over time remain, and how many days in all you did each thing. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud and Hardcover in Settings, and Urdimbre in Village."))
+        Body(tr("Solo usa internet para Hardcover y para tu nube, si los conectas. Fuera de esa copia, tus datos de salud no salen del teléfono. No hay cuentas propias, anuncios ni estadísticas de uso. En Health Connect solo escribe, si das ese permiso aparte, cuándo empieza y acaba cada meditación hecha en el juego.", "It only uses the internet for Hardcover and for your cloud, if you connect them. Apart from that copy, your health data never leaves the phone. There are no accounts of our own, ads or usage statistics. The only thing it writes to Health Connect, if you grant that separate permission, is when each meditation done in the game starts and ends."))
+        Body(tr("Los totales diarios se guardan con la partida unas diez semanas. Después solo queda cómo iban el nivel y las stats de tu personaje, y cuántos días en total has hecho cada cosa. Puedes borrarlos con «Empezar de nuevo» o desinstalando la app, retirar los permisos en Health Connect y desconectar tu nube y Hardcover en Ajustes, y Urdimbre en Poblado.", "Daily totals are kept with your game for about ten weeks. After that, only your hero's level and stats over time remain, and how many days in all you did each thing. You can delete them with “Start over” or by uninstalling the app, withdraw the permissions in Health Connect, and disconnect your cloud and Hardcover in Settings, and Urdimbre in Village."))
     }
 }

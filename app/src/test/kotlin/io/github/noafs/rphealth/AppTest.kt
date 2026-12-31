@@ -28,7 +28,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import io.github.noafs.rphealth.core.Appraisal
+import io.github.noafs.rphealth.core.Attribute
 import io.github.noafs.rphealth.core.Aura
+import io.github.noafs.rphealth.core.Figure
 import io.github.noafs.rphealth.core.BookSpell
 import io.github.noafs.rphealth.core.Item
 import io.github.noafs.rphealth.core.RegionProgress
@@ -161,7 +163,7 @@ class AppTest {
         shot("5b-extranos")
         rule.onNodeWithContentDescription("Arriesgarse con Botas extrañas de cuero").performClick()
         rule.onNodeWithText("Ponérselo").performClick()
-        waitText("Maldito, no se lo puede quitar")
+        waitText("Tiene una maldición y no se puede quitar")
         rule.onNodeWithText("Armas").performScrollTo()
         shot("5c-maldito")
 
@@ -512,11 +514,83 @@ class AppTest {
     }
 
     @Test
+    fun aspectoStatsArmaYMeditacion() {
+        cloudSecret.clear()
+        waitText("Language")
+        rule.onNodeWithText("Español").performClick()
+        // Las pruebas comparten carpeta y puede quedar la partida de otra.
+        model.restart()
+        waitText("¿Quién se pone en camino?")
+        rule.onNodeWithText("Heroína").performScrollTo().performClick()
+        shot("h-0-elegir")
+        rule.onNodeWithText("Pícara").performScrollTo().performClick()
+        rule.onNodeWithText("Nombre").performTextInput("Maite")
+        rule.onNodeWithText("Empezar").performClick()
+        waitText("La Linde")
+        fun game() = model.save.value!!.game!!
+        assertEquals(Figure.HEROINE, game().figure)
+
+        // Meditar: la escena es otra, y al terminar se dice lo hecho.
+        rule.onNodeWithText("Meditar junto al fuego").performScrollTo().performClick()
+        rule.onNodeWithText("Libre").performClick()
+        rule.onNodeWithContentDescription("El fuego guía la respiración").performClick()
+        rule.onNodeWithText("Empezar").performScrollTo()
+        shot("h-1-meditar")
+        rule.onNodeWithText("Empezar").performClick()
+        waitText("Meditando")
+        rule.onNodeWithContentDescription("Maite medita junto al fuego en La Linde").assertIsDisplayed()
+        rule.onNodeWithText("Lo que llevas.").assertExists()
+        shot("h-2-meditando")
+        rule.onNodeWithText("Terminar").performScrollTo().performClick()
+        waitText("Ha sido menos de un minuto")
+        rule.onNodeWithText("Entendido").performScrollTo().performClick()
+
+        val still = model.now() + 3_600_000
+        model.manage { s ->
+            s.copy(xp = 5_000.0, attributePoints = Attribute.entries.associateWith { 400.0 }, lastTick = still, weapons = mapOf(
+                "picaro" to Item(Slot.ARMA, 3, 20, "picaro"), "barbaro" to Item(Slot.ARMA, 2, 12, "barbaro"), "arcanista" to Item(Slot.ARMA, 1, 10, "arcanista"),
+            ))
+        }
+        rule.onNodeWithText("Heroína").performClick()
+        rule.onNodeWithText("Tus puntos de nivel se reparten solos.", substring = true).performScrollTo()
+        shot("h-3-stats")
+        val before = model.engine.stats.points(game())
+        rule.onNodeWithText("Editar").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Poner un punto en Agilidad").assertDoesNotExist()
+        repeat(2) { rule.onNodeWithContentDescription("Poner un punto en Fuerza").performScrollTo().performClick() }
+        rule.onNodeWithContentDescription("Quitar un punto de Fuerza").performClick()
+        shot("h-4-editar")
+        assertEquals("hasta Listo no cambia nada", before, model.engine.stats.points(game()))
+        rule.onNodeWithText("Listo").performScrollTo().performClick()
+        waitText("Este es tu reparto.")
+        assertEquals((before[Attribute.FUERZA] ?: 0) + 1, model.engine.stats.points(game())[Attribute.FUERZA])
+        assertEquals(before.values.sum(), model.engine.stats.points(game()).values.sum())
+        rule.onNodeWithText("Volver a automático").performScrollTo().performClick()
+        waitText("Tus puntos de nivel se reparten solos.")
+        assertEquals(before, model.engine.stats.points(game()))
+
+        val axe = model.engine.gearName(game().weapons.getValue("barbaro"))
+        rule.onNodeWithText(axe).performScrollTo().performClick()
+        rule.onNodeWithText("Llevar siempre esta").performScrollTo().performClick()
+        waitText("Lleva siempre la que has elegido")
+        assertEquals("barbaro", game().wields)
+        rule.onNodeWithText("Armas").performScrollTo()
+        shot("h-5-armas")
+        rule.onNodeWithText("Cambiar de personaje o de aspecto").performScrollTo()
+        shot("h-6-heroe")
+        rule.onNodeWithText("Volver a automático").performScrollTo().performClick()
+        waitText("Automático: usa la que más conviene")
+        rule.onNodeWithText("Cambiar de personaje o de aspecto").performScrollTo().performClick()
+        rule.onNode(hasText("Héroe") and isSelectable() and hasAnySibling(hasText("Heroína"))).performScrollTo().performClick()
+        rule.waitUntil(5_000) { game().figure == Figure.HERO }
+    }
+
+    @Test
     fun enIngles() {
         cloudSecret.clear()
         waitText("Language")
         rule.onNodeWithText("English").performClick()
-        // Las dos pruebas comparten carpeta y puede quedar la partida de la otra.
+        // Las pruebas comparten carpeta y puede quedar la partida de la otra.
         model.restart()
         waitText("Who is setting out?")
         assertEquals(emptyList<String>(), spanishLeft())

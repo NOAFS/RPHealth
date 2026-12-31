@@ -43,6 +43,7 @@ object Urdimbre {
                     require(count.planned >= 0 && count.done in 0..count.planned) { "Recuento imposible" }
                     TaskTag(tag.id, tag.name, due = count.planned, done = count.done, minutes = count.minutes?.takeIf { it in 0.0..1440.0 })
                 },
+                blank = message.tags.map { it.id }.filter { it !in day.tagCounts }.toSet(),
                 rest = day.resting,
                 updatedAt = runCatching { Instant.parse(day.updated).toEpochMilli() }.getOrDefault(0),
             )

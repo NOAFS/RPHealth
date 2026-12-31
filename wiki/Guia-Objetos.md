@@ -8,7 +8,8 @@ El héroe lleva lo mejor que encuentra y deshace el resto para sacar hierro. Un 
 
 ## Armas
 
-- Hay un arma por zona de talentos, y el héroe usa la que más conviene contra cada enemigo.
+- Hay un arma por zona de talentos. En automático, se usa la que más conviene contra cada enemigo. Si prefieres una, tócala en *Héroe* y pulsa **Llevar siempre esta**. Con un arma maldita pegada no se puede cambiar hasta que el altar la deshaga.
+- El dibujo lleva el arma de verdad, también si es de otra clase.
 - Puede salir cualquiera, y son mejores cuanto más lejos. Lo que les saca depende de **sus stats**, no de su clase.
 - Con dos zonas a nivel 5 aparecen armas **híbridas**: un 15 % más fuertes y con los dos estilos.
 
@@ -26,19 +27,23 @@ Cada arma usa una o dos stats, las mismas que [su clase](Guia-Heroes.md). Se com
 
 Si usa dos stats, la principal cuenta el doble que la segunda. De una híbrida cuenta la clase que mejor se le dé. En *Héroe*, cada arma dice qué te falta para el rango siguiente: por ejemplo, correr más si usa Agilidad.
 
+### A dos manos
+
+La gran hacha, el arco, el bastón, el cayado, las dagas gemelas, los puños y las garras ocupan las dos manos. Si llevas un talento de la otra mano, la daga de vela o el escudo, con ellas no hace lo suyo: a cambio, el arma pega un **10 % más**. Con los dos talentos también es un 10 %.
+
 ### Todas las armas
 
 | Zona | Peso | Armas, de peor a mejor |
 | --- | --- | --- |
-| **Bárbaro** | Pesada | Garrote, *Hacha de leña*, *Hacha de cantera*, *Hacha de roble*, *Badajo de campana*, *Maza de ceniza*, *Hacha de espejo*, *Rompemurallas*, *Partemontes* |
-| **Duelista** | Pesada | *Ropera mellada*, *Ropera de lazo*, *Ropera de cantera*, *Ropera de sal*, *Ropera de bronce*, *Ropera de ceniza*, *Ropera de espejo*, *Penúltima palabra*, *Última palabra* |
-| **Paladín** | Media | Maza de fresno, *Espada corta*, *Espada de cantera*, *Maza de campana*, *Espada de bronce*, *Espada templada*, *Espada de espejo*, *Juramento escrito*, *Juramento del confín* |
-| **Arquero** | Pesada | Arco de fresno, Arco de tejo, Arco largo, Arco de roble, Arco de campanario, Arco de ceniza, Arco de hebra tensa, Arco de niebla, Arco del confín |
-| **Pícaro** | Ligera | *Navaja*, *Hoz afilada*, *Dagas gemelas*, *Dagas de sal*, *Garfios de campanario*, *Estilete de ceniza*, *Tijeras de los telares*, *Abrecartas*, Colmillos del confín |
-| **Monje** | Media | Bastón de paseo, Bastón de roble, Puños de cuero, Bastón de salinero, Mazo de campanero, Bastón de ceniza, Puños de hilo, Bastón de silencio, Bastón del alba |
-| **Umbrío** | Media | Daga de hueso, *Daga de tumba*, *Hoja de cantera*, *Filo de sal negra*, *Hoja de vísperas*, *Filo de penumbra*, *Hoja del reverso*, *Filo sin nombre*, *Filo del olvido* |
-| **Druida** | Ligera | Rama verde, Cayado nudoso, Garras de lince, Cayado de roble, Garras de tejón, Cayado de ceniza, Cayado de nenúfar, Raíz de tinta, Raíz del confín |
-| **Arcanista** | Ligera | Pluma afilada, Varita de avellano, Varita de cristal, Varita de sal, *Orbe de bronce*, Orbe de ceniza, Orbe de espejo, Tomo en blanco, Estrella del confín |
+| **Bárbaro** | Pesada | Garrote, *Hacha de cobre*, *Hacha de bronce*, *Hacha de hierro*, *Hacha de acero*, *Hacha doble de acero templado*, *Gran hacha de Damasco*, *Gran hacha de meteorito*, *Gran hacha Partemontes* |
+| **Duelista** | Pesada | *Ropera mellada*, *Ropera de hierro*, *Ropera de lazo*, *Ropera de acero*, *Ropera de acero templado*, *Ropera toledana*, *Ropera de Damasco*, *Ropera de meteorito*, *Ropera Última Palabra* |
+| **Paladín** | Media | Maza de madera, *Espada corta de bronce*, *Espada de hierro*, *Espada de acero*, *Maza de acero*, *Espada de acero templado*, *Espada de Damasco*, *Espada de meteorito*, *Espada del Juramento* |
+| **Arquero** | Pesada | Arco de fresno, Arco de olmo, Arco de arce, Arco largo de tejo, Arco recurvo, Arco de asta, Arco compuesto de cuerno, *Arco de acero*, Arco del Confín |
+| **Pícaro** | Ligera | *Navaja*, *Daga de bronce*, *Dagas gemelas de hierro*, *Estilete de hierro*, *Dagas de acero*, *Estilete de acero templado*, *Dagas gemelas de Damasco*, *Estilete de meteorito*, Colmillos del Confín |
+| **Monje** | Media | Bastón de paseo, Bastón de avellano, Puños de cuero, Bastón de roble, *Puños de bronce*, Bastón de palo santo, *Puños de acero*, Bastón de ébano, Bastón del Alba |
+| **Umbrío** | Media | Daga de hueso, *Daga de bronce*, *Hoja de hierro*, *Hoja de acero*, *Hoja de acero negro*, Filo de obsidiana, *Filo de Damasco*, *Filo de meteorito*, *Filo del Olvido* |
+| **Druida** | Ligera | Rama verde, Cayado de avellano, Garras de hueso, *Hoz de bronce*, Cayado de roble, Garras de asta, Cayado de tejo, *Hoz de plata*, *Hoz de Oro* |
+| **Arcanista** | Ligera | Pluma afilada, Varita de avellano, Varita de ébano, *Varita de plata*, Orbe de cristal, Orbe de cuarzo, Orbe de amatista, Orbe de zafiro, Estrella del Confín |
 
 En cursiva, las de metal, que se hacen en la [forja](Guia-Poblado.md). Las demás las hace el artesano en su taller.
 

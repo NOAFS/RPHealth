@@ -40,6 +40,7 @@ import io.github.noafs.rphealth.ui.dressed
 import io.github.noafs.rphealth.ui.EASY_SCALE
 import io.github.noafs.rphealth.ui.heroTints
 import io.github.noafs.rphealth.ui.of
+import io.github.noafs.rphealth.ui.outfit
 import io.github.noafs.rphealth.ui.pieces
 import io.github.noafs.rphealth.ui.sprite
 import java.time.LocalDate
@@ -145,7 +146,7 @@ class Face(private val context: Context, private val engine: Engine, private val
         val h = min(min(box.h, 82f), box.w * (if (isAlone) 1f else 0.45f) * 24 / 20)
         val w = h * 20 / 24
         rect(inks.backdrop, box.x, box.y, w, h)
-        image(dressed(s.heroId, engine.loadout(s).seen).sprite, heroTints[s.heroId] ?: heroTints.values.first(), Box(box.x + 3, box.y + 3, w - 6, h - 6), isPicture = true)
+        image(dressed(outfit(engine, s, engine.monsterAt(s.stage).style)).sprite, heroTints[s.heroId] ?: heroTints.values.first(), Box(box.x + 3, box.y + 3, w - 6, h - 6), isPicture = true)
         if (isAlone) return
         val x = box.x + w + GAP
         val name = line(s.heroName, arcade, inks.ochre, x, box.y, box.w - w - GAP, 11f)

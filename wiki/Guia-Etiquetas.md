@@ -31,15 +31,19 @@ Con otro nombre, el oficio se elige a mano una vez.
 
 ## Meditar
 
-Meditar es lo que sube la **Inteligencia**. Hay tres formas de que cuente:
+Meditar es lo que sube la **Inteligencia**. Todas las formas valen lo mismo:
+
+<img src="../docs/img/es/meditate.png" alt="Meditando junto a la hoguera" width="300">
+
+- **En el juego.** En *Camino*, pulsa **Meditar junto al fuego** y elige 5, 10 o 15 minutos, o libre. Suena un cuenco al empezar y al acabar, y puedes apagar la pantalla. Si quieres, el fuego te guía la respiración. Si paras antes, cuenta lo hecho. En *Ajustes* puedes permitir que se guarde también en Health Connect.
 
 - **Con una etiqueta.** Cada vez que completas algo con ella son 10 minutos. Si sueles meditar más o menos, cámbialo en *Poblado*, de 5 a 60 minutos.
 - **Con el reloj.** Las sesiones de respiración guiada que lleguen a Health Connect cuentan con su duración, sin etiqueta.
 - **Con otra app de meditación.** Si guarda sus sesiones en Health Connect como meditación o «mindfulness», permítelo en *Ajustes*, en *Meditación de otras apps*. Es opcional, y solo sale si el Health Connect de tu teléfono guarda ese dato.
 
-La misma sesión nunca cuenta dos veces. Si la apuntan el reloj y la app, vale una. Entre lo medido y lo que dicen tus etiquetas, ese día cuenta lo que más minutos tenga, sin sumarlos. Y lo que ya cuenta como tu ejercicio, por ejemplo el yoga si lo has marcado, no cuenta además como meditar.
+Los ratos distintos se suman, y la misma sesión nunca cuenta dos veces. Si la apuntan el reloj y la app, vale una. Entre lo medido y lo que dicen tus etiquetas, ese día cuenta lo que más minutos tenga, sin sumarlos. Y lo que ya cuenta como tu ejercicio, por ejemplo el yoga si lo has marcado, no cuenta además como meditar.
 
-Cuentan hasta **45 minutos al día**, y cada 10 minutos dan 40 puntos de Inteligencia. Además, cada vez que meditas sube el oficio de Meditación, que acorta el reposo tras una derrota.
+Cuentan hasta **45 minutos al día**, y cada 10 minutos dan 40 puntos de Inteligencia. Además, cada 10 minutos, de la forma que sea, sube un paso el oficio de Meditación, que acorta el reposo tras una derrota.
 
 **Un ejemplo.** Completas dos veces algo con la etiqueta «Meditación»: son 20 minutos y 80 puntos de Inteligencia, y el oficio avanza dos veces.
 
@@ -54,5 +58,5 @@ Solo cuentan las veces. Qué da cada uno está en [Conexiones](Guia-Conexiones.m
 ## Si algo no cuadra
 
 - **Dos etiquetas en el mismo oficio** no se suman: cuenta la que más tenga ese día.
-- **Si desmarcas una tarea**, el oficio baja lo que había subido. Los puntos de una stat ya ganados se quedan.
+- **Si desmarcas una tarea**, se devuelve lo que dio: poblado, stat, oficio y retos, con su oro y su hierro, que nunca bajan de cero. Los combates ganados no se deshacen, y lo que midió otra app se queda. Si la marcas otra vez, vuelve todo.
 - **Si dejas de compartir una etiqueta**, lo aprendido se queda.

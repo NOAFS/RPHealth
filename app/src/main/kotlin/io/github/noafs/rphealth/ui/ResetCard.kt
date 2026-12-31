@@ -90,7 +90,7 @@ private fun ResetForm(model: GameViewModel, s: GameState, r: Region, close: () -
         }
         shown?.let(talents::talent)?.takeIf { it in zone.talents }?.let { Muted("${it.name}: ${talentText(it)}") }
         val rest = result?.regions?.get(zone.id)?.learned.orEmpty().filter { it !in before && it !in mine }.mapNotNull { talents.talent(it)?.name }
-        if (rest.isNotEmpty()) Muted(tr("Si no eliges más, completa él: ${rest.joinToString(", ")}.", "If you pick no more, the hero adds: ${rest.joinToString(", ")}."))
+        if (rest.isNotEmpty()) Muted(tr("Si no eliges más, completa ${s.heroName}: ${rest.joinToString(", ")}.", "If you pick no more, the hero adds: ${rest.joinToString(", ")}."))
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MainButton(tr("Reiniciar", "Reset"), enabled = result != null && result.regions.mapValues { it.value.learned.toSet() } != s.regions.mapValues { it.value.learned.toSet() }) {

@@ -8,7 +8,8 @@ The hero wears the best they find and takes the rest apart for iron. A normal fi
 
 ## Weapons
 
-- There is one weapon per talent region, and the hero uses the best one against each enemy.
+- There is one weapon per talent region. On automatic, the best one against each enemy is used. If you prefer one, tap it in *Hero* and press **Always carry this one**. With a cursed weapon stuck to their hand, it can't be changed until the altar breaks the curse.
+- The drawing carries the real weapon, even one from another class.
 - Any of them can turn up, and they get better further down the road. How much the hero gets out of one depends on **their stats**, not on their class.
 - With two regions at level 5, **hybrid** weapons appear: 15% stronger and with both styles.
 
@@ -26,19 +27,23 @@ Each weapon uses one or two stats, the same as [its class](Guide-Heroes.md). The
 
 If it uses two stats, the main one counts twice as much as the second. For a hybrid, the class that suits the hero best is the one that counts. In *Hero*, each weapon says what you need for the next rank: running more if it uses Agility, for example.
 
+### Two-handed
+
+The greataxe, bow, staff, crook, twin daggers, fist wraps and claws take both hands. If you carry an off-hand talent, the parrying dagger or the shield, it doesn't do its usual job with them: instead, the weapon hits **10% harder**. With both talents it is still 10%.
+
 ### All the weapons
 
 | Region | Weight | Weapons, worst to best |
 | --- | --- | --- |
-| **Barbarian** | Heavy | Club, *Wood axe*, *Quarry axe*, *Oak axe*, *Bell clapper*, *Cinder mace*, *Mirror axe*, *Wallbreaker*, *Hillsplitter* |
-| **Duelist** | Heavy | *Notched rapier*, *Looped rapier*, *Quarry rapier*, *Salt rapier*, *Bronze rapier*, *Ash rapier*, *Mirror rapier*, *Second-to-last word*, *Last word* |
-| **Paladin** | Medium | Ash mace, *Short sword*, *Quarry sword*, *Bell mace*, *Bronze sword*, *Tempered sword*, *Mirror sword*, *Written oath*, *World's End oath* |
-| **Archer** | Heavy | Ash bow, Yew bow, Longbow, Oak bow, Belfry bow, Cinder bow, Taut strand bow, Mist bow, World's End bow |
-| **Rogue** | Light | *Pocketknife*, *Sharp sickle*, *Twin daggers*, *Salt daggers*, *Belfry hooks*, *Cinder stiletto*, *Shears of the looms*, *Letter opener*, World's End fangs |
-| **Monk** | Medium | Walking stick, Oak staff, Leather fists, Salter’s staff, Bellringer’s mallet, Cinder staff, Thread wraps, Hush staff, Dawn staff |
-| **Umbral** | Medium | Bone dagger, *Grave dagger*, *Quarry blade*, *Black salt blade*, *Vesper blade*, *Gloom blade*, *Reverse blade*, *Nameless blade*, *Blade of oblivion* |
-| **Druid** | Light | Green branch, Gnarled crook, Lynx claws, Oak crook, Badger claws, Cinder crook, Water lily crook, Ink root, World's End root |
-| **Arcanist** | Light | Sharp quill, Hazel wand, Crystal wand, Salt wand, *Bronze orb*, Cinder orb, Mirror orb, Blank tome, World's End star |
+| **Barbarian** | Heavy | Club, *Copper axe*, *Bronze axe*, *Iron axe*, *Steel axe*, *Tempered steel double axe*, *Damascus greataxe*, *Meteorite greataxe*, *Hillsplitter greataxe* |
+| **Duelist** | Heavy | *Notched rapier*, *Iron rapier*, *Swept-hilt rapier*, *Steel rapier*, *Tempered steel rapier*, *Toledo rapier*, *Damascus rapier*, *Meteorite rapier*, *Last Word rapier* |
+| **Paladin** | Medium | Wooden mace, *Bronze short sword*, *Iron sword*, *Steel sword*, *Steel mace*, *Tempered steel sword*, *Damascus sword*, *Meteorite sword*, *Sword of the Oath* |
+| **Archer** | Heavy | Ash wood bow, Elm bow, Maple bow, Yew longbow, Recurve bow, Antler bow, Composite horn bow, *Steel bow*, World's End bow |
+| **Rogue** | Light | *Pocketknife*, *Bronze dagger*, *Iron twin daggers*, *Iron stiletto*, *Steel daggers*, *Tempered steel stiletto*, *Damascus twin daggers*, *Meteorite stiletto*, World's End fangs |
+| **Monk** | Medium | Walking stick, Hazel staff, Leather fists, Oak staff, *Bronze fists*, Rosewood staff, *Steel fists*, Ebony staff, Dawn staff |
+| **Umbral** | Medium | Bone dagger, *Bronze dagger*, *Iron blade*, *Steel blade*, *Black steel blade*, Obsidian edge, *Damascus edge*, *Meteorite edge*, *Edge of oblivion* |
+| **Druid** | Light | Green branch, Hazel crook, Bone claws, *Bronze sickle*, Oak crook, Antler claws, Yew crook, *Silver sickle*, *Golden sickle* |
+| **Arcanist** | Light | Sharp quill, Hazel wand, Ebony wand, *Silver wand*, Crystal orb, Quartz orb, Amethyst orb, Sapphire orb, World's End star |
 
 In italics, the metal ones, made at the [forge](Guide-Village.md). The artisan makes the rest in the workshop.
 

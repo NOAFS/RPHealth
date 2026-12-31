@@ -4,6 +4,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import io.github.noafs.rphealth.core.DayHealth
 import io.github.noafs.rphealth.core.Exercise
 import io.github.noafs.rphealth.core.Metric
+import io.github.noafs.rphealth.core.Sitting
 import io.github.noafs.rphealth.data.GameRepository
 import io.github.noafs.rphealth.data.HealthConnectSource
 import io.github.noafs.rphealth.data.HealthSource
@@ -30,9 +31,9 @@ class GameRepositoryTest {
     private var time = 1_800_000_000_000L
     private var failing = false
     private val health = object : HealthSource {
-        override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>): List<DayHealth> {
+        override suspend fun read(from: LocalDate, to: LocalDate, exercise: Set<Exercise>, own: List<Sitting>): List<DayHealth> {
             if (failing) throw SecurityException("sin permiso")
-            return listOf(DayHealth(to.toString(), mapOf(Metric.STEPS to 8000.0)))
+            return listOf(DayHealth(to.toString(), mapOf(Metric.STEPS to 8000.0, Metric.CALM_MIN to own.sumOf { (it.end - it.start) / 60_000.0 })))
         }
     }
     private val file by lazy { File(folder.root, "partida.json") }
@@ -67,6 +68,20 @@ class GameRepositoryTest {
         assertTrue(r.save.value!!.game!!.totals.victories > before.game!!.totals.victories)
         r.restore(before)
         assertEquals("tampoco vuelven con una copia de RPHealth Debug", before.withoutTools(), r.save.value)
+    }
+
+    @Test
+    fun `lo meditado con el juego cerrado cuenta al abrirlo, y una sola vez`() = runBlocking {
+        val r = repository()
+        r.start("egida"); r.sync()
+        fun calm() = r.save.value!!.game!!.days.getValue(r.today().toString()).metrics[Metric.CALM_MIN] ?: 0.0
+        r.sit(time, time + 10 * 60_000, isOpen = false)
+        assertEquals(0.0, calm(), 0.0)
+        time += 11 * 60_000
+        r.sync(); r.sync()
+        assertEquals(10.0, calm(), 0.01)
+        r.sit(time, time + 5 * 60_000, isOpen = true)
+        assertEquals(15.0, calm(), 0.01)
     }
 
     @Test

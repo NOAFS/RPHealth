@@ -13,6 +13,7 @@ import io.github.noafs.rphealth.backup.readLimited
 import io.github.noafs.rphealth.core.DayTasks
 import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.Exercise
+import io.github.noafs.rphealth.core.Figure
 import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.Language
 import io.github.noafs.rphealth.data.Absence
@@ -60,6 +61,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     val healthStatus = mutableStatus.asStateFlow()
     private val mutableCalm = MutableStateFlow(OptionalAccess.UNAVAILABLE)
     val calm = mutableCalm.asStateFlow()
+    private val mutableSaving = MutableStateFlow(OptionalAccess.UNAVAILABLE)
+    val saving = mutableSaving.asStateFlow()
+    val meditation = getApplication<RPHealthApp>().meditation
+    fun meditate(planned: Int, isGuided: Boolean) = getApplication<RPHealthApp>().meditate(planned, isGuided)
     private val mutableBackground = MutableStateFlow(OptionalAccess.UNAVAILABLE)
     val background = mutableBackground.asStateFlow()
 
@@ -82,6 +87,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         repository.ensureLoaded()
         mutableStatus.value = runCatching { health.status() }.getOrDefault(HealthStatus.UNAVAILABLE)
         mutableCalm.value = runCatching { health.calm() }.getOrDefault(OptionalAccess.UNAVAILABLE)
+        mutableSaving.value = runCatching { health.saving() }.getOrDefault(OptionalAccess.UNAVAILABLE)
         mutableBackground.value = runCatching { health.background() }.getOrDefault(OptionalAccess.UNAVAILABLE)
         try { repository.sync()?.let { mutableAbsence.value = it } } finally { isReady.value = true }
         launch { hardcover.open(); repository.syncReading() }
@@ -94,7 +100,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun show(look: Look) = getApplication<RPHealthApp>().show(look)
     val sound = getApplication<RPHealthApp>().sound
     fun tune(v: Volume) = getApplication<RPHealthApp>().tune(v)
-    fun start(heroId: String, name: String) = launch { repository.start(heroId, name); refresh() }
+    fun start(heroId: String, name: String, figure: Figure = Figure.HERO) = launch { repository.start(heroId, name, figure); refresh() }
     fun restart() = launch { mutableAbsence.value = null; repository.restart(); nube.forgetCopy() }
     fun manage(action: Engine.(GameState) -> GameState) = launch { repository.manage(action) }
 
