@@ -26,10 +26,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.noafs.rphealth.GameViewModel
+import io.github.noafs.rphealth.core.Affinity
 import io.github.noafs.rphealth.core.Attribute
 import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.ForgeFocus
 import io.github.noafs.rphealth.core.GameState
+import io.github.noafs.rphealth.core.Item
 import io.github.noafs.rphealth.core.Region
 import io.github.noafs.rphealth.core.Slot
 import io.github.noafs.rphealth.core.Stance
@@ -97,25 +99,25 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
         Card(tr("Armas", "Weapons")) {
             val now = engine.weaponFor(s, engine.monsterAt(s.stage).style)
             if (s.weapons.isEmpty()) Muted(tr("Nada todavía. Las irá encontrando.", "Nothing yet. They will turn up."))
-            s.weapons.values.sortedByDescending { engine.weaponPower(s, it) }.forEach { w ->
+            s.weapons.values.sortedByDescending { engine.attack(s, it) }.forEach { w ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ItemIcon(w)
+                    ItemIcon(engine, w)
                     Column(Modifier.weight(1f)) {
                         Text(engine.gearName(w), style = MaterialTheme.typography.bodyMedium, color = rarityColors[w.rarity])
-                        Muted("${engine.weaponKind(w)}, ${engine.weaponWeight(s, w).label(language).lowercase()}, ${content.rarities[w.rarity].name.lowercase()}")
+                        Muted(listOfNotNull(engine.weaponWeight(s, w).label(language).lowercase(), engine.hybridNote(w), content.rarities[w.rarity].name.lowercase()).joinToString(", ").replaceFirstChar { it.uppercase() })
+                        AffinityNote(engine, s, w)
                         AuraNote(engine, s, w)
-                        if (engine.weaponCap(s, w) < w.level) Muted(tr("Aún no le saca todo el partido: falta nivel en su zona.", "Not at its full potential yet: more levels needed in its region."))
                     }
                     if (w == now) Text(tr("En uso", "In use"), color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Muted(tr("Usa la que más conviene contra cada enemigo. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.${s.enchants[Slot.ARMA]?.let { " Encanto: +$it." }.orEmpty()}", "Uses whichever works best against each enemy. Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them.${s.enchants[Slot.ARMA]?.let { " Enchantment: +$it." }.orEmpty()}"))
+            Muted(tr("Usa la que más conviene contra cada enemigo, contando lo bien que la maneja. Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.${s.enchants[Slot.ARMA]?.let { " Encanto: +$it." }.orEmpty()}", "Uses whichever works best against each enemy, counting how well they handle it. Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them.${s.enchants[Slot.ARMA]?.let { " Enchantment: +$it." }.orEmpty()}"))
         }
         Card(tr("Equipo", "Gear")) {
             Slot.entries.filter { it != Slot.ARMA }.forEach { slot ->
                 val item = s.gear[slot]
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (item != null) ItemIcon(item)
+                    if (item != null) ItemIcon(engine, item)
                     Column(Modifier.weight(1f)) {
                         Text(item?.let(engine::gearName) ?: tr("Nada todavía", "Nothing yet"), style = MaterialTheme.typography.bodyMedium, color = item?.let { rarityColors[it.rarity] } ?: Palette.muted)
                         Muted(item?.let { "${it.weight?.cloth(language) ?: slot.label(language)}, ${content.rarities[it.rarity].name.lowercase()}" } ?: slot.label(language))
@@ -197,7 +199,33 @@ private fun StatsCard(model: GameViewModel, s: GameState) {
     }
 }
 
-/** Los que se levantaron y siguen al Umbrío. */
+/** Las stats que usa [w], cuánto se nota y qué falta para sacarle más. */
+@Composable
+private fun AffinityNote(engine: Engine, s: GameState, w: Item) {
+    val rules = engine.content.rules
+    val now = engine.affinity(s, w)
+    val uses = engine.origins(w).joinToString(tr(" o ", " or "), transform = ::callingText)
+    val change = (engine.affinityFactor(now) * 100).roundToInt() - 100
+    Text(
+        tr("Usa $uses: ", "Uses $uses: ") + when (now) {
+            Affinity.LOW -> tr("pega un ${-change}$percentSign menos.", "hits ${-change}$percentSign softer.")
+            Affinity.NORMAL -> tr("normal.", "normal.")
+            Affinity.HIGH -> tr("pega un $change$percentSign más.", "hits $change$percentSign harder.")
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = when (now) { Affinity.LOW -> Palette.clay; Affinity.NORMAL -> Palette.muted; Affinity.HIGH -> Palette.moss },
+    )
+    val (a, points) = engine.missing(s, w).minByOrNull { it.value } ?: return
+    val have = engine.stats.of(s, a)
+    val habit = when (a) {
+        Attribute.FUERZA -> tr("haz más ejercicio", "exercise more")
+        Attribute.AGILIDAD -> tr("corre más", "run more")
+        Attribute.INTELIGENCIA -> tr("medita más", "meditate more")
+    }
+    val gain = ((rules.affinityGain - 1) * 100).roundToInt()
+    Muted("${a.label(language)}, ${number(have)}${tr(" de ", " of ")}${number(have + points)}: $habit" + if (now == Affinity.LOW) tr(" y ${s.heroName} la manejará bien.", " and ${s.heroName} will handle it well.") else tr(" y pegará un $gain$percentSign más.", " and it will hit $gain$percentSign harder."))
+}
+
 /** Lo que sabe hacer sin que nadie se lo diga. */
 @Composable
 private fun MoveList(title: String, moves: List<Move>) {
@@ -206,6 +234,7 @@ private fun MoveList(title: String, moves: List<Move>) {
     moves.forEach { m -> Column { Text(m.name, style = MaterialTheme.typography.bodyMedium); Muted(m.text) } }
 }
 
+/** Los que se levantaron y siguen al Umbrío. */
 @Composable
 private fun RetinueCard(engine: Engine, s: GameState) {
     if (s.raised.isEmpty()) return

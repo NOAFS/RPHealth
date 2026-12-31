@@ -1,6 +1,7 @@
 package io.github.noafs.rphealth
 
 import io.github.noafs.rphealth.core.Content
+import io.github.noafs.rphealth.core.WeaponKind
 import io.github.noafs.rphealth.ui.allySprites
 import io.github.noafs.rphealth.ui.allyTints
 import io.github.noafs.rphealth.ui.dressed
@@ -10,6 +11,7 @@ import io.github.noafs.rphealth.ui.garmentIds
 import io.github.noafs.rphealth.ui.heroSprites
 import io.github.noafs.rphealth.ui.heroTints
 import io.github.noafs.rphealth.ui.monsterSprites
+import io.github.noafs.rphealth.ui.weaponSprites
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -23,6 +25,8 @@ class SpritesTest {
         assertEquals(emptySet<String>(), content.allies.map { it.id }.toSet() - allySprites.keys.intersect(allyTints.keys))
         assertEquals(emptySet<String>(), content.heroes.map { it.id }.toSet() - heroSprites.keys.intersect(heroTints.keys))
         assertEquals(content.heroes.flatMap { it.forms }.map { it.id }.toSet(), formSprites.keys)
+        assertEquals(WeaponKind.entries.toSet(), weaponSprites.keys)
+        assertEquals("ninguno se repite", weaponSprites.size, weaponSprites.values.map { it.rows.toList() }.toSet().size)
     }
 
     @Test

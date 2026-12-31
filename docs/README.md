@@ -55,6 +55,7 @@ Todas son de diciembre de 2026.
 | 0.28.0 | [31](https://github.com/NOAFS/healthConnect-game/pull/31) | Cada clase tiene su propio recurso, noventa talentos nuevos que se ven en el héroe, el Artesano y una copia en la nube por día |
 | 0.29.0 | [32](https://github.com/NOAFS/healthConnect-game/pull/32) | La crónica guarda la historia para siempre, y hay una letra fácil de leer |
 | 0.30.0 | [33](https://github.com/NOAFS/healthConnect-game/pull/33) | La pantalla Evolución enseña cómo crece el héroe, y la crónica se reparte en Historia, Evolución y Camino. Las herramientas de prueba pasan a RPHealth Debug, otra app |
+| 0.31.0 | [34](https://github.com/NOAFS/healthConnect-game/pull/34) | Cada tipo de arma tiene su dibujo. El héroe usa cualquier arma, y lo bien que la maneja depende de sus stats en tres rangos |
 
 ## Mantenerla al día
 

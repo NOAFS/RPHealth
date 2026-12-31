@@ -35,7 +35,7 @@
     "raisedBlow": 0.003,
     "captainBlow": 0.012,
     "techniqueRank": 0.08,
-    "monsterHp": 55,
+    "monsterHp": 65,
     "monsterAttack": 9,
     "monsterDefense": 6,
     "monsterGrowth": 1.9,
@@ -63,8 +63,10 @@
     "styleAdvantage": 0.15,
     "hybridFrom": 5,
     "hybridBonus": 1.15,
-    "weaponLevelBase": 6,
-    "weaponLevelPerRegion": 5,
+    "affinityFrom": 0.5,
+    "affinityHigh": 1.25,
+    "affinityLoss": 0.85,
+    "affinityGain": 1.1,
     "spellEvery": 4,
     "spellSlots": 2,
     "booksPerSpellSlot": 3,
@@ -245,6 +247,7 @@
       "style": "MELEE", "weight": "HEAVY",
       "main": "FUERZA",
       "weapons": ["Garrote", "Hacha de leña", "Hacha de cantera", "Hacha de roble", "Badajo de campana", "Maza de ceniza", "Hacha de espejo", "Rompemurallas", "Partemontes"],
+      "kinds": ["CLUB", "AXE", "AXE", "AXE", "MACE", "MACE", "AXE", "HAMMER", "AXE"],
       "metal": [1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
         {"id": "barbaro-0", "name": "Pura rabia", "text": "Pega hasta un {RAGE} más cuanto menos vida le queda.", "specials": [{"type": "RAGE", "value": 0.3}], "worth": 0.11},
@@ -266,6 +269,7 @@
       "style": "MELEE", "weight": "MEDIUM",
       "main": "FUERZA", "second": "AGILIDAD",
       "weapons": ["Ropera mellada", "Ropera de lazo", "Ropera de cantera", "Ropera de sal", "Ropera de bronce", "Ropera de ceniza", "Ropera de espejo", "Penúltima palabra", "Última palabra"],
+      "kinds": ["RAPIER", "RAPIER", "RAPIER", "RAPIER", "RAPIER", "RAPIER", "RAPIER", "RAPIER", "RAPIER"],
       "metal": [0, 1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
         {"id": "duelista-0", "name": "Reparo", "text": "Desvía un {PARRY} de los golpes y contesta. El Duelista hace así más reparos perfectos.", "specials": [{"type": "PARRY", "value": 0.1}], "worth": 0.15},
@@ -287,6 +291,7 @@
       "style": "MELEE", "weight": "MEDIUM",
       "main": "FUERZA", "second": "INTELIGENCIA",
       "weapons": ["Maza de fresno", "Espada corta", "Espada de cantera", "Maza de campana", "Espada de bronce", "Espada templada", "Espada de espejo", "Juramento escrito", "Juramento del confín"],
+      "kinds": ["MACE", "SWORD", "SWORD", "MACE", "SWORD", "SWORD", "SWORD", "SWORD", "SWORD"],
       "metal": [1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
         {"id": "paladin-0", "name": "Fervor", "text": "Se cura un {LIFESTEAL} del daño que hace.", "specials": [{"type": "LIFESTEAL", "value": 0.12}], "worth": 0.22},
@@ -308,6 +313,7 @@
       "style": "RANGED", "weight": "HEAVY", "arrows": true,
       "main": "AGILIDAD", "second": "FUERZA",
       "weapons": ["Arco de fresno", "Arco de tejo", "Arco largo", "Arco de roble", "Arco de campanario", "Arco de ceniza", "Arco de hebra tensa", "Arco de niebla", "Arco del confín"],
+      "kinds": ["BOW", "BOW", "BOW", "BOW", "BOW", "BOW", "BOW", "BOW", "BOW"],
       "talents": [
         {"id": "arquero-0", "name": "A distancia", "text": "El enemigo tarda un turno más en llegar a tocarle, también si es un jefe.", "specials": [{"type": "DISTANCE"}], "worth": 0.1},
         {"id": "arquero-1", "name": "Carcaj grande", "requires": ["arquero-0"], "text": "Lleva {#QUIVER} flechas más. En otra clase, su barra se llena un {FILL} más deprisa.", "specials": [{"type": "QUIVER", "value": 2}, {"type": "FILL", "value": 0.2}], "effects": {"ATTACK": 0.04}, "worth": 0.02, "isSeen": true},
@@ -328,6 +334,7 @@
       "style": "MELEE", "weight": "LIGHT",
       "main": "AGILIDAD",
       "weapons": ["Navaja", "Hoz afilada", "Dagas gemelas", "Dagas de sal", "Garfios de campanario", "Estilete de ceniza", "Tijeras de los telares", "Abrecartas", "Colmillos del confín"],
+      "kinds": ["DAGGER", "SICKLE", "TWIN", "TWIN", "HOOKS", "DAGGER", "SHEARS", "DAGGER", "TWIN"],
       "metal": [0, 1, 2, 3, 4, 5, 6, 7],
       "talents": [
         {"id": "picaro-0", "name": "Emboscada", "text": "El primer golpe de cada combate hace el doble de daño.", "specials": [{"type": "FIRST_BLOW", "value": 2}], "worth": 0.07},
@@ -349,6 +356,7 @@
       "style": "MELEE", "weight": "MEDIUM",
       "main": "AGILIDAD", "second": "INTELIGENCIA",
       "weapons": ["Bastón de paseo", "Bastón de roble", "Puños de cuero", "Bastón de salinero", "Mazo de campanero", "Bastón de ceniza", "Puños de hilo", "Bastón de silencio", "Bastón del alba"],
+      "kinds": ["STAFF", "STAFF", "FISTS", "STAFF", "HAMMER", "STAFF", "FISTS", "STAFF", "STAFF"],
       "talents": [
         {"id": "monje-0", "name": "Segundo aliento", "text": "Una vez por combate, casi sin vida, recupera un {SECOND_WIND}.", "specials": [{"type": "SECOND_WIND", "value": 0.2}], "worth": 0.18},
         {"id": "monje-1", "name": "Campana de oro", "requires": ["monje-0"], "text": "Una vez por combate, un golpe que le dejaría por debajo de media vida no le hace nada.", "specials": [{"type": "BELL"}], "worth": 0.12, "isSeen": true},
@@ -369,6 +377,7 @@
       "style": "MAGIC", "weight": "MEDIUM",
       "main": "INTELIGENCIA", "second": "FUERZA",
       "weapons": ["Daga de hueso", "Daga de tumba", "Hoja de cantera", "Filo de sal negra", "Hoja de vísperas", "Filo de penumbra", "Hoja del reverso", "Filo sin nombre", "Filo del olvido"],
+      "kinds": ["DAGGER", "DAGGER", "BLADE", "BLADE", "BLADE", "BLADE", "BLADE", "BLADE", "BLADE"],
       "metal": [1, 2, 3, 4, 5, 6, 7, 8],
       "talents": [
         {"id": "umbrio-0", "name": "Séquito", "text": "Levanta a los que vence y pelean a su lado: un golpe extra del {MINION} cada turno, que crece con cada uno. Los jefes son sus capitanes.", "specials": [{"type": "MINION", "value": 0.1}], "worth": 0.18},
@@ -390,6 +399,7 @@
       "style": "MAGIC", "weight": "LIGHT",
       "main": "INTELIGENCIA", "second": "AGILIDAD",
       "weapons": ["Rama verde", "Cayado nudoso", "Garras de lince", "Cayado de roble", "Garras de tejón", "Cayado de ceniza", "Cayado de nenúfar", "Raíz de tinta", "Raíz del confín"],
+      "kinds": ["BRANCH", "CROOK", "CLAWS", "CROOK", "CLAWS", "CROOK", "CROOK", "BRANCH", "BRANCH"],
       "talents": [
         {"id": "druida-0", "name": "Cambiaformas", "text": "Pelea siempre con el estilo que gana al enemigo. Con la luna llena puede ser también lobo o lechuza.", "specials": [{"type": "SHAPESHIFT"}], "worth": 0.08},
         {"id": "druida-1", "name": "Piel de lince", "requires": ["druida-0"], "text": "Quien se transforma pasa un turno más en su otra forma.", "specials": [{"type": "FORM_TURNS"}], "effects": {"HP": 0.07}, "worth": 0.01, "isSeen": true},
@@ -410,6 +420,7 @@
       "style": "MAGIC", "weight": "LIGHT",
       "main": "INTELIGENCIA",
       "weapons": ["Pluma afilada", "Varita de avellano", "Varita de cristal", "Varita de sal", "Orbe de bronce", "Orbe de ceniza", "Orbe de espejo", "Tomo en blanco", "Estrella del confín"],
+      "kinds": ["QUILL", "WAND", "WAND", "WAND", "ORB", "ORB", "ORB", "TOME", "STAR"],
       "metal": [4],
       "talents": [
         {"id": "arcanista-0", "name": "Chispa", "text": "Cada tres turnos lanza un rayo del {BOLT} de su ataque que ignora la defensa.", "specials": [{"type": "BOLT", "value": 0.8}], "worth": 0.24},

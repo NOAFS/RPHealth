@@ -165,7 +165,8 @@ class AppTest {
         rule.onNodeWithText("Armas").performScrollTo()
         shot("5c-maldito")
 
-        rule.onNodeWithText("Peso del equipo").performScrollTo()
+        // La fila se desliza de lado, así que hay que traer antes a la pantalla lo que tiene debajo.
+        rule.onNodeWithText("Las armas también pesan", substring = true).performScrollTo()
         rule.onNode(hasText("Metal") and isSelectable()).performScrollTo().performClick()
         rule.waitUntil(5_000) { model.save.value!!.game!!.wears == Weight.HEAVY }
         shot("5f-peso")

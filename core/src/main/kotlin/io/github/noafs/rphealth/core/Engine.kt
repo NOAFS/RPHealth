@@ -27,7 +27,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     val spells = Spells(content)
     val missions = Missions(content)
     val relics = Relics(content, stats)
-    val trades = Trades(content)
+    val trades = Trades(content, stats)
     val coach = Coach(this)
     val evolution = Evolution(stats)
     private val tickMillis = rules.minutesPerFight * 60_000L
@@ -149,17 +149,27 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return names[min(item.level / Region.LEVELS_PER_WEAPON, names.lastIndex)]
     }
 
-    /** Hasta qué nivel de arma sabe usar. Crece con la zona; una híbrida pide saber de las dos. */
-    fun weaponCap(s: GameState, item: Item): Int {
-        fun cap(region: String?) = rules.weaponLevelBase + rules.weaponLevelPerRegion * talents.level(s, region ?: s.region)
-        return if (item.second == null) cap(item.region) else min(cap(item.region), cap(item.second))
+    fun kind(item: Item): WeaponKind = talents.region(item.region ?: "").kinds.let { it[min(item.level / Region.LEVELS_PER_WEAPON, it.lastIndex)] }
+
+    /** Las zonas de un arma: una, o dos si es híbrida. */
+    fun origins(item: Item): List<Region> = listOfNotNull(item.region, item.second).map(talents::region)
+
+    /** Lo bien que maneja [item]. De una híbrida cuenta lo que mejor se le dé. */
+    fun affinity(s: GameState, item: Item): Affinity = origins(item).maxOf { stats.affinity(s, it) }
+
+    fun affinityFactor(a: Affinity): Double = when (a) {
+        Affinity.LOW -> rules.affinityLoss
+        Affinity.NORMAL -> 1.0
+        Affinity.HIGH -> rules.affinityGain
     }
 
-    fun weaponPower(s: GameState, item: Item?): Double {
-        if (item == null) return 0.0
-        val usable = item.copy(level = min(item.level, weaponCap(s, item)))
-        return gearPower(s, usable) * if (item.second != null) rules.hybridBonus else 1.0
+    /** Lo que le falta para el rango siguiente con [item], por donde le quede más cerca. */
+    fun missing(s: GameState, item: Item): Map<Attribute, Int> {
+        val next = Affinity.entries.getOrNull(affinity(s, item).ordinal + 1) ?: return emptyMap()
+        return origins(item).map { stats.missing(s, it, next) }.minBy { it.values.min() }
     }
+
+    fun weaponPower(s: GameState, item: Item?): Double = gearPower(s, item) * if (item?.second != null) rules.hybridBonus else 1.0
 
     fun weaponStyles(item: Item?, s: GameState): Set<Style> =
         if (item == null) setOf(talents.region(s.region).style) else listOfNotNull(item.region, item.second).map { talents.region(it).style }.toSet()
@@ -179,9 +189,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     /** El arma que más daño hace contra [enemy], o la mejor en general si es null. */
     fun weaponFor(s: GameState, enemy: Style?): Item? = s.weapons.values.maxByOrNull { attack(s, it) * arrows(s, it) * if (enemy == null) 1.0 else edge(s, it, enemy) }
 
-    private fun attack(s: GameState, weapon: Item?): Double =
-        14 + powerOf(s, weapon) + weaponPower(s, weapon) +
-            0.4 * gearPower(s, s.gear[Slot.AMULETO])
+    /** Lo que pega con [weapon], contando lo bien que lo maneja. */
+    fun attack(s: GameState, weapon: Item?): Double =
+        (14 + powerOf(s, weapon) + weaponPower(s, weapon) + 0.4 * gearPower(s, s.gear[Slot.AMULETO])) *
+            (weapon?.let { affinityFactor(affinity(s, it)) } ?: 1.0)
 
     /** Lo que ponen las stats. Un arma híbrida se queda con lo mejor de sus dos clases. */
     private fun powerOf(s: GameState, weapon: Item?): Double =
@@ -733,7 +744,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         }
         return when (recipe.makes) {
             Product.ARMOR -> if (recipe.weight != trades.wears(s)) null else best(listOf(piece(Slot.ARMADURA), piece(Slot.BOTAS)))
-            Product.WEAPON -> best(s.regions.keys.mapNotNull { id -> piece(Slot.ARMA, id).let { p -> talents.region(id).weaponLevel(p.level, recipe.metal)?.let { p.copy(level = it) } } })
+            Product.WEAPON -> best(trades.armory(s).mapNotNull { r -> piece(Slot.ARMA, r.id).let { p -> r.weaponLevel(p.level, recipe.metal)?.let { p.copy(level = it) } } })
             Product.AMULET -> best(listOf(piece(Slot.AMULETO)))
             Product.MEAL -> if (s.provisions + 1 > provisionsMax(s)) null else { g, _, _, _ -> g.copy(provisions = g.provisions + 1) }
             Product.POTION -> if (s.potions >= rules.potionsMax) null else { g, _, _, _ -> g.copy(potions = g.potions + 1) }
@@ -1038,9 +1049,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return offer(state, found, time)
     }
 
-    /** Las armas salen de las zonas que el héroe conoce, sobre todo de la que está entrenando. */
+    /** Puede salir cualquier arma, sea de la clase que sea. La mitad son de las zonas que conoce, sobre todo de la que está entrenando. */
     private fun weaponFound(state: GameState, rarity: Int, level: Int, rng: Rng): Item {
-        val known = state.regions.keys.toList() + listOf(state.region, state.region)
+        val known = if (rng.nextInt(2) == 0) content.regions.map { it.id } else state.regions.keys.toList() + listOf(state.region, state.region)
         val region = known[rng.nextInt(known.size)]
         val skilled = state.regions.keys.filter { it != region && talents.level(state, it) >= rules.hybridFrom }
         val hybrid = skilled.isNotEmpty() && talents.level(state, region) >= rules.hybridFrom && rng.nextInt(3) == 0
@@ -1095,12 +1106,12 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     /** «Botas de barro (raro, bendito)». */
     fun describe(item: Item): String = listOfNotNull(
-        if (item.slot == Slot.ARMA) weaponKind(item) else item.weight?.cloth(tr)?.lowercase(), content.rarities[item.rarity].name.lowercase(), item.aura.label(tr).takeIf { item.aura != Aura.NORMAL },
+        if (item.slot == Slot.ARMA) hybridNote(item) else item.weight?.cloth(tr)?.lowercase(), content.rarities[item.rarity].name.lowercase(), item.aura.label(tr).takeIf { item.aura != Aura.NORMAL },
     ).joinToString(", ", "${gearName(item)} (", ")")
 
     /** Lo que se ve de un objeto sin identificar: qué es, pero no cómo de bueno. */
     fun strangeName(item: Item): String = when (item.slot) {
-        Slot.ARMA -> tr("Arma extraña de ${weaponKind(item).lowercase()}", "Strange ${weaponKind(item).lowercase()} weapon")
+        Slot.ARMA -> kind(item).label(tr).let { tr("Arma extraña: $it", "Strange weapon: $it") }
         Slot.ARMADURA -> item.weight?.cloth(tr)?.lowercase().orEmpty().let { tr("Armadura extraña de $it", "Strange $it armor") }
         Slot.BOTAS -> item.weight?.cloth(tr)?.lowercase().orEmpty().let { tr("Botas extrañas de $it", "Strange $it boots") }
         Slot.AMULETO -> tr("Amuleto extraño", "Strange amulet")
@@ -1159,7 +1170,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return next.log(now, if (curse == null) EventKind.RELIC else EventKind.CURSE, tr("${s.heroName} se lo pone sin mirar: ${describe(item)}.$end", "${s.heroName} puts it on without looking: ${describe(item)}.$end"))
     }
 
-    fun weaponKind(item: Item): String = listOfNotNull(item.region, item.second).joinToString(tr(" y ", " and ")) { talents.region(it).name }
+    fun hybridNote(item: Item): String? = if (item.second == null) null else tr("híbrida", "hybrid")
 
     private fun forge(state: GameState): GameState {
         var s = state

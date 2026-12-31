@@ -187,6 +187,20 @@ enum class Weight(private val es: String, private val en: String, private val cl
     fun cloth(t: Language) = t(clothEs, clothEn)
 }
 
+/** Qué clase de arma es, para dibujarla y nombrarla. */
+@Serializable
+enum class WeaponKind(private val es: String, private val en: String) {
+    CLUB("garrote", "club"), AXE("hacha", "axe"), MACE("maza", "mace"), HAMMER("mazo", "hammer"), RAPIER("ropera", "rapier"), SWORD("espada", "sword"),
+    BOW("arco", "bow"), DAGGER("daga", "dagger"), TWIN("dagas gemelas", "twin daggers"), SICKLE("hoz", "sickle"), HOOKS("garfios", "hooks"), SHEARS("tijeras", "shears"),
+    STAFF("bastón", "staff"), FISTS("puños", "fist wraps"), BLADE("filo", "blade"), CROOK("cayado", "crook"), BRANCH("rama", "branch"), CLAWS("garras", "claws"),
+    QUILL("pluma", "quill"), WAND("varita", "wand"), ORB("orbe", "orb"), TOME("tomo", "tome"), STAR("estrella", "star");
+
+    fun label(t: Language) = t(es, en)
+}
+
+/** Lo bien que maneja un arma, según sus stats. */
+enum class Affinity { LOW, NORMAL, HIGH }
+
 /** Lo que cambia ir vestido de un peso. Todo se reparte entre la armadura y las botas. */
 @Serializable
 data class ArmorRule(
@@ -316,6 +330,8 @@ data class Region(
     val weight: Weight,
     val main: Attribute,
     val weapons: List<String>,
+    /** Qué es cada una de [weapons]. */
+    val kinds: List<WeaponKind>,
     val metal: List<Int> = emptyList(),
     val talents: List<Talent>,
     val second: Attribute? = null,
@@ -528,8 +544,12 @@ data class Rules(
     val styleAdvantage: Double,
     val hybridFrom: Int,
     val hybridBonus: Double,
-    val weaponLevelBase: Int,
-    val weaponLevelPerRegion: Int,
+    /** Hasta qué parte del nivel del héroe tienen que llegar las stats de un arma para manejarla bien, y para sacarle más. */
+    val affinityFrom: Double,
+    val affinityHigh: Double,
+    /** Por lo que se multiplica su golpe si no llegan, y si van sobradas. */
+    val affinityLoss: Double,
+    val affinityGain: Double,
     val spellEvery: Int,
     val spellSlots: Int,
     val maxSpellSlots: Int,

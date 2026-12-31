@@ -1,0 +1,5 @@
+• Cada tipo de arma tiene su propio dibujo.
+• Tu héroe puede usar cualquier arma. Lo bien que la maneja depende de sus stats y no de su clase: si van cortas, pega un 15 % menos; si van sobradas, un 10 % más.
+• En cada arma ves qué stats usa y qué te falta para sacarle más.
+• Puede aparecer cualquier arma, sea de la clase que sea.
+• Los enemigos aguantan algo más, para que la aventura dure lo mismo.

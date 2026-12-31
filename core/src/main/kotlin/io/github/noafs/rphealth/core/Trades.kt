@@ -10,7 +10,7 @@ enum class Site { OPEN, EMPTY, UNBUILT, HIDDEN }
 data class Lack(val material: Material, val building: Building, val site: Site, val isSource: Boolean)
 
 /** La gente del poblado y sus profesiones. Aquí están las cuentas; el trabajo lo hace [Engine]. */
-class Trades(private val content: Content) {
+class Trades(private val content: Content, private val stats: Stats) {
     private val rules = content.rules
 
     /** El peso de ropa que lleva: el que pide la persona o el de su personaje. */
@@ -100,11 +100,14 @@ class Trades(private val content: Content) {
         return uses + needs
     }
 
-    /** Lo que haría [o] y ahora no le sirve al héroe: ropa de otro peso, armas de zonas que no conoce o flechas sin arco. */
+    /** Las zonas de las armas que se le hacen: las que conoce y las que maneja con ventaja. */
+    fun armory(s: GameState): List<Region> = content.regions.filter { it.id in s.regions || stats.affinity(s, it) == Affinity.HIGH }
+
+    /** Lo que haría [o] y ahora no le sirve al héroe: ropa de otro peso, armas que no usa o flechas sin arco. */
     fun unfit(s: GameState, b: Building, o: Order): Product? {
         fun fits(r: Recipe) = when (r.makes) {
             Product.ARMOR -> r.weight == wears(s)
-            Product.WEAPON -> content.regions.any { it.id in s.regions && it.weaponLevel(1 + s.bestStage / 2, r.metal) != null }
+            Product.WEAPON -> armory(s).any { it.weaponLevel(1 + s.bestStage / 2, r.metal) != null }
             Product.ARROWS -> s.weapons.values.any { w -> listOfNotNull(w.region, w.second).any { id -> content.regions.any { it.id == id && it.arrows } } }
             else -> true
         }
