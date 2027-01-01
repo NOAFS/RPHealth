@@ -282,6 +282,8 @@ data class GameState(
     val allyChoice: String? = null,
     /** El peso que pide la persona. null: el de su personaje. */
     val wears: Weight? = null,
+    /** El peso de la pieza que lleva siempre en cada hueco, si la ha elegido la persona. Si aparece otra mejor de ese peso, ocupa su sitio. */
+    val keeps: Map<Slot, Weight> = emptyMap(),
     /** Lo mejor que tiene de los otros pesos, guardado. */
     val spare: List<Item> = emptyList(),
     /** Quién vive en el poblado y cuánto ha trabajado en cada edificio. */

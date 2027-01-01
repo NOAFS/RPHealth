@@ -115,6 +115,8 @@ La historia dura de 3 a 4 meses para quien se mueve mucho, de 5 a 6 con unos 8.0
 Hay arma, armadura, botas y amuleto, con cinco rarezas. Suelta algo el 12 % de los enemigos corrientes, y siempre un jefe. El héroe se pone lo mejor y deshace el resto. La forja gasta sola el oro y el hierro en mejorar.
 
 - **Armas.** Una por zona de talentos, y puede salir cualquiera: la mitad, de las zonas que conoce, y la otra mitad, de todas. Las de metal (`metal` en cada zona) las hace la forja, y las demás, el taller. Con dos zonas a nivel 5 aparecen híbridas, un 15 % mejores.
+- **La primera.** Se empieza con la más básica de la clase (`Engine.arm`). Quien no tenga ninguna de su clase, también al cambiar de una a otra, la recibe.
+- **Ropa.** Se guarda la mejor armadura y las mejores botas de cada peso. En *Héroe* se ven al tocar las puestas, con la vida, la defensa y la esquiva que darían, y se puede pedir que lleve siempre una (`keeps`). Otra mejor del mismo peso ocupa su sitio, y el poblado y el botín la tienen en cuenta.
 - **Sin identificar.** El 40 % del botín. El héroe lo estudia solo: al principio, 8 horas uno común y 6 días uno legendario. Los libros, la práctica y la Inteligencia lo aceleran. También se puede poner sin mirar.
 - **Benditos y malditos.** El 20 % de los no identificados es bendito, un 15 % mejor. El 15 %, maldito, un 30 % peor.
 - **Maldiciones.** Hay seis, cada una con su efecto, y el objeto no se puede quitar. Solo las deshace el altar, en unos 9 días a nivel 1.
@@ -210,15 +212,17 @@ Si queda una esencial sin hacer, el poblado no crece ese día. En Poblado se pue
 
 ### Meditar en el juego
 
-En *Camino*, junto a la hoguera: 5, 10 o 15 minutos, o libre, hasta dos horas. Si se quiere, el fuego guía la respiración: cuatro segundos para tomar aire y seis para soltarlo. Suena un cuenco al empezar y al acabar, también con la pantalla apagada (`calm/`). Si se corta, cuenta lo hecho desde el primer minuto, aunque Android cierre el juego a la mitad.
+En *Camino*, junto a la hoguera: de 5 a 60 minutos con un deslizador de ocho paradas, o tiempo libre, hasta dos horas. Recuerda la última elección, y avisa si se pasa de lo que cuenta al día. Suena un cuenco al empezar y al acabar, también con la pantalla apagada (`calm/`). Si se corta, cuenta lo hecho desde el primer minuto, aunque Android cierre el juego a la mitad.
+
+Si se quiere, un corro de doce llamas guía la respiración: se encienden una a una en los cuatro segundos de tomar aire y se apagan en los seis de soltarlo. Las puntas del fuego cambian con ellas: del color de la vida al inspirar y del recurso de la clase al espirar. Debajo va la cuenta atrás. En tinta electrónica o sin animaciones quedan la palabra y el número. El teléfono puede vibrar en cada cambio, un toque al inspirar y dos al espirar, también con la pantalla apagada. Viene apagado.
 
 Vale lo mismo que meditar con otra app o con una etiqueta. Los ratos distintos se suman, los que se pisan cuentan una vez, y entre lo medido y las etiquetas vale lo que más minutos tenga ese día.
 
 ## La historia y la crónica
 
-Los caminos se han cerrado y nadie recuerda por qué. Cada zona cuenta un trozo. La crónica guarda para siempre la historia, los jefes vencidos y a quienes se unen por el camino o llegan al poblado . Se lee en tres partes (`Event.page`):
+Los caminos se han cerrado y nadie recuerda por qué. Cada zona cuenta un trozo. La crónica guarda para siempre la historia, los jefes vencidos y a quienes se unen por el camino o llegan al poblado . Se lee en tres partes (`Event.page`), siempre con lo más nuevo arriba:
 
-- **Historia**, desde el principio.
+- **Historia**: lo que cuenta cada zona, entera.
 - **Evolución**: niveles, stats, talentos, hechizos, equipo, retos y poblado. Los niveles, los talentos, los hechizos y el equipo nuevo tampoco se borran (`Event.isMilestone`).
 - **Camino**: combates, trampas, secretos, mazmorra y acampadas.
 

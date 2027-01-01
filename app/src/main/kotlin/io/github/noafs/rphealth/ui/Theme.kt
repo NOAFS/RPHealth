@@ -62,7 +62,8 @@ class Inks(
     val isGray: Boolean = false,
 )
 
-private val darkInks = Inks(
+/** El tema oscuro. Sus colores son también los de lo que brilla de noche, sea cual sea el tema. */
+val darkInks = Inks(
     isDark = true, ink = Color(0xFF0C0C18), parchment = Color(0xFFF8F0D8), muted = Color(0xFFB4B8D0),
     card = Color(0xFF181830), cardHigh = Color(0xFF2C2C58), line = Color(0xFF6068A8), backdrop = Color(0xFF6878B8),
     ochre = Color(0xFFF8B800), moss = Color(0xFF70D048), clay = Color(0xFFF87858), sky = Color(0xFF58C0F8), violet = Color(0xFFD898F8),
@@ -102,7 +103,8 @@ fun inksFor(theme: Theme, systemDark: Boolean) = when (theme) {
 
 /** Los colores del tema de ahora. Quien los lee se redibuja al cambiarlo. */
 object Palette {
-    private var inks by mutableStateOf(darkInks)
+    var inks by mutableStateOf(darkInks)
+        private set
 
     fun use(theme: Theme, systemDark: Boolean) { inksFor(theme, systemDark).let { if (it !== inks) inks = it } }
 

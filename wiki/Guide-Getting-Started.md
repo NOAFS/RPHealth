@@ -38,7 +38,7 @@ The first fight begins right away. After that there is one every ten minutes whi
 | **Talents** | The map of the nine regions |
 | **Books** | Spells, techniques and what you are reading. It appears once you turn on reading in *Settings* |
 | **Village** | The valley, the details of each building, storehouse and tasks |
-| **Log** | *Story* is the whole adventure from the start, and is never deleted. *Progress* tells what your hero gains, and *Road*, the fights and what happens between them |
+| **Log** | *Story* is the whole adventure, latest first, and is never deleted. *Progress* tells what your hero gains, and *Road*, the fights and what happens between them |
 
 ## Choices worth making
 

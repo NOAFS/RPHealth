@@ -42,7 +42,13 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             provisions = 1.0,
             edition = rules.talentEdition,
             days = mapOf(today to DayLedger(level = 1)),
-        ).let { talents.begin(it, hero.region) }.let { it.log(now, EventKind.STORY, tr("${it.heroName} se pone en camino. ${first.intro}", "${it.heroName} sets out. ${first.intro}")) }
+        ).let { arm(talents.begin(it, hero.region)) }.let { it.log(now, EventKind.STORY, tr("${it.heroName} se pone en camino. ${first.intro}", "${it.heroName} sets out. ${first.intro}")) }
+    }
+
+    /** Quien no tiene ningún arma de su clase recibe la más básica, para tener siempre con qué comparar las demás. */
+    private fun arm(s: GameState): GameState {
+        val own = content.hero(s.heroId).region
+        return if (s.weapons.values.any { it.region == own || it.second == own }) s else s.copy(weapons = s.weapons + (own to Item(Slot.ARMA, 0, 1, own)))
     }
 
     fun dateOf(time: Long): LocalDate = Instant.ofEpochMilli(time).atZone(zoneId).toLocalDate()
@@ -210,6 +216,16 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
     /** Lleva siempre el arma de la zona [regionId]. Con null, elige el héroe. */
     fun wield(s: GameState, regionId: String?): GameState = if (canWield(s) && (regionId == null || regionId in s.weapons)) s.copy(wields = regionId) else s
+
+    /** Lo maldito no se lo puede quitar. */
+    fun canKeep(s: GameState, slot: Slot): Boolean = s.gear[slot]?.aura != Aura.CURSED
+
+    /** Lo que tiene para [slot], lo puesto y lo guardado. */
+    fun wardrobe(s: GameState, slot: Slot): List<Item> = listOfNotNull(s.gear[slot]) + s.spare.filter { it.slot == slot }
+
+    /** Lleva siempre en [slot] lo que tiene de ese [weight]. Con null, elige el héroe. */
+    fun keep(s: GameState, slot: Slot, weight: Weight?): GameState =
+        if (canKeep(s, slot) && (weight == null || wardrobe(s, slot).any { it.weight == weight })) dress(s.copy(keeps = s.keeps - slot + listOfNotNull(weight?.let { slot to it }))) else s
 
     /** Lo que ponen las stats. Un arma híbrida se queda con lo mejor de sus dos clases. */
     private fun powerOf(s: GameState, weapon: Item?): Double =
@@ -850,7 +866,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
             }
         }
         return when (recipe.makes) {
-            Product.ARMOR -> if (recipe.weight != trades.wears(s)) null else best(listOf(piece(Slot.ARMADURA), piece(Slot.BOTAS)))
+            Product.ARMOR -> best(listOf(Slot.ARMADURA, Slot.BOTAS).filter { trades.wears(s, it) == recipe.weight }.map { piece(it) })
             Product.WEAPON -> best(trades.armory(s).mapNotNull { r -> piece(Slot.ARMA, r.id).let { p -> r.weaponLevel(p.level, recipe.metal)?.let { p.copy(level = it) } } })
             Product.AMULET -> best(listOf(piece(Slot.AMULETO)))
             Product.MEAL -> if (s.provisions + 1 > provisionsMax(s)) null else { g, _, _, _ -> g.copy(provisions = g.provisions + 1) }
@@ -913,7 +929,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
 
         // Un reparto que aún no dice con cuántos puntos se hizo vale para los que hay ahora, y los próximos lo siguen.
         if (s.given.isNotEmpty() && s.givenAt == 0) s = s.copy(givenAt = stats.toShare(s))
-        s = renew(openDays(s, dateOf(now), now), now)
+        s = arm(renew(openDays(s, dateOf(now), now), now))
         val rng = Rng(s.rng)
         while (s.lastTick + tickMillis <= now) {
             val time = s.lastTick + tickMillis
@@ -1151,7 +1167,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         var pick = rng.nextDouble() * options.sumOf { it.value.weight }
         val rarity = options.firstOrNull { pick -= it.value.weight; pick < 0 } ?: options.last()
         val slot = Slot.entries[rng.nextInt(Slot.entries.size)]
-        val found = if (slot == Slot.ARMA) weaponFound(state, rarity.index, 1 + stage / 2, rng) else Item(slot, rarity.index, 1 + stage / 2, weight = if (slot == Slot.AMULETO) null else weightFound(state, rng))
+        val found = if (slot == Slot.ARMA) weaponFound(state, rarity.index, 1 + stage / 2, rng) else Item(slot, rarity.index, 1 + stage / 2, weight = if (slot == Slot.AMULETO) null else weightFound(state, slot, rng))
         if (rng.nextDouble() < rules.unknownChance) {
             // Lo que no cabe se deshace: por eso compensa saber identificar deprisa.
             if (state.unknown.size >= rules.unknownMax) return state.copy(iron = state.iron + scrap(found))
@@ -1169,8 +1185,8 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return Item(Slot.ARMA, rarity, level, region, if (hybrid) skilled[rng.nextInt(skilled.size)] else null)
     }
 
-    private fun weightFound(state: GameState, rng: Rng): Weight =
-        if (rng.nextDouble() < rules.ownWeightChance) trades.wears(state) else Weight.entries[rng.nextInt(Weight.entries.size)]
+    private fun weightFound(state: GameState, slot: Slot, rng: Rng): Weight =
+        if (rng.nextDouble() < rules.ownWeightChance) trades.wears(state, slot) else Weight.entries[rng.nextInt(Weight.entries.size)]
 
     private fun worn(s: GameState, like: Item): Item? = if (like.slot == Slot.ARMA) s.weapons[like.region] else s.gear[like.slot]
     private fun wear(s: GameState, item: Item) =
@@ -1189,16 +1205,16 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         return dress(next.copy(iron = s.iron + scrap(old)))
     }
 
-    /** Se viste con lo mejor que tiene, dando ventaja al peso que prefiere, y guarda lo mejor de los demás. Lo maldito no se lo puede quitar. */
+    /** Se viste con lo elegido o, si no, con lo mejor que tiene, dando ventaja al peso que prefiere, y guarda lo mejor de los demás. Lo maldito no se lo puede quitar. */
     private fun dress(state: GameState): GameState {
         var s = state
         val own = trades.wears(s)
         for (slot in listOf(Slot.ARMADURA, Slot.BOTAS)) {
             val worn = s.gear[slot]
             if (worn?.aura == Aura.CURSED) continue
-            val all = listOfNotNull(worn) + s.spare.filter { it.slot == slot }
+            val all = wardrobe(s, slot)
             val kept = all.groupBy { it.weight }.map { (_, same) -> same.maxBy { power(s, it) } }
-            val best = kept.maxByOrNull { power(s, it) * if (it.weight != own) 1.0 else if (s.wears == null) 1.35 else 10.0 } ?: continue
+            val best = kept.firstOrNull { it.weight == s.keeps[slot] } ?: kept.maxByOrNull { power(s, it) * if (it.weight != own) 1.0 else if (s.wears == null) 1.35 else 10.0 } ?: continue
             s = s.copy(gear = s.gear + (slot to best), spare = s.spare.filter { it.slot != slot } + (kept - best), iron = s.iron + (all - kept.toSet()).sumOf { scrap(it) })
         }
         return s
@@ -1242,7 +1258,9 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
                 val lifted = item.lifted + step
                 if (lifted < 1) { s = wear(s, item.copy(lifted = lifted)); continue }
                 val clean = item.copy(aura = Aura.NORMAL, lifted = 0.0, covers = null)
-                val old = item.covers?.takeIf { power(s, it) > power(s, clean) }
+                // Lo elegido para siempre no se cambia por lo que deja la maldición.
+                val kept = s.keeps[item.slot]?.takeIf { clean.weight != item.covers?.weight }
+                val old = item.covers?.takeIf { if (kept != null) it.weight == kept else power(s, it) > power(s, clean) }
                 val end = if (old == null) "" else tr(" Vuelve a llevar ${gearName(old)}.", " Back to wearing ${gearName(old)}.")
                 s = wear(s, old ?: clean).copy(iron = s.iron + scrap(if (old == null) item.covers else clean))
                     .log(time, EventKind.RELIC, tr("El altar deshace la maldición de ${gearName(item)}.$end", "The altar breaks the curse on ${gearName(item)}.$end"))
@@ -1275,8 +1293,10 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
         if (current?.aura == Aura.CURSED) return s
         val work = if (index == 0) 0.0 else s.appraisal.work
         val curse = relics.curse(item)
+        // Lo elegido para siempre se guarda en vez de deshacerse.
+        val isKept = item.weight != null && current?.weight == s.keeps[item.slot] && current?.weight != item.weight
         val next = wear(s, if (curse == null) item else item.copy(covers = current))
-            .copy(unknown = s.unknown.filterIndexed { i, _ -> i != index }, appraisal = s.appraisal.copy(work = work), iron = s.iron + if (curse == null) scrap(current) else 0)
+            .copy(unknown = s.unknown.filterIndexed { i, _ -> i != index }, appraisal = s.appraisal.copy(work = work), iron = s.iron + if (curse == null && !isKept) scrap(current) else 0, spare = s.spare + listOfNotNull(current.takeIf { curse == null && isKept }))
         val end = if (curse == null) "" else " ${curse.label(tr)}: ${curse.text(tr)}" + tr(" No se lo puede quitar hasta que el altar lo deshaga.", " It can't come off until the altar breaks it.")
         return next.log(now, if (curse == null) EventKind.RELIC else EventKind.CURSE, tr("${s.heroName} se lo pone sin mirar: ${describe(item)}.$end", "${s.heroName} puts it on without looking: ${describe(item)}.$end"))
     }
@@ -1328,7 +1348,7 @@ class Engine(val content: Content = Content.default, private val zoneId: ZoneId 
     // ---------- Gestiones opcionales ----------
 
     /** Cambia de personaje: su aspecto, el recurso con el que pelea y adónde van los puntos sin repartir. Lo aprendido y la zona en la que entrena siguen igual. */
-    fun chooseHero(s: GameState, id: String) = dress(s.copy(heroId = content.hero(id).id))
+    fun chooseHero(s: GameState, id: String) = arm(dress(s.copy(heroId = content.hero(id).id)))
 
     /** Cambia el aspecto. Nada más. */
     fun chooseFigure(s: GameState, figure: Figure) = s.copy(figure = figure)

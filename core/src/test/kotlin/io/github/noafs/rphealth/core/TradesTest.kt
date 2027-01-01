@@ -361,4 +361,53 @@ class TradesTest {
         assertEquals(listOf<Any?>(now.village, now.neighbors, now.posts, now.orders, now.bench), listOf<Any?>(back.village, back.neighbors, back.posts, back.orders, back.bench))
         assertEquals(iria, engine.trades.workers(back).getValue(building("taller")).id)
     }
+
+    @Test
+    fun `la ropa elegida se lleva siempre, mejora con la de su peso y se puede soltar`() {
+        fun boots(rarity: Int, level: Int, w: Weight) = Item(Slot.BOTAS, rarity, level, weight = w)
+        val (cloth, metal) = boots(3, 20, Weight.LIGHT) to boots(1, 10, Weight.HEAVY)
+        val s = town("tinta").copy(gear = mapOf(Slot.BOTAS to cloth), spare = listOf(metal), keeps = emptyMap())
+        assertEquals(listOf(cloth, metal), engine.wardrobe(s, Slot.BOTAS))
+        assertEquals("no tiene nada de cuero", s, engine.keep(s, Slot.BOTAS, Weight.MEDIUM))
+        val kept = engine.keep(s, Slot.BOTAS, Weight.HEAVY)
+        assertEquals(metal, kept.gear[Slot.BOTAS])
+        assertEquals(listOf(cloth), kept.spare)
+        assertEquals("el peso del equipo no la cambia", metal, engine.wear(kept, Weight.LIGHT).gear[Slot.BOTAS])
+        assertEquals(Weight.HEAVY, engine.trades.wears(kept, Slot.BOTAS))
+        assertEquals(Weight.LIGHT, engine.trades.wears(kept, Slot.ARMADURA))
+        val better = boots(2, 12, Weight.HEAVY)
+        val found = engine.wear(kept.copy(spare = kept.spare + better), null)
+        assertEquals("otra mejor del mismo peso ocupa su sitio", better, found.gear[Slot.BOTAS])
+        assertEquals(listOf(cloth), found.spare)
+        assertEquals(cloth, engine.keep(found, Slot.BOTAS, null).gear[Slot.BOTAS])
+        val unknown = engine.wearUnknown(kept.copy(spare = emptyList(), unknown = listOf(boots(0, 1, Weight.MEDIUM))), 0, start)
+        assertEquals("ponerse otra cosa no deshace la elegida", listOf(metal), unknown.spare)
+        val cursed = s.copy(gear = mapOf(Slot.BOTAS to cloth.copy(aura = Aura.CURSED)))
+        assertEquals("lo maldito no se quita", cursed, engine.keep(cursed, Slot.BOTAS, Weight.HEAVY))
+    }
+
+    @Test
+    fun `al deshacerse la maldicion vuelve a la ropa elegida`() {
+        val kept = Item(Slot.BOTAS, 0, 2, weight = Weight.HEAVY)
+        val cursed = Item(Slot.BOTAS, 4, 40, aura = Aura.CURSED, weight = Weight.LIGHT, lifted = 0.9999, covers = kept)
+        val s = town().copy(gear = mapOf(Slot.BOTAS to cursed), spare = emptyList(), village = Village(levels = mapOf("altar" to 1)), keeps = mapOf(Slot.BOTAS to Weight.HEAVY))
+        assertEquals(kept, engine.advance(s, start + 3_600_000).gear[Slot.BOTAS])
+    }
+
+    @Test
+    fun `se empieza con el arma mas basica de su clase`() {
+        for (hero in content.heroes) {
+            val s = engine.newGame(hero.id, start)
+            assertEquals(mapOf(hero.region to Item(Slot.ARMA, 0, 1, hero.region)), s.weapons)
+            assertEquals(content.regions.first { it.id == hero.region }.weapons.first(), engine.gearName(s.weapons.getValue(hero.region)))
+        }
+        val s = engine.newGame("tinta", start)
+        val axe = Item(Slot.ARMA, 0, 1, "barbaro")
+        assertEquals("un hacha que maneja peor no la sustituye", "arcanista", engine.weaponFor(s.copy(weapons = s.weapons + ("barbaro" to axe), attributePoints = mapOf(Attribute.INTELIGENCIA to 400.0)), null)?.region)
+        val old = engine.advance(s.copy(weapons = mapOf("barbaro" to axe)), start)
+        assertEquals("quien no tenia de su clase la recibe", setOf("barbaro", "arcanista"), old.weapons.keys)
+        val hybrid = mapOf("barbaro" to axe.copy(second = "arcanista"))
+        assertEquals("una hibrida ya es de su clase", hybrid, engine.advance(s.copy(weapons = hybrid), start).weapons)
+        assertTrue("monje" in engine.chooseHero(s, "rocio").weapons)
+    }
 }

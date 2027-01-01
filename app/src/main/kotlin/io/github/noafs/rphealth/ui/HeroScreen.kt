@@ -93,10 +93,12 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
             StatRow(tr("Esquiva", "Dodge"), "${(f.dodge * 100).roundToInt()}$percentSign")
         }
         WeaponsCard(model, s)
+        var open by rememberSaveable { mutableStateOf<Slot?>(null) }
         Card(tr("Equipo", "Gear")) {
             Slot.entries.filter { it != Slot.ARMA }.forEach { slot ->
                 val item = s.gear[slot]
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val tap = if (item?.weight == null) Modifier else Modifier.clickable(onClickLabel = tr("Ver lo que tiene guardado", "See what is put away"), onClick = tapped { open = slot.takeIf { it != open } })
+                Row(Modifier.fillMaxWidth().then(tap), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (item != null) ItemIcon(engine, item)
                     Column(Modifier.weight(1f)) {
                         Text(item?.let(engine::gearName) ?: tr("Nada todavía", "Nothing yet"), style = MaterialTheme.typography.bodyMedium, color = item?.let { rarityColors[it.rarity] } ?: Palette.muted)
@@ -104,11 +106,14 @@ fun HeroScreen(model: GameViewModel, s: GameState, modifier: Modifier) {
                         if (item != null) AuraNote(engine, s, item)
                     }
                     if (item != null) Column(horizontalAlignment = Alignment.End) {
+                        if (slot in s.keeps) Text(tr("Siempre", "Always"), color = Palette.ochre, style = MaterialTheme.typography.bodyMedium)
                         Body("+${s.temper[slot] ?: 0}")
                         s.enchants[slot]?.let { Muted(tr("Encanto +$it", "Enchant +$it")) }
                     }
                 }
+                if (open == slot && item?.weight != null) Wardrobe(model, s, slot, item)
             }
+            Muted(tr("Toca la armadura o las botas para ver las que tiene guardadas y elegir cuáles lleva siempre.", "Tap the armor or the boots to see the ones put away and choose which to always wear."))
             Muted(tr("Se equipa por su cuenta, y la forja trabaja sola. El tope de forja ahora es +${engine.temperCap(s)} y sube con tu nivel.", "Equipped and forged automatically. The forging limit is now +${engine.temperCap(s)} and rises with your level."))
         }
         RetinueCard(engine, s)
@@ -166,7 +171,6 @@ private fun WeaponsCard(model: GameViewModel, s: GameState) {
     Card(tr("Armas", "Weapons")) {
         val now = engine.weaponFor(s, engine.monsterAt(s.stage).style)
         val canWield = engine.canWield(s)
-        if (s.weapons.isEmpty()) return@Card Muted(tr("Nada todavía. Las irá encontrando.", "Nothing yet. They will turn up."))
         Muted(
             if (s.wields == null) tr("Automático: usa la que más conviene contra cada enemigo, contando lo bien que la maneja. Toca una si quieres que la lleve siempre.", "Automatic: uses whichever works best against each enemy, counting how well they handle it. Tap one to have it carried always.")
             else tr("Lleva siempre la que has elegido, sea cual sea el enemigo.", "Always carries the one you chose, whatever the enemy."),
@@ -193,6 +197,35 @@ private fun WeaponsCard(model: GameViewModel, s: GameState) {
             if (open == region && region != s.wields) SideButton(tr("Llevar siempre esta", "Always carry this one"), enabled = canWield) { model.manage { wield(it, region) }; open = null }
         }
         Muted(tr("Forja: +${s.temper[Slot.ARMA] ?: 0} para todas.${s.enchants[Slot.ARMA]?.let { " Encanto: +$it." }.orEmpty()}", "Forging: +${s.temper[Slot.ARMA] ?: 0} for all of them.${s.enchants[Slot.ARMA]?.let { " Enchantment: +$it." }.orEmpty()}"))
+    }
+}
+
+/** Lo que tiene de un hueco, con lo que cambiaría al ponérselo, y cuál lleva siempre. */
+@Composable
+private fun Wardrobe(model: GameViewModel, s: GameState, slot: Slot, worn: Item) {
+    val engine = model.engine
+    val canKeep = engine.canKeep(s, slot)
+    val all = engine.wardrobe(s, slot)
+    Column(Modifier.fillMaxWidth().padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!canKeep) Text(tr("Lleva algo maldito pegado: hasta que el altar lo deshaga, no se puede elegir.", "Something cursed is stuck on: until the altar breaks it, there is no choosing."), style = MaterialTheme.typography.bodyMedium, color = Palette.clay)
+        else if (slot in s.keeps) {
+            Muted(tr("Lleva siempre lo que has elegido. Si encuentra algo mejor de ${worn.weight!!.cloth(language).lowercase()}, ocupa su sitio.", "Always wears what you chose. If something better of the same kind turns up, it takes its place."))
+            SideButton(tr("Volver a automático", "Back to automatic")) { model.manage { keep(it, slot, null) } }
+        }
+        if (all.size == 1) Muted(tr("No tiene nada más guardado. De cada peso guarda lo mejor que encuentra.", "Nothing else is put away. The best find of each weight is kept."))
+        all.forEach { item ->
+            val f = engine.heroFighter(s.copy(gear = s.gear + (slot to item)))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                ItemIcon(engine, item)
+                Column(Modifier.weight(1f)) {
+                    Text(engine.gearName(item), style = MaterialTheme.typography.bodyMedium, color = rarityColors[item.rarity])
+                    Muted("${item.weight!!.cloth(language)}, ${engine.content.rarities[item.rarity].name.lowercase()}")
+                    Muted(tr("Con esto: vida ${number(f.maxHp)}, defensa ${number(f.defense)}, esquiva ${percentOf(f.dodge)}.", "With this: health ${number(f.maxHp)}, defense ${number(f.defense)}, dodge ${percentOf(f.dodge)}."))
+                }
+                if (item == worn) Text(tr("Puesta", "Worn").let { if (slot == Slot.BOTAS) tr("Puestas", "Worn") else it }, color = Palette.moss, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (canKeep && item.weight != s.keeps[slot]) SideButton(if (slot == Slot.BOTAS) tr("Llevar siempre estas", "Always wear these") else tr("Llevar siempre esta", "Always wear this one")) { model.manage { keep(it, slot, item.weight) } }
+        }
     }
 }
 

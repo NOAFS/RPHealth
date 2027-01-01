@@ -164,18 +164,18 @@ fun CellBar(value: Int, max: Int, color: Color) {
     }
 }
 
-/** Barra que se arrastra o se toca, de 0 a [max]. A cero se ve apagada. */
+/** Barra que se arrastra o se toca, de [min] a [max]. A cero se ve apagada. */
 @Composable
-fun PixelSlider(value: Int, max: Int, label: String, reading: String, onChange: (Int) -> Unit) {
+fun PixelSlider(value: Int, max: Int, label: String, reading: String, min: Int = 0, onChange: (Int) -> Unit) {
     val now by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
-    fun set(n: Float) { val next = n.roundToInt().coerceIn(0, max); if (next != now) change(next) }
+    fun set(n: Float) { val next = ceil(n - if (min > 0) 0f else 0.5f).toInt().coerceIn(min, max); if (next != now) change(next) }
     Canvas(
         Modifier.fillMaxWidth().height(48.dp)
             .semantics {
                 contentDescription = label
                 stateDescription = reading
-                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), 0f..max.toFloat(), max - 1)
+                progressBarRangeInfo = ProgressBarRangeInfo(value.coerceAtLeast(min).toFloat(), min.toFloat()..max.toFloat(), max - min - 1)
                 setProgress { set(it); true }
             }
             .pointerInput(max) { detectTapGestures { set(it.x / size.width * max) } }

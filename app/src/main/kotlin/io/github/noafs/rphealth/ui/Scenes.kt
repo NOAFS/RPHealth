@@ -35,10 +35,14 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.noafs.rphealth.calm.Breath
 import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.HeroStatus
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sin
@@ -297,24 +301,55 @@ fun AdventureScene(engine: Engine, s: GameState, playback: Playback? = null, mod
     }
 }
 
-/** De noche, sentado ante la hoguera. Con [breath], el fuego crece y mengua con la respiración. */
+/** Lo que dura cada postura de las llamas que guían la respiración. */
+const val FLAME_MILLIS = 125L
+
+/** De noche, sentado ante la hoguera. Con [gone], los milisegundos que lleva, un corro de llamas guía la respiración. */
 @Composable
-fun CalmScene(engine: Engine, s: GameState, breath: Float? = null, modifier: Modifier = Modifier) {
+fun CalmScene(engine: Engine, s: GameState, gone: Long? = null, modifier: Modifier = Modifier) {
     val place = engine.place(s.stage)
-    val beat = if (LocalAnimations.current) beat() else 0f
+    val beat = if (gone == null && LocalAnimations.current) beat() else 0f
     val look = outfit(engine, s, engine.monsterAt(s.stage).style)
     val suit = remember(look) { seated(look) }
+    val power = resourceColor(engine.content.hero(s.heroId).resource, darkInks)
     val description = tr("${s.heroName} medita junto al fuego en ${place.zone.name}", "${s.heroName} meditates by the fire in ${place.zone.name}")
-    Canvas(modifier.fillMaxWidth().height(210.dp).clipToBounds().inked().semantics { contentDescription = description }) {
+    Canvas(modifier.fillMaxWidth().height(if (gone == null) 210.dp else 240.dp).clipToBounds().inked().semantics { contentDescription = description }) {
         val pixel = scenePixel()
         val dusk = if (Palette.isGray) 0.15f else 0.5f
-        landscape(lerp(hex(place.zone.sky), night, dusk), lerp(hex(place.zone.ground), night, dusk), floor(size.height * 0.66f / pixel) * pixel, place.zone.id.length + s.stage / 10)
-        val feet = size.height * 0.88f
-        val fireX = size.width * 0.62f
-        glow(Offset(fireX, feet - pixel * 3), if (breath != null) 7 + (breath * 11).toInt() else if (beat > 0.5f) 14 else 12, pixel)
-        sprite(campfire, plainTint, Offset(fireX - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
-        sprite(suit.sprite, heroTints[s.heroId] ?: heroTints.values.first(), Offset(size.width * 0.3f - suit.left * pixel, feet - suit.sprite.height * pixel), pixel)
+        landscape(lerp(hex(place.zone.sky), night, dusk), lerp(hex(place.zone.ground), night, dusk), floor(size.height * (if (gone == null) 0.66f else 0.56f) / pixel) * pixel, place.zone.id.length + s.stage / 10)
+        val feet = size.height * if (gone == null) 0.88f else 0.67f
+        val fireX = size.width * if (gone == null) 0.62f else 0.66f
+        if (gone == null) {
+            glow(Offset(fireX, feet - pixel * 3), if (beat > 0.5f) 14 else 12, pixel)
+            sprite(campfire, plainTint, Offset(fireX - 4 * pixel, feet - 7 * pixel), pixel, flip = beat > 0.5f)
+        } else ring(gone, Offset(fireX, feet), power)
+        sprite(suit.sprite, heroTints[s.heroId] ?: heroTints.values.first(), Offset(size.width * (if (gone == null) 0.3f else 0.08f) - suit.left * pixel, feet - suit.sprite.height * pixel), pixel)
     }
+}
+
+private const val FLAMES = 12
+private val fireBody = Color(0xFFE8862E)
+private val fireHeart = Color(0xFFFFD75E)
+
+/** Doce llamas alrededor del fuego: se encienden una a una al tomar el aire y se apagan al soltarlo. El fuego no cambia más que en las puntas. */
+private fun DrawScope.ring(gone: Long, base: Offset, power: Color) {
+    val frame = (gone / FLAME_MILLIS / 2).toInt()
+    val color = if (Breath.isInhaling(gone)) darkInks.clay else power
+    val pixel = floor(3.dp.toPx())
+    val lit = ceil(Breath.fullness(gone) * FLAMES - 0.001f).toInt()
+    val radius = 84.dp.toPx()
+    val center = Offset(base.x, base.y - 24.dp.toPx())
+    for (i in 0 until FLAMES) {
+        val turn = i * 2 * PI / FLAMES - PI / 2
+        val at = Offset(center.x + radius * cos(turn).toFloat(), center.y + radius * sin(turn).toFloat() + 3 * pixel)
+        if (i >= lit) { drawRect(darkInks.line, Offset(floor(at.x - 1.5f * pixel), floor(at.y - pixel)), Size(3 * pixel, pixel)); continue }
+        // La última en encenderse salta más que las otras, que se turnan.
+        val hop = if (i == lit - 1) (if (frame % 2 == 1) 2 else 1) else if ((frame + i) % 3 == 0) 1 else 0
+        sprite(breathFlame, Tint(color, color, fireHeart), Offset(floor(at.x - 2.5f * pixel), floor(at.y - (6 + hop) * pixel)), pixel, flip = (frame + i) % 2 == 1)
+    }
+    val large = floor(6.dp.toPx())
+    sprite(breathFire, Tint(color, fireBody, fireHeart), Offset(floor(base.x - 4.5f * large), base.y - 10 * large), large, flip = frame % 2 == 1)
+    drawRect(Color(0xFF603008), Offset(floor(base.x - 4.5f * large), base.y), Size(9 * large, large))
 }
 
 /** Resplandor del fuego: puntos alternos dentro de un rombo. */

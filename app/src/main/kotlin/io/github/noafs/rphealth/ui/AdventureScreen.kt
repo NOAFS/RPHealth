@@ -53,7 +53,7 @@ fun AdventureScreen(model: GameViewModel, save: Save, s: GameState, modifier: Mo
     val battle = rememberBattle(model, s)
     AdventureScene(engine, s, battle.playback)
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        MeditationCard(model)
+        MeditationCard(model, s)
         FightCard(model, s, battle)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(engine.zoneName(s.stage), style = MaterialTheme.typography.titleMedium)

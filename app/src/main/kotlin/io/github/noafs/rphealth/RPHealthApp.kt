@@ -61,7 +61,7 @@ open class RPHealthApp : Application() {
     }
 
     /** Empieza a meditar. Sigue con la pantalla apagada. */
-    open fun meditate(planned: Int, isGuided: Boolean) { meditation.begin(planned, isGuided); CalmService.start(this) }
+    open fun meditate(planned: Int, isGuided: Boolean, buzzes: Boolean) { meditation.begin(planned, isGuided, buzzes); CalmService.start(this) }
 
     /** Solo en RPHealth Debug. */
     val diary by lazy { Diary(if (BuildConfig.DEBUG) File(filesDir, "diagnostico.txt") else null) }

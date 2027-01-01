@@ -6,8 +6,8 @@ import kotlin.math.min
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Un rato de meditación en marcha. [planned] son minutos, o 0 si es libre. [since] es la hora del reloj que nunca salta. */
-data class Round(val start: Long, val planned: Int, val isGuided: Boolean, val since: Long) {
+/** Un rato de meditación en marcha. [planned] son minutos, o 0 si es libre. [since] es la hora del reloj que nunca salta. Con [buzzes], el teléfono vibra al cambiar la respiración. */
+data class Round(val start: Long, val planned: Int, val isGuided: Boolean, val since: Long, val buzzes: Boolean = false) {
     /** Lo que dura como mucho, en milisegundos. */
     val length get() = (if (planned > 0) planned else Meditation.LONGEST) * 60_000L
 }
@@ -29,13 +29,18 @@ class Meditation(
     private val mutableDone = MutableStateFlow<Int?>(null)
     val done = mutableDone.asStateFlow()
 
+    /** Lo que eligió la última vez. */
+    val lastPlanned get() = notes.getInt(PLANNED, 10)
+    val wasGuided get() = notes.getBoolean(GUIDED, false)
+    val buzzed get() = notes.getBoolean(BUZZES, false)
+
     fun gone(r: Round): Long = min(ticks() - r.since, r.length)
 
     @Synchronized
-    fun begin(planned: Int, isGuided: Boolean) {
+    fun begin(planned: Int, isGuided: Boolean, buzzes: Boolean = false) {
         if (mutableRound.value != null) return
-        val r = Round(clock(), planned, isGuided, ticks())
-        notes.edit().putLong(START, r.start).putLong(REACHED, 0).apply()
+        val r = Round(clock(), planned, isGuided, ticks(), buzzes && isGuided)
+        notes.edit().putLong(START, r.start).putLong(REACHED, 0).putInt(PLANNED, planned).putBoolean(GUIDED, isGuided).putBoolean(BUZZES, buzzes).apply()
         mutableDone.value = null
         mutableRound.value = r
     }
@@ -66,11 +71,15 @@ class Meditation(
     }
 
     companion object {
-        val CHOICES = listOf(5, 10, 15, 0)
+        /** En minutos. Crecen cada vez más, para que sean pocas paradas. */
+        val CHOICES = listOf(5, 10, 15, 20, 30, 40, 50, 60)
 
         /** En minutos. La libre acaba sola aquí, por si alguien se queda dormido. */
         const val LONGEST = 120
         private const val START = "empieza"
         private const val REACHED = "llega"
+        private const val PLANNED = "minutos"
+        private const val GUIDED = "guia"
+        private const val BUZZES = "vibra"
     }
 }

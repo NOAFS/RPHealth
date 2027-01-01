@@ -26,7 +26,7 @@ Tres permisos de lectura y dos opcionales, uno de lectura y otro de escritura. E
 
 [Urdimbre](https://github.com/NOAFS/gtd-app) es una app de tareas. Las dos se hablan dentro del teléfono, sin internet. El contrato es `docs/game.md` de su repositorio.
 
-- **El juego lee**, por cada día y nivel, cuántas tareas tocaban y cuántas se hicieron, y si era de descanso. De las etiquetas que se compartan, el nombre y las veces. Nunca el título de una tarea.
+- **El juego lee**, por cada día y nivel, cuántas tareas tocaban y cuántas se hicieron, y si era de descanso. De las etiquetas que se compartan, el nombre y las veces. Nunca el título de una tarea. Los niveles que trae de serie se leen en el idioma del juego; los que se han cambiado de nombre, tal cual.
 - **Urdimbre lee** el nombre, el nivel y el progreso del héroe, y el tamaño del poblado. Nunca datos de salud.
 - **Emparejar.** Las dos apps muestran el mismo código de 6 cifras y se confirma en ambas.
 - **Seguridad.** Las claves se acuerdan con ECDH P-256, con un compromiso previo para que nadie pueda buscar un código que coincida. Los mensajes van con AES-GCM. En cada llamada se comprueban el nombre, la firma y el usuario de Android de la otra app.
@@ -88,6 +88,7 @@ La copia de seguridad de Android no incluye la partida. Pasar los datos directam
 | `health.READ_MINDFULNESS` | La meditación de otras apps, si se permite |
 | `health.WRITE_MINDFULNESS` | Guardar en Health Connect la meditación del juego, si se permite |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `WAKE_LOCK` | Que la meditación del juego siga y suene el cuenco con la pantalla apagada. Solo mientras dura |
+| `VIBRATE` | Marcar la respiración al meditar, si se activa |
 | `health.READ_HEALTH_DATA_IN_BACKGROUND` | Poner al día los widgets con el juego cerrado, si se permite |
 
 Ni ubicación, ni contactos, ni cámara, ni avisos.

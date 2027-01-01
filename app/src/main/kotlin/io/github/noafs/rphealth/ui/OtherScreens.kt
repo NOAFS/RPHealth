@@ -104,11 +104,10 @@ fun ChronicleScreen(engine: Engine, s: GameState, modifier: Modifier) {
     Column(modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { LogFilter.entries.forEach { f -> Choice(f.label, f == show) { show = f } } }
         val all = when (show) {
-            // Se lee como un cuento, desde el principio.
             LogFilter.STORY -> s.chronicle.filter { it.page == Page.STORY }
-            LogFilter.GROWTH -> s.chronicle.filter { it.page == Page.GROWTH }.sortedByDescending { it.time }
-            LogFilter.ROAD -> (s.chronicle.filter { it.page == Page.ROAD } + s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) }).sortedByDescending { it.time }
-        }
+            LogFilter.GROWTH -> s.chronicle.filter { it.page == Page.GROWTH }
+            LogFilter.ROAD -> (s.chronicle.filter { it.page == Page.ROAD } + s.fights.map { Event(it.time, if (it.won) EventKind.VICTORY else EventKind.DEFEAT, engine.fightText(s, it)) })
+        }.sortedByDescending { it.time }
         if (all.isEmpty()) Body(tr("Todavía no hay nada que contar.", "Nothing to tell yet."))
         all.forEach { EventRow(it) }
     }
@@ -220,7 +219,7 @@ private fun VolumeRow(name: String, value: Int, onChange: (Int) -> Unit) {
                 Text(name, style = MaterialTheme.typography.bodyLarge, color = if (isOn) Palette.parchment else Palette.muted, textDecoration = if (isOn) null else TextDecoration.LineThrough)
                 Text(reading, style = MaterialTheme.typography.bodyLarge, color = color)
             }
-            PixelSlider(value, Volume.MAX, name, reading, onChange)
+            PixelSlider(value, Volume.MAX, name, reading, onChange = onChange)
         }
     }
 }

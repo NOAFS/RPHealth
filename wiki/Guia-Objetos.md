@@ -8,6 +8,7 @@ El héroe lleva lo mejor que encuentra y deshace el resto para sacar hierro. Un 
 
 ## Armas
 
+- Tu héroe empieza con el arma más básica de su clase.
 - Hay un arma por zona de talentos. En automático, se usa la que más conviene contra cada enemigo. Si prefieres una, tócala en *Héroe* y pulsa **Llevar siempre esta**. Con un arma maldita pegada no se puede cambiar hasta que el altar la deshaga.
 - El dibujo lleva el arma de verdad, también si es de otra clase.
 - Puede salir cualquiera, y son mejores cuanto más lejos. Lo que les saca depende de **sus stats**, no de su clase.
@@ -62,6 +63,8 @@ Los jefes, los secretos y la Sima dan como mínimo *Poco común*. Además del ar
 ## Peso
 
 Cualquier héroe puede llevar cualquier peso. En *Héroe* puedes pedir uno o dejarle con el suyo.
+
+Guarda la mejor armadura y las mejores botas de cada peso. Toca las que lleva, en *Héroe*, para ver las demás y qué cambiaría con ellas. Con **Llevar siempre esta**, no se la quita, y solo la cambia por otra mejor del mismo peso. Con **Volver a automático**, elige de nuevo por su cuenta. Lo maldito no se puede quitar.
 
 | Ropa | Vida y defensa que da | Esquiva | Hechizos | Gasto de energía |
 | --- | --- | --- | --- | --- |

@@ -19,6 +19,16 @@ object Urdimbre {
         IMPROVEMENT to LevelRule(growth = 1, required = false),
     )
 
+    /** Los que trae Urdimbre de serie, en español y en inglés. Llegan en el idioma de Urdimbre. */
+    private val ownNames = mapOf(ESSENTIAL to listOf("Esencial" to "Essential"), IMPORTANT to listOf("Importante" to "Important"), IMPROVEMENT to listOf("Mejora" to "Improvement", "Opcional" to "Optional"))
+
+    /** El nombre de [level] en el idioma del juego. Si se lo ha puesto la persona, tal cual. */
+    fun nameOf(level: TaskLevel, language: Language): String {
+        val name = level.name.trim()
+        val (es, en) = ownNames[level.id].orEmpty().firstOrNull { (es, en) -> name.equals(es, ignoreCase = true) || name.equals(en, ignoreCase = true) } ?: return level.name
+        return language(es, en)
+    }
+
     private const val DAYS_FORMAT = "urdimbre game days 1"
     private const val STATE_FORMAT = "urdimbre game state 1"
 

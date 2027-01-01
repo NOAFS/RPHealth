@@ -35,7 +35,7 @@ Meditating is what raises **Intelligence**. Every way counts the same:
 
 <img src="../docs/img/en/meditate.png" alt="Meditating by the fire" width="300">
 
-- **In the game.** In *Road*, press **Meditate by the fire** and choose 5, 10 or 15 minutes, or open. A bowl sounds at the start and at the end, and you can turn the screen off. If you like, the fire guides your breathing. If you stop early, what you did still counts. In *Settings* you can let it be saved in Health Connect too.
+- **In the game.** In *Road*, press **Meditate by the fire** and choose from 5 to 60 minutes, or open time. A bowl sounds at the start and at the end, and you can turn the screen off. If you like, a ring of flames guides your breathing: they light up as you breathe in and go out as you breathe out. The phone can vibrate too, one touch to breathe in and two to breathe out. If you stop early, what you did still counts. In *Settings* you can let it be saved in Health Connect too.
 
 - **With a tag.** Each time you complete something with it counts as 10 minutes. If you usually meditate for more or less, change it in *Village*, from 5 to 60 minutes.
 - **With your watch.** Guided breathing sessions that reach Health Connect count for as long as they lasted, with no tag.

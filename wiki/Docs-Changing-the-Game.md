@@ -31,7 +31,7 @@ Then run the tests:
 | At every daily limit | 20,000, and a lot of exercise | 85 to 130 |
 | Active | 13,000, and exercise | 100 to 150 |
 | Average | 8,000, and a little exercise | 120 to 200 |
-| Little | 3,000, no exercise | 330 to 440 |
+| Little | 3,000, no exercise | 330 to 450 |
 
 ## Two languages
 
