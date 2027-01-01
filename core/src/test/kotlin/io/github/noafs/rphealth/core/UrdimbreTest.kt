@@ -53,4 +53,16 @@ class UrdimbreTest {
             Urdimbre.writeState(engine, s),
         )
     }
+
+    @Test
+    fun `los niveles de serie se leen en el idioma del juego y los puestos a mano, tal cual`() {
+        fun name(id: String, name: String, l: Language) = Urdimbre.nameOf(TaskLevel(id, name, 1, 0), l)
+        assertEquals("Esencial", name("essential", "Essential", Language.ES))
+        assertEquals("Important", name("important", "Importante", Language.EN))
+        assertEquals("Mejora", name("improvement", "Improvement", Language.ES))
+        assertEquals("Optional", name("improvement", "Opcional", Language.EN))
+        assertEquals("Algún día", name("improvement", "Algún día", Language.EN))
+        assertEquals("Important", name("essential", "Important", Language.ES))
+        assertEquals("Extra", name("otro", "Extra", Language.ES))
+    }
 }

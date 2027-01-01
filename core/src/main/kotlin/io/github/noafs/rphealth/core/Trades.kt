@@ -16,6 +16,9 @@ class Trades(private val content: Content, private val stats: Stats) {
     /** El peso de ropa que lleva: el que pide la persona o el de su personaje. */
     fun wears(s: GameState): Weight = s.wears ?: content.hero(s.heroId).wears
 
+    /** El que quiere en [slot]: el de la pieza elegida para siempre o, si no, el de todo lo demás. */
+    fun wears(s: GameState, slot: Slot): Weight = s.keeps[slot] ?: wears(s)
+
     /** Algunos edificios se descubren al avanzar por el camino. */
     fun canBuild(s: GameState, b: Building): Boolean = b.stage <= s.bestStage || built(s, b) > 0
 
@@ -106,7 +109,7 @@ class Trades(private val content: Content, private val stats: Stats) {
     /** Lo que haría [o] y ahora no le sirve al héroe: ropa de otro peso, armas que no usa o flechas sin arco. */
     fun unfit(s: GameState, b: Building, o: Order): Product? {
         fun fits(r: Recipe) = when (r.makes) {
-            Product.ARMOR -> r.weight == wears(s)
+            Product.ARMOR -> listOf(Slot.ARMADURA, Slot.BOTAS).any { wears(s, it) == r.weight }
             Product.WEAPON -> armory(s).any { it.weaponLevel(1 + s.bestStage / 2, r.metal) != null }
             Product.ARROWS -> s.weapons.values.any { w -> listOfNotNull(w.region, w.second).any { id -> content.regions.any { it.id == id && it.arrows } } }
             else -> true

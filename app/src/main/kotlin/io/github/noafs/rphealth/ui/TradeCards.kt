@@ -45,8 +45,9 @@ fun WeightCard(model: GameViewModel, s: GameState) {
         }
         val asked = engine.trades.wears(s)
         Muted(engine.content.armor.getValue(asked).text)
-        val missing = listOf(Slot.ARMADURA, Slot.BOTAS).filter { s.gear[it]?.weight != asked }
+        val missing = listOf(Slot.ARMADURA, Slot.BOTAS).filter { it !in s.keeps && s.gear[it]?.weight != asked }
         if (missing.isNotEmpty()) Muted(tr("Aún no lo lleva todo de ${asked.cloth(language).lowercase()}: se cambiará cuando encuentre algo que merezca la pena, o se lo hagan en el poblado.", "Not everything is ${asked.cloth(language).lowercase()} yet: it will change when something worthwhile turns up or the village makes it."))
+        s.keeps.keys.forEach { slot -> Muted(if (slot == Slot.ARMADURA) tr("La armadura la has elegido tú arriba, así que esto no la cambia.", "You chose the armor above, so this doesn't change it.") else tr("Las botas las has elegido tú arriba, así que esto no las cambia.", "You chose the boots above, so this doesn't change them.")) }
         Muted(tr("Las armas también pesan. Las ligeras pegan rápido y flojo; las pesadas, lento y fuerte.", "Weapons have weight too. Light ones hit fast and soft; heavy ones, slow and hard."))
     }
 }

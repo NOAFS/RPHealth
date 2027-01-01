@@ -35,7 +35,7 @@ Meditar es lo que sube la **Inteligencia**. Todas las formas valen lo mismo:
 
 <img src="../docs/img/es/meditate.png" alt="Meditando junto a la hoguera" width="300">
 
-- **En el juego.** En *Camino*, pulsa **Meditar junto al fuego** y elige 5, 10 o 15 minutos, o libre. Suena un cuenco al empezar y al acabar, y puedes apagar la pantalla. Si quieres, el fuego te guía la respiración. Si paras antes, cuenta lo hecho. En *Ajustes* puedes permitir que se guarde también en Health Connect.
+- **En el juego.** En *Camino*, pulsa **Meditar junto al fuego** y elige de 5 a 60 minutos, o tiempo libre. Suena un cuenco al empezar y al acabar, y puedes apagar la pantalla. Si quieres, un corro de llamas te guía la respiración: se encienden mientras inspiras y se apagan mientras espiras. También puedes hacer que el teléfono vibre, un toque para inspirar y dos para espirar. Si paras antes, cuenta lo hecho. En *Ajustes* puedes permitir que se guarde también en Health Connect.
 
 - **Con una etiqueta.** Cada vez que completas algo con ella son 10 minutos. Si sueles meditar más o menos, cámbialo en *Poblado*, de 5 a 60 minutos.
 - **Con el reloj.** Las sesiones de respiración guiada que lleguen a Health Connect cuentan con su duración, sin etiqueta.

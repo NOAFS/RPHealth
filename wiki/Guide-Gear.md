@@ -8,6 +8,7 @@ The hero wears the best they find and takes the rest apart for iron. A normal fi
 
 ## Weapons
 
+- Your hero starts with the most basic weapon of their class.
 - There is one weapon per talent region. On automatic, the best one against each enemy is used. If you prefer one, tap it in *Hero* and press **Always carry this one**. With a cursed weapon stuck to their hand, it can't be changed until the altar breaks the curse.
 - The drawing carries the real weapon, even one from another class.
 - Any of them can turn up, and they get better further down the road. How much the hero gets out of one depends on **their stats**, not on their class.
@@ -62,6 +63,8 @@ Bosses, secrets and the Chasm give at least *Uncommon*. Besides the weapon there
 ## Weight
 
 Any hero can wear any weight. In *Hero* you can ask for one, or leave them with their own.
+
+The best armor and the best boots of each weight are kept. Tap the ones being worn, in *Hero*, to see the others and what they would change. With **Always wear this one** it stays on, and only gives way to a better one of the same weight. With **Back to automatic**, the hero chooses again. Cursed gear can't be taken off.
 
 | Clothing | Health and defense given | Dodge | Spells | Energy use |
 | --- | --- | --- | --- | --- |

@@ -38,7 +38,7 @@ El primer combate empieza enseguida. Después hay uno cada diez minutos, mientra
 | **Talentos** | El mapa de las nueve zonas |
 | **Libros** | Hechizos, técnicas y lo que estás leyendo. Sale al activar la lectura en *Ajustes* |
 | **Poblado** | El valle, la ficha de cada edificio, almacén y tareas |
-| **Crónica** | *Historia* es la aventura entera desde el principio, y no se borra nunca. *Evolución* cuenta lo que gana tu héroe, y *Camino*, los combates y lo que pasa entre uno y otro |
+| **Crónica** | *Historia* es la aventura entera, con lo último arriba, y no se borra nunca. *Evolución* cuenta lo que gana tu héroe, y *Camino*, los combates y lo que pasa entre uno y otro |
 
 ## Decisiones que merecen la pena
 

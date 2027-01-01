@@ -24,14 +24,14 @@ Después, pasa las pruebas:
 
 ## Equilibrio
 
-`BalanceTest` juega la historia entera con las nueve clases y cuatro ritmos de vida. Falla si la historia termina fuera de estos márgenes o si alguien pasa más de 28 días en una etapa sin que sea por moverse poco.
+`BalanceTest` juega la historia entera con las nueve clases y cuatro ritmos de vida. Falla si la historia termina fuera de estos márgenes o si alguien pasa más de 32 días en una etapa sin que sea por moverse poco.
 
 | Ritmo | Pasos al día | Días para terminar |
 | --- | --- | --- |
 | Todos los topes diarios | 20.000 y mucho deporte | 85 a 130 |
 | Activo | 13.000 y deporte | 100 a 150 |
 | Normal | 8.000 y algo de deporte | 120 a 200 |
-| Poco | 3.000, sin deporte | 330 a 440 |
+| Poco | 3.000, sin deporte | 330 a 450 |
 
 ## Dos idiomas
 

@@ -532,8 +532,12 @@ class AppTest {
 
         // Meditar: la escena es otra, y al terminar se dice lo hecho.
         rule.onNodeWithText("Meditar junto al fuego").performScrollTo().performClick()
-        rule.onNodeWithText("Libre").performClick()
-        rule.onNodeWithContentDescription("El fuego guía la respiración").performClick()
+        rule.onNodeWithContentDescription("Minutos").performSemanticsAction(SemanticsActions.SetProgress) { it(8f) }
+        waitText("al día cuentan 45 minutos")
+        rule.onNodeWithText("60 minutos").assertExists()
+        rule.onNodeWithText("Tiempo libre").performScrollTo().performClick()
+        rule.onNodeWithText("al día cuentan 45 minutos", substring = true).assertDoesNotExist()
+        rule.onNodeWithContentDescription("El fuego guía la respiración").performScrollTo().performClick()
         rule.onNodeWithText("Empezar").performScrollTo()
         shot("h-1-meditar")
         rule.onNodeWithText("Empezar").performClick()
@@ -546,12 +550,28 @@ class AppTest {
         rule.onNodeWithText("Entendido").performScrollTo().performClick()
 
         val still = model.now() + 3_600_000
+        // La ropa guardada se ve al tocar la puesta, y se puede fijar y soltar.
+        val (cloth, metal) = Item(Slot.ARMADURA, 2, 12, weight = Weight.LIGHT) to Item(Slot.ARMADURA, 1, 10, weight = Weight.HEAVY)
+        model.manage { it.copy(lastTick = still, gear = mapOf(Slot.ARMADURA to cloth), spare = listOf(metal)) }
+        rule.onNodeWithText("Heroína").performClick()
+        rule.onNodeWithText(model.engine.gearName(cloth)).performScrollTo().performClick()
+        waitText("Con esto: vida")
+        rule.onNodeWithText(model.engine.gearName(metal)).performScrollTo()
+        rule.onAllNodesWithText("Llevar siempre esta")[1].performScrollTo()
+        shot("h-2b-ropa")
+        rule.onAllNodesWithText("Llevar siempre esta")[1].performClick()
+        waitText("Lleva siempre lo que has elegido")
+        assertEquals(metal, game().gear[Slot.ARMADURA])
+        rule.onNodeWithText("La armadura la has elegido tú arriba", substring = true).assertExists()
+        rule.onNodeWithText("Volver a automático").performScrollTo().performClick()
+        rule.waitUntil(5_000) { game().gear[Slot.ARMADURA] == cloth }
+        rule.onAllNodesWithText(model.engine.gearName(cloth))[0].performScrollTo().performClick()
+
         model.manage { s ->
             s.copy(xp = 5_000.0, attributePoints = Attribute.entries.associateWith { 400.0 }, lastTick = still, weapons = mapOf(
                 "picaro" to Item(Slot.ARMA, 3, 20, "picaro"), "barbaro" to Item(Slot.ARMA, 2, 12, "barbaro"), "arcanista" to Item(Slot.ARMA, 1, 10, "arcanista"),
             ))
         }
-        rule.onNodeWithText("Heroína").performClick()
         rule.onNodeWithText("Tus puntos de nivel se reparten solos.", substring = true).performScrollTo()
         shot("h-3-stats")
         val before = model.engine.stats.points(game())

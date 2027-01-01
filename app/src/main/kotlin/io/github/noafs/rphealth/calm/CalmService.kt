@@ -58,6 +58,7 @@ class CalmService : Service() {
         val meditation = (application as RPHealthApp).meditation
         val speaker = getSystemService(AudioManager::class.java)
         val bowl = launch { Bowl.strike(speaker) }
+        val guide = meditation.round.value?.takeIf { it.buzzes }?.let { round -> Buzzer.of(this@CalmService)?.let { launch { it.follow { meditation.gone(round) } } } }
         while (true) {
             val round = meditation.round.value ?: break
             val left = round.length - meditation.gone(round)
@@ -67,6 +68,7 @@ class CalmService : Service() {
             meditation.mark()
         }
         bowl.cancel()
+        guide?.cancel()
         val end = launch { Bowl.strike(speaker) }
         withTimeoutOrNull(Bowl.SECONDS * 1_000L) { meditation.round.first { it != null } }
         end.cancel()

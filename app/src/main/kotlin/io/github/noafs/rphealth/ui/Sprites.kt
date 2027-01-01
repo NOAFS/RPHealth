@@ -1251,6 +1251,10 @@ val familiarSprites = mapOf(
     "corneja" to Sprite("...nnn...", "..nnwnn..", "..nnnnyy.", ".nnnnn...", "nnnnnnn..", "nnnnnnn..", ".nnnnn...", "n..y.y..."),
 )
 
+/** Las de la guía de respiración: el fuego del centro, con las puntas de otro color, y cada llama del corro. */
+val breathFire = Sprite("....a....", "...aa....", "...bba..a", "a..bbb.aa", "aa.bbbbbb", "bbbbcbbbb", "bbbcccbbb", "bbccccbbb", ".bbcccbb.", "..bbbbb..")
+val breathFlame = Sprite("..a..", ".aa..", ".aaa.", "aacaa", "accca", ".aaa.")
+
 val campfire = Sprite("...y....", "..yy.y..", "..yoyy..", ".yoooy..", ".yoroy..", "tuyrytut", ".tuuttu.")
 
 /** Los aliados, algo más bajos que el héroe: 14 por 18. */

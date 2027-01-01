@@ -1,6 +1,6 @@
 # Documentación de RPHealth
 
-Describe la versión 0.32.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
+Describe la versión 0.33.0. Los números del juego salen de [`content.json`](../core/src/main/resources/content.json); si algo no coincide, manda ese archivo.
 
 | Documento | Para qué |
 | --- | --- |
@@ -57,6 +57,7 @@ Todas son de diciembre de 2026.
 | 0.30.0 | [33](https://github.com/NOAFS/RPHealth/pull/33) | La pantalla Evolución enseña cómo crece el héroe, y la crónica se reparte en Historia, Evolución y Camino. Las herramientas de prueba pasan a RPHealth Debug, otra app |
 | 0.31.0 | [34](https://github.com/NOAFS/RPHealth/pull/34) | Cada tipo de arma tiene su dibujo. El héroe usa cualquier arma, y lo bien que la maneja depende de sus stats en tres rangos |
 | 0.32.0 | [35](https://github.com/NOAFS/RPHealth/pull/35) | Nueve heroínas, meditar dentro del juego, reparto de los puntos de nivel, elegir el arma, armas a dos manos y nombres nuevos, y desmarcar una tarea devuelve lo que dio |
+| 0.33.0 | [36](https://github.com/NOAFS/RPHealth/pull/36) | Un corro de llamas guía la respiración, con vibración opcional y de 5 a 60 minutos. Se ve y se elige la ropa guardada, y se empieza con un arma de la clase |
 
 ## Mantenerla al día
 

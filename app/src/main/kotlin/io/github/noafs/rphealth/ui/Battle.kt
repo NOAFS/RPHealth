@@ -188,12 +188,12 @@ private const val FAREWELL_MILLIS = 1_600
 private const val RECOVERY_MILLIS = 5_000
 private const val MAX_MILLIS = 14_000f
 
-fun resourceColor(id: String?): Color = when (id) {
-    "furia" -> Palette.ochre
-    "fe" -> Palette.parchment
-    "carcaj", "combo" -> Palette.moss
-    "luna" -> Palette.violet
-    else -> Palette.sky
+fun resourceColor(id: String?, inks: Inks = Palette.inks): Color = when (id) {
+    "furia" -> inks.ochre
+    "fe" -> inks.parchment
+    "carcaj", "combo" -> inks.moss
+    "luna" -> inks.violet
+    else -> inks.sky
 }
 
 /** La barra del héroe y, mientras pelea, la del enemigo enfrente. */

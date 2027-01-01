@@ -64,7 +64,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val mutableSaving = MutableStateFlow(OptionalAccess.UNAVAILABLE)
     val saving = mutableSaving.asStateFlow()
     val meditation = getApplication<RPHealthApp>().meditation
-    fun meditate(planned: Int, isGuided: Boolean) = getApplication<RPHealthApp>().meditate(planned, isGuided)
+    fun meditate(planned: Int, isGuided: Boolean, buzzes: Boolean) = getApplication<RPHealthApp>().meditate(planned, isGuided, buzzes)
     private val mutableBackground = MutableStateFlow(OptionalAccess.UNAVAILABLE)
     val background = mutableBackground.asStateFlow()
 

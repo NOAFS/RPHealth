@@ -32,6 +32,9 @@ import io.github.noafs.rphealth.core.DayTasks
 import io.github.noafs.rphealth.core.Engine
 import io.github.noafs.rphealth.core.GameState
 import io.github.noafs.rphealth.core.LevelRule
+import io.github.noafs.rphealth.core.TaskLevel
+import io.github.noafs.rphealth.core.Urdimbre
+import io.github.noafs.rphealth.language
 import io.github.noafs.rphealth.data.Save
 import io.github.noafs.rphealth.data.emptySampleDay
 import io.github.noafs.rphealth.link.LinkProblem
@@ -64,12 +67,14 @@ fun VillageScreen(model: GameViewModel, save: Save, s: GameState, modifier: Modi
     }
 }
 
+private val TaskLevel.label get() = Urdimbre.nameOf(this, language)
+
 /** Qué falta para que las tareas de hoy hagan crecer el poblado. */
 private fun tasksNote(engine: Engine, s: GameState, day: DayTasks?): String {
     val needed = day?.let { engine.stillNeeded(s, it) }.orEmpty()
     return when {
         day == null -> tr("Aún no ha llegado el día de hoy de tus tareas.", "Today's tasks haven't arrived yet.")
-        needed.isNotEmpty() -> needed.entries.joinToString(tr(" y ", " and ")) { (level, n) -> "$n ${tr("de", "of")} «${level.name}»" }
+        needed.isNotEmpty() -> needed.entries.joinToString(tr(" y ", " and ")) { (level, n) -> "$n ${tr("de", "of")} «${level.label}»" }
             .let { tr("Hoy aún no crece. Te falta terminar $it, y entonces contará todo lo que lleves hecho.", "No growth yet today. You still need to finish $it, and then everything you have done will count.") }
         day.rest -> tr("Hoy descansas: nada es imprescindible, y todo lo que hagas suma.", "You are resting today: nothing is a must, and everything you do counts.")
         else -> tr("Hoy aún no crece: cuenta en cuanto termines una tarea.", "No growth yet today: it counts as soon as you finish a task.")
@@ -123,7 +128,7 @@ private fun ConnectedCard(model: GameViewModel, s: GameState, problem: LinkProbl
         } else {
             day.levels.forEach { level ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Body(level.name)
+                    Body(level.label)
                     Body(if (level.due == 0) tr("Nada pendiente", "Nothing pending") else tr("${level.done} de ${level.due}", "${level.done} of ${level.due}"))
                 }
             }
@@ -163,9 +168,9 @@ private fun SampleCard(model: GameViewModel, save: Save, s: GameState) {
     Card(tr("Tareas de hoy (de prueba)", "Today's tasks (test)")) {
         day.levels.forEach { level ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { Body(level.name); Muted(tr("${level.done} de ${level.due} hechas", "${level.done} of ${level.due} done")) }
+                Column(Modifier.weight(1f)) { Body(level.label); Muted(tr("${level.done} de ${level.due} hechas", "${level.done} of ${level.due} done")) }
                 fun set(done: Int) = model.setSampleTasks(day.copy(levels = day.levels.map { if (it.id == level.id) it.copy(done = done) else it }))
-                Stepper(tr("tareas de ${level.name}", "${level.name} tasks"), level.done, 0..level.due, onChange = ::set)
+                Stepper(tr("tareas de ${level.label}", "${level.label} tasks"), level.done, 0..level.due, onChange = ::set)
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -194,16 +199,16 @@ private fun LevelRules(model: GameViewModel, s: GameState, day: DayTasks) {
         val rule = s.levelRules[level.id] ?: LevelRule(1, false)
         fun set(r: LevelRule) { val now = model.now(); model.manage { changeLevelRule(it, level.id, r, now) } }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Body(level.name); Muted(tr("Hasta ${rule.growth} al día", "Up to ${rule.growth} a day")) }
-            Stepper(tr("aporte de ${level.name}", "${level.name} value"), rule.growth, 0..12) { set(rule.copy(growth = it)) }
+            Column(Modifier.weight(1f)) { Body(level.label); Muted(tr("Hasta ${rule.growth} al día", "Up to ${rule.growth} a day")) }
+            Stepper(tr("aporte de ${level.label}", "${level.label} value"), rule.growth, 0..12) { set(rule.copy(growth = it)) }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Muted(if (rule.margin > 0) tr("Imprescindible: si faltan más de las que perdona el margen, ese día no crece. Descansando no se exige", "Must-do: if more are missing than the margin allows, the village doesn't grow that day. Not asked for on rest days") else tr("Imprescindible: si queda alguna sin hacer, ese día no crece. Descansando no se exige", "Must-do: if any is left undone, the village doesn't grow that day. Not asked for on rest days"), Modifier.weight(1f).padding(end = 12.dp))
-            Toggle(rule.required, onChange = { set(rule.copy(required = it)) }, Modifier.semantics { contentDescription = tr("${level.name} es imprescindible", "${level.name} is a must-do") })
+            Toggle(rule.required, onChange = { set(rule.copy(required = it)) }, Modifier.semantics { contentDescription = tr("${level.label} es imprescindible", "${level.label} is a must-do") })
         }
         if (rule.required) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Muted(tr("Margen de error: el día vale aunque falte alguna", "Margin of error: the day counts even if a few are missing"), Modifier.weight(1f).padding(end = 12.dp))
-            Toggle(rule.margin > 0, onChange = { set(rule.copy(margin = if (it) FIRST_MARGIN else 0)) }, Modifier.semantics { contentDescription = tr("Margen de error en ${level.name}", "Margin of error for ${level.name}") })
+            Toggle(rule.margin > 0, onChange = { set(rule.copy(margin = if (it) FIRST_MARGIN else 0)) }, Modifier.semantics { contentDescription = tr("Margen de error en ${level.label}", "Margin of error for ${level.label}") })
         }
         if (rule.required && rule.margin > 0) {
             PercentField(rule.margin, tr("Cuánto puede faltar", "How much can be missing"), 1..LevelRule.MAX_MARGIN) { set(rule.copy(margin = it)) }
