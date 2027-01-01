@@ -24,7 +24,7 @@ Después, pasa las pruebas:
 
 ## Equilibrio
 
-`BalanceTest` juega la historia entera con las nueve clases y cuatro ritmos de vida. Falla si la historia termina fuera de estos márgenes o si alguien pasa más de 28 días en una etapa sin que sea por moverse poco.
+`BalanceTest` juega la historia entera con las nueve clases y cuatro ritmos de vida. Falla si la historia termina fuera de estos márgenes o si alguien pasa más de 32 días en una etapa sin que sea por moverse poco.
 
 | Ritmo | Pasos al día | Días para terminar |
 | --- | --- | --- |

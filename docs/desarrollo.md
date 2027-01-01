@@ -40,7 +40,7 @@ GitHub lo pasa en cada PR y, además, prueba en teléfonos virtuales con Android
 
 Dos pruebas vigilan el juego entero:
 
-- **`BalanceTest`** juega la historia con las nueve clases y cuatro ritmos de vida, tres veces cada uno. Falla si la media se sale de estos días, si quien entrena pasa más de 28 en la misma etapa, si el héroe sigue avanzando cuando la persona se para o si un peso de ropa deja a una clase más de un 20 % atrás.
+- **`BalanceTest`** juega la historia con las nueve clases y cuatro ritmos de vida, tres veces cada uno. Falla si la media se sale de estos días, si quien entrena pasa más de 32 en la misma etapa, si el héroe sigue avanzando cuando la persona se para o si un peso de ropa deja a una clase más de un 20 % atrás.
 
   | Ritmo | Pasos al día | Días para terminar |
   | --- | --- | --- |

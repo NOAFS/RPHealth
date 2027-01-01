@@ -24,7 +24,7 @@ Then run the tests:
 
 ## Balance
 
-`BalanceTest` plays the whole story with the nine classes and four ways of living. It fails if the story ends outside these ranges, or if someone is stuck on a stage for more than 28 days, unless they hardly move.
+`BalanceTest` plays the whole story with the nine classes and four ways of living. It fails if the story ends outside these ranges, or if someone is stuck on a stage for more than 32 days, unless they hardly move.
 
 | Pace | Steps a day | Days to finish |
 | --- | --- | --- |
