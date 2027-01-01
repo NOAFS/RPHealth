@@ -45,4 +45,4 @@ Es software libre con licencia GPL-3.0 o posterior, sin anuncios, sin cuentas y 
 
 ### He encontrado un fallo
 
-[Abre un aviso](https://github.com/NOAFS/healthConnect-game/issues). Di qué versión tienes (está al final de *Ajustes*) y qué ha pasado. No adjuntes una copia de la partida: lleva tus datos de salud.
+[Abre un aviso](https://github.com/NOAFS/RPHealth/issues). Di qué versión tienes (está al final de *Ajustes*) y qué ha pasado. No adjuntes una copia de la partida: lleva tus datos de salud.

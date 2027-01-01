@@ -45,4 +45,4 @@ It is free software under the GPL-3.0 or later, with no ads, no accounts and no 
 
 ### I found a bug
 
-[Open an issue](https://github.com/NOAFS/healthConnect-game/issues). Say which version you have (it is at the bottom of *Settings*) and what happened. Please don't attach a backup: it contains your health data.
+[Open an issue](https://github.com/NOAFS/RPHealth/issues). Say which version you have (it is at the bottom of *Settings*) and what happened. Please don't attach a backup: it contains your health data.
