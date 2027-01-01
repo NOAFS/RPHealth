@@ -2,7 +2,7 @@
 
 # Changing the game
 
-Almost everything can be changed in [`content.json`](https://github.com/NOAFS/healthConnect-game/blob/main/core/src/main/resources/content.json), without touching the engine.
+Almost everything can be changed in [`content.json`](https://github.com/NOAFS/RPHealth/blob/main/core/src/main/resources/content.json), without touching the engine.
 
 | To change | Edit |
 | --- | --- |
@@ -37,7 +37,7 @@ Then run the tests:
 
 Every text exists in Spanish and English.
 
-- `content.json` is written in Spanish. [`content-en.json`](https://github.com/NOAFS/healthConnect-game/blob/main/core/src/main/resources/content-en.json) pairs each phrase with its English version.
+- `content.json` is written in Spanish. [`content-en.json`](https://github.com/NOAFS/RPHealth/blob/main/core/src/main/resources/content-en.json) pairs each phrase with its English version.
 - Texts in the code are written together: `tr("Camino", "Road")`. Both sides are always evaluated, so nothing that uses up randomness can go inside.
 - `LanguageTest` fails if a translation of the content is missing.
 

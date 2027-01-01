@@ -2,7 +2,7 @@
 
 # Datos y privacidad
 
-Sin conectar nada, el juego solo lee Health Connect y nunca usa internet. Esta página es un resumen. El texto completo es la [política de privacidad](https://github.com/NOAFS/healthConnect-game/blob/main/PRIVACY.md), que también está en la app, al final de *Ajustes*.
+Sin conectar nada, el juego solo lee Health Connect y nunca usa internet. Esta página es un resumen. El texto completo es la [política de privacidad](https://github.com/NOAFS/RPHealth/blob/main/PRIVACY.md), que también está en la app, al final de *Ajustes*.
 
 ## Health Connect
 
@@ -35,7 +35,7 @@ Los totales diarios se borran a las diez semanas, más o menos. Después solo qu
 
 Una copia lleva la partida entera, los totales diarios de salud de las últimas diez semanas y los títulos de tus libros. Se cifra en el teléfono con una contraseña que no se guarda en ningún sitio, así que ni tu servidor ni quien consiga el archivo pueden leerla. Nadie puede recuperar esa contraseña: apúntala.
 
-Usa el formato abierto [age](https://age-encryption.org/v1), así que también se puede abrir sin el juego: [aquí se explica cómo](https://github.com/NOAFS/healthConnect-game/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego).
+Usa el formato abierto [age](https://age-encryption.org/v1), así que también se puede abrir sin el juego: [aquí se explica cómo](https://github.com/NOAFS/RPHealth/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego).
 
 ## Lo que no hay
 

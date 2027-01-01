@@ -2,7 +2,7 @@
 
 # Data and privacy
 
-With nothing connected, the game only reads Health Connect and never uses the internet. This page is a summary. The full text is the [privacy policy](https://github.com/NOAFS/healthConnect-game/blob/main/PRIVACY.md), also in the app, at the end of *Settings*.
+With nothing connected, the game only reads Health Connect and never uses the internet. This page is a summary. The full text is the [privacy policy](https://github.com/NOAFS/RPHealth/blob/main/PRIVACY.md), also in the app, at the end of *Settings*.
 
 ## Health Connect
 
@@ -35,7 +35,7 @@ Daily totals are deleted after about ten weeks. After that, only your hero's lev
 
 A backup holds the whole game, the last ten weeks' daily health totals and your book titles. It is encrypted on the phone with a password that is not stored anywhere, so neither your server nor anyone who gets the file can read it. Nobody can recover that password, so write it down.
 
-It uses the open [age](https://age-encryption.org/v1) format, so you can also open it without the game: [here's how](https://github.com/NOAFS/healthConnect-game/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego) (in Spanish).
+It uses the open [age](https://age-encryption.org/v1) format, so you can also open it without the game: [here's how](https://github.com/NOAFS/RPHealth/blob/main/docs/datos-y-conexiones.md#abrirla-sin-el-juego) (in Spanish).
 
 ## What there isn't
 

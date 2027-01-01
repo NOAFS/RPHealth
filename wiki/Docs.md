@@ -16,10 +16,10 @@ RPHealth is a native Android game written in Kotlin. The rules live in a pure Ko
 
 The detailed documentation is kept with the code, in Spanish:
 
-- [Index and version history](https://github.com/NOAFS/healthConnect-game/blob/main/docs/README.md)
-- [All the rules, with their numbers](https://github.com/NOAFS/healthConnect-game/blob/main/docs/juego.md)
-- [Signing releases](https://github.com/NOAFS/healthConnect-game/blob/main/docs/firma.md)
+- [Index and version history](https://github.com/NOAFS/RPHealth/blob/main/docs/README.md)
+- [All the rules, with their numbers](https://github.com/NOAFS/RPHealth/blob/main/docs/juego.md)
+- [Signing releases](https://github.com/NOAFS/RPHealth/blob/main/docs/firma.md)
 
 ## About this wiki
 
-It is written in the repository's [`wiki/`](https://github.com/NOAFS/healthConnect-game/tree/main/wiki) folder and published automatically when it changes on `main`. **Edit it there**: changes made directly on the wiki are overwritten.
+It is written in the repository's [`wiki/`](https://github.com/NOAFS/RPHealth/tree/main/wiki) folder and published automatically when it changes on `main`. **Edit it there**: changes made directly on the wiki are overwritten.

@@ -12,7 +12,7 @@
 
 RPHealth aún no está en Google Play ni en F-Droid. Mientras se desarrolla, puedes instalarlo desde GitHub:
 
-1. Entra en GitHub con tu cuenta y abre las [últimas compilaciones correctas](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
+1. Entra en GitHub con tu cuenta y abre las [últimas compilaciones correctas](https://github.com/NOAFS/RPHealth/actions/workflows/ci.yml?query=is%3Asuccess).
 2. Abre la más reciente y descarga `rphealth-<versión>.apk`, en *Artifacts*. El que se llama `rphealth-debug` es otra app, para [hacer pruebas](Proyecto-Desarrollo.md).
 3. Ábrelo en el teléfono y permite la instalación.
 

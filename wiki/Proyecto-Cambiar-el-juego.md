@@ -2,7 +2,7 @@
 
 # Cambiar el juego
 
-Casi todo se cambia en [`content.json`](https://github.com/NOAFS/healthConnect-game/blob/main/core/src/main/resources/content.json), sin tocar el motor.
+Casi todo se cambia en [`content.json`](https://github.com/NOAFS/RPHealth/blob/main/core/src/main/resources/content.json), sin tocar el motor.
 
 | Para cambiar | Se edita |
 | --- | --- |
@@ -37,7 +37,7 @@ Después, pasa las pruebas:
 
 Todo texto existe en español y en inglés.
 
-- `content.json` se escribe en español. [`content-en.json`](https://github.com/NOAFS/healthConnect-game/blob/main/core/src/main/resources/content-en.json) empareja cada frase con la suya en inglés.
+- `content.json` se escribe en español. [`content-en.json`](https://github.com/NOAFS/RPHealth/blob/main/core/src/main/resources/content-en.json) empareja cada frase con la suya en inglés.
 - Los textos del código se escriben juntos: `tr("Camino", "Road")`. Siempre se calculan los dos, así que dentro no puede ir nada que gaste azar.
 - `LanguageTest` falla si falta alguna traducción del contenido.
 
