@@ -9,14 +9,14 @@ Camina, entrena, duerme y lee. Tu héroe hace el resto.
 
 [English](README.md) · **Español**
 
-[![CI](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml)
+[![CI](https://github.com/NOAFS/RPHealth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NOAFS/RPHealth/actions/workflows/ci.yml)
 [![Licencia: GPL-3.0 o posterior](https://img.shields.io/badge/licencia-GPL--3.0%20o%20posterior-blue)](LICENSE)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84)
 ![Estado: en desarrollo](https://img.shields.io/badge/estado-en%20desarrollo-f8b500)
 
 <img src="docs/img/es/fight.png" alt="Alba, duelista, en pleno combate" width="24%"> <img src="docs/img/es/hero.png" alt="La pestaña Héroe, con el nivel y las stats" width="24%"> <img src="docs/img/es/talents.png" alt="El mapa de talentos, con sus nueve zonas" width="24%"> <img src="docs/img/es/village.png" alt="El poblado y sus edificios" width="24%">
 
-[Guía del juego](https://github.com/NOAFS/healthConnect-game/wiki/Guia) · [Documentación](https://github.com/NOAFS/healthConnect-game/wiki/Proyecto) · [Probarlo](#probarlo) · [Privacidad](#privacidad)
+[Guía del juego](https://github.com/NOAFS/RPHealth/wiki/Guia) · [Documentación](https://github.com/NOAFS/RPHealth/wiki/Proyecto) · [Probarlo](#probarlo) · [Privacidad](#privacidad)
 
 </div>
 
@@ -56,10 +56,10 @@ Tu héroe recorre solo un camino largo, pelea cada diez minutos y se hace más f
 
 El juego está en desarrollo y **aún no está en Google Play ni en F-Droid**. Puedes instalar la versión de pruebas en Android 9 o posterior:
 
-1. Con tu cuenta de GitHub, abre las [últimas compilaciones correctas](https://github.com/NOAFS/healthConnect-game/actions/workflows/ci.yml?query=is%3Asuccess).
+1. Con tu cuenta de GitHub, abre las [últimas compilaciones correctas](https://github.com/NOAFS/RPHealth/actions/workflows/ci.yml?query=is%3Asuccess).
 2. Abre la más reciente y descarga el `.apk` que hay en *Artifacts*.
 
-Después, mira los [Primeros pasos](https://github.com/NOAFS/healthConnect-game/wiki/Guia-Primeros-pasos).
+Después, mira los [Primeros pasos](https://github.com/NOAFS/RPHealth/wiki/Guia-Primeros-pasos).
 
 ## Privacidad
 
@@ -79,9 +79,9 @@ Hace falta JDK 21 y el SDK de Android 37.1.
 ./gradlew :core:test :app:testDebugUnitTest
 ```
 
-`core` es el juego en sí, en Kotlin puro. `app` tiene las pantallas en Jetpack Compose y las conexiones. Clases, zonas, monstruos y números están en [`content.json`](core/src/main/resources/content.json), así que puedes cambiar el juego sin tocar el motor: [aquí se explica cómo](https://github.com/NOAFS/healthConnect-game/wiki/Proyecto-Cambiar-el-juego).
+`core` es el juego en sí, en Kotlin puro. `app` tiene las pantallas en Jetpack Compose y las conexiones. Clases, zonas, monstruos y números están en [`content.json`](core/src/main/resources/content.json), así que puedes cambiar el juego sin tocar el motor: [aquí se explica cómo](https://github.com/NOAFS/RPHealth/wiki/Proyecto-Cambiar-el-juego).
 
-Ideas y fallos, en los [avisos](https://github.com/NOAFS/healthConnect-game/issues).
+Ideas y fallos, en los [avisos](https://github.com/NOAFS/RPHealth/issues).
 
 ## Licencia
 
